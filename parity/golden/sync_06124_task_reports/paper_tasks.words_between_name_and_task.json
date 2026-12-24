@@ -1,0 +1,52 @@
+{
+  "id": "paper_tasks.words_between_name_and_task",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 3,
+    "names": [
+      "name",
+      "n",
+      "listed",
+      "i"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "encoding task",
+          "Stroop task",
+          "stroop color task"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          2,
+          1,
+          1
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          52,
+          181,
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

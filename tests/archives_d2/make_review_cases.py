@@ -910,9 +910,11 @@ expr_case(
 )
 expr_case(
     "dataone_info.review.table_collisions",
-    'dataone_info(data.frame(dataone_pid = "stale", u = c("10.18739/A2GT5FG86", '
-    '"https://arcticdata.io/catalog/view/doi:10.18739/A2GT5FG86", "10.18739/MISSING"), '
-    'dataone_host = "stale", title = "mine"), id_col = 2)',
+    online(
+        'dataone_info(data.frame(dataone_pid = "stale", u = c("10.18739/A2GT5FG86", '
+        '"https://arcticdata.io/catalog/view/doi:10.18739/A2GT5FG86", "10.18739/MISSING"), '
+        'dataone_host = "stale", title = "mine"), id_col = 2)'
+    ),
     "lambda m: m.dataone.dataone_info(m.pd.DataFrame({'dataone_pid': ['stale'] * 3, "
     "'u': ['10.18739/A2GT5FG86', 'https://arcticdata.io/catalog/view/doi:10.18739/A2GT5FG86', "
     "'10.18739/MISSING'], 'dataone_host': ['stale'] * 3, 'title': ['mine'] * 3}), id_col=2)",

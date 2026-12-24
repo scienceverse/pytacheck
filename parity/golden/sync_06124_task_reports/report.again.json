@@ -1,0 +1,185 @@
+{
+  "id": "report.again",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "lines",
+      "feedback",
+      "table",
+      "problems"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "#### Tasks",
+          "We found 2 experimental tasks in the trial-level data files (one row per trial, with a response time or an accuracy column):",
+          "- `pgng` (from the files): `pgng.csv`; response time `rt`, accuracy `correct`",
+          "- `pgng` (from the files): `pgng.csv`; response time `rt`, accuracy `correct`"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "kind",
+          "task",
+          "files"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 2,
+        "names": [
+          "paper_id",
+          "repo_url",
+          "name",
+          "name_source",
+          "standard_name",
+          "confidence",
+          "name_in_paper",
+          "software",
+          "first_file",
+          "n_files",
+          "n_version_files",
+          "response_time_column",
+          "accuracy_column",
+          "phases",
+          "named"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "r",
+              "r"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "pgng",
+              "pgng"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "s1/pgng.csv",
+              "s2/pgng.csv"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "rt",
+              "rt"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "correct",
+              "correct"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          0
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

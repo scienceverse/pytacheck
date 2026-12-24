@@ -1,0 +1,338 @@
+{
+  "id": "eprime.fields",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "header",
+      "trials"
+    ],
+    "v": [
+      {
+        "t": "list",
+        "names": [
+          "VersionPersist",
+          "LevelName",
+          "Experiment",
+          "SessionDate",
+          "SessionTime",
+          "Subject",
+          "Session"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Trial"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Picture Naming"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "03-12-2019"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "10:02:11"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "7"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "list",
+            "names": [
+              "Procedure",
+              "image",
+              "Running",
+              "Fixation.OnsetTime",
+              "Fixation.RTTime",
+              "Fixation.RESP",
+              "Fixation.RT",
+              "Picture.OnsetTime",
+              "Picture.RTTime",
+              "Picture.RT",
+              "Picture.RESP",
+              "Picture.CRESP",
+              "Picture.ACC"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "TrialProc"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "cat.png"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "PictureList"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "10000"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "0"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  ""
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "0"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "10500"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "11032"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "532"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "1"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "1"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "1"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "Procedure",
+              "image",
+              "Running",
+              "Fixation.OnsetTime",
+              "Fixation.RTTime",
+              "Fixation.RESP",
+              "Fixation.RT",
+              "Picture.OnsetTime",
+              "Picture.RTTime",
+              "Picture.RT",
+              "Picture.RESP",
+              "Picture.CRESP",
+              "Picture.ACC"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "TrialProc"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "house.png"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "PictureList"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "13000"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "0"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  ""
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "0"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "13500"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "0"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "0"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  ""
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "2"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "0"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "Procedure",
+              "Running",
+              "BlockList"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "BlockProc"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "BlockList"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "1"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "Experiment",
+              "Subject",
+              "Session",
+              "Clock.StartTimeOfDay"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "Picture Naming"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "7"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "2"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "03-12-2019 10:02:11"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

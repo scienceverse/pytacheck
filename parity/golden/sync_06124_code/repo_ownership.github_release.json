@@ -1,0 +1,446 @@
+{
+  "id": "repo_ownership.github_release",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 4,
+    "names": [
+      "source",
+      "repo_url",
+      "repo_type",
+      "context",
+      "sections",
+      "dep_title",
+      "dep_creators",
+      "dep_type",
+      "dep_related",
+      "dep_date",
+      "listed",
+      "n_files",
+      "has_code",
+      "file_paper_words",
+      "pkg_layout",
+      "ref_text",
+      "ref_authors",
+      "ref_year",
+      "ref_title",
+      "citing",
+      "citing_sections",
+      "cites_others",
+      "cites_own",
+      "dep_description",
+      "dep_orcids",
+      "dep_year",
+      "dep_updated",
+      "has_data",
+      "readme",
+      "osf_type",
+      "osf_category",
+      "osf_template",
+      "osf_contributors",
+      "gh_owner_name",
+      "gh_stars",
+      "gh_forks",
+      "cff_dois",
+      "dep_org",
+      "dep_creator_families",
+      "dep_n_creators",
+      "ownership",
+      "ownership_group",
+      "ownership_reason"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "text",
+          "text",
+          "text",
+          "text"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "https://doi.org/10.5281/zenodo.7199437",
+          "https://doi.org/10.5281/zenodo.7199437",
+          "https://doi.org/10.5281/zenodo.7199437",
+          "https://doi.org/10.5281/zenodo.7199437"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "zenodo",
+          "zenodo",
+          "zenodo",
+          "zenodo"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Word frequencies came with wordfreq (https://doi.org/10.5281/zenodo.7199437).",
+          "Our code is available at https://doi.org/10.5281/zenodo.7199437.",
+          "Word frequencies came with wordfreq (https://doi.org/10.5281/zenodo.7199437).",
+          "Word frequencies came with wordfreq (https://doi.org/10.5281/zenodo.7199437)."
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "method:Method",
+          "data_availability:Data availability",
+          "method:Method",
+          "method:Method"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "rspeer/wordfreq: v3.0",
+          "rspeer/wordfreq: v3.0",
+          "rspeer/wordfreq: v3.0",
+          "rspeer/wordfreq: v3.0"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Robyn Speer",
+          "Robyn Speer",
+          "Smith, Anna",
+          "Robyn Speer"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Software",
+          "Software",
+          "Software",
+          "Software"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "isSupplementTo:https://github.com/rspeer/wordfreq/tree/v3.0.2",
+          "isSupplementTo:https://github.com/rspeer/wordfreq/tree/v3.0.2",
+          "isSupplementTo:https://github.com/rspeer/wordfreq/tree/v3.0.2",
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "2022-09-26",
+          "2022-09-26",
+          "2022-09-26",
+          "2022-09-26"
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          98,
+          98,
+          98,
+          98
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "others_code",
+          "own_this",
+          "own_this",
+          "own_this"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "others",
+          "own",
+          "own",
+          "own"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Zenodo's copy of a GitHub release made by others, and not presented as the paper's own",
+          "the paper says it was made for this study",
+          "a link in the main text, not shown to be anyone else's",
+          "a link in the main text, not shown to be anyone else's"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

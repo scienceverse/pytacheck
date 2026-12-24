@@ -15,6 +15,7 @@ import pytest
 
 import metacheck as pc
 from metacheck.io.grobid import _grobid_to_bibr, _join_doi, _print_hrefs, _prints_url
+from metacheck.text import extract_p_values
 from tests.io.conftest import IO_FIXTURES
 
 UPSTREAM = IO_FIXTURES.parents[2] / "upstream" / "metacheck"
@@ -175,6 +176,7 @@ def test_only_a_heading_that_names_the_reference_list_makes_a_section_one(
         "Reference group",
         "Reference genome",
         "Frames of reference",
+        "Traffic references.",
         "Number of studies References",
     ):
         assert types("Results", h, "Time perspective") == ["results"] * 3, h
@@ -185,8 +187,56 @@ def test_only_a_heading_that_names_the_reference_list_makes_a_section_one(
         "R E FE R E N C E S",
         "Reference list",
         "Bibliography",
+        "References and Notes",
+        "Literature cited",
+        # these are in metacheck's list for publishers' XML, and not in the one for Grobid
+        "References Cited",
+        "Cited references",
+        "List of references",
+        "References:",
+        "REFERENCES.",
     ):
         assert types("Results", h) == ["results", "references"], h
+
+
+@pytest.mark.parametrize("schema_version", [None, "12.0"])
+@pytest.mark.parametrize("name", ["References", "References Cited"])
+@pytest.mark.parametrize(
+    "after", ["Appendix A", "Supplementary analyses", "Study 2", "Figure captions", "Funding"]
+)
+def test_an_appendix_after_the_reference_list_is_text(
+    tmp_path: Path, schema_version: str | None, name: str, after: str
+) -> None:
+    sections = {
+        "Results": "There was an effect, p = .017.",
+        name: "Smith, A. (2010). Why p = .04 is weak evidence. Journal of Tests, 3, 1-9.",
+        "Smith, B. (2011). Journal of Faces": "Faces with p = .03. 4, 2-8.",  # a part of the list
+        after: "The effect was smaller, p = .040.",
+        "Stimuli": "They did not differ, p = .55.",
+    }
+    divs = "".join(f"<div><head>{h}</head><p>{p}</p></div>" for h, p in sections.items())
+    paper = convert(tei(tmp_path, divs), schema_version)
+    assert extract_p_values(paper)["text"].tolist() == ["p = .017", "p = .040", "p = .55"]
+
+
+@pytest.mark.parametrize("schema_version", [None, "12.0"])
+def test_the_reference_list_keeps_its_type_in_a_back_section_of_another_type(
+    tmp_path: Path, schema_version: str | None
+) -> None:
+    # Grobid found no reference list and put its lines in the availability section (U289)
+    body = "<div><head>Introduction</head><p>We study faces. They matter a lot.</p></div>"
+    back = (
+        '<div type="availability"><div><head>Data availability statement</head>'
+        "<p>The scripts are on Zenodo.</p></div>"
+        "<div><head>References</head><p>Honnibal, M. (2020). spaCy. Zenodo. "
+        "https://doi.org/10.5281/zenodo.1212303</p></div>"
+        "<div><head>Preferences of readers</head><p>Readers prefer short texts.</p></div></div>"
+    )
+    section = convert(tei(tmp_path, body, back), schema_version).section
+    found = dict(zip(section["header"].tolist(), section["section_type"].tolist(), strict=True))
+    assert found["Data availability statement"] == "data_availability"
+    assert found["References"] == "references"
+    assert found["Preferences of readers"] == "data_availability"
 
 
 @pytest.mark.parametrize("schema_version", [None, "12.0"])

@@ -1,0 +1,490 @@
+{
+  "id": ".table_tests.ragged_header",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": null,
+    "v": [
+      {
+        "t": "list",
+        "names": [
+          "text_id",
+          "grp_id",
+          "components"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": [
+              -2000001
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "family",
+                  "name",
+                  "value",
+                  "dec",
+                  "censored"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "b"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Model 1 / b"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0.05
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      ""
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "family",
+                  "name",
+                  "value",
+                  "dec",
+                  "censored"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "p"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "p"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0.041
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      3
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      ""
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "family",
+                  "name",
+                  "value",
+                  "dec",
+                  "censored"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "p"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "P-value"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0.62
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      ""
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "family",
+                  "name",
+                  "value",
+                  "dec",
+                  "censored"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ci_lower"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ci_lower"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0.01
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      ""
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "family",
+                  "name",
+                  "value",
+                  "dec",
+                  "censored"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ci_upper"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ci_upper"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0.09
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      ""
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "text_id",
+          "grp_id",
+          "components"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": [
+              -2000002
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "family",
+                  "name",
+                  "value",
+                  "dec",
+                  "censored"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "b"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Model 1 / b"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0.12
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      ""
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "family",
+                  "name",
+                  "value",
+                  "dec",
+                  "censored"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "p"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "p"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0.001
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      3
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "family",
+                  "name",
+                  "value",
+                  "dec",
+                  "censored"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "p"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "P-value"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0.75
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      ""
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "family",
+                  "name",
+                  "value",
+                  "dec",
+                  "censored"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ci_lower"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ci_lower"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0.03
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      ""
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "family",
+                  "name",
+                  "value",
+                  "dec",
+                  "censored"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ci_upper"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ci_upper"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0.21
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      ""
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

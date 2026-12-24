@@ -1,0 +1,19 @@
+{
+  "topic": "registries",
+  "registries": {
+    "prospero": {
+      "registry": "prospero",
+      "prefix_length": 11,
+      "files": [
+        {
+          "path": "registries/prospero/CRD42019990.parquet",
+          "records": 2
+        },
+        {
+          "path": "registries/prospero/CRD42019991.parquet",
+          "records": 1
+        }
+      ]
+    }
+  }
+}

@@ -29,7 +29,7 @@ _EXPLAN = (
 
         A p-value written with a minus (e.g., 'p = -.13'), which no p-value can be, is listed too.
 
-        This module reads running text and, when structured tables are available, p-values written in cells or identified by a p-value column header. The `place` field of `extract_p_values()` identifies these results as `table_cell`. Table coverage depends on the extracted headers and cells.
+        This module checks the p-values in the running text of the manuscript and in the cells of its tables: a p-value written out in a cell, and the values in a column whose heading names a p-value. Tables for which no caption was found are skipped.
     """,
     keywords=["results"],
     author=["Lisa DeBruine <lisa.debruine@glasgow.ac.uk>"],

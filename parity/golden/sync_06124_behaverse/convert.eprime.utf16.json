@@ -1,0 +1,191 @@
+{
+  "id": "convert.eprime.utf16",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "stroop_task"
+    ],
+    "v": [
+      {
+        "t": "list",
+        "names": [
+          "Instrument",
+          "Response",
+          "metacheck:sourceFormat",
+          "metacheck:fidelity"
+        ],
+        "v": [
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "instrument_id",
+                  "timeline_id",
+                  "block_id",
+                  "name"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stroop_task"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stroop_task"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stroop_task"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stroop_task"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "response_id",
+                  "study_name",
+                  "agent_id",
+                  "session_id",
+                  "instrument_id",
+                  "multitask_type",
+                  "block_index",
+                  "block_type",
+                  "transformation_name",
+                  "trial_index",
+                  "trial_start_datetime",
+                  "stimulus_id",
+                  "stimulus_type",
+                  "correct"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "12"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stroop_task"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "single_task"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "questionnaire"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "TrialProc"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1970-01-01T00:00:00Z"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "t": "lgl",
+                    "v": [
+                      true
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "eprime"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "E-Prime text export; response_time from <obj>.RT or RTTime-OnsetTime."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

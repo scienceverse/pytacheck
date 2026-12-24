@@ -796,6 +796,7 @@ def run_modules(
         trusted_scope,
     )
     from metacheck.module import ModuleOutput, module_run, run_session, use
+    from metacheck.modules._scale_check import _scale_check_args
     from metacheck.presets import label as label_of
     from metacheck.report.report import _prefetch_pubpeer, _resolve_workers
 
@@ -804,6 +805,12 @@ def run_modules(
     refs = [ref for ref, _ in entries]
     labels = [label_of(ref) for ref in refs]
     args_map = {lbl: a for lbl, (_, a) in zip(labels, entries, strict=True) if a}
+    if len(set(labels)) == len(labels):
+        # codebook_check finds the scales that scale_check reports, as in report_module_run()
+        args_map = _scale_check_args(refs, args_map, labels)
+        entries = [
+            (ref, args_map.get(lbl, a)) for lbl, (ref, a) in zip(labels, entries, strict=True)
+        ]
     workers = _resolve_workers(parallel, refs, labels, args_map)
     use_parallel = (
         workers > 1

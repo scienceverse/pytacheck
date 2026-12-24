@@ -34,29 +34,3 @@
 "mod_data_check/data_check.psychsci": *u82_of_these_was
 
 # U125: the missing-effect-size summary ends with a full stop ------------------
-
-# U275: p-value module descriptions reflect table_cell extraction --------------
-"mod_p_values_review/module_report.all_p_values.na": &u275_table_cells
-  kind: r_bug_fixed
-  ref: U275
-  reason: "p-value module descriptions document that structured table cells are read (place == 'table_cell') rather than claiming tables are unsupported"
-  r_text:
-    - - "This module only checks p-values reported in the running text of the manuscript. It cannot (yet) process p-values reported only in tables."
-      - "This module reads running text and, when structured tables are available, p-values written in cells or identified by a p-value column header. The `place` field of `extract_p_values()` identifies these results as `table_cell`. Table coverage depends on the extracted headers and cells."
-"mod_p_values_review/module_report.all_p_values.info": *u275_table_cells
-"mod_p_values_review/module_report.stat_p_nonsig.green": *u275_table_cells
-"mod_p_values_review/module_report.stat_p_nonsig.yellow": *u275_table_cells
-"mod_p_values_review/module_report.stat_p_nonsig.paperlist": *u275_table_cells
-"mod_p_values_review/module_report.stat_p_exact.na": &u275_table_cells_exact
-  kind: r_bug_fixed
-  ref: U275
-  reason: "stat_p_exact module description documents that structured table cells are read (place == 'table_cell') rather than claiming tables are unsupported"
-  r_text:
-    - - "This module only checks p-values reported in the running text of the manuscript. It cannot (yet) process p-values reported only in tables (as opposed to a table's footnote text, which the module does see and tries to exclude — see above)."
-      - "This module reads running text and, when structured tables are available, p-values written in cells or identified by a p-value column header. The `place` field of `extract_p_values()` identifies these results as `table_cell`. Table coverage depends on the extracted headers and cells."
-"mod_p_values_review/module_report.stat_p_exact.green": *u275_table_cells_exact
-"mod_p_values_review/module_report.stat_p_exact.imprecise": *u275_table_cells_exact
-"mod_p_values_review/module_report.stat_p_exact.zero": *u275_table_cells_exact
-"mod_p_values_review/module_report.stat_p_exact.both": *u275_table_cells_exact
-"report_review/module_report.stat_p_exact.headers": *u275_table_cells_exact
-

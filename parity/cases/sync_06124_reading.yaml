@@ -1,0 +1,492 @@
+# Parity cases for the reading part of metacheck 0.6.1.24 (upstream sync 163b0a4f88 -> d3f3679f):
+# the versions of a corpus (papers_load()), tables with several header rows, signs and headings
+# that Grobid misreads, and what the three p-value modules make of them.
+"area": "sync_06124_reading"
+"cases":
+# --- papers_load(): the version read from the publisher's XML, the cache, offline
+- "id": "papers_load.versions"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x": {"$expr":{"r":"{source(\"tests/io/corpus_cases.R\"); corpus_loads()}","py":"__import__(\"tests.io.corpus_cases\", fromlist=[\"x\"]).corpus_loads()"}}
+# r_text: the rest of the message is as in R
+- "id": "papers_load.said.one_paper"
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U350", "reason": "a corpus of one paper is '1 paper' (metacheck: '1 papers')", "r_text": [["1 papers", "1 paper"]]}
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x": {"$expr":{"r":"{source(\"tests/io/corpus_cases.R\"); corpus_message(1, \"scienceverse/papers\")}","py":"__import__(\"tests.io.corpus_cases\", fromlist=[\"x\"]).corpus_message(1, \"scienceverse/papers\")"}}
+- "id": "papers_load.said.other_repository"
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U352", "reason": "the call that gives the version from the PDFs names the repository when it is not scienceverse/papers (metacheck leaves it out, so the call looks in another repository)", "r_text": [["papers_load(\"joc\", version", "papers_load(\"joc\", repo=\"someone/corpora\", version"]]}
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x": {"$expr":{"r":"{source(\"tests/io/corpus_cases.R\"); corpus_message(2, \"someone/corpora\")}","py":"__import__(\"tests.io.corpus_cases\", fromlist=[\"x\"]).corpus_message(2, \"someone/corpora\")"}}
+- "id": "papers_remove.versions"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x": {"$expr":{"r":"{source(\"tests/io/corpus_cases.R\"); corpus_removes()}","py":"__import__(\"tests.io.corpus_cases\", fromlist=[\"x\"]).corpus_removes()"}}
+# --- releases on more than one page, drafts, a family with two releases -------
+- "id": ".papers_release_assets.pages"
+  "mock_dir": "tests/io/fixtures/apis_papers_pages"
+  "r": ".papers_release_assets"
+  "py": "metacheck.io.corpus._papers_release_assets"
+  "args":
+    "repo": "scienceverse/pages"
+- "id": "papers_available.pages"
+  "mock_dir": "tests/io/fixtures/apis_papers_pages"
+  "r": "papers_available"
+  "py": "metacheck.io.corpus.papers_available"
+  "args":
+    "repo": "scienceverse/pages"
+- "id": "papers_load.xml_with_grobid"
+  "mock_dir": "tests/io/fixtures/apis_papers_pages"
+  "r": "papers_load"
+  "py": "metacheck.io.corpus.papers_load"
+  "args":
+    "name": "joc_xml"
+    "version": "grobid"
+- "id": "papers_load.unknown_version"
+  "mock_dir": "tests/io/fixtures/apis_papers_pages"
+  "r": "papers_load"
+  "py": "metacheck.io.corpus.papers_load"
+  "args":
+    "name": "joc"
+    "repo": "scienceverse/pages"
+    "version": "pdf"
+# --- tables with several header rows ------------------------------------------
+- "id": ".table_contents_depths.all"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); unlist(lapply(c(\"joined_13\", \"joined_12_7\", \"joined_12_10\", \"printed_12_6\", \"printed_12_0\", \"missing_tr\", \"no_count\", \"count_too_large\", \"no_version\", \"ragged_header\", \"blank_header\", \"p_title\", \"p_title_printed\", \"correlations\", \"imprecise\", \"significant\", \"without_p\"), function(n) metacheck:::.table_contents_depths(header_paper(n))))}","py":"[d for n in [\"joined_13\", \"joined_12_7\", \"joined_12_10\", \"printed_12_6\", \"printed_12_0\", \"missing_tr\", \"no_count\", \"count_too_large\", \"no_version\", \"ragged_header\", \"blank_header\", \"p_title\", \"p_title_printed\", \"correlations\", \"imprecise\", \"significant\", \"without_p\"] for d in __import__(\"metacheck.statout.match_table\", fromlist=[\"x\"])._table_contents_depths(__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(n))]"}}
+- "id": ".table_tests.joined_13"
+  "r": ".table_tests"
+  "py": "metacheck.statout.match_table._table_tests"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"joined_13\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"joined_13\")"}}
+- "id": "extract_p_values.joined_13"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"joined_13\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"joined_13\")"}}
+- "id": ".table_tests.joined_12_7"
+  "r": ".table_tests"
+  "py": "metacheck.statout.match_table._table_tests"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"joined_12_7\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"joined_12_7\")"}}
+- "id": "extract_p_values.joined_12_7"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"joined_12_7\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"joined_12_7\")"}}
+- "id": ".table_tests.joined_12_10"
+  "r": ".table_tests"
+  "py": "metacheck.statout.match_table._table_tests"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"joined_12_10\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"joined_12_10\")"}}
+- "id": "extract_p_values.joined_12_10"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"joined_12_10\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"joined_12_10\")"}}
+- "id": ".table_tests.printed_12_6"
+  "r": ".table_tests"
+  "py": "metacheck.statout.match_table._table_tests"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"printed_12_6\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"printed_12_6\")"}}
+- "id": "extract_p_values.printed_12_6"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"printed_12_6\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"printed_12_6\")"}}
+- "id": ".table_tests.printed_12_0"
+  "r": ".table_tests"
+  "py": "metacheck.statout.match_table._table_tests"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"printed_12_0\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"printed_12_0\")"}}
+- "id": "extract_p_values.printed_12_0"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"printed_12_0\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"printed_12_0\")"}}
+- "id": ".table_tests.missing_tr"
+  "r": ".table_tests"
+  "py": "metacheck.statout.match_table._table_tests"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"missing_tr\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"missing_tr\")"}}
+- "id": "extract_p_values.missing_tr"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"missing_tr\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"missing_tr\")"}}
+- "id": ".table_tests.no_count"
+  "r": ".table_tests"
+  "py": "metacheck.statout.match_table._table_tests"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"no_count\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"no_count\")"}}
+- "id": "extract_p_values.no_count"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"no_count\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"no_count\")"}}
+- "id": ".table_tests.count_too_large"
+  "r": ".table_tests"
+  "py": "metacheck.statout.match_table._table_tests"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"count_too_large\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"count_too_large\")"}}
+- "id": "extract_p_values.count_too_large"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"count_too_large\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"count_too_large\")"}}
+- "id": ".table_tests.no_version"
+  "r": ".table_tests"
+  "py": "metacheck.statout.match_table._table_tests"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"no_version\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"no_version\")"}}
+- "id": "extract_p_values.no_version"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"no_version\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"no_version\")"}}
+- "id": ".table_tests.ragged_header"
+  "r": ".table_tests"
+  "py": "metacheck.statout.match_table._table_tests"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"ragged_header\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"ragged_header\")"}}
+- "id": "extract_p_values.ragged_header"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"ragged_header\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"ragged_header\")"}}
+- "id": ".table_tests.blank_header"
+  "r": ".table_tests"
+  "py": "metacheck.statout.match_table._table_tests"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"blank_header\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"blank_header\")"}}
+- "id": "extract_p_values.blank_header"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"blank_header\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"blank_header\")"}}
+- "id": ".table_tests.p_title"
+  "r": ".table_tests"
+  "py": "metacheck.statout.match_table._table_tests"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"p_title\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"p_title\")"}}
+- "id": "extract_p_values.p_title"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"p_title\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"p_title\")"}}
+- "id": ".table_tests.p_title_printed"
+  "r": ".table_tests"
+  "py": "metacheck.statout.match_table._table_tests"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"p_title_printed\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"p_title_printed\")"}}
+- "id": "extract_p_values.p_title_printed"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"p_title_printed\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"p_title_printed\")"}}
+- "id": ".table_tests.correlations"
+  "r": ".table_tests"
+  "py": "metacheck.statout.match_table._table_tests"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"correlations\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"correlations\")"}}
+- "id": "extract_p_values.correlations"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"correlations\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"correlations\")"}}
+- "id": ".table_tests.imprecise"
+  "r": ".table_tests"
+  "py": "metacheck.statout.match_table._table_tests"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"imprecise\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"imprecise\")"}}
+- "id": "extract_p_values.imprecise"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"imprecise\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"imprecise\")"}}
+- "id": ".table_tests.significant"
+  "r": ".table_tests"
+  "py": "metacheck.statout.match_table._table_tests"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"significant\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"significant\")"}}
+- "id": "extract_p_values.significant"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"significant\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"significant\")"}}
+- "id": ".table_tests.without_p"
+  "r": ".table_tests"
+  "py": "metacheck.statout.match_table._table_tests"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"without_p\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"without_p\")"}}
+- "id": "extract_p_values.without_p"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"without_p\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"without_p\")"}}
+- "id": "extract_p_values.list"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_papers(c(\"printed_12_6\", \"no_table\", \"joined_13\", \"p_title_printed\"))}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_papers([\"printed_12_6\", \"no_table\", \"joined_13\", \"p_title_printed\"])"}}
+- "id": "extract_p_values.list_reversed"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_papers(c(\"p_title_printed\", \"joined_13\", \"no_table\", \"printed_12_6\"))}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_papers([\"p_title_printed\", \"joined_13\", \"no_table\", \"printed_12_6\"])"}}
+- "id": "extract_p_values.reader_contract"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$paper":"upstream/metacheck/tests/testthat/fixtures/bibr12/reader_contract.json"}
+- "id": ".table_tests.reader_contract"
+  "r": ".table_tests"
+  "py": "metacheck.statout.match_table._table_tests"
+  "args":
+    "paper": {"$paper":"upstream/metacheck/tests/testthat/fixtures/bibr12/reader_contract.json"}
+- "id": "extract_p_values.example_12_6"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$paper":"upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_full_12_6.json"}
+- "id": ".table_tests.example_12_6"
+  "r": ".table_tests"
+  "py": "metacheck.statout.match_table._table_tests"
+  "args":
+    "paper": {"$paper":"upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_full_12_6.json"}
+- "id": "ref_table.reader_contract"
+  "r": "ref_table"
+  "py": "metacheck.ref_table"
+  "args":
+    "paper": {"$paper":"upstream/metacheck/tests/testthat/fixtures/bibr12/reader_contract.json"}
+# --- the p-value modules on them: every traffic light -------------------------
+- "id": "all_p_values.joined"
+  "module": "all_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"joined_13\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"joined_13\")"}}
+- "id": "all_p_values.printed"
+  "module": "all_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"printed_12_6\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"printed_12_6\")"}}
+- "id": "all_p_values.missing_tr"
+  "module": "all_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"missing_tr\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"missing_tr\")"}}
+- "id": "all_p_values.p_title"
+  "module": "all_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"p_title\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"p_title\")"}}
+- "id": "all_p_values.imprecise"
+  "module": "all_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"imprecise\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"imprecise\")"}}
+- "id": "all_p_values.significant"
+  "module": "all_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"significant\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"significant\")"}}
+- "id": "all_p_values.without_p"
+  "module": "all_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"without_p\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"without_p\")"}}
+- "id": "all_p_values.list"
+  "module": "all_p_values"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_papers(c(\"printed_12_6\", \"no_table\", \"joined_13\", \"p_title_printed\"))}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_papers([\"printed_12_6\", \"no_table\", \"joined_13\", \"p_title_printed\"])"}}
+- "id": "all_p_values.reader_contract"
+  "module": "all_p_values"
+  "args":
+    "paper": {"$paper":"upstream/metacheck/tests/testthat/fixtures/bibr12/reader_contract.json"}
+- "id": "all_p_values.later_signs"
+  "module": "all_p_values"
+  "args":
+    "paper": {"$paper":"tests/io/fixtures/later_signs.tei.xml"}
+- "id": "all_p_values.quarter_signs"
+  "module": "all_p_values"
+  "args":
+    "paper": {"$paper":"tests/io/fixtures/quarter_signs.tei.xml"}
+- "id": "all_p_values.reference_headings"
+  "module": "all_p_values"
+  "args":
+    "paper": {"$paper":"tests/io/fixtures/reference_headings.tei.xml"}
+- "id": "stat_p_exact.joined"
+  "module": "stat_p_exact"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"joined_13\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"joined_13\")"}}
+- "id": "stat_p_exact.printed"
+  "module": "stat_p_exact"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"printed_12_6\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"printed_12_6\")"}}
+- "id": "stat_p_exact.missing_tr"
+  "module": "stat_p_exact"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"missing_tr\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"missing_tr\")"}}
+- "id": "stat_p_exact.p_title"
+  "module": "stat_p_exact"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"p_title\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"p_title\")"}}
+- "id": "stat_p_exact.imprecise"
+  "module": "stat_p_exact"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"imprecise\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"imprecise\")"}}
+- "id": "stat_p_exact.significant"
+  "module": "stat_p_exact"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"significant\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"significant\")"}}
+- "id": "stat_p_exact.without_p"
+  "module": "stat_p_exact"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"without_p\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"without_p\")"}}
+- "id": "stat_p_exact.list"
+  "module": "stat_p_exact"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_papers(c(\"printed_12_6\", \"no_table\", \"joined_13\", \"p_title_printed\"))}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_papers([\"printed_12_6\", \"no_table\", \"joined_13\", \"p_title_printed\"])"}}
+- "id": "stat_p_exact.reader_contract"
+  "module": "stat_p_exact"
+  "args":
+    "paper": {"$paper":"upstream/metacheck/tests/testthat/fixtures/bibr12/reader_contract.json"}
+- "id": "stat_p_exact.later_signs"
+  "module": "stat_p_exact"
+  "args":
+    "paper": {"$paper":"tests/io/fixtures/later_signs.tei.xml"}
+- "id": "stat_p_exact.quarter_signs"
+  "module": "stat_p_exact"
+  "args":
+    "paper": {"$paper":"tests/io/fixtures/quarter_signs.tei.xml"}
+- "id": "stat_p_exact.reference_headings"
+  "module": "stat_p_exact"
+  "args":
+    "paper": {"$paper":"tests/io/fixtures/reference_headings.tei.xml"}
+- "id": "stat_p_nonsig.joined"
+  "module": "stat_p_nonsig"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"joined_13\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"joined_13\")"}}
+- "id": "stat_p_nonsig.printed"
+  "module": "stat_p_nonsig"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"printed_12_6\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"printed_12_6\")"}}
+- "id": "stat_p_nonsig.missing_tr"
+  "module": "stat_p_nonsig"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"missing_tr\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"missing_tr\")"}}
+- "id": "stat_p_nonsig.p_title"
+  "module": "stat_p_nonsig"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"p_title\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"p_title\")"}}
+- "id": "stat_p_nonsig.imprecise"
+  "module": "stat_p_nonsig"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"imprecise\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"imprecise\")"}}
+- "id": "stat_p_nonsig.significant"
+  "module": "stat_p_nonsig"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"significant\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"significant\")"}}
+- "id": "stat_p_nonsig.without_p"
+  "module": "stat_p_nonsig"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_paper(\"without_p\")}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_paper(\"without_p\")"}}
+- "id": "stat_p_nonsig.list"
+  "module": "stat_p_nonsig"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/bibr12/header_cases.R\"); header_papers(c(\"printed_12_6\", \"no_table\", \"joined_13\", \"p_title_printed\"))}","py":"__import__(\"tests.bibr12.header_cases\", fromlist=[\"x\"]).header_papers([\"printed_12_6\", \"no_table\", \"joined_13\", \"p_title_printed\"])"}}
+- "id": "stat_p_nonsig.reader_contract"
+  "module": "stat_p_nonsig"
+  "args":
+    "paper": {"$paper":"upstream/metacheck/tests/testthat/fixtures/bibr12/reader_contract.json"}
+- "id": "stat_p_nonsig.later_signs"
+  "module": "stat_p_nonsig"
+  "args":
+    "paper": {"$paper":"tests/io/fixtures/later_signs.tei.xml"}
+- "id": "stat_p_nonsig.quarter_signs"
+  "module": "stat_p_nonsig"
+  "args":
+    "paper": {"$paper":"tests/io/fixtures/quarter_signs.tei.xml"}
+- "id": "stat_p_nonsig.reference_headings"
+  "module": "stat_p_nonsig"
+  "args":
+    "paper": {"$paper":"tests/io/fixtures/reference_headings.tei.xml"}
+# --- signs and Greek letters that Grobid misreads, and headings with the word references
+- "id": ".xml_read_grobid.later_signs"
+  "r": "as.character"
+  "py": "metacheck.io.xml.as_character"
+  "args":
+    "x": {"$call":{"r":".xml_read_grobid","py":"metacheck.io.xml._xml_read_grobid","args":{"path":{"$file":"tests/io/fixtures/later_signs.tei.xml"}}}}
+- "id": ".xml_read_grobid.quarter_signs"
+  "r": "as.character"
+  "py": "metacheck.io.xml.as_character"
+  "args":
+    "x": {"$call":{"r":".xml_read_grobid","py":"metacheck.io.xml._xml_read_grobid","args":{"path":{"$file":"tests/io/fixtures/quarter_signs.tei.xml"}}}}
+- "id": ".xml_read_grobid.later_signs.no_pdf_repairs"
+  "r": "as.character"
+  "py": "metacheck.io.xml.as_character"
+  "args":
+    "x": {"$call":{"r":".xml_read_grobid","py":"metacheck.io.xml._xml_read_grobid","args":{"path":{"$file":"tests/io/fixtures/later_signs.tei.xml"},"pdf_repairs":false}}}
+- "id": ".tei_text.reference_headings"
+  "r": ".tei_text"
+  "py": "metacheck.io.grobid._tei_text"
+  "args":
+    "xml": {"$call":{"r":".xml_read_grobid","py":"metacheck.io.xml._xml_read_grobid","args":{"path":{"$file":"tests/io/fixtures/reference_headings.tei.xml"}}}}
+# "References Cited" and a colon after the name: metacheck's Grobid reader does not take these for the list
+- "id": ".tei_text.reference_headings_more"
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U351", "reason": "'References Cited' and 'List of references:' name the reference list, so their sections have the type 'references' (metacheck: 'results' and 'discussion', the type of the section before)"}
+  "r": ".tei_text"
+  "py": "metacheck.io.grobid._tei_text"
+  "args":
+    "xml": {"$call":{"r":".xml_read_grobid","py":"metacheck.io.xml._xml_read_grobid","args":{"path":{"$file":"tests/io/fixtures/reference_headings_more.tei.xml"}}}}
+- "id": "stat_p_nonsig.reference_headings_more"
+  "module": "stat_p_nonsig"
+  "args":
+    "paper": {"$paper":"tests/io/fixtures/reference_headings_more.tei.xml"}
+- "id": "all_p_values.reference_headings_more"
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U351", "reason": "the p-values in the reference list ('References Cited', 'List of references:') are not listed (metacheck lists them with the paper's own)"}
+  "module": "all_p_values"
+  "args":
+    "paper": {"$paper":"tests/io/fixtures/reference_headings_more.tei.xml"}
+- "id": "all_p_values.appendix_after_references"
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U377", "reason": "the appendix after the reference list is a part of the paper: its p-values are listed, and those in the titles of cited articles are not"}
+  "module": "all_p_values"
+  "args":
+    "paper": {"$paper":"tests/io/fixtures/appendix_after_references.tei.xml"}
+- "id": "extract_p_values.partial_omega_with_a_2"
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U378", "reason": "partial omega squared, with its subscript after the sign, is no p-value"}
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": ["F(1, 28) = 9.94, p = .004, \u03c92 p = .21."]
+- "id": "extract_p_values.partial_omega"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": ["F(1.70, 190.28) = 436.94, p < 0.001, \u03c9\u00b2 p = 0.46.", "F(2, 40) = 5.10, p = .01, \u03b7\u00b2 p = .20."]
+- "id": "extract_eq.later_signs"
+  "r": "extract_eq"
+  "py": "metacheck.text.extract.extract_eq"
+  "args":
+    "paper": {"$paper":"tests/io/fixtures/later_signs.tei.xml"}
+# --- ref_table(): the cases that mod_ref_db_review does not have --------------
+- "id": "ref_table.no_paper_id"
+  "r": "ref_table"
+  "py": "metacheck.ref_table"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/mod_ref_db/helpers.R\"); p <- set_col(ref_paper(c(\"10.1/a\", \"10.1/b\", NA), cites = list(0L, 1L)), \"bib\", \"text_id\", c(3L, NA, 5L)); p$paper_id <- NA_character_; p}","py":"(lambda p: (setattr(p, \"paper_id\", None), p)[1])((lambda H: H.set_col(H.ref_paper([\"10.1/a\", \"10.1/b\", None], cites=[0, 1]), \"bib\", \"text_id\", [3, None, 5]))(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"])))"}}
+- "id": "ref_table.no_text_ids"
+  "r": "ref_table"
+  "py": "metacheck.ref_table"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/mod_ref_db/helpers.R\"); p <- set_col(ref_paper(c(\"10.1/a\", \"10.1/b\", NA), cites = list(0L, 1L)), \"bib\", \"text_id\", c(3L, NA, 5L)); p$bib$text_id <- NA; p}","py":"(lambda H, p: H.set_col(p, \"bib\", \"text_id\", [None, None, None]))(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]), (lambda H: H.set_col(H.ref_paper([\"10.1/a\", \"10.1/b\", None], cites=[0, 1]), \"bib\", \"text_id\", [3, None, 5]))(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"])))"}}
+- "id": "ref_table.two_text_rows"
+  "r": "ref_table"
+  "py": "metacheck.ref_table"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/mod_ref_db/helpers.R\"); p <- set_col(ref_paper(c(\"10.1/a\", \"10.1/b\", NA), cites = list(0L, 1L)), \"bib\", \"text_id\", c(3L, NA, 5L)); set_col(p, \"text\", \"text_id\", c(1L, 2L, 3L, 3L, 5L))}","py":"(lambda H, p: H.set_col(p, \"text\", \"text_id\", [1, 2, 3, 3, 5]))(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]), (lambda H: H.set_col(H.ref_paper([\"10.1/a\", \"10.1/b\", None], cites=[0, 1]), \"bib\", \"text_id\", [3, None, 5]))(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"])))"}}
+- "id": "ref_table.stray_match"
+  "r": "ref_table"
+  "py": "metacheck.ref_table"
+  "args":
+    "paper": {"$expr":{"r":"{source(\"tests/mod_ref_db/helpers.R\"); p <- set_col(ref_paper(c(\"10.1/a\", \"10.1/b\", NA), cites = list(0L, 1L)), \"bib\", \"text_id\", c(3L, NA, 5L)); p$bib_match <- data.frame(bib_id = c(1L, 9L), doi = c(\"10.1/match\", \"10.1/stray\")); p}","py":"(lambda p: (setattr(p, \"bib_match\", pd.DataFrame({\"bib_id\": pd.Series([1, 9], dtype=\"Int64\"), \"doi\": pd.Series([\"10.1/match\", \"10.1/stray\"], dtype=\"string\")})), p)[1])((lambda H: H.set_col(H.ref_paper([\"10.1/a\", \"10.1/b\", None], cites=[0, 1]), \"bib\", \"text_id\", [3, None, 5]))(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"])))"}}

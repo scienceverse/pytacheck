@@ -1,0 +1,56 @@
+{
+  "id": "standard.different_tasks",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": null,
+    "v": [
+      {
+        "t": "list",
+        "names": [
+          "name",
+          "files"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "abc"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "d/1.csv"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "name",
+          "files"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "xyz"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "d/2.csv"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

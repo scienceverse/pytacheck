@@ -427,3 +427,13 @@ def test_partial_eta_squared_is_not_a_p_value() -> None:
         "F", "p", "η²p", "η² p", "t", "η² P", "p",
         "η 2 p", "p", "η²", "p",
     ]  # fmt: skip
+
+
+def test_partial_omega_squared_is_not_a_p_value() -> None:
+    txt = [
+        "F(1.70, 190.28) = 436.94, p < 0.001, ω² p = 0.46.",
+        "F(2, 40) = 5.10, p = .01, ε²p = .20 and ω2 p = .21",
+        "χ² p = .03",
+    ]
+    assert extract_p_values(txt)["text"].tolist() == ["p < 0.001", "p = .01", "p = .03"]
+    assert extract_eq(txt[0])["lhs"].tolist() == ["F", "p", "ω² p"]

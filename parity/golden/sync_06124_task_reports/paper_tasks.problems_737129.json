@@ -1,0 +1,60 @@
+{
+  "id": "paper_tasks.problems_737129",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 5,
+    "names": [
+      "name",
+      "n",
+      "listed",
+      "i"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "vicarious optimism task",
+          "learning task",
+          "stranger task",
+          "corresponding vicarious optimism task",
+          "vicarious learning task"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          6,
+          5,
+          2,
+          1,
+          1
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

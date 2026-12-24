@@ -1,0 +1,322 @@
+{
+  "id": "report.split_ten",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "lines",
+      "feedback",
+      "table",
+      "problems"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "#### Tasks",
+          "We found 10 experimental tasks in the trial-level data files (one row per trial, with a response time or an accuracy column):",
+          "- `version-ax` (from the files): `version-ax.csv`; response time `rt_1`, accuracy `correct`",
+          "- `version-bx` (from the files): `version-bx.csv`; response time `rt_2`, accuracy `correct`",
+          "- `version-cx` (from the files): `version-cx.csv`; response time `rt_3`, accuracy `correct`",
+          "- `version-dx` (from the files): `version-dx.csv`; response time `rt_4`, accuracy `correct`",
+          "- `version-ex` (from the files): `version-ex.csv`; response time `rt_5`, accuracy `correct`",
+          "- `version-fx` (from the files): `version-fx.csv`; response time `rt_6`, accuracy `correct`",
+          "- `version-gx` (from the files): `version-gx.csv`; response time `rt_7`, accuracy `correct`",
+          "- `version-hx` (from the files): `version-hx.csv`; response time `rt_8`, accuracy `correct`",
+          "- `version-ix` (from the files): `version-ix.csv`; response time `rt_9`, accuracy `correct`",
+          "- `version-jx` (from the files): `version-jx.csv`; response time `rt_10`, accuracy `correct`",
+          "**These files lie in one folder and have the same columns, but their names differ, so we describe them as separate tasks (each name with its first file).**",
+          "If they are one task (for example its blocks, its conditions, or the versions of the program that ran it), give them one shared name and put what differs behind it: `nback_block-1_sub-01.csv`, `nback_block-2_sub-01.csv`. If they are different tasks, give each the name of its task.",
+          "- `version-ax` (version-ax.csv); `version-bx` (version-bx.csv); `version-cx` (version-cx.csv); `version-dx` (version-dx.csv); `version-ex` (version-ex.csv); `version-fx` (version-fx.csv); `version-gx` (version-gx.csv); `version-hx` (version-hx.csv) and 2 more"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "kind",
+          "task",
+          "files"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "split by name"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "`version-ax` (version-ax.csv); `version-bx` (version-bx.csv); `version-cx` (version-cx.csv); `version-dx` (version-dx.csv); `version-ex` (version-ex.csv); `version-fx` (version-fx.csv); `version-gx` (version-gx.csv); `version-hx` (version-hx.csv) and 2 more"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 10,
+        "names": [
+          "paper_id",
+          "repo_url",
+          "name",
+          "name_source",
+          "standard_name",
+          "confidence",
+          "name_in_paper",
+          "software",
+          "first_file",
+          "n_files",
+          "n_version_files",
+          "response_time_column",
+          "accuracy_column",
+          "phases",
+          "named"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "r",
+              "r",
+              "r",
+              "r",
+              "r",
+              "r",
+              "r",
+              "r",
+              "r",
+              "r"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "version-ax",
+              "version-bx",
+              "version-cx",
+              "version-dx",
+              "version-ex",
+              "version-fx",
+              "version-gx",
+              "version-hx",
+              "version-ix",
+              "version-jx"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "raw/version-ax.csv",
+              "raw/version-bx.csv",
+              "raw/version-cx.csv",
+              "raw/version-dx.csv",
+              "raw/version-ex.csv",
+              "raw/version-fx.csv",
+              "raw/version-gx.csv",
+              "raw/version-hx.csv",
+              "raw/version-ix.csv",
+              "raw/version-jx.csv"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "rt_1",
+              "rt_2",
+              "rt_3",
+              "rt_4",
+              "rt_5",
+              "rt_6",
+              "rt_7",
+              "rt_8",
+              "rt_9",
+              "rt_10"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "correct",
+              "correct",
+              "correct",
+              "correct",
+              "correct",
+              "correct",
+              "correct",
+              "correct",
+              "correct",
+              "correct"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

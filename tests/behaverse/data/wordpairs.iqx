@@ -1,0 +1,29 @@
+title: Word Pair Task
+**********************************************
+Learn pairs of words, then recall the second word of each pair.
+Written for a course on memory.
+**********************************************
+
+<usermanual>
+Press the space bar to go on.
+</usermanual>
+
+<item cues>
+/ 1 = "ocean"
+/ 2 = "garden"
+/ 3 = "<%values.cue%>"
+</item>
+
+<item probes>
+/ 1 = "Which word went with this one?"
+/ 2 = "ocean"
+</item>
+
+<text cue>
+/ items = cues
+</text>
+
+<data>
+/ columns = [date time subject blockcode trialcode latency]
+/ file = "wordpairs_raw.iqdat"
+</data>

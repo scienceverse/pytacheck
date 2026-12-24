@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -12,8 +13,12 @@ import pytest
 import metacheck as mc
 from metacheck.datacheck.scale_candidates import _scale_unassigned_items
 from metacheck.module import module_run
-from metacheck.modules._scale_check import _scale_check_result
-from metacheck.report.report import report_module_run
+from metacheck.modules._scale_check import (
+    _scale_check_args,
+    _scale_check_result,
+    _scale_task_advice,
+)
+from metacheck.report.report import DEFAULT_MODULES, report_module_run
 from metacheck.utils import local_options
 
 
@@ -136,6 +141,29 @@ def test_unnamed_set_gets_six_bullet_advice(tmp_path: Path) -> None:
     assert "number of items" not in txt
 
 
+def test_general_advice_when_the_data_hold_no_scale_and_no_task(tmp_path: Path) -> None:
+    rng = np.random.default_rng(5)
+    (tmp_path / "data").mkdir()
+    pd.DataFrame(
+        {
+            "id": list(range(1, 31)),
+            "height": np.rint(rng.normal(170, 10, 30)).astype(int),
+            "age": rng.integers(18, 71, 30),
+        }
+    ).to_csv(tmp_path / "data" / "body.csv", index=False)
+    with local_options({"metacheck.llm.use": False}):
+        sc = _sc_run(tmp_path, ["data_check", "codebook_check", "scale_check"])["scale_check"]
+        # the same when the module runs codebook_check itself
+        alone = _sc_run(
+            tmp_path, ["scale_check"], scale={"local_path": str(tmp_path), "local_only": True}
+        )["scale_check"]
+    assert sc.traffic_light == "info"
+    assert len(sc.table) == 0
+    assert "#### Scales" not in _report_text(sc)
+    assert "no scales and no experimental tasks" in sc.summary_text
+    assert sc["report"] == alone["report"] == _scale_task_advice()
+
+
 def test_scale_check_says_nothing_when_no_columns_could_be_scale(tmp_path: Path) -> None:
     rng = np.random.default_rng(5)
     d1 = tmp_path / "task_only"
@@ -153,9 +181,10 @@ def test_scale_check_says_nothing_when_no_columns_could_be_scale(tmp_path: Path)
             ["data_check", "codebook_check", "scale_check"],
             codebook={"extract_scales": True, "scale_report": False},
         )["scale_check"]
+    # (codebook_check reports that the file has the columns of a task)
     assert sc.traffic_light == "na"
     assert len(sc.table) == 0
-    assert "#### Scales" not in _report_text(sc)
+    assert sc["report"] == []
 
     d2 = tmp_path / "empty"
     d2.mkdir()
@@ -219,6 +248,244 @@ def test_scale_check_result_traffic_lights_and_summary() -> None:
 
     with pytest.raises((ModuleError, ValueError)):
         module_run(mc.test_paper(["x"]), "scale_check", scale_method="bad_arg")
+
+
+def test_advice_only_for_data_without_scales_and_without_task_files() -> None:
+    columns = pd.DataFrame({"column_name": ["id", "height"]})
+    none = _scale_unassigned_items(None, None)
+    advice = _scale_task_advice()
+    named = set(re.findall(r"`[^`]+`", "\n".join(advice)))
+    assert {"`rt`", "`correct`", "`DASS_1`"} <= named
+
+    def result(**found: Any) -> dict[str, Any]:
+        return _scale_check_result(mc.test_paper(["x"]), {"scale_unassigned": none, **found})
+
+    plain = result(table=columns, task_files_n=0)
+    assert (plain["traffic_light"], plain["report"]) == ("info", advice)
+    # a file with the columns of a task: no advice
+    task = result(table=columns, task_files_n=1)
+    assert (task["traffic_light"], task["report"]) == ("na", [])
+    # no columns at all: no advice
+    assert result(table=columns.iloc[:0])["traffic_light"] == "na"
+    # a scale was found: its report, without the general advice
+    groups = pd.DataFrame(
+        {
+            "source_file": ["s.csv"],
+            "prefix": ["dass"],
+            "n_columns": [7],
+            "scale": ["Depression Anxiety Stress Scales"],
+            "confidence": ["high"],
+            "scale_source": ["dictionary"],
+            "columns": [[f"dass_{i}" for i in range(1, 8)]],
+        }
+    )
+    found = result(scale_groups=groups, table=columns)
+    assert found["traffic_light"] == "green"
+    assert not set(advice) & {str(x) for x in found["report"]}
+
+
+def test_codebook_check_finds_the_scales_that_scale_check_reports() -> None:
+    three = ["data_check", "codebook_check", "scale_check"]
+    for_scales = {"extract_scales": True, "scale_report": False}
+    mine = {"data_check": {"local_only": True}}
+    assert _scale_check_args(three, mine) == {**mine, "codebook_check": for_scales}
+    assert mine == {"data_check": {"local_only": True}}  # (the caller's arguments stay as they are)
+    # the caller's other arguments are kept, and a value given for extract_scales decides
+    kept = _scale_check_args(three, {"codebook_check": {"local_path": "x"}})
+    assert kept["codebook_check"] == {**for_scales, "local_path": "x"}
+    own = {"codebook_check": {"extract_scales": False}}
+    assert _scale_check_args(three, own) == own
+    # nothing is set without both modules, or when scale_check comes first
+    for modules in (["codebook_check"], ["scale_check"], three[::-1], []):
+        assert _scale_check_args(modules, {}) == {}
+    # a module can also be named with its pack
+    packed = _scale_check_args([f"metacheck::{m}" for m in three], None)
+    assert packed == {"metacheck::codebook_check": for_scales}
+    # the default modules of report() hold the three, in this order
+    at = DEFAULT_MODULES.index("data_check")
+    assert list(DEFAULT_MODULES[at : at + 3]) == three
+
+
+def test_a_run_of_modules_reads_the_data_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from metacheck.modules import codebook_check as cc
+    from metacheck.provenance import run_modules
+
+    _sc_items(tmp_path)
+    runs: list[bool] = []
+    original = cc._codebook_check
+
+    def counted(*args: Any, **kwargs: Any) -> Any:
+        runs.append(kwargs["extract_scales"])
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(cc, "_codebook_check", counted)
+    local = {"local_path": str(tmp_path), "local_only": True}
+    entries = [("data_check", local), ("codebook_check", {}), ("scale_check", {})]
+    with local_options({"metacheck.llm.use": False}):
+        in_order = run_modules(mc.test_paper(["x"]), entries)
+        by_name = _sc_run(tmp_path, [m for m, _ in entries])
+    out = {m: op for (m, _), op in zip(entries, in_order, strict=True)}
+    assert runs == [True, True]  # (once in each of the two runs)
+    for ops in (out, by_name):
+        assert "#### Scales" not in _report_text(ops["codebook_check"])
+        assert "#### Scales" in _report_text(ops["scale_check"])
+
+
+def _trials(path: Path, who: int, seed: int | None = None, **columns: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rng = np.random.default_rng(who if seed is None else seed)
+    pd.DataFrame(
+        {
+            "participant": who,
+            "rt": rng.integers(300, 900, 40),
+            "correct": [1, 1, 1, 0] * 10,
+            "condition": ["a", "b"] * 20,
+            **columns,
+        }
+    ).to_csv(path, index=False)
+
+
+def _scales_and_tasks_of(root: Path, *sentences: str) -> Any:
+    with local_options({"metacheck.llm.use": False}):
+        return module_run(
+            mc.test_paper(list(sentences) or ["x"]),
+            "scale_check",
+            local_path=str(root),
+            local_only=True,
+        )
+
+
+def test_scale_check_reports_the_tasks_of_the_trial_level_files(tmp_path: Path) -> None:
+    """Port of test-task-check.R: the tasks and the names of their files."""
+    # files that name their task: nothing to act on
+    named, unnamed = tmp_path / "named", tmp_path / "unnamed"
+    for i in range(1, 5):
+        _trials(named / "data" / "stroop" / f"stroop_sub-{i:02d}.csv", i)
+        _trials(unnamed / "data" / f"sub-{i:02d}.csv", i)
+    sc = _scales_and_tasks_of(named)
+    assert sc.traffic_light == "green"
+    assert sc["tasks"]["standard_name"].tolist() == ["Stroop task"]
+    assert sc.summary_table[["tasks_n", "task_naming_findings_n"]].iloc[0].tolist() == [1, 0]
+    assert "#### Tasks" in _report_text(sc)
+    assert "Making scales and tasks findable" not in _report_text(sc)
+    assert "We found 1 experimental task in the trial-level data files." in sc.summary_text
+    # files that do not: yellow, with the advice
+    sc = _scales_and_tasks_of(unnamed)
+    assert sc.traffic_light == "yellow"
+    assert sc["task_feedback"]["kind"].tolist() == ["no name"]
+    assert sc.summary_table[["tasks_n", "task_naming_findings_n"]].iloc[0].tolist() == [1, 1]
+    assert "do not say which task they hold" in _report_text(sc)
+
+    # codebook_check finds them only when asked, and reports them itself unless scale_report is False
+    def codebook(**args: Any) -> Any:
+        with local_options({"metacheck.llm.use": False}):
+            return module_run(
+                mc.test_paper(["x"]),
+                "codebook_check",
+                local_path=str(unnamed),
+                local_only=True,
+                **args,
+            )
+
+    cc = codebook()
+    assert cc["tasks_extracted"] is False
+    assert len(cc["tasks"]) == 0
+    cc = codebook(extract_tasks=True)
+    assert cc["scales_extracted"] is False
+    assert cc.summary_table[["trial_tasks_n", "trial_tasks_unnamed_n"]].iloc[0].tolist() == [1, 1]
+    assert "#### Tasks" in _report_text(cc)
+    assert "#### Tasks" not in _report_text(codebook(extract_tasks=True, scale_report=False))
+    # with the scales, unless extract_tasks is False
+    assert codebook(extract_scales=True)["tasks_extracted"] is True
+    assert codebook(extract_scales=True, extract_tasks=False)["tasks_extracted"] is False
+
+
+def test_the_tasks_of_the_paper_that_the_data_lack_are_always_listed(tmp_path: Path) -> None:
+    # the columns name the Stroop task, in three files that are not files of trials
+    for k in range(1, 4):
+        rng = np.random.default_rng(k)
+        (tmp_path / "data").mkdir(exist_ok=True)
+        pd.DataFrame(
+            {
+                "id": range(1, 31),
+                "stroop_rt_congruent": rng.integers(300, 900, 30),
+                "stroop_rt_incongruent": rng.integers(300, 900, 30),
+                "stroop_acc": rng.random(30).round(2),
+            }
+        ).to_csv(tmp_path / "data" / f"study{k}.csv", index=False)
+    sc = _scales_and_tasks_of(
+        tmp_path, "Participants completed a Stroop task and an n-back task in each study."
+    )
+    text = _report_text(sc)
+    assert "The names of the columns in the data files name 1 task." in text
+    assert "1 task named in the manuscript has no matching data" in text
+    assert "n-back" in text
+
+
+def test_a_task_that_a_column_names_does_not_lack_data(tmp_path: Path) -> None:
+    rng = np.random.default_rng(1)
+    pd.DataFrame(
+        {
+            "id": range(1, 41),
+            "Stroop_RT": rng.integers(300, 900, 40),
+            "Flanker_RT": rng.integers(300, 900, 40),
+            "NBack_Acc": rng.random(40).round(2),
+        }
+    ).to_csv(tmp_path / "summary.csv", index=False)
+    text = "Participants did a Stroop task, an n-back task and a visual search task."
+    sc = _scales_and_tasks_of(tmp_path, text)
+    listed = _report_text(sc).split("no matching data")[1]
+    assert "visual search" in listed.lower()
+    assert "n-back" not in listed.lower()
+    assert "stroop" not in listed.lower()
+
+
+def test_tasks_are_counted_for_the_paper_they_belong_to(tmp_path: Path) -> None:
+    from metacheck.module import ModuleOutput
+
+    # paper a: a task whose files name it; paper b: one whose files do not; paper c: a scale
+    paths = []
+    for i in range(1, 5):
+        paths += [("a", f"stroop/stroop_sub-{i:02d}.csv"), ("b", f"data/sub-{i:02d}.csv")]
+        _trials(tmp_path / "a" / f"stroop/stroop_sub-{i:02d}.csv", i)
+        _trials(tmp_path / "b" / f"data/sub-{i:02d}.csv", i, seed=i + 10)
+    _sc_items(tmp_path / "c")
+    paths.append(("c", "data/survey.csv"))
+    papers = [mc.test_paper(["x"]) for _ in "abc"]
+    for p, paper_id in zip(papers, "abc", strict=True):
+        p.paper_id = paper_id
+    listing = pd.DataFrame(
+        {
+            "paper_id": [p for p, _ in paths],
+            "repo_url": [f"local_{p}" for p, _ in paths],
+            "file_name": [f.rsplit("/", 1)[-1] for _, f in paths],
+            "file_path": [f for _, f in paths],
+            "file_type": "data",
+            "file_location": [str(tmp_path / p / f) for p, f in paths],
+        }
+    )
+    repo = ModuleOutput(
+        module="repo_check",
+        title="Repository Check",
+        section="openness",
+        table=listing,
+        paper=mc.PaperList(papers),
+        summary_table=pd.DataFrame({"paper_id": list("abc")}),
+    )
+    with local_options({"metacheck.llm.use": False}):
+        data = module_run(repo, "data_check", local_only=True)
+        codebook = module_run(data, "codebook_check", extract_scales=True, scale_report=False)
+        sc = module_run(codebook, "scale_check")
+    counts = codebook.summary_table.set_index("paper_id")
+    assert counts.loc[list("abc"), "trial_tasks_n"].tolist() == [1, 1, 0]
+    assert counts.loc[list("abc"), "trial_tasks_unnamed_n"].tolist() == [0, 1, 0]
+    counts = sc.summary_table.set_index("paper_id")
+    assert counts.loc[list("abc"), "tasks_n"].tolist() == [1, 1, 0]
+    assert counts.loc[list("abc"), "task_naming_findings_n"].tolist() == [0, 1, 0]
+    assert counts.loc[list("abc"), "scales_n"].tolist() == [0, 0, 1]
+    assert "We found 2 experimental tasks" in sc.summary_text
 
 
 def test_report_counts_only_paper_or_dictionary_as_matched(tmp_path: Path) -> None:
@@ -338,6 +605,22 @@ def test_scale_check_have_items_does_not_leak_across_papers() -> None:
     st = res["summary_table"].set_index("paper_id")
     assert st.loc["paper_a", "scales_not_recognised_n"] == 0
     assert st.loc["paper_b", "scales_not_recognised_n"] == 1
+
+
+def test_offline_codebook_check_says_that_it_did_not_look_for_data(tmp_path: Path) -> None:
+    from metacheck.module import use
+
+    paper = mc.test_paper("The data are at https://osf.io/abcde.")
+    with use(offline=True), local_options({"metacheck.llm.use": False}):
+        out = module_run(paper, "codebook_check")
+        assert out.traffic_light == "na"
+        assert out.summary_text == (
+            "We did not look for data files, because the network is switched off."
+        )
+        # a folder is looked into
+        (tmp_path / "notes.txt").write_text("No data.\n")
+        out = module_run(paper, "codebook_check", local_path=str(tmp_path))
+        assert "We found no extracted data columns" in out.summary_text
 
 
 def test_offline_blocks_chained_remote_downloads_and_scale_naming_llm(

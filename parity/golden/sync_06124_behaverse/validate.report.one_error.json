@@ -1,0 +1,15 @@
+{
+  "id": "validate.report.one_error",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "✗ INVALID Behaverse trial document (1 error, 0 warnings)",
+      "  [ERROR]  RequiredFieldMissing: Table \"Response\": row missing required field agent_id."
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

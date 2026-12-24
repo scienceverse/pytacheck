@@ -1,0 +1,874 @@
+{
+  "id": "crate.jspsych",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "tasks",
+      "named",
+      "files",
+      "file_fields",
+      "root_fields",
+      "order"
+    ],
+    "v": [
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "list",
+            "names": [
+              "@id",
+              "@type",
+              "name",
+              "metacheck:nameSource",
+              "metacheck:standardName",
+              "metacheck:nameConfidence",
+              "sameAs",
+              "metacheck:software",
+              "metacheck:sourceFiles",
+              "metacheck:numberOfFiles",
+              "metacheck:numberOfParticipants",
+              "metacheck:trialsPerParticipant",
+              "metacheck:practiceTrialsPerParticipant",
+              "metacheck:numberOfStimuli",
+              "metacheck:numberOfResponseOptions",
+              "metacheck:responseTimeVariable",
+              "metacheck:accuracyVariable",
+              "metacheck:conditionVariable",
+              "metacheck:conditions",
+              "metacheck:responseTime",
+              "metacheck:accuracy",
+              "metacheck:reliability",
+              "metacheck:trialsWithoutResponse",
+              "metacheck:responsesFasterThan200ms"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "#task-1"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "metacheck:Task"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "stroop"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "the names of the files"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Stroop task"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "high"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "https://www.cognitiveatlas.org/task/id/tsk_4a57abb949e27/"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "jsPsych"
+                ]
+              },
+              {
+                "t": "list",
+                "names": null,
+                "v": [
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "stroop_001.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "stroop_002.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "stroop_003.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "stroop_004.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "stroop_005.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "stroop_006.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "stroop_007.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "stroop_008.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "stroop_009.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "stroop_010.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "stroop_011.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "stroop_012.csv"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  12
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  12
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "median",
+                  "min",
+                  "max"
+                ],
+                "v": [
+                  {
+                    "t": "int",
+                    "v": [
+                      40
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      40
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      40
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  4
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  4
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  2
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "rt"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "correct"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "congruency"
+                ]
+              },
+              {
+                "t": "list",
+                "names": null,
+                "v": [
+                  {
+                    "t": "list",
+                    "names": [
+                      "name",
+                      "metacheck:trialsPerParticipant",
+                      "metacheck:responseTime",
+                      "metacheck:accuracy"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "incongruent"
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          21
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "mean",
+                          "sd",
+                          "n"
+                        ],
+                        "v": [
+                          {
+                            "t": "dbl",
+                            "v": [
+                              628.31
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              46.92
+                            ]
+                          },
+                          {
+                            "t": "int",
+                            "v": [
+                              12
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "mean",
+                          "sd",
+                          "n"
+                        ],
+                        "v": [
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.8575
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.1039
+                            ]
+                          },
+                          {
+                            "t": "int",
+                            "v": [
+                              12
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "name",
+                      "metacheck:trialsPerParticipant",
+                      "metacheck:responseTime",
+                      "metacheck:accuracy"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "congruent"
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          19
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "mean",
+                          "sd",
+                          "n"
+                        ],
+                        "v": [
+                          {
+                            "t": "dbl",
+                            "v": [
+                              569.18
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              50.45
+                            ]
+                          },
+                          {
+                            "t": "int",
+                            "v": [
+                              12
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "mean",
+                          "sd",
+                          "n"
+                        ],
+                        "v": [
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.888
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.0773
+                            ]
+                          },
+                          {
+                            "t": "int",
+                            "v": [
+                              12
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "mean",
+                  "sd",
+                  "n",
+                  "unit",
+                  "metacheck:recordedUnit",
+                  "metacheck:trials"
+                ],
+                "v": [
+                  {
+                    "t": "dbl",
+                    "v": [
+                      598.45
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      47.58
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      12
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ms"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ms"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "answered correctly"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "mean",
+                  "sd",
+                  "n",
+                  "metacheck:chance",
+                  "metacheck:nearChance"
+                ],
+                "v": [
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0.8708
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0.0689
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      12
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0.5
+                    ]
+                  },
+                  {
+                    "t": "lgl",
+                    "v": [
+                      false
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "metacheck:method",
+                  "metacheck:responseTime",
+                  "metacheck:accuracy",
+                  "metacheck:conditionDifference"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "split-half (odd and even trials), Spearman-Brown corrected"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "coefficient",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.951
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          12
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "coefficient",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.422
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          12
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "name",
+                      "metacheck:responseTime",
+                      "coefficient",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "incongruent minus congruent"
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "mean",
+                          "sd",
+                          "n"
+                        ],
+                        "v": [
+                          {
+                            "t": "dbl",
+                            "v": [
+                              59.13
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              13.43
+                            ]
+                          },
+                          {
+                            "t": "int",
+                            "v": [
+                              12
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          -0.668
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          12
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "list",
+            "names": [
+              "name",
+              "metacheck:inTaskList",
+              "sameAs",
+              "metacheck:sentences"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "Stroop task"
+                ]
+              },
+              {
+                "t": "lgl",
+                "v": [
+                  true
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "https://www.cognitiveatlas.org/task/id/tsk_4a57abb949e27/"
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "name",
+              "metacheck:inTaskList",
+              "metacheck:sentences"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "metabites task"
+                ]
+              },
+              {
+                "t": "lgl",
+                "v": [
+                  false
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  2
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "stroop_001.csv",
+          "stroop_002.csv",
+          "stroop_003.csv",
+          "stroop_004.csv",
+          "stroop_005.csv",
+          "stroop_006.csv",
+          "stroop_007.csv",
+          "stroop_008.csv",
+          "stroop_009.csv",
+          "stroop_010.csv",
+          "stroop_011.csv",
+          "stroop_012.csv"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "@id",
+          "@type",
+          "name",
+          "encodingFormat",
+          "contentSize",
+          "sha256",
+          "metacheck:dataType",
+          "caseQuantity",
+          "metacheck:variableCount",
+          "metacheck:tableKind",
+          "metacheck:unitVariable",
+          "metacheck:rowsPerUnit",
+          "metacheck:unitEvidence",
+          "metacheck:variables",
+          "metacheck:tasks"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "@id",
+          "@type",
+          "name",
+          "description",
+          "datePublished",
+          "dateModified",
+          "author",
+          "license",
+          "hasPart",
+          "metacheck:tasksNamedInPaper",
+          "variableMeasured",
+          "about"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "CreativeWork",
+          "Dataset",
+          "File",
+          "PropertyValue",
+          "metacheck:Task",
+          "ResearchProject",
+          "CreateAction"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

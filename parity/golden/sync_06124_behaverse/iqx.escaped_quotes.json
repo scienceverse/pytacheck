@@ -1,0 +1,51 @@
+{
+  "id": "iqx.escaped_quotes",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "title",
+      "description",
+      "items",
+      "data_file",
+      "stem"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          ""
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Press the right key"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Press ~",
+          "house"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "C:\\study\\keys.iqdat"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "escapes"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

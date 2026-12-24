@@ -1,0 +1,72 @@
+{
+ "record": {
+  "TemplateVariantCaption": "Systematic review of interventions"
+ },
+ "json": [
+  {
+   "TemplateBlockCaption": "",
+   "blockcontent": [
+    {
+     "TemplateSection": "TemplateProsperoFullCitation",
+     "PublishedHTML": [
+      {
+       "VersionID": "1",
+       "MinorVersionID": "0",
+       "PublishedHTML": "<div>Ann Example. Without any date. PROSPERO 2019 CRD42019990006 Available from: <a href=\"https://www.crd.york.ac.uk/PROSPERO/view/CRD42019990006\">https://www.crd.york.ac.uk/PROSPERO/view/CRD42019990006</a></div>"
+      }
+     ]
+    },
+    {
+     "TemplateSection": "TemplateTitle",
+     "PublishedHTML": [
+      {
+       "VersionID": "1",
+       "MinorVersionID": "0",
+       "PublishedHTML": "<p>Without any date</p>"
+      }
+     ]
+    },
+    {
+     "TemplateSection": "TemplateOutcomesMain",
+     "PublishedHTML": [
+      {
+       "VersionID": "1",
+       "MinorVersionID": "0",
+       "PublishedHTML": "<p>Pain</p>"
+      }
+     ]
+    },
+    {
+     "TemplateSection": "TemplateReviewTimeline",
+     "PublishedHTML": [
+      {
+       "VersionID": "1",
+       "MinorVersionID": "0",
+       "PublishedHTML": "<p>Start date: 01 March 2018. End date: 30 January 2019</p>"
+      }
+     ]
+    },
+    {
+     "TemplateSection": "TemplateFirstSubmitted",
+     "PublishedHTML": [
+      {
+       "VersionID": "1",
+       "MinorVersionID": "0",
+       "PublishedHTML": "<p>The record has not been submitted</p>"
+      }
+     ]
+    },
+    {
+     "TemplateSection": "TemplateFirstPublished",
+     "PublishedHTML": [
+      {
+       "VersionID": "1",
+       "MinorVersionID": "0",
+       "PublishedHTML": ""
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

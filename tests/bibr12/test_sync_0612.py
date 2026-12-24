@@ -17,8 +17,8 @@ from metacheck.papers.citations import (
     paper_to_bibtex,
 )
 from metacheck.statout.match_reported import match_reported_output
+from metacheck.statout.match_table import _table_split_header
 from metacheck.stats.core import _non_ref_text_rows, _paper_says_one_sided
-from metacheck.text.extract import _table_split_header
 
 FIXTURES = (
     Path(__file__).resolve().parents[2]
@@ -228,12 +228,12 @@ def test_table_split_header_respects_header_rows() -> None:
         ["Variable", "b", "p", "b", "p"],
         ["Age", "0.42", ".013", "0.18", ".240"],
     ]
-    split = _table_split_header(content, header_rows=2)
-    assert split["header"] == [
+    header, rows = _table_split_header(content, 2)
+    assert header == [
         "Variable",
         "Study 1 / b",
         "Study 1 / p",
         "Study 2 / b",
         "Study 2 / p",
     ]
-    assert split["data"] == [["Age", "0.42", ".013", "0.18", ".240"]]
+    assert rows == [["Age", "0.42", ".013", "0.18", ".240"]]

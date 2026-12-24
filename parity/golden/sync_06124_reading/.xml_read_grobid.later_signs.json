@@ -1,0 +1,14 @@
+{
+  "id": ".xml_read_grobid.later_signs",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<TEI xml:space=\"preserve\">\n\t<teiHeader xml:lang=\"en\"><fileDesc><titleStmt><title level=\"a\" type=\"main\">Signs and Greek letters of later articles<\/title><\/titleStmt><\/fileDesc><\/teiHeader>\n\t<text xml:lang=\"en\">\n\t\t<body>\n<div><head>Method<\/head><p>We used CaCl 2 , 0.5 mol, in 2015 , 2016 and 2017.<\/p><\/div>\n<div><head>Results<\/head>\n<p>The groups differed, F(1, 40) = 10.5, p &lt; .001, ηp² = .21. They did not differ in the second sample, t(40) = −0.5, p &gt; .05.<\/p>\n<p>The interaction was significant, F(2, 57) = 8.21, p = .003, ηp² = .11, and one contrast was not, t(57) &lt; 1, p ≤ .40.<\/p>\n<p>The model fit the data, χ2 (12) = 14.2, p = .29, and the groups were equal, χ2 (1, N = 120) = 4.02, p = .045.<\/p>\n<p>With a tab, F(1, 88) = 5.10, p = .026, ηp² = .06, and with a letter that looks like eta, ηp² = .07.<\/p>\n<p>The heritability was moderate, h2 = .43.<\/p><\/div>\n\t\t<\/body>\n\t<\/text>\n<\/TEI>\n"
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

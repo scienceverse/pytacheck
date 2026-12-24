@@ -1,6 +1,7 @@
 # R source -> Python location for the repo_check module (see docs/PORTING.md).
 [files]
 "inst/modules/repo_check.R" = ["src/metacheck/modules/repo_check.py", "src/metacheck/modules/_repo_check.py"]
+"R/repo-ownership.R" = ["src/metacheck/archives/ownership.py"]
 
 [functions]
 "module:repo_check" = "metacheck.modules.repo_check:repo_check"

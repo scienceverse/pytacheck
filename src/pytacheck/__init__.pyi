@@ -103,6 +103,7 @@ from metacheck.archives.reshare import reshare_links as reshare_links
 from metacheck.archives.seq import seq_archive_info as seq_archive_info
 from metacheck.archives.seq import seq_archive_links as seq_archive_links
 from metacheck.archives.seq import seq_archive_size as seq_archive_size
+from metacheck.archives.store import repo_files_to_store as repo_files_to_store
 from metacheck.archives.supplements import figure_files as figure_files
 from metacheck.archives.supplements import supplement_files as supplement_files
 from metacheck.archives.supplements import supplement_links as supplement_links
@@ -133,6 +134,8 @@ from metacheck.codecheck.core import code_setwd as code_setwd
 from metacheck.config import cache_dir as cache_dir
 from metacheck.config import email as email
 from metacheck.config import verbose as verbose
+from metacheck.datacheck.behaverse import convert_behaverse as convert_behaverse
+from metacheck.datacheck.behaverse_validate import behaverse_validate as behaverse_validate
 from metacheck.datacheck.checks import data_check_case_issues as data_check_case_issues
 from metacheck.datacheck.checks import data_check_colname as data_check_colname
 from metacheck.datacheck.checks import (
@@ -175,6 +178,7 @@ from metacheck.datacheck.files import data_study_roster as data_study_roster
 from metacheck.datacheck.files import manifest_merge as manifest_merge
 from metacheck.datacheck.files import text_peek as text_peek
 from metacheck.datacheck.files import txt_classify_content as txt_classify_content
+from metacheck.datacheck.iqx import read_iqx as read_iqx
 from metacheck.datacheck.psychds import psychds_file_plan as psychds_file_plan
 from metacheck.datacheck.scales import scales as scales
 from metacheck.datacheck.tasks import tasks as tasks

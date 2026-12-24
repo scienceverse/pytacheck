@@ -6,12 +6,12 @@ false,
 true
 ],
 [
-"(?:[ηƞȠɳ]\\s*[²2₂]?\\s*|(?<![\\w.'’-])[rRΑ-Ωα-ω]\\s+|(?<![\\wͰ-Ͽ])²\\s*|[Δ∆])?\\b[pP]-?(values?|s|['’]s)?(?:[\\s_-]?(?i:adj(?:usted)?|corr(?:ected)?|uncorr(?:ected)?|unc|fwer?|fdr|bonf(?:erroni)?|holm|tukey|perm(?:uted|utation)?|boot|mcmc|int(?:eraction)?|trend|het(?:erogeneity)?|cluster|svc|anova|mantel|wilcox(?:on)?|mann.?whitney|mwu?|kruskal(?:.?wallis)?|kw|kolmogorov(?:.?smirnov)?|ks|fisher|binom(?:ial)?|chi.?(?:2|sq(?:uared?)?)|χ²?2?|lrt|wald|log.?rank|t.?test|welch|dunn|games.?howell|spearman|pearson)(?![\\w]))?\\s*(?:\\(?\\s*(?i:one|two|1|2)[\\s-]?(?i:sided|tailed)\\s*\\)?\\s*)?[=<>~≈≠≤≥≪≫]{1,2}\\s*([-−–À]\\s*\\d?\\.\\d+)",
+"(?:(?:[ηƞȠɳ]\\s*[²2₂]?|[ωεϵ]\\s*[²2₂])\\s*|(?<![\\w.'’-])[rRΑ-Ωα-ω]\\s+|(?<![\\wͰ-Ͽ])²\\s*|[Δ∆])?\\b[pP]-?(values?|s|['’]s)?(?:[\\s_-]?(?i:adj(?:usted)?|corr(?:ected)?|uncorr(?:ected)?|unc|fwer?|fdr|bonf(?:erroni)?|holm|tukey|perm(?:uted|utation)?|boot|mcmc|int(?:eraction)?|trend|het(?:erogeneity)?|cluster|svc|anova|mantel|wilcox(?:on)?|mann.?whitney|mwu?|kruskal(?:.?wallis)?|kw|kolmogorov(?:.?smirnov)?|ks|fisher|binom(?:ial)?|chi.?(?:2|sq(?:uared?)?)|χ²?2?|lrt|wald|log.?rank|t.?test|welch|dunn|games.?howell|spearman|pearson)(?![\\w]))?\\s*(?:\\(?\\s*(?i:one|two|1|2)[\\s-]?(?i:sided|tailed)\\s*\\)?\\s*)?[=<>~≈≠≤≥≪≫]{1,2}\\s*([-−–À]\\s*\\d?\\.\\d+)",
 false,
 true
 ],
 [
-"(?:[ηƞȠɳ]\\s*[²2₂]?\\s*|(?<![\\w.'’-])[rRΑ-Ωα-ω]\\s+|(?<![\\wͰ-Ͽ])²\\s*|[Δ∆])?\\b[pP]-?(values?|s|['’]s)?(?:[\\s_-]?(?i:adj(?:usted)?|corr(?:ected)?|uncorr(?:ected)?|unc|fwer?|fdr|bonf(?:erroni)?|holm|tukey|perm(?:uted|utation)?|boot|mcmc|int(?:eraction)?|trend|het(?:erogeneity)?|cluster|svc|anova|mantel|wilcox(?:on)?|mann.?whitney|mwu?|kruskal(?:.?wallis)?|kw|kolmogorov(?:.?smirnov)?|ks|fisher|binom(?:ial)?|chi.?(?:2|sq(?:uared?)?)|χ²?2?|lrt|wald|log.?rank|t.?test|welch|dunn|games.?howell|spearman|pearson)(?![\\w]))?\\s*(?:\\(?\\s*(?i:one|two|1|2)[\\s-]?(?i:sided|tailed)\\s*\\)?\\s*)?[=<>~≈≠≤≥≪≫]{1,2}\\s*(n\\.?s\\.?|\\d?\\.\\d+|[1-9](?=\\s*(?:[eE]\\s*[-−–—À⁻][\\d⁰¹²³⁴-⁹]+|[x\\*×ÂÃ]\\s*10\\s*\\^?\\s*[-−–—À⁻]\\s*[\\d⁰¹²³⁴-⁹]+))|10\\s*\\^?\\s*[-−–—À⁻]\\s*[\\d⁰¹²³⁴-⁹]+|0,\\d+(?!\\d*,\\d)|0(?=\\s*(?:[)\\];]|,(?!\\s*\\d(?!\\d*\\s*%))))|1(?=\\s*(?:[)\\];]|,(?!\\s*\\d(?!\\d*\\s*%)))|\\s*\\.(?!\\s*\\d)|\\s*$))\\s*([eE]\\s*[-−–—À⁻][\\d⁰¹²³⁴-⁹]+)?(\\s*[x\\*×ÂÃ]\\s*10\\s*\\^?\\s*[-−–—À⁻]\\s*[\\d⁰¹²³⁴-⁹]+)?",
+"(?:(?:[ηƞȠɳ]\\s*[²2₂]?|[ωεϵ]\\s*[²2₂])\\s*|(?<![\\w.'’-])[rRΑ-Ωα-ω]\\s+|(?<![\\wͰ-Ͽ])²\\s*|[Δ∆])?\\b[pP]-?(values?|s|['’]s)?(?:[\\s_-]?(?i:adj(?:usted)?|corr(?:ected)?|uncorr(?:ected)?|unc|fwer?|fdr|bonf(?:erroni)?|holm|tukey|perm(?:uted|utation)?|boot|mcmc|int(?:eraction)?|trend|het(?:erogeneity)?|cluster|svc|anova|mantel|wilcox(?:on)?|mann.?whitney|mwu?|kruskal(?:.?wallis)?|kw|kolmogorov(?:.?smirnov)?|ks|fisher|binom(?:ial)?|chi.?(?:2|sq(?:uared?)?)|χ²?2?|lrt|wald|log.?rank|t.?test|welch|dunn|games.?howell|spearman|pearson)(?![\\w]))?\\s*(?:\\(?\\s*(?i:one|two|1|2)[\\s-]?(?i:sided|tailed)\\s*\\)?\\s*)?[=<>~≈≠≤≥≪≫]{1,2}\\s*(n\\.?s\\.?|\\d?\\.\\d+|[1-9](?=\\s*(?:[eE]\\s*[-−–—À⁻][\\d⁰¹²³⁴-⁹]+|[x\\*×ÂÃ]\\s*10\\s*\\^?\\s*[-−–—À⁻]\\s*[\\d⁰¹²³⁴-⁹]+))|10\\s*\\^?\\s*[-−–—À⁻]\\s*[\\d⁰¹²³⁴-⁹]+|0,\\d+(?!\\d*,\\d)|0(?=\\s*(?:[)\\];]|,(?!\\s*\\d(?!\\d*\\s*%))))|1(?=\\s*(?:[)\\];]|,(?!\\s*\\d(?!\\d*\\s*%)))|\\s*\\.(?!\\s*\\d)|\\s*$))\\s*([eE]\\s*[-−–—À⁻][\\d⁰¹²³⁴-⁹]+)?(\\s*[x\\*×ÂÃ]\\s*10\\s*\\^?\\s*[-−–—À⁻]\\s*[\\d⁰¹²³⁴-⁹]+)?",
 false,
 true
 ],
@@ -936,6 +936,11 @@ false,
 true
 ],
 [
+"^(?:[ηƞȠɳ]\\s*[²2₂]?|[ωεϵ]\\s*[²2₂])\\s*[pP]",
+false,
+true
+],
+[
 "^(?:https?://)?(?:www\\.)?github\\.com/(?:orgs/)?[A-Za-z0-9-]+/?[.,;:)]*$",
 true,
 true
@@ -951,7 +956,12 @@ false,
 true
 ],
 [
-"^([0-9]+|[ivx]+)?[.:]?(references?(list)?|referencesandnotes|bibliography|literaturecited|citedliterature|workscited)$",
+"^([0-9]+|[ivx]+)?[.:]?((cited|listof)?references?|references?(list|cited|andnotes)|bibliography|literaturecited|citedliterature|workscited)[.:]?$",
+true,
+false
+],
+[
+"^([0-9]+|[ivx]+)?[.:]?(appendi(x|ces)|annex|(online|electronic)?supp(lement|orting)|additional(analys|material|file|result|information)|(study|experiment)[0-9]|(figure|table)s?([0-9]|captions?|legends?|$)|(foot)?notes?$|funding|acknowledge?ments?|(data|code|materials?)(and\\w+)?availability|availabilityof|authors?.?contributions?|(declarations?|conflicts?)of|competinginterests?|ethic|openpractices)",
 true,
 false
 ],
@@ -1112,11 +1122,6 @@ false
 ],
 [
 "^[a-z._]+ \\([^)]+\\)$",
-false,
-false
-],
-[
-"^[ηƞȠɳ]",
 false,
 false
 ],

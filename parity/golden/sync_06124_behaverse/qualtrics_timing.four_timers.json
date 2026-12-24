@@ -1,0 +1,399 @@
+{
+  "id": "qualtrics_timing.four_timers",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": null,
+    "v": [
+      {
+        "t": "list",
+        "names": [
+          "response_id",
+          "study_name",
+          "agent_id",
+          "session_id",
+          "instrument_id",
+          "multitask_type",
+          "block_index",
+          "block_type",
+          "transformation_name",
+          "trial_index",
+          "trial_start_datetime",
+          "stimulus_id",
+          "stimulus_type",
+          "response_time",
+          "response_initiation_time",
+          "response_validation_time",
+          "input_count",
+          "additional_measures"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "survey"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "unknown"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "page_1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "single_task"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "questionnaire"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "identity"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "1970-01-01T00:00:00Z"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "page"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              9.013
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              1.204
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              8.41
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              6
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "{\"qualtrics:source_metrics\":{\"response_initiation_time\":\"First Click\",\"response_time\":\"Page Submit\",\"response_validation_time\":\"Last Click\",\"input_count\":\"Click Count\"}}"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "response_id",
+          "study_name",
+          "agent_id",
+          "session_id",
+          "instrument_id",
+          "multitask_type",
+          "block_index",
+          "block_type",
+          "transformation_name",
+          "trial_index",
+          "trial_start_datetime",
+          "stimulus_id",
+          "stimulus_type",
+          "response_time",
+          "response_initiation_time",
+          "response_validation_time",
+          "input_count",
+          "additional_measures"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "2"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "survey"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "unknown"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "page_1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "single_task"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "questionnaire"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "identity"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "1970-01-01T00:00:00Z"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "page"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              8.254
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0.911
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              7.7
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              4
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "{\"qualtrics:source_metrics\":{\"response_initiation_time\":\"First Click\",\"response_time\":\"Page Submit\",\"response_validation_time\":\"Last Click\",\"input_count\":\"Click Count\"}}"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "response_id",
+          "study_name",
+          "agent_id",
+          "session_id",
+          "instrument_id",
+          "multitask_type",
+          "block_index",
+          "block_type",
+          "transformation_name",
+          "trial_index",
+          "trial_start_datetime",
+          "stimulus_id",
+          "stimulus_type",
+          "response_time",
+          "input_count",
+          "additional_measures"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "3"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "survey"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "unknown"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "page_1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "single_task"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "questionnaire"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "identity"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "3"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "1970-01-01T00:00:00Z"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "page"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              30.001
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "{\"qualtrics:source_metrics\":{\"response_initiation_time\":\"First Click\",\"response_time\":\"Page Submit\",\"response_validation_time\":\"Last Click\",\"input_count\":\"Click Count\"}}"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

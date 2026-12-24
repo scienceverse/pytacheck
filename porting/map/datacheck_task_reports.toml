@@ -1,0 +1,61 @@
+# R source -> Python location for the tasks in the report: the tasks a paper names, the feedback on
+# the names of the files of trials, and the summary columns of a task with what the authors' scripts
+# say (metacheck 0.6.1.24). The tasks themselves are found by R/task-stats.R.
+# Cases: parity/cases/sync_06124_task_reports.yaml, with the helpers and fixtures of
+# tests/datacheck_task_reports/. .task_paper_match() gives a 0-based position.
+[files]
+"R/task-paper.R" = ["src/metacheck/datacheck/task_paper.py"]
+"R/task-check.R" = ["src/metacheck/datacheck/task_check.py"]
+"R/task-summaries.R" = ["src/metacheck/datacheck/task_summaries.py"]
+
+[functions]
+".task_paper_words" = "metacheck.datacheck.task_paper:_TASK_WORDS"
+".task_paper_not_task" = "metacheck.datacheck.task_paper:_NOT_A_TASK"
+".task_paper_not_after" = "metacheck.datacheck.task_paper:_NOT_AFTER"
+".task_paper_stop" = "metacheck.datacheck.task_paper:_STOP"
+".task_paper_tokens" = "metacheck.datacheck.task_paper:_task_paper_core"
+".task_paper_core" = "metacheck.datacheck.task_paper:_task_paper_core"
+".task_paper_sentences" = "metacheck.datacheck.task_paper:_task_paper_sentences"
+".task_paper_index" = "metacheck.datacheck.task_paper:_task_paper_index"
+".task_paper_tasks" = "metacheck.datacheck.task_paper:_task_paper_tasks"
+".task_paper_main" = "metacheck.datacheck.task_paper:_task_paper_main"
+".task_paper_file_words" = "metacheck.datacheck.task_paper:_task_paper_file_words"
+".task_paper_match" = "metacheck.datacheck.task_paper:_task_paper_match"
+".task_check_find" = "metacheck.datacheck.task_check:_task_check_find"
+".task_check_tables" = "metacheck.datacheck.task_check:_task_check_tables"
+".task_check_named" = "metacheck.datacheck.task_check:_task_check_named"
+".task_check_folder" = "metacheck.datacheck.task_check:_task_check_folder"
+".task_check_feedback" = "metacheck.datacheck.task_check:_task_check_feedback"
+".task_check_table" = "metacheck.datacheck.task_check:_task_check_table"
+".task_check_texts" = "metacheck.datacheck.task_check:_TASK_CHECK_TEXTS"
+".task_check_report" = "metacheck.datacheck.task_check:_task_check_report"
+".task_rt_lower" = "metacheck.datacheck.task_summaries:_RT_LOWER"
+".task_rt_upper" = "metacheck.datacheck.task_summaries:_RT_UPPER"
+".task_rt_sd" = "metacheck.datacheck.task_summaries:_RT_SD"
+".task_summary_min_agreement" = "metacheck.datacheck.task_summaries:_MIN_AGREEMENT"
+".task_summary_min_r" = "metacheck.datacheck.task_summaries:_MIN_R"
+".task_summary_min_n" = "metacheck.datacheck.task_summaries:_MIN_N"
+".task_summary_agree" = "metacheck.datacheck.task_summaries:_task_summary_best"
+".task_id_key" = "metacheck.datacheck.task_summaries:_task_id_key"
+".task_summary_bank" = "metacheck.datacheck.task_summaries:_task_summary_bank"
+".task_group_columns" = "metacheck.datacheck.task_summaries:_task_group_columns"
+".task_group_not_re" = "metacheck.datacheck.task_summaries:_NOT_A_GROUP"
+".task_summary_cells" = "metacheck.datacheck.task_summaries:_task_summary_cells"
+".task_summary_tol" = "metacheck.datacheck.task_summaries:_task_summary_forms"
+".task_summary_forms" = "metacheck.datacheck.task_summaries:_task_summary_forms"
+".task_summary_prepare" = "metacheck.datacheck.task_summaries:_task_summary_best"
+".task_summary_best" = "metacheck.datacheck.task_summaries:_task_summary_best"
+".task_summaries" = "metacheck.datacheck.task_summaries:_task_summaries"
+".task_code_exts" = "metacheck.datacheck.task_summaries:_CODE_EXTS"
+".task_code_text" = "metacheck.datacheck.task_summaries:_task_code_text"
+".task_code_shows_re" = "metacheck.datacheck.task_summaries:_CODE_SHOWS"
+".task_code_reads_re" = "metacheck.datacheck.task_summaries:_CODE_ANALYSES"
+".task_code_stats_re" = "metacheck.datacheck.task_summaries:_CODE_ANALYSES"
+".task_code_is_experiment" = "metacheck.datacheck.task_summaries:_task_code_is_experiment"
+".task_code_files" = "metacheck.datacheck.task_summaries:_task_code_files"
+".task_code_words" = "metacheck.datacheck.task_summaries:_task_code_words"
+".task_grouping_res" = "metacheck.datacheck.task_summaries:_GROUPINGS"
+".task_code_groupings" = "metacheck.datacheck.task_summaries:_task_code_groupings"
+".task_named_in_code" = "metacheck.datacheck.task_summaries:_task_named_in_code"
+".task_code_bounds" = "metacheck.datacheck.task_summaries:_task_code_bounds"
+".task_rule_code" = "metacheck.datacheck.task_summaries:_task_rule_code"

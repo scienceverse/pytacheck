@@ -1,0 +1,446 @@
+{
+  "id": "repo_ownership.ref_list_others",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 4,
+    "names": [
+      "source",
+      "repo_url",
+      "repo_type",
+      "context",
+      "sections",
+      "dep_title",
+      "dep_creators",
+      "dep_type",
+      "dep_related",
+      "dep_date",
+      "listed",
+      "n_files",
+      "has_code",
+      "file_paper_words",
+      "pkg_layout",
+      "ref_text",
+      "ref_authors",
+      "ref_year",
+      "ref_title",
+      "citing",
+      "citing_sections",
+      "cites_others",
+      "cites_own",
+      "dep_description",
+      "dep_orcids",
+      "dep_year",
+      "dep_updated",
+      "has_data",
+      "readme",
+      "osf_type",
+      "osf_category",
+      "osf_template",
+      "osf_contributors",
+      "gh_owner_name",
+      "gh_stars",
+      "gh_forks",
+      "cff_dois",
+      "dep_org",
+      "dep_creator_families",
+      "dep_n_creators",
+      "ownership",
+      "ownership_group",
+      "ownership_reason"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "text",
+          "text",
+          "text",
+          "text"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "https://doi.org/10.5281/zenodo.1212303",
+          "https://doi.org/10.5281/zenodo.1212303",
+          "https://doi.org/10.5281/zenodo.1212303",
+          "https://github.com/explosion/spaCy"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "zenodo",
+          "zenodo",
+          "zenodo",
+          "github"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Zenodo. https://doi.org/10.5281/zenodo.1212303",
+          "Zenodo. https://doi.org/10.5281/zenodo.1212303",
+          "Zenodo. https://doi.org/10.5281/zenodo.1212303",
+          "https://github.com/explosion/spaCy"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "data_availability:References",
+          "data_availability:References",
+          "data_availability:Data availability statement | data_availability:References",
+          "data_availability:References"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "explosion/spaCy: v3.7.2",
+          "explosion/spaCy: v3.7.2",
+          "explosion/spaCy: v3.7.2",
+          "explosion/spaCy: v3.7.2"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Ines Montani; Matthew Honnibal",
+          "Ines Montani; Matthew Honnibal",
+          "Ines Montani; Matthew Honnibal",
+          "Ines Montani; Matthew Honnibal"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Software",
+          "Software",
+          "Software",
+          "Software"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "isSupplementTo:https://github.com/explosion/spaCy/tree/v3.7.2",
+          "isSupplementTo:https://github.com/explosion/spaCy/tree/v3.7.2",
+          "isSupplementTo:https://github.com/explosion/spaCy/tree/v3.7.2",
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "2022-10-16",
+          "2022-10-16",
+          "2022-10-16",
+          "2022-10-16"
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1722,
+          1722,
+          1722,
+          1722
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          11,
+          11,
+          11,
+          11
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false,
+          true,
+          false,
+          false
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "others_code",
+          "others_code",
+          "own_this",
+          "others_code"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "others",
+          "others",
+          "own",
+          "others"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "a link in the reference list, by others",
+          "a tool by others",
+          "a link in the main text, not shown to be anyone else's",
+          "a link in the reference list, by others"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

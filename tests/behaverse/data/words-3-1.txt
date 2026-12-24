@@ -1,0 +1,33 @@
+*** Header Start ***
+VersionPersist: 1
+LevelName: Session
+LevelName: Trial
+Experiment: words
+Subject: 3
+Session: 1
+*** Header End ***
+	Level: 2
+	*** LogFrame Start ***
+	Procedure: WordProc
+	Running: BlockA
+	Block: 1
+	stimulus: table
+	stimulus_TYPE: word
+	Word.OnsetTime: 4000
+	Word.RTTime: 4651
+	Word.RESP: l
+	Word.ACC: 1
+	*** LogFrame End ***
+	Level: 2
+	*** LogFrame Start ***
+	Procedure: WordProc
+	Running: BlockA
+	Block: 2
+	stimulus: blick
+	trial_TYPE: nonword
+	Word.OnsetTime: 6000
+	Word.RTTime: 6810
+	Word.RT: 810
+	Word.RESP: a
+	Word.ACC: 0
+	*** LogFrame End ***

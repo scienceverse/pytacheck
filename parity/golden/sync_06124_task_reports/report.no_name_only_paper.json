@@ -1,0 +1,178 @@
+{
+  "id": "report.no_name_only_paper",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "lines",
+      "feedback",
+      "table",
+      "problems"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "#### Tasks",
+          "We found 1 experimental task in the trial-level data files (one row per trial, with a response time or an accuracy column):",
+          "- **Stroop task** (the task the paper names; the files do not name it): `s1.csv`; response time `rt`, accuracy `correct`",
+          "**The names of these files do not say which task they hold.**",
+          "We found trials of a task in them, but neither the file names nor the folder names tell which task it is. Put the name of the task, as the paper calls it, in the file name or in the name of the folder, for example `stroop_sub-01.csv` or `stroop/sub-01.csv`.",
+          "- s1.csv"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "kind",
+          "task",
+          "files"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "no name"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "s1.csv"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "repo_url",
+          "name",
+          "name_source",
+          "standard_name",
+          "confidence",
+          "name_in_paper",
+          "software",
+          "first_file",
+          "n_files",
+          "n_version_files",
+          "response_time_column",
+          "accuracy_column",
+          "phases",
+          "named"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "r"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Stroop task"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Stroop task"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "low"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Stroop task"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "data/s1.csv"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "rt"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "correct"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

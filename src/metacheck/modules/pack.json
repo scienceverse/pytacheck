@@ -52,6 +52,9 @@
         "power",
         "repo_check",
         "code_check",
+        "data_check",
+        "codebook_check",
+        "scale_check",
         "stat_check",
         "stat_p_exact",
         "stat_p_nonsig",
@@ -85,6 +88,7 @@
         "code_check",
         "data_check",
         "codebook_check",
+        "scale_check",
         "ethics_check"
       ]
     }

@@ -223,7 +223,7 @@ def ref_retraction(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # no
     summary_table = _summarise_by_paper(table, table["retractionwatch"].notna(), "retractionwatch")
 
     # summary_text & report ----
-    n_doi = int(bib["doi"].notna().sum())
+    n_doi = len(bib.loc[:, ["paper_id", "bib_id"]].drop_duplicates())
     checked_text = _ref_checked_text(n_doi, n_refs)
     enr_note = (
         "\n\n**Note:** External reference enrichment was incomplete; references without DOIs "

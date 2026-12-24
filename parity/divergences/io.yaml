@@ -73,7 +73,7 @@
 "grobid12/paper_table.upstream.eq": &u28_upstream
   kind: r_bug_fixed
   ref: U28
-  reason: "in 0956797615569889 and 0956797617737129 the link words Grobid drew a URL around are kept with the href printed after them (metacheck replaces the words with the href), link texts Grobid printed with spaces are replaced by the href and a ';' inside a link is kept (U28), so those text rows, the url and xref offsets and the eq rows of the statistics in the kept words (2651 -> 2655) differ; also the signs of a symbol font and '=' read as '\u00bc' are put back in debruine-fret, debruine-sex and published.pdf.tei (U281), so their text rows differ and more eq rows are found"
+  reason: "in 0956797615569889 and 0956797617737129 the link words Grobid drew a URL around are kept with the href printed after them (metacheck replaces the words with the href), link texts Grobid printed with spaces are replaced by the href and a ';' inside a link is kept (U28), so those text rows, the url and xref offsets and the eq rows of the statistics in the kept words (2651 -> 2655) differ"
 "grobid12/paper_table.upstream.text": *u28_upstream
 "grobid12/paper_table.upstream.url": *u28_upstream
 "grobid12/paper_table.upstream.xref": *u28_upstream
@@ -108,22 +108,19 @@
 "grobid12/written.demo": *d64
 "grobid12/written.203020": *d64
 "grobid12/written.apis.tue.06d588": *d64
-"grobid12/written.apis.tue.1181af": &d64_signs
-  kind: deliberate
-  ref: D64
-  reason: "orjson writes the file: one array value per line, 100000.0 and 1e-5, no '<\\/' (jsonlite: inline arrays, 100000, 1e-05); also the signs Grobid misread are put back ('p \u03fd 0.05' -> 'p < 0.05', 'p , .001' -> 'p < .001', 'p \u00bc 0:92' -> 'p = 0:92'; U281)"
+"grobid12/written.apis.tue.1181af": *d64
 "grobid12/written.apis.tue.479883": *d64
 "grobid12/written.apis.tue.4b4691": *d64
 "grobid12/written.apis.tue.619fd9": *d64
-"grobid12/written.apis.tue.9c61e4": *d64_signs
+"grobid12/written.apis.tue.9c61e4": *d64
 "grobid12/written.apis.tue.d2308a": *d64
 "grobid12/written.apis.tue.d67d70": *d64
 "grobid12/written.debruine-child": *d64
-"grobid12/written.debruine-fret": *d64_signs
-"grobid12/written.debruine-sex": *d64_signs
+"grobid12/written.debruine-fret": *d64
+"grobid12/written.debruine-sex": *d64
 "grobid12/written.debruine-tnl": *d64
 "grobid12/written.preprint": *d64
-"grobid12/written.published": *d64_signs
+"grobid12/written.published": *d64
 "grobid12_review/written.review_inline": *d64
 "grobid12_review/written.review_noapp": *d64
 "grobid12/written.0956797615569889":
@@ -204,38 +201,8 @@
 
 # U259, U260, U261 fixed upstream in metacheck 0.5.2.39; legacy_roundtrip.edge_types still differs on U24 (empty df)
 "bibr12_review/paper_write.legacy_roundtrip.edge_types": *df
-
-# signs Grobid misread put back (U281), in three articles of metacheck's own test data:
-# debruine-fret (1181af), debruine-sex (9c61e4) and published.pdf.tei --------------------------
-"grobid12/.grobid_to_bibr.debruine-fret": &signs
+"bibr12_review/ref_table.edge_types": &u364_two_records
   kind: r_bug_fixed
-  ref: U281
-  reason: "signs Grobid misread are put back in three articles of metacheck's own test data ('p \u03fd 0.05' -> 'p < 0.05' and '\u03ea0.53' -> '\u22120.53' in debruine-fret; 'mean age \u00bc 19:2' -> 'mean age = 19:2' and 'p \u00bc 0:92' -> 'p = 0:92' in debruine-sex; 'p , .001' -> 'p < .001', '\u00c01.33' -> '\u22121.33' and 'h G2' -> '\u03b7G\u00b2' in published.pdf.tei), so their texts differ and the checks find more results"
-"grobid12/.grobid_to_bibr.debruine-sex": *signs
-"grobid12/.grobid_to_bibr.published": *signs
-"grobid12/.grobid_to_bibr.apis.tue.1181af": *signs
-"grobid12/.grobid_to_bibr.apis.tue.9c61e4": *signs
-"grobid12/.grobid_to_bibr.apis.hf.1181af": *signs
-"grobid12/.grobid_to_bibr.apis.hf.9c61e4": *signs
-"grobid12/grobid_to_bibr.null_save.dir": *signs
-"grobid12/read.v12.published": *signs
-"grobid12/write_read.published": *signs
-"grobid12/paper_table.upstream.figure": *signs
-"grobid12/module.all_p_values.published": *signs
-"grobid12/module.all_p_values.debruine": *signs
-"grobid12/module.ethics_check.debruine": *signs
-"grobid12/module.marginal.published": *signs
-"grobid12/module.stat_check.published": *signs
-"grobid12/module.stat_effect_size.published": *signs
-"grobid12/module.stat_effect_size.debruine": *signs
-"grobid12/module.stat_p_exact.published": *signs
-"grobid12/module.stat_p_exact.debruine": *signs
-"grobid12/module.stat_p_nonsig.published": *signs
-"grobid12/module.stat_p_nonsig.debruine": *signs
-"io/.grobid_to_bibr.debruine.debruine-fret": *signs
-"io/.grobid_to_bibr.debruine.debruine-sex": *signs
-"io/.grobid_to_bibr.formats.published.pdf.tei": *signs
-"io/.grobid_to_bibr.grobid.pfd-1181af": *signs
-"io/.grobid_to_bibr.grobid.pfd-9c61e4": *signs
-"io/.grobid_to_bibr.grobidorg.pfd-1181af": *signs
-"io/.grobid_to_bibr.grobidorg.pfd-9c61e4": *signs
+  ref: U364
+  reason: the first of the two references has two records in bib_match, and the second record has no DOI; metacheck lists the reference twice, once without its DOI
+"bibr12_review/module.ref_summary.edge_types": *u364_two_records

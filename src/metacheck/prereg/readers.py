@@ -2,9 +2,10 @@
 
 Each registry reader (``ctgov_info()``, ``prospero_info()``, ``isrctn_info()``, ...)
 hands its registry-specific steps to :func:`_prereg_read`, which handles
-deduplication, session caching, optional on-disk caching, local ``.rds``
-snapshots, online Parquet snapshots (EOSC -> GitHub failover), batching,
-courtesy waits, error rows, and table-join preservation.
+deduplication, session caching, optional on-disk caching, snapshots on this
+computer (``.parquet``, read in part, or ``.rds``), online Parquet snapshots
+(EOSC -> GitHub failover), batching, courtesy waits, error rows, and table-join
+preservation.
 """
 
 from __future__ import annotations
@@ -15,6 +16,8 @@ import io
 import math
 import threading
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from functools import partial
 from importlib import resources
 from pathlib import Path
 from typing import Any, Literal, cast
@@ -39,6 +42,7 @@ __all__ = [
     "_prereg_get_html",
     "_prereg_html_value",
     "_prereg_inline_history",
+    "_prereg_parquet_rows",
     "_prereg_read",
     "_prereg_readers",
     "_prereg_record_row",
@@ -67,6 +71,8 @@ _PREREG_SESSION: dict[str, dict[Any, Any]] = session_memo()
 _PREREG_FIELDS_CACHE: dict[str, pd.DataFrame] = {}
 
 _SNAPSHOT_LOCK = threading.Lock()
+#: Held while a snapshot on this computer is opened: read once, not once per thread.
+_LOCAL_SNAPSHOT_LOCK = threading.Lock()
 _SNAPSHOT_INIT_LOCKS: dict[tuple[str, ...], threading.Lock] = {}
 _SNAPSHOT_PART_LOCKS: dict[tuple[tuple[str, ...], str], threading.Lock] = {}
 
@@ -469,33 +475,6 @@ def _read_rds_frame(path: Path) -> pd.DataFrame | None:
         return None
 
 
-def _prereg_snapshot(registry: str, key: Callable[..., Any] | None) -> pd.DataFrame | None:
-    """Port of ``R/prereg-readers.R::.prereg_snapshot()``."""
-    snap_dir = get_option("metacheck.snapshot.dir")
-    if snap_dir is None or not isinstance(snap_dir, str | Path) or not str(snap_dir):
-        return None
-    path = Path(snap_dir).expanduser() / registry / f"{registry}.rds"
-    if not path.is_file():
-        return None
-    env = _prereg_session_env("snapshots")
-    path_str = str(path)
-    if env.get(f"{registry}_path") != path_str:
-        snap = _read_rds_frame(path)
-        if snap is None or "id" not in snap.columns:
-            return None
-        snap = snap.copy()
-        snap["key"] = pd.Series(_apply_key_fn(key, snap["id"].tolist()), dtype="string")
-        snap = (
-            snap.loc[snap["key"].notna()]
-            .drop_duplicates(subset=["key"], keep="first")
-            .reset_index(drop=True)
-        )
-        env[registry] = snap
-        env[f"{registry}_path"] = path_str
-    val = env.get(registry)
-    return val if isinstance(val, pd.DataFrame) and "key" in val.columns else None
-
-
 def _has_pyarrow() -> bool:
     try:
         import pyarrow.parquet  # type: ignore[import-not-found, import-untyped]  # noqa: F401
@@ -503,6 +482,148 @@ def _has_pyarrow() -> bool:
         return True
     except ImportError:
         return False
+
+
+def _read_parquet(
+    source: Path | io.BytesIO, columns: Sequence[str] | None = None
+) -> pd.DataFrame | None:
+    """A Parquet file, with those of *columns* that it has; ``None`` when it cannot be read."""
+    import pyarrow.parquet as pq  # type: ignore[import-not-found, import-untyped]
+
+    try:
+        with pq.ParquetFile(source) as pf:
+            if columns is not None:
+                columns = [name for name in pf.schema_arrow.names if name in set(columns)]
+            return cast(pd.DataFrame, pf.read(columns=columns).to_pandas())
+    except Exception:
+        return None
+
+
+def _read_parquet_bytes(
+    raw: bytes, file_columns: Sequence[str] | None = None
+) -> pd.DataFrame | None:
+    return _read_parquet(io.BytesIO(raw), None if file_columns is None else ["id", *file_columns])
+
+
+def _prereg_parquet_rows(path: Path, rows: Sequence[int]) -> pd.DataFrame:
+    """The rows at the positions *rows* (0-based) of a Parquet file, in that order.
+
+    Port of ``R/prereg-readers.R::.prereg_parquet_rows()``, by position. Only the row groups
+    that hold one of the rows are read, 2,048 rows at a time and in one thread, which takes
+    less time than several here.
+    """
+    import numpy as np
+    import pyarrow as pa  # type: ignore[import-not-found, import-untyped]
+    import pyarrow.parquet as pq  # type: ignore[import-not-found, import-untyped]
+
+    wanted = np.unique(np.asarray(rows, dtype=np.int64))
+    parts = []
+    with pq.ParquetFile(path) as pf:
+        sizes = [pf.metadata.row_group(g).num_rows for g in range(pf.num_row_groups)]
+        ends = np.cumsum(sizes, dtype=np.int64)
+        for g in np.unique(np.searchsorted(ends, wanted, side="right")).tolist():
+            start = int(ends[g]) - sizes[g]
+            for batch in pf.iter_batches(2048, row_groups=[g], use_threads=False):
+                stop = start + batch.num_rows
+                here = wanted[np.searchsorted(wanted, start) : np.searchsorted(wanted, stop)]
+                if len(here):
+                    parts.append(batch.take(pa.array(here - start)))
+                if stop > wanted[-1]:
+                    break
+                start = stop
+        table = pa.Table.from_batches(parts, schema=pf.schema_arrow)
+    found = cast(pd.DataFrame, table.to_pandas())
+    return found.iloc[np.searchsorted(wanted, rows)].reset_index(drop=True)
+
+
+@dataclass(frozen=True)
+class _LocalSnapshot:
+    """The snapshot of a whole registry on this computer."""
+
+    #: the row (0-based) of each registration number
+    index: dict[str, int]
+    #: gives the rows at these positions, in this order
+    rows: Callable[[list[int]], pd.DataFrame]
+
+    def read(self, numbers: Sequence[str]) -> tuple[list[str], pd.DataFrame] | None:
+        """Those of *numbers* that are in the snapshot and their rows (``None``: file damaged)."""
+        found = [number for number in numbers if number in self.index]
+        try:
+            return found, self.rows([self.index[number] for number in found])
+        except (OSError, ValueError, IndexError):
+            return None
+
+
+def _open_snapshot(
+    path: Path, columns: Sequence[str], index_of: Callable[[pd.DataFrame], dict[str, int]]
+) -> _LocalSnapshot | None:
+    in_part = path.suffix == ".parquet"
+    table = _read_parquet(path, columns) if in_part else _read_rds_frame(path)
+    if table is None or not set(columns) <= set(table.columns):
+        return None
+    whole = table
+
+    def from_memory(rows: list[int]) -> pd.DataFrame:
+        return whole.iloc[rows].reset_index(drop=True)
+
+    return _LocalSnapshot(
+        index_of(table), partial(_prereg_parquet_rows, path) if in_part else from_memory
+    )
+
+
+def _local_snapshot(
+    registry: str, columns: Sequence[str], index_of: Callable[[pd.DataFrame], dict[str, int]]
+) -> _LocalSnapshot | None:
+    """The snapshot of *registry* in the folder of the option ``metacheck.snapshot.dir``, if any.
+
+    From ``<registry>/<registry>.parquet``, when pyarrow is installed, only *columns* are read,
+    from which *index_of* makes the index, and later the rows asked for: a whole registry takes
+    gigabytes of memory. Otherwise ``<registry>/<registry>.rds`` is read whole. Either is
+    opened once per session, and again when the file changed.
+    """
+    snap_dir = get_option("metacheck.snapshot.dir")
+    if not isinstance(snap_dir, str | Path) or not str(snap_dir):
+        return None
+    folder = Path(snap_dir).expanduser() / registry
+    env = _prereg_session_env("snapshots")
+    for path in (folder / f"{registry}.parquet", folder / f"{registry}.rds"):
+        if not path.is_file() or (path.suffix == ".parquet" and not _has_pyarrow()):
+            continue
+        stat = path.stat()
+        version = (str(path), stat.st_mtime_ns, stat.st_size)
+        with _LOCAL_SNAPSHOT_LOCK:
+            held = env.get(path.name)
+            if held is None or held[0] != version:
+                held = env[path.name] = (version, _open_snapshot(path, columns, index_of))
+        if held[1] is not None:
+            return cast(_LocalSnapshot, held[1])
+    return None
+
+
+def _prereg_snapshot(
+    registry: str, key: Callable[..., Any] | None, keys: Sequence[str] | None = None
+) -> pd.DataFrame | None:
+    """The records of *keys* (all when ``None``) in the snapshot on this computer.
+
+    Port of ``R/prereg-readers.R::.prereg_snapshot()``: the rows with the ``key`` of each;
+    ``None`` when there is no snapshot.
+    """
+
+    def index_of(table: pd.DataFrame) -> dict[str, int]:
+        index: dict[str, int] = {}
+        for row, k in enumerate(_apply_key_fn(key, table["id"].tolist())):
+            if k is not None:
+                index.setdefault(k, row)
+        return index
+
+    snapshot = _local_snapshot(registry, ["id"], index_of)
+    if snapshot is None:
+        return None
+    got = snapshot.read(list(snapshot.index) if keys is None else keys)
+    if got is None:
+        return None
+    found, rows = got
+    return rows.assign(key=pd.Series(found, dtype="string"))
 
 
 def _prereg_snapshot_file(base: str, rel: str, quick: bool = False) -> bytes | None:
@@ -591,25 +712,6 @@ def _prereg_snapshot_get(
     return None
 
 
-def _read_parquet_bytes(
-    raw: bytes, file_columns: Sequence[str] | None = None
-) -> pd.DataFrame | None:
-    import pyarrow.parquet as pq  # type: ignore[import-not-found, import-untyped]
-
-    try:
-        buf = io.BytesIO(raw)
-        if file_columns is None:
-            return cast(pd.DataFrame, pq.read_table(buf).to_pandas())
-        pf = pq.ParquetFile(buf)
-        want = {"id", *file_columns}
-        cols = [name for name in pf.schema_arrow.names if name in want]
-        if not cols:
-            return pd.DataFrame()
-        return cast(pd.DataFrame, pf.read(columns=cols).to_pandas())
-    except Exception:
-        return None
-
-
 def _prereg_snapshot_part(
     rel: str,
     key: Callable[..., Any] | None = None,
@@ -687,8 +789,13 @@ def _prereg_snapshot_online(
     key: Callable[..., Any] | None,
     columns: Sequence[str],
     file_columns: Sequence[str] | None = None,
+    ids: Sequence[str | None] | None = None,
 ) -> dict[str, pd.DataFrame]:
-    """Port of ``R/prereg-readers.R::.prereg_snapshot_online()``."""
+    """Port of ``R/prereg-readers.R::.prereg_snapshot_online()``.
+
+    A file is named by the start of the ids it holds. *ids* gives the id of each key where the
+    key is not the id itself (``None``: not known, so there is no file to look in).
+    """
     bases_key = tuple(_db_snapshot_bases())
     if not bases_key:
         return {}
@@ -707,8 +814,10 @@ def _prereg_snapshot_online(
     have = {str(f["path"]) for f in files if isinstance(f, Mapping) and f.get("path") is not None}
     key_list = [str(k) for k in keys]
     rel_list = [
-        f"registries/{registry}/{regex.sub(r'[^A-Za-z0-9-]', '_', k[:plen])}.parquet"
-        for k in key_list
+        None
+        if i is None
+        else f"registries/{registry}/{regex.sub(r'[^A-Za-z0-9-]', '_', i[:plen])}.parquet"
+        for i in (key_list if ids is None else ids)
     ]
 
     changed = _prereg_snapshot_changes(entry, key, _bases=bases_key)
@@ -738,10 +847,17 @@ def _prereg_snapshot_online(
                     row_data[col] = [None]
             out[k] = pd.DataFrame(row_data)
 
-    for r in dict.fromkeys(r for r in now_list if r is not None):
-        take(r, [k for k, nr in zip(key_list, now_list, strict=True) if nr == r])
-    for r in dict.fromkeys(r for r in rel_list if r in have):
-        ks = [k for k, rl in zip(key_list, rel_list, strict=True) if rl == r and k not in out]
+    def by_file(paths: Sequence[str | None]) -> dict[str, list[str]]:
+        files_of: dict[str, list[str]] = {}
+        for k, r in zip(key_list, paths, strict=True):
+            if r is not None:
+                files_of.setdefault(r, []).append(k)
+        return files_of
+
+    for r, ks in by_file(now_list).items():
+        take(r, ks)
+    for r, ks in by_file([r if r in have else None for r in rel_list]).items():
+        ks = [k for k in ks if k not in out]
         if ks:
             take(r, ks)
     return out
@@ -849,8 +965,16 @@ def _prereg_read(
     batch: int = 1,
     wait: float = 0,
     cache: bool = False,
+    snapshot_id: Callable[[list[str]], str | None] | None = None,
+    own_snapshots: bool = False,
 ) -> pd.DataFrame:
-    """Port of ``R/prereg-readers.R::.prereg_read()``."""
+    """Port of ``R/prereg-readers.R::.prereg_read()``.
+
+    *snapshot_id* gives, from the numbers given for one key, the id under which the online
+    snapshot files the record (``None``: not looked up there), for a registry whose key is not
+    the id. With *own_snapshots*, *fetch* looks in the registry's snapshots itself (ICTRP, whose
+    table has other columns and whose online files are those of the registries it covers).
+    """
     from metacheck import http
 
     table: pd.DataFrame | None = None
@@ -891,29 +1015,30 @@ def _prereg_read(
     records: dict[str, pd.DataFrame] = {}
     failed: dict[str, str] = {}
 
-    snapshot = _prereg_snapshot(registry, key) if wanted else None
-    snap_idx: dict[str, int] = {}
-    if snapshot is not None:
-        for idx, kv in enumerate(snapshot["key"].tolist()):
-            if not is_missing(kv):
-                ks = str(kv)
-                if ks not in snap_idx:
-                    snap_idx[ks] = idx
-
     for k in wanted:
         rec = session.get(k)
         if rec is None and cache is True:
             rec = _repo_info_cache_get(registry, k)
-        if rec is None and snapshot is not None and k in snap_idx:
-            drop_cols = {"key", "url", "snapshot_date"}
-            keep_cols = [c for c in snapshot.columns if c not in drop_cols]
-            rec = snapshot.iloc[[snap_idx[k]]][keep_cols].reset_index(drop=True)
         if isinstance(rec, pd.DataFrame):
             records[k] = rec
 
     ask = [k for k in wanted if k not in records]
-    if ask:
-        online = _prereg_snapshot_online(registry, ask, key, list(empty.columns))
+    local = _prereg_snapshot(registry, key, ask) if ask and not own_snapshots else None
+    if local is not None:
+        items = local.drop(columns=["key", "url", "snapshot_date"], errors="ignore")
+        for i, k in enumerate(local["key"].tolist()):
+            records[k] = items.iloc[[i]].reset_index(drop=True)
+        ask = [k for k in ask if k not in records]
+
+    # the numbers as given for each key, without repeats
+    given_for: dict[str, dict[str, None]] = {}
+    for g, k_ in zip(given, keys, strict=True):
+        if g is not None and k_ is not None:
+            given_for.setdefault(k_, {})[g] = None
+
+    if ask and not own_snapshots:
+        ids = None if snapshot_id is None else [snapshot_id(list(given_for[k])) for k in ask]
+        online = _prereg_snapshot_online(registry, ask, key, list(empty.columns), ids=ids)
         for k, rec in online.items():
             records[k] = rec
             session[k] = rec
@@ -923,15 +1048,7 @@ def _prereg_read(
     for b_idx, keys_b in enumerate(batches):
         if b_idx > 0 and wait_sec > 0:
             http.sleep(wait_sec)
-        given_b = [
-            list(
-                dict.fromkeys(
-                    g for g, ky in zip(given, keys, strict=True) if ky == k and g is not None
-                )
-            )
-            for k in keys_b
-        ]
-        got = fetch(keys_b, given_b)
+        got = fetch(keys_b, [list(given_for[k]) for k in keys_b])
         if isinstance(got, str):
             for k in keys_b:
                 failed[k] = got

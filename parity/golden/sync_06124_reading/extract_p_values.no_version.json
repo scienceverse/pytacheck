@@ -1,0 +1,156 @@
+{
+  "id": "extract_p_values.no_version",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 4,
+    "names": [
+      "text",
+      "text_id",
+      "paragraph_id",
+      "section_id",
+      "page_number",
+      "formatted",
+      "kind",
+      "paper_id",
+      "header",
+      "section_type",
+      "place",
+      "p_comp",
+      "p_value",
+      "p_name"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "p < .001",
+          "p = .032",
+          "p = .150",
+          "p = .210"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "no_version",
+          "no_version",
+          "no_version",
+          "no_version"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "table_cell",
+          "table_cell",
+          "table_cell",
+          "table_cell"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "<",
+          "=",
+          "=",
+          "="
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0.001,
+          0.032,
+          0.15,
+          0.21
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

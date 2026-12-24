@@ -1586,6 +1586,14 @@ def _rhs_extends(short: str, long: str) -> bool:
     )
 
 
+def _stat_place(lhs: str, rhs: str, sentence: str, start: int) -> tuple[int, int] | None:
+    """Where a statistic, its name and then its number, stands in *sentence* from *start* on."""
+    m = re.compile(
+        rf"(?<!\w){re.escape(lhs)}[^;]{{0,40}}?(?<![\d.]){re.escape(rhs)}(?!\.?\d)"
+    ).search(sentence, start)
+    return None if m is None or not lhs or not rhs else m.span()
+
+
 def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame) -> pd.DataFrame:
     """Supplement ``extract_eq(paper)`` with bibr's structured ``stat`` / ``eq`` rows.
 
@@ -1666,6 +1674,8 @@ def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame
                 r"^\s*([-+\u2010-\u2015\u2212\ufe63\uff0d])\s+", r"\1", str(r_v).strip()
             )
             rhs_clean = re.sub(r"\s+", " ", rhs_clean)
+            if rhs_clean.startswith("["):  # "95% CI d = [1.08, 2.03]": an interval, no effect size
+                continue
             lhs_n = _norm_stat_lhs(l_v)
             df_n = _norm_stat_df(d_v)
             comp_n = str(c_v).strip()
@@ -1763,8 +1773,9 @@ def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame
     # Only re-order sentences that actually gained an extra row
     touched = {(_key(r["paper_id"]), _key(r["text_id"])) for r in extra_rows}
     pos_keys: list[tuple[int, int]] = []
-    # Track last matched offset per (paper_id, text_id, needle) so repeated fragments keep order
-    cursor: dict[tuple[Any, Any, str], int] = {}
+    # extract_eq() gives its rows in the order of the sentence, so each is looked for after the
+    # one before it; an extra row is looked for after an equal one
+    cursor: dict[tuple[Any, ...], int] = {}
     for idx_i in range(len(merged)):
         k = (_key(merged["paper_id"].iloc[idx_i]), _key(merged["text_id"].iloc[idx_i]))
         if k not in touched:
@@ -1772,17 +1783,18 @@ def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame
             continue
         st = extra_starts[idx_i]
         if st is None:
-            sent = sent_map.get(k, "")
-            l_s = "" if is_missing(merged["lhs"].iloc[idx_i]) else str(merged["lhs"].iloc[idx_i])
-            r_s = "" if is_missing(merged["rhs"].iloc[idx_i]) else str(merged["rhs"].iloc[idx_i])
-            needle = r_s if r_s else l_s
-            prev = cursor.get((*k, needle), 0)
-            at = sent.find(needle, prev) if needle else -1
-            if at >= 0:
-                cursor[(*k, needle)] = at + len(needle)
-                st = at
+            l_s, r_s = (
+                "" if is_missing(v) else str(v)
+                for v in (merged["lhs"].iloc[idx_i], merged["rhs"].iloc[idx_i])
+            )
+            own = idx_i < len(eq)
+            key = k if own else (*k, l_s, r_s)
+            prev = cursor.get(key, 0)
+            found = _stat_place(l_s, r_s, sent_map.get(k, ""), prev)
+            if found is not None:
+                st, cursor[key] = found
             else:
-                st = 10**9 + idx_i
+                st = prev if own else 10**9 + idx_i
         pos_keys.append((1, st))
 
     # Re-sort only within each touched sentence, preserving cross-sentence order

@@ -7,6 +7,52 @@ package's. The R commit each release is compared against is in
 
 ## Unreleased
 
+### Upstream sync: metacheck 0.6.1.2 → 0.6.1.24 (`dev` at d3f3679f)
+
+The parity checks now compare with metacheck 0.6.1.24. Two changes alter what an existing script gets:
+
+- **Changed:** `report()` and the preset `metacheck::default` now also run `data_check`, `codebook_check` and `scale_check`, as in metacheck. A report of a paper with shared data therefore downloads its data files (up to `max_file_size` and `max_download_size`) and takes longer. To leave them out, name the modules you want. The preset `metacheck::validated` has `scale_check` as well. `/paper/check` of the API runs the same modules as before when none are named, and with metacheck's own presets; `codebook_check` and `scale_check` run there when they are named.
+- **Changed:** `papers_load("joc")` loads the version of a corpus that was read from the publisher's XML when there is one. The XML holds the text as the publisher wrote it, but it can hold fewer papers. Add `version="grobid"` to keep the papers from the PDFs, as before. A message says which version was loaded and how many papers it has. With `cache=True`, a cached version from the PDFs is used only when there is no XML version or GitHub cannot be reached. `papers_remove("joc")` deletes all cached versions of a corpus. `papers_available()` and `papers_load()` see all releases of a repository, no longer only the newest 30.
+
+Experimental tasks in shared data:
+
+- **Added:** pytacheck finds the files with one row per trial in a repository and describes the experimental task in them: its name, the program that wrote the files, the participants, the trials per participant, the columns with the response time, the right answers and the condition, the means and SDs over participants, and a split-half reliability. It reads files of jsPsych, PsychoPy, E-Prime, Inquisit, Gorilla, OpenSesame, lab.js and JATOS, tables that the authors made (text, Excel, R, JSON), and MATLAB files up to version 7. The files of one task are put together, and copies and cleaned versions of the same trials are not counted twice.
+- **Added:** `scale_check` reports these tasks under the scales, says which files do not name their task, and names the tasks that the paper describes but the data do not show. Files that do not name their task, or that only their names keep apart, make the result yellow. When the data hold neither a scale nor a task, it gives general advice. `codebook_check` has the argument `extract_tasks`. When it runs before `scale_check`, the data files are read once for both.
+- **Added:** `repo_file_metadata(folder, tasks=True)` describes the tasks in the RO-Crate, with the columns of other tables that hold the participants' averages and the lines of the authors' scripts that say which trials were left out. The tasks can be added to a description that was made without them.
+- **Changed:** `tasks()` has 895 tasks (62 more) and a new column `source`.
+- **Added:** `convert_behaverse()` turns a file of trials from Inquisit, E-Prime or jsPsych, or a table with Behaverse's own columns, into documents of the Behaverse data model (version 26.0608). `behaverse_validate()` checks such a document. `read_iqx()` reads the title, the description, the texts of the items and the name of the data file from an Inquisit script.
+
+Repositories, data and code:
+
+- **Added:** `repo_files_to_store(folder)` says which files of a folder of downloads to keep, so that the checks can run again without a download, and why each of the others can go.
+- **Changed:** `code_check` and `data_check` no longer download the files of installed software, such as a `node_modules` folder in a repository (metacheck #920). A package list in such a folder no longer counts as the authors' own (`U357`).
+- **Changed:** of more than 50 data files on disk with the same columns and a similar size, or when such files have more than 50 MB together, `data_check` reads 3 in full. The report says how many files were not read in full. metacheck does this from 10 files on, however small they are (`U376`). To read every file, use `from metacheck.utils import options; options({"metacheck.sample_similar": False})`.
+- **Changed:** `reproducibility_check` no longer downloads an image, a sound or another media file before the run when the code only saves a file of that name. A file that the code reads is still fetched, also in some cases where metacheck leaves it out (`U358`, `U359`). The search for the files that the code names is faster: 4 MB of code took about a minute and now takes less than a second.
+- **Changed:** `repo_check` takes a deposit that is linked only below the heading of the reference list for a cited one, also when the conversion found no reference list, and takes Zenodo's copy of a GitHub release by others for others' code.
+- **Changed:** the RO-Crate writes a licence once that two platforms spell differently ("MIT" and "mit-license"; also the long names of the OSF, `U367`).
+- **Fixed:** `repo_file_metadata()` describes a folder with a link to a file that is not there, such as a clone made by DataLad, instead of stopping.
+- **Fixed:** a text file with a byte of 0 further down, as a program that broke off leaves it, is read (`U380`).
+- **Fixed:** with `--offline`, `codebook_check` says that it did not look for data files.
+- **Fixed:** `zenodo_upload()` gives an OSF project with the licence CC BY-SA 4.0 or CC BY-NC-ND 4.0 that licence (`U369`). These projects were uploaded as CC BY 4.0, or under the licence in the argument `license`. metacheck still does this.
+
+Registrations:
+
+- **Changed:** a PROSPERO review whose record does not show when it was first submitted, as in most records of 2011 to 2017, gets the day of publication as `date_registered`. The traffic light of `prereg_check` can change with it.
+- **Fixed:** a PROSPERO review is found in the online snapshot by its CRD number. No review was ever found there, and PROSPERO was asked for each one.
+- **Added:** the snapshot of a registry on your own computer can be a Parquet file, of which only the records you ask for are read (needs pyarrow). Without it the `.rds` file is read as before.
+
+Papers, references and statistics:
+
+- **Fixed:** a table with several header rows no longer loses its first row of values when the text recognition left out a `<tr>`. The header is now found by the schema version of the export, as in metacheck.
+- **Fixed:** "References Cited", "List of references" and "References:" name the reference list too, so the p-values in the titles of cited articles are not counted with the paper's own (`U351`). An appendix, supplementary analyses, a further study or figure captions after the reference list are no longer taken for a part of it, so their p-values are found (`U377`).
+- **Fixed:** "ω² p = 0.46", partial omega squared, is no p-value (`U378`).
+- **Fixed:** `stat_effect_size` keeps each effect size with its own test in papers from bibr when a number stands twice in the sentence, and no longer lists a confidence interval of d as an effect size.
+- **Fixed:** a reference keeps the DOI in the reference list when the record matched to it has none (`U363`). Before, a retraction could be missed. A reference with records from two services counts once (`U364`).
+- **Changed:** `ref_replication` also looks for a replication that the paper already cites among the references without text.
+- metacheck now makes the same corrections as pytacheck for the signs that Grobid misreads (`U281`) and for references that are not linked to the text (`U282`), and its p-value modules now say that they read tables (`U275`). 83 marks of known differences are gone for this reason.
+
+Faults of metacheck 0.6.1.24 that pytacheck does not copy are `U294` to `U380` in docs/UPSTREAM_ISSUES.md (`U349` lists points that stay as in metacheck). For example, pytacheck finds the trials of a file with a title above the names of its columns, does not take `isError` for right answers, does not count the sessions, runs or blocks of a participant (`1001_s1.csv`, `1001_s2.csv`) as several participants, writes the times in Behaverse documents in seconds, as the schema asks, and keeps the numbers of several papers apart.
+
 ### Fixed: analysed data taken for shared code
 
 - **Fixed:** `open_practices` no longer takes "The datasets analysed during the current study are available on request", the standard sentence of BioMed Central and other publishers, for shared code, nor the accession code of a database (`U286`). Every word that starts with "analy" stood for code; now only "analysis", "analyses" and "analytic" do. In 1,000 papers of *BMC Oral Health*, metacheck's `code_sharing` is wrong for this reason in 437.
@@ -46,7 +92,7 @@ package's. The R commit each release is compared against is in
 
 ### Fixed: signs that Grobid misreads in APA's journals
 
-- **Fixed:** `=`, `<`, `>`, minus, significance stars and Greek letters are put back when Grobid read them as other characters, as it does in APA's journals until March 2021, and `p , .001`, `p # .002` and `P 5 0.04` are read as `p < .001`, `p ≤ .002` and `P = 0.04` in some later articles, also of other journals (`U281`). Until now `all_p_values`, `stat_p_exact`, `stat_p_nonsig`, `stat_check` and `stat_effect_size` missed most results in these articles. metacheck has the same problem.
+- **Fixed:** `=`, `<`, `>`, minus, significance stars and Greek letters are put back when Grobid read them as other characters, as it does in APA's journals until March 2021, and `p , .001`, `p # .002` and `P 5 0.04` are read as `p < .001`, `p ≤ .002` and `P = 0.04` in some later articles, also of other journals (`U281`). Until now `all_p_values`, `stat_p_exact`, `stat_p_nonsig`, `stat_check` and `stat_effect_size` missed most results in these articles. metacheck repairs these signs too since 0.6.1.18.
 
 ### Added: self-hosted models
 
@@ -75,7 +121,7 @@ package's. The R commit each release is compared against is in
 
 ### Fixed: references without a row in the text are checked too
 
-- **Fixed:** `ref_table()` left out each reference without a row in the paper's text, which is what a bibr export has when bibr could not match a reference to the text. `ref_retraction`, `ref_replication`, `ref_pubpeer` and `ref_miscitation` never checked the DOI of such a reference, `ref_summary` did not list it, and `ref_consistency` reported its citations as missing from the bibliography. `ref_table()` now has every reference, with a missing `text` for these. In 420 bibr exports of open papers they are 126 of 23,124 references (in 86 papers), 59 of them with a DOI, and all 189 citations that were reported as missing cited one of them. metacheck 0.6.1.2 still leaves them out (U282).
+- **Fixed:** `ref_table()` left out each reference without a row in the paper's text, which is what a bibr export has when bibr could not match a reference to the text. `ref_retraction`, `ref_replication`, `ref_pubpeer` and `ref_miscitation` never checked the DOI of such a reference, `ref_summary` did not list it, and `ref_consistency` reported its citations as missing from the bibliography. `ref_table()` now has every reference, with a missing `text` for these. In 420 bibr exports of open papers they are 126 of 23,124 references (in 86 papers), 59 of them with a DOI, and all 189 citations that were reported as missing cited one of them. metacheck keeps them too since 0.6.1.16 (U282).
 - **Changed:** the reports of the reference checks show such a reference by what the reference list has of its authors, year, title, journal and DOI. `ref_accuracy`, which did check it, wrote "NA" for a detail the list does not have.
 
 ### Upstream sync: metacheck 0.5.2.26 → 0.5.2.39 (`dev` at 017a89a)

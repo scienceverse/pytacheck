@@ -1,0 +1,66 @@
+{
+  "id": "program.loops",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "name",
+      "loops"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "gaze"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "name",
+          "repetitions",
+          "trials",
+          "conditions_file",
+          "variables"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "trials"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              20
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "conditions.xlsx"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "validity\tcorrAns"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

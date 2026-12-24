@@ -1,0 +1,326 @@
+{
+  "id": "run.reported_by_codebook_check",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "codebook_check",
+      "scale_check"
+    ],
+    "v": [
+      {
+        "t": "list",
+        "names": [
+          "traffic_light",
+          "summary_text",
+          "summary_table",
+          "headings"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "yellow"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "We found no codebook or README documentation for the 28 extracted data columns."
+            ]
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "chr",
+            "v": [
+              "#### Scales",
+              "#### Tasks"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "traffic_light",
+          "summary_text",
+          "summary_table",
+          "headings"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "green"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "We found 1 scale in the shared data, each matched to a named instrument. We found 1 experimental task in the trial-level data files."
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 1,
+            "names": [
+              "paper_id",
+              "data_file_n",
+              "column_n",
+              "empty_col_n",
+              "col_numeric",
+              "col_text",
+              "key_n",
+              "files_failed",
+              "llm_cols_unanswered",
+              "llm_files_unanswered",
+              "flagged_n",
+              "spreadsheet_file_n",
+              "spreadsheet_flagged_file_n",
+              "column_n.codebook_check",
+              "matched_n",
+              "unmatched_n",
+              "clean_n",
+              "conflicted_n",
+              "codebook_var_n",
+              "unused_var_n",
+              "scale_blocks_n",
+              "scale_named_n",
+              "scale_unnamed_n",
+              "task_files_n",
+              "task_named_n",
+              "task_paper_only_n",
+              "trial_tasks_n",
+              "trial_tasks_unnamed_n",
+              "scales_n",
+              "scales_recognised_n",
+              "scales_not_recognised_n",
+              "rating_files_no_scale_n",
+              "tasks_n",
+              "task_naming_findings_n"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "p1"
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  5
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  28
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  19
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  9
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  null
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  null
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  28
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  28
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  1
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  4
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  1
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  1
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  1
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  1
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "#### Scales",
+              "#### Tasks"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

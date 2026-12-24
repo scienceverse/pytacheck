@@ -51,8 +51,7 @@ All of this is verified against R (`parity/cases/rcompat.yaml`).
 ## Papers
 
 A `Paper` holds bibr JSON tables as DataFrames. bibr export schema 12.0 is the schema
-pytacheck targets: 12.x exports are read natively (`io/bibr12.py`, the port of
-metacheck pull request #423), Grobid TEI is converted to 12.x (`io/grobid_bibr12.py`),
+pytacheck targets: 12.x exports are read natively (`io/bibr12.py`), Grobid TEI is converted to 12.x (`io/grobid_bibr12.py`),
 and older files without a root `schema_version` read exactly as metacheck reads them.
 Tables read from JSON are kept as
 records and **materialised lazily**; `paper_table()` over a `PaperList` concatenates
@@ -93,8 +92,8 @@ development and CI test runs do not need R.
 ## Upstream sync
 
 `.github/workflows/upstream-sync.yml` runs daily. When metacheck `dev` has new commits
-(or, while the pin names a pull request such as #423, that pull request's head moves;
-once it is merged, dev again) it moves the pin, writes a brief (`scripts/upstream_sync.py`: commits, changed files and
+(or, while the pin names a pull request, that pull request's head moves; once it is
+merged, dev again) it moves the pin, writes a brief (`scripts/upstream_sync.py`: commits, changed files and
 functions mapped to their Python homes via `porting/`), regenerates the goldens with
 the new metacheck (so behaviour changes show up as golden diffs), lets Claude Code port
 the changes under `docs/PORTING.md`, verifies parity/tests/lint and opens a pull

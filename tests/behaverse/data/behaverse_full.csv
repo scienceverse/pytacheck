@@ -1,0 +1,3 @@
+response_id,study_name,agent_id,session_id,instrument_id,block_index,block_type,trial_index,trial_start_datetime,stimulus_id,stimulus_type,stimulus_onset,response_numeric,response_time,correct,accuracy,score
+r-101,sleep and memory,007,2,nback,3,test,1,2024-03-05T10:15:00Z,12,letter,0.5,1,0.612,true,1,2
+r-102,sleep and memory,007,2,nback,3,test,2,2024-03-05T10:15:03Z,14,letter,0.5,0,0.733,false,0,0

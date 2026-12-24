@@ -60,4 +60,6 @@ code_file_refs = "metacheck.codecheck.core:code_file_refs"
 ".code_strip_inline_comments" = "metacheck.codecheck.core:_code_strip_inline_comments"
 ".code_drop_block_comments" = "metacheck.codecheck.core:_code_drop_block_comments"
 ".in_installed_software_folder" = "metacheck.archives.zip_peek:_in_installed_software_folder"
+# metacheck 0.6.1.9 (#920)
+".in_installed_software_rows" = "metacheck.codecheck.core:_in_installed_software_rows"
 ".code_expand_output" = "metacheck.codecheck.core:_expand_output"

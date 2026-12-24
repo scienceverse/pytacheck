@@ -154,8 +154,9 @@ def test_xml_read_grobid_number_fixes(tmp_path, body: str, expected: str) -> Non
         # commas that are commas, and a heritability
         ("the value of p, .05 or lower", "the value of p, .05 or lower"),
         (
-            "p , .05. By <ref>Cohen (1988)</ref>, .20 is small. Miller F , 2010; F , 2nd; F , 50.5%",
-            "p < .05. By Cohen (1988), .20 is small. Miller F , 2010; F , 2nd; F , 50.5%",
+            "p , .05. By <ref>Cohen (1988)</ref>, .20 is small. Miller F , 2010; F , 2nd; "
+            "F , 50.5%, F , 50%",
+            "p < .05. By Cohen (1988), .20 is small. Miller F , 2010; F , 2nd; F , 50.5%, F , 50%",
         ),
         (
             "CaCl 2 , 0.5 mol, in 85% N 2 ,10% H 2 (P value , 0.05; 2015 , 2016), h 2 = .45",

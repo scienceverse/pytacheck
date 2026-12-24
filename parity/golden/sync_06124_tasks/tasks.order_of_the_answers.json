@@ -1,0 +1,216 @@
+{
+  "id": "tasks.order_of_the_answers",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": null,
+    "v": [
+      {
+        "t": "list",
+        "names": [
+          "name",
+          "name_source",
+          "files",
+          "participants",
+          "trials",
+          "accuracy_column",
+          "condition_column",
+          "conditions",
+          "accuracy",
+          "quality"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "memory"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "the names of the files"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "memory_1.csv",
+              "memory_2.csv",
+              "memory_3.csv",
+              "memory_4.csv"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "median",
+              "min",
+              "max"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "correct"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "condition"
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "name",
+                  "trials_per_participant",
+                  "accuracy"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "a"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      6
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.5
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          1
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "name",
+                  "trials_per_participant",
+                  "accuracy"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "b"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      6
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.5
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          1
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "mean",
+              "n"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  0.5
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [],
+            "v": []
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

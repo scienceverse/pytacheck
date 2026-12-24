@@ -75,6 +75,23 @@ def test_each_repository_licence_stated_else_license_file(tmp_path: Path) -> Non
     assert root_licence(licence={"http://github.com/u/r": "MIT"}) == "MIT"
     assert root_licence(licence="cc-by-4.0") == "cc-by-4.0"
 
+    def both(github: str, zenodo: str) -> Any:
+        return root_licence(licence={gh: github, zen: zenodo})
+
+    # one licence spelled differently by two platforms: once, as found first
+    assert both("MIT", "mit-license") == "MIT"
+    assert both("CC-BY-4.0", "cc-by-4.0") == "CC-BY-4.0"
+    # two licences stay two
+    assert both("MIT", "cc-by-4.0") == ["MIT", "cc-by-4.0"]
+    # the long names of the OSF, and an address
+    assert both("CC-BY-4.0", "CC-By Attribution 4.0 International") == "CC-BY-4.0"
+    assert both("GPL-3.0", "GNU General Public License (GPL) 3.0") == "GPL-3.0"
+    assert both("CC0-1.0", "https://spdx.org/licenses/CC0-1.0.html") == "CC0-1.0"
+    assert both("CC-BY-SA-4.0", "https://creativecommons.org/licenses/by/4.0/") == [
+        "CC-BY-SA-4.0",
+        "https://creativecommons.org/licenses/by/4.0/",
+    ]
+
     with pytest.raises(ValueError, match="licence"):
         repo_file_metadata(repo, tmp_path / "out_err", licence=1, quiet=True)  # type: ignore[arg-type]
 

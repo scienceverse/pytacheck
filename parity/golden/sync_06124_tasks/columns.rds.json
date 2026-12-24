@@ -1,0 +1,32 @@
+{
+  "id": "columns.rds",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "columns",
+      "trials"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "participant",
+          "condition",
+          "rt",
+          "correct"
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          true
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

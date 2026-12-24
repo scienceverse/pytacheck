@@ -1,0 +1,1375 @@
+{
+  "id": "scale_check.ratings_after_each_trial",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "llm",
+      "scales_osd",
+      "scale_unassigned",
+      "scale_groups_dropped",
+      "tasks",
+      "task_feedback",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "scale_check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Scale Check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "results"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 3,
+        "names": [
+          "paper_id",
+          "source_file",
+          "abbreviation",
+          "n_columns",
+          "scale",
+          "confidence",
+          "scale_source",
+          "recognised"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "esm_sub-01.csv",
+              "esm_sub-02.csv",
+              "esm_sub-03.csv"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "happy",
+              "happy",
+              "happy"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              5,
+              5,
+              5
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Happy",
+              "Happy",
+              "Happy"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "low",
+              "low",
+              "low"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "column_names",
+              "column_names",
+              "column_names"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "#### Scales",
+          "We detected 3 column groups (judged from their names, answers, labels and the authors' scripts) that look like scales; 0 were matched to a named instrument from the paper text or dictionary. Groups we could not name are listed too — they are real scale-like column families whose instrument the manuscript did not identify. Identified scales are exported in the OpenScales OSD structure.",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Abbrev<\/th><th class=\"dt-right\">Columns<\/th><th>Max item<\/th><th>Scale<\/th><th>Confidence<\/th><th>Source<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>esm_sub-01.csv<\/td><td>happy<\/td><td class=\"dt-right\">5<\/td><td>5<\/td><td>Happy<\/td><td>low<\/td><td>column_names<\/td><\/tr><tr class=\"even\"><td>esm_sub-02.csv<\/td><td>happy<\/td><td class=\"dt-right\">5<\/td><td>5<\/td><td>Happy<\/td><td>low<\/td><td>column_names<\/td><\/tr><tr class=\"odd\"><td>esm_sub-03.csv<\/td><td>happy<\/td><td class=\"dt-right\">5<\/td><td>5<\/td><td>Happy<\/td><td>low<\/td><td>column_names<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "To let metacheck (and anyone reusing the data) find and name these scales:\n- **Number the items, with one shared start**, and keep a scale's columns next to each other: `DASS_1`, `DASS_2`, ... `DASS_21`. Scales named this way were found 84% of the time, other scales 43%.\n- **Define the instrument in the paper with its abbreviation, and begin the column names with it**: \"the Depression Anxiety Stress Scales (DASS-21)\" with columns `DASS_1`, `DASS_2`, .... Scales whose abbreviation the paper does not define were named correctly 1% of the time or less.\n- **Give the wording of each item**: as variable labels in an SPSS, Stata, jamovi or JASP file, in a codebook table with a column of variable names and a column of labels, or in the Qualtrics (.qsf) or LimeSurvey (.lss) survey file.\n- **Share the script that scores the scales.** metacheck reads R, R Markdown, Quarto, Python, SPSS and Stata scripts in the deposit. A line that averages or sums columns (`rowMeans()` or `rowSums()` in R, `COMPUTE ... = MEAN(...)` in SPSS, `egen ... = rowmean()` in Stata, `.mean(axis=1)` in pandas), a reliability test (`alpha()`, `omega()`, SPSS `RELIABILITY`) or a factor model (`F =~ a + b + c` in lavaan) tells it that those columns are the items of one scale. The columns can be named one by one, as a range (`a:b`, `a TO b`) or with `starts_with()`. A mean or sum that only compares or counts, such as `mean(x == 1)`, is not taken as a score. The line also tells metacheck whether the scale is scored as a mean or a sum. In a jamovi (.omv) file, the columns a computed variable's formula uses (`MEAN(a, b, c)`) count in the same way.\n- **Or store each scale score in the data**, as the exact mean or sum of its items: a column that equals the mean or sum of other columns in at least 95% of the complete rows tells metacheck that those columns are its items, also when some items are reversed.\n- **Mark measurement occasions in the column names**, with T and a number (`T1_anx_1`, `T2_anx_1`), with wave or session and a number (`wave1_anx_1`), or with pre, post or baseline (`anx_1_pre`, `anx_1_post`). metacheck then knows these are one scale answered at several times, not two scales. A bare number (`anx1_1`, `anx2_1`) can as well number different questions, so it is not read as a time.",
+          "#### Tasks",
+          "We found 1 experimental task in the trial-level data files (one row per trial, with a response time or an accuracy column):",
+          "- `esm` (from the names of the files): `esm_sub-01.csv` and 2 more files; response time `rt`, accuracy `correct`"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "yellow"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We found 3 scales in the shared data, and columns that could be a scale but were not recognised as one: 3 scales named with medium or low confidence. We found 1 experimental task in the trial-level data files."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "scales_n",
+          "scales_recognised_n",
+          "scales_not_recognised_n",
+          "rating_files_no_scale_n",
+          "tasks_n",
+          "task_naming_findings_n"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              3
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              3
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "list",
+            "names": [
+              "osd_version",
+              "definition",
+              "translations",
+              "_metacheck"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "1.1.0"
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "scale_info",
+                  "likert_options",
+                  "items",
+                  "dimensions",
+                  "scoring"
+                ],
+                "v": [
+                  {
+                    "t": "list",
+                    "names": [
+                      "name",
+                      "code",
+                      "abbreviation"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "Happy"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "happy"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "happy"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "points",
+                      "min",
+                      "max",
+                      "labels"
+                    ],
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          5
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          1
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          5
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": null,
+                        "v": [
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "happy_1"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "happy_1"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "happy_2"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "happy_2"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "happy_3"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "happy_3"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "happy_4"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "happy_4"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "happy_5"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "happy_5"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": []
+                  },
+                  {
+                    "t": "list",
+                    "names": [],
+                    "v": []
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "default"
+                ],
+                "v": [
+                  {
+                    "t": "list",
+                    "names": [
+                      "happy_1",
+                      "happy_2",
+                      "happy_3",
+                      "happy_4",
+                      "happy_5"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "happy_1"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "happy_2"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "happy_3"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "happy_4"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "happy_5"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "scale_source",
+                  "provenance",
+                  "confidence",
+                  "source_files",
+                  "n_columns",
+                  "declared_length",
+                  "rule_p",
+                  "rule_sources",
+                  "response_source",
+                  "item_text_from_column_name",
+                  "reliability",
+                  "reliability_by_file"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "column_names"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Named from the words its column names begin with: what the items measure, NOT a recognised instrument, and not checked against the paper."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "esm_sub-01.csv"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "esm_sub-02.csv"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "esm_sub-03.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      5
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      5
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0.336
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "kept, number_any, word_start, same_range, other_file"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "observed"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "happy_1"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "happy_2"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "happy_3"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "happy_4"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "happy_5"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "file",
+                      "n_items",
+                      "n_complete",
+                      "alpha",
+                      "alpha_standardized",
+                      "omega_total",
+                      "mean_r",
+                      "alpha_as_stored",
+                      "reversed",
+                      "item_rest_r"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "esm_sub-01.csv"
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          5
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          40
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.431
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.429
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.494
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.131
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          -0.091
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": null,
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "happy_2"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "happy_5"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "happy_1",
+                          "happy_2",
+                          "happy_3",
+                          "happy_4",
+                          "happy_5"
+                        ],
+                        "v": [
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.411
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.064
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.226
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.113
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.332
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "esm_sub-01.csv",
+                      "esm_sub-02.csv",
+                      "esm_sub-03.csv"
+                    ],
+                    "v": [
+                      {
+                        "t": "list",
+                        "names": [
+                          "file",
+                          "n_items",
+                          "n_complete",
+                          "alpha",
+                          "alpha_standardized",
+                          "omega_total",
+                          "mean_r",
+                          "alpha_as_stored",
+                          "reversed",
+                          "item_rest_r"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "esm_sub-01.csv"
+                            ]
+                          },
+                          {
+                            "t": "int",
+                            "v": [
+                              5
+                            ]
+                          },
+                          {
+                            "t": "int",
+                            "v": [
+                              40
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.431
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.429
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.494
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.131
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              -0.091
+                            ]
+                          },
+                          {
+                            "t": "list",
+                            "names": null,
+                            "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "happy_2"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "happy_5"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "t": "list",
+                            "names": [
+                              "happy_1",
+                              "happy_2",
+                              "happy_3",
+                              "happy_4",
+                              "happy_5"
+                            ],
+                            "v": [
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  0.411
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  0.064
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  0.226
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  0.113
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  0.332
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "file",
+                          "n_items",
+                          "n_complete",
+                          "alpha",
+                          "alpha_standardized",
+                          "omega_total",
+                          "mean_r",
+                          "alpha_as_stored",
+                          "item_rest_r"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "esm_sub-02.csv"
+                            ]
+                          },
+                          {
+                            "t": "int",
+                            "v": [
+                              5
+                            ]
+                          },
+                          {
+                            "t": "int",
+                            "v": [
+                              40
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.33
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.316
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.369
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.085
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.33
+                            ]
+                          },
+                          {
+                            "t": "list",
+                            "names": [
+                              "happy_1",
+                              "happy_2",
+                              "happy_3",
+                              "happy_4",
+                              "happy_5"
+                            ],
+                            "v": [
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  0.303
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  0.043
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  0.067
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  0.169
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  0.222
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "file",
+                          "n_items",
+                          "n_complete",
+                          "alpha",
+                          "alpha_standardized",
+                          "omega_total",
+                          "mean_r",
+                          "alpha_as_stored",
+                          "reversed",
+                          "item_rest_r"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "esm_sub-03.csv"
+                            ]
+                          },
+                          {
+                            "t": "int",
+                            "v": [
+                              5
+                            ]
+                          },
+                          {
+                            "t": "int",
+                            "v": [
+                              40
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.313
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.323
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.368
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.087
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.072
+                            ]
+                          },
+                          {
+                            "t": "list",
+                            "names": null,
+                            "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "happy_1"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "happy_5"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "t": "list",
+                            "names": [
+                              "happy_1",
+                              "happy_2",
+                              "happy_3",
+                              "happy_4",
+                              "happy_5"
+                            ],
+                            "v": [
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  0.063
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  0.22
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  0.101
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  0.272
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  0.117
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "source_file",
+          "n",
+          "columns"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "source_file",
+          "prefix",
+          "scale",
+          "columns",
+          "n_complete",
+          "alpha",
+          "reason"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "repo_url",
+          "name",
+          "name_source",
+          "standard_name",
+          "confidence",
+          "name_in_paper",
+          "software",
+          "first_file",
+          "n_files",
+          "n_version_files",
+          "response_time_column",
+          "accuracy_column",
+          "phases",
+          "named"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/esm"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "esm"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "the names of the files"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "data/esm_sub-01.csv"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "rt"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "correct"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "kind",
+          "task",
+          "files"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "names": [
+          "scales_n",
+          "scales_recognised_n",
+          "scales_not_recognised_n",
+          "rating_files_no_scale_n",
+          "tasks_n",
+          "task_naming_findings_n"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

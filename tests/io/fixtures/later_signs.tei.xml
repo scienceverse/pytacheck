@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xml:space="preserve" xmlns="http://www.tei-c.org/ns/1.0">
+	<teiHeader xml:lang="en"><fileDesc><titleStmt><title level="a" type="main">Signs and Greek letters of later articles</title></titleStmt></fileDesc></teiHeader>
+	<text xml:lang="en">
+		<body>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Method</head><p>We used CaCl 2 , 0.5 mol, in 2015 , 2016 and 2017.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Results</head>
+<p>The groups differed, F(1, 40) = 10.5, p , .001, g 2 p = .21. They did not differ in the second sample, t(40) = À0.5, p . .05.</p>
+<p>The interaction was significant, F(2, 57) = 8.21, p = .003, g 2 p = .11, and one contrast was not, t(57) , 1, p # .40.</p>
+<p>The model fit the data, v 2 (12) = 14.2, p = .29, and the groups were equal, c 2 (1, N = 120) = 4.02, p = .045.</p>
+<p>With a tab, F(1, 88) = 5.10, p = .026, ␩ 2 p = .06, and with a letter that looks like eta, ƞ 2 p = .07.</p>
+<p>The heritability was moderate, h 2 = .43.</p></div>
+		</body>
+	</text>
+</TEI>

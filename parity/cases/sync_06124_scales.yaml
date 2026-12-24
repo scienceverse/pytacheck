@@ -1,0 +1,678 @@
+# Parity cases for metacheck 0.6.1.24 (upstream sync 163b0a4f88 -> d3f3679f5a): scale_check with the
+# tasks and the general advice (R/scale-check.R), codebook_check's extract_tasks, the sample of like
+# files on disk that data_check reads (R/similar-files.R), the files of installed software, and the
+# faster search for names and scores (R/scale-candidates.R).
+"area": "sync_06124_scales"
+"cases":
+# --- scale_check: the scales and the tasks of a deposit ------------------------
+- "id": "scale_check.neither_scale_nor_task"
+  "module": "scale_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "Thirty adults had their height measured."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/none"
+    "local_only": true
+- "id": "scale_check.task_by_the_names_of_columns"
+  "module": "scale_check"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U370"
+    "reason": "The columns of three files name the Stroop task, one task. metacheck counts it once per file (3), and its sentence about the names of the columns replaces the lines about the n-back task, which the paper names and the data lack, though it counts that task."
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "Participants completed a Stroop task and an n-back task in each of three experiments."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/means"
+    "local_only": true
+- "id": "scale_check.tasks_named_by_columns"
+  "module": "scale_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "Participants did a Stroop task."
+        - "The Stroop task had 40 trials."
+        - "In the n-back task, letters were shown."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/columns"
+    "local_only": true
+- "id": "scale_check.task_named"
+  "module": "scale_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "Six participants completed a Stroop task with 40 trials."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/stroop"
+    "local_only": true
+- "id": "scale_check.trials_without_a_name"
+  "module": "scale_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "The participant completed 60 trials."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/unnamed"
+    "local_only": true
+- "id": "scale_check.ratings_after_each_trial"
+  "module": "scale_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "Participants rated how happy they felt after each trial."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/esm"
+    "local_only": true
+- "id": "scale_check.scale_and_task"
+  "module": "scale_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "Participants completed the Depression Anxiety Stress Scales (DASS) and then an Eriksen flanker task."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/both"
+    "local_only": true
+- "id": "scale_check.scale_and_trials_without_a_name"
+  "module": "scale_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "Participants answered seven questions and completed 50 trials."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/poor"
+    "local_only": true
+- "id": "scale_check.names_keep_files_apart"
+  "module": "scale_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "Participants completed two tasks."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/split"
+    "local_only": true
+- "id": "scale_check.raw_and_cleaned"
+  "module": "scale_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "Four participants completed a Simon task."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/versions"
+    "local_only": true
+- "id": "scale_check.two_studies"
+  "module": "scale_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "In Study 1, participants completed an antisaccade task, the Perceived Stress Scale (PSS) and the State-Trait Anxiety Inventory (STAI)."
+        - "In Study 2, participants completed a go/no-go task and a Stroop task."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/studies"
+    "local_only": true
+- "id": "scale_check.like_files_in_many_folders"
+  "module": "scale_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "Twelve participants completed a Simon task and rated eight items."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/many"
+    "local_only": true
+- "id": "scale_check.waves"
+  "module": "scale_check"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U376"
+    "reason": "Each of the 12 small files is read. metacheck reads 3 of them, and gives nothing on the scale in the 9 others."
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "The Satisfaction With Life Scale (SWLS) was filled in on twelve occasions."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/waves"
+    "local_only": true
+- "id": "scale_check.installed_software"
+  "module": "scale_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "Participants completed the Depression Anxiety Stress Scales (DASS)."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/software"
+    "local_only": true
+# --- codebook_check: tasks with or without the scales --------------------------
+- "id": "codebook_check.tasks_only"
+  "module": "codebook_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "In Study 1, participants completed an antisaccade task, the Perceived Stress Scale (PSS) and the State-Trait Anxiety Inventory (STAI)."
+        - "In Study 2, participants completed a go/no-go task and a Stroop task."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/studies"
+    "local_only": true
+    "extract_tasks": true
+- "id": "codebook_check.scales_without_tasks"
+  "module": "codebook_check"
+  "compare": {"ignore": ["scale_report"]} # the same lines are in `report`
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "In Study 1, participants completed an antisaccade task, the Perceived Stress Scale (PSS) and the State-Trait Anxiety Inventory (STAI)."
+        - "In Study 2, participants completed a go/no-go task and a Stroop task."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/studies"
+    "local_only": true
+    "extract_scales": true
+    "extract_tasks": false
+- "id": "codebook_check.scales_and_tasks"
+  "module": "codebook_check"
+  "compare": {"ignore": ["scale_report"]} # the same lines are in `report`
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "In Study 1, participants completed an antisaccade task, the Perceived Stress Scale (PSS) and the State-Trait Anxiety Inventory (STAI)."
+        - "In Study 2, participants completed a go/no-go task and a Stroop task."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/studies"
+    "local_only": true
+    "extract_scales": true
+- "id": "codebook_check.neither"
+  "module": "codebook_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "In Study 1, participants completed an antisaccade task, the Perceived Stress Scale (PSS) and the State-Trait Anxiety Inventory (STAI)."
+        - "In Study 2, participants completed a go/no-go task and a Stroop task."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/studies"
+    "local_only": true
+- "id": "codebook_check.trials_without_a_name"
+  "module": "codebook_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "The participant completed 60 trials."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/unnamed"
+    "local_only": true
+    "extract_tasks": true
+- "id": "codebook_check.task_by_the_names_of_columns"
+  "module": "codebook_check"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U370"
+    "reason": "The columns of three files name the Stroop task, one task. metacheck counts it once per file (3), and its sentence about the names of the columns replaces the lines about the n-back task, which the paper names and the data lack, though it counts that task."
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "Participants completed a Stroop task and an n-back task in each of three experiments."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/means"
+    "local_only": true
+    "extract_scales": true
+# --- data_check: like files on disk, and installed software --------------------
+- "id": "data_check.like_files_in_many_folders"
+  "module": "data_check"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U376"
+    "reason": "The files are small, so each is read. metacheck reads 3 of each group of files with the same columns, and gives no result for the 18 others."
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "Twelve participants completed a Simon task and rated eight items."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/many"
+    "local_only": true
+- "id": "data_check.like_files_but_for_two"
+  "module": "data_check"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U376"
+    "reason": "The files are small, so each is read. metacheck reads 3 of each group of files with the same columns, and gives no result for the 7 others."
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "Twelve participants completed an n-back task."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/mixed"
+    "local_only": true
+- "id": "data_check.waves"
+  "module": "data_check"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U376"
+    "reason": "The files are small, so each is read. metacheck reads 3 of each group of files with the same columns, and gives no result for the 9 others."
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "The Satisfaction With Life Scale (SWLS) was filled in on twelve occasions."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/waves"
+    "local_only": true
+- "id": "data_check.every_file_of_many_folders"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_every_file('many')}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).every_file('many')"
+- "id": "data_check.every_file_but_for_two"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_every_file('mixed')}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).every_file('mixed')"
+- "id": "data_check.every_wave"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_every_file('waves')}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).every_file('waves')"
+- "id": "data_check.installed_software"
+  "module": "data_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "Participants completed the Depression Anxiety Stress Scales (DASS)."
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos_scales/software"
+    "local_only": true
+# --- the three modules in one run ----------------------------------------------
+- "id": "run.three_modules"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_run('studies', c(\"In Study 1, participants completed an antisaccade task, the Perceived Stress Scale (PSS) and the State-Trait Anxiety Inventory (STAI).\", \"In Study 2, participants completed a go/no-go task and a Stroop task.\"))}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).run('studies', [\"In Study 1, participants completed an antisaccade task, the Perceived Stress Scale (PSS) and the State-Trait Anxiety Inventory (STAI).\",\"In Study 2, participants completed a go/no-go task and a Stroop task.\"])"
+- "id": "run.neither_scale_nor_task"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_run('none', c(\"Thirty adults had their height measured.\"))}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).run('none', [\"Thirty adults had their height measured.\"])"
+- "id": "run.scales_not_asked_for"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_run('both', c(\"Participants completed the Depression Anxiety Stress Scales (DASS) and then an Eriksen flanker task.\"), list(extract_scales = FALSE))}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).run('both', [\"Participants completed the Depression Anxiety Stress Scales (DASS) and then an Eriksen flanker task.\"], {'extract_scales': False})"
+- "id": "run.reported_by_codebook_check"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_run('both', c(\"Participants completed the Depression Anxiety Stress Scales (DASS) and then an Eriksen flanker task.\"), list(scale_report = TRUE))}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).run('both', [\"Participants completed the Depression Anxiety Stress Scales (DASS) and then an Eriksen flanker task.\"], {'scale_report': True})"
+# --- .scale_check_result(): each result and its sentences ----------------------
+- "id": "result.no_columns"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_result(columns = 0)}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).result(columns=0)"
+- "id": "result.columns_only"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_result()}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).result()"
+- "id": "result.columns_of_a_task"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_result(task_files = 1)}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).result(task_files=1)"
+- "id": "result.only_the_paper_names_a_task"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_result(paper_only = \"n-back task\", task_files = 1)}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).result(paper_only=[\"n-back task\"], task_files=1)"
+- "id": "result.a_task"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_result(tasks = \"Stroop\")}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).result(tasks=[\"Stroop\"])"
+- "id": "result.two_tasks_and_one_in_the_paper"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_result(tasks = c(\"Stroop\", \"Simon\"), paper_only = \"n-back task\")}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).result(tasks=[\"Stroop\", \"Simon\"], paper_only=[\"n-back task\"])"
+- "id": "result.a_task_without_a_name"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_result(tasks = NA_character_)}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).result(tasks=[None])"
+- "id": "result.a_scale_and_a_task"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_result(scales = \"Depression Anxiety Stress Scales\", tasks = \"Stroop\")}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).result(scales=[\"Depression Anxiety Stress Scales\"], tasks=[\"Stroop\"])"
+- "id": "result.a_scale_and_a_task_without_a_name"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_result(scales = \"Depression Anxiety Stress Scales\", tasks = c(\"Stroop\", NA))}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).result(scales=[\"Depression Anxiety Stress Scales\"], tasks=[\"Stroop\", None])"
+- "id": "result.a_set_without_a_name_and_a_task"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_result(scales = NA_character_, tasks = \"Stroop\")}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).result(scales=[None], tasks=[\"Stroop\"])"
+- "id": "result.ratings_left_over_and_a_task"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_result(left = 1, tasks = \"Stroop\")}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).result(left=1, tasks=[\"Stroop\"])"
+- "id": "result.two_papers"
+  "r": "identity"
+  "py": "copy.copy"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U372"
+    "reason": "One task belongs to each paper, only the files of the second paper's task do not name it, and the file with ratings left over is of the first paper. metacheck gives both papers 2 tasks, 1 finding and 1 such file: it repeats the numbers of the whole run for each paper."
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_result(scales = c(\"Depression Anxiety Stress Scales\", NA), tasks = c(\"Stroop\", NA), left = 1, papers = c(\"p1\", \"p2\"))}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).result(scales=[\"Depression Anxiety Stress Scales\", None], tasks=[\"Stroop\", None], left=1, papers=[\"p1\", \"p2\"])"
+- "id": "result.task_of_a_second_paper"
+  "r": "identity"
+  "py": "copy.copy"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U372"
+    "reason": "The second paper has a task and no scale. metacheck lists only papers with a scale, and counts the second paper's task and its finding for the first."
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_result(scales = \"Depression Anxiety Stress Scales\", tasks = c(\"Stroop\", NA), papers = c(\"p1\", \"p2\"))}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).result(scales=[\"Depression Anxiety Stress Scales\"], tasks=[\"Stroop\", None], papers=[\"p1\", \"p2\"])"
+- "id": "advice"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); metacheck:::.scale_task_advice()}"
+        "py": "__import__('metacheck.modules._scale_check', fromlist=['x'])._scale_task_advice()"
+# --- .scale_check_args() -------------------------------------------------------
+- "id": "args.both"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); metacheck:::.scale_check_args(c(\"data_check\", \"codebook_check\", \"scale_check\"), list(data_check = list(local_only = TRUE)))}"
+        "py": "__import__('metacheck.modules._scale_check', fromlist=['x'])._scale_check_args([\"data_check\", \"codebook_check\", \"scale_check\"], {\"data_check\": {\"local_only\": True}})"
+- "id": "args.others_kept"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); metacheck:::.scale_check_args(c(\"data_check\", \"codebook_check\", \"scale_check\"), list(codebook_check = list(local_path = \"x\")))}"
+        "py": "__import__('metacheck.modules._scale_check', fromlist=['x'])._scale_check_args([\"data_check\", \"codebook_check\", \"scale_check\"], {\"codebook_check\": {\"local_path\": \"x\"}})"
+- "id": "args.report_kept"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); metacheck:::.scale_check_args(c(\"data_check\", \"codebook_check\", \"scale_check\"), list(codebook_check = list(scale_report = TRUE)))}"
+        "py": "__import__('metacheck.modules._scale_check', fromlist=['x'])._scale_check_args([\"data_check\", \"codebook_check\", \"scale_check\"], {\"codebook_check\": {\"scale_report\": True}})"
+- "id": "args.off"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); metacheck:::.scale_check_args(c(\"data_check\", \"codebook_check\", \"scale_check\"), list(codebook_check = list(extract_scales = FALSE)))}"
+        "py": "__import__('metacheck.modules._scale_check', fromlist=['x'])._scale_check_args([\"data_check\", \"codebook_check\", \"scale_check\"], {\"codebook_check\": {\"extract_scales\": False}})"
+- "id": "args.scale_check_first"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); metacheck:::.scale_check_args(c(\"scale_check\", \"codebook_check\"), list(scale_check = list(local_only = TRUE)))}"
+        "py": "__import__('metacheck.modules._scale_check', fromlist=['x'])._scale_check_args([\"scale_check\", \"codebook_check\"], {\"scale_check\": {\"local_only\": True}})"
+- "id": "args.one_module"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); metacheck:::.scale_check_args(\"codebook_check\", list(codebook_check = list(local_only = TRUE)))}"
+        "py": "__import__('metacheck.modules._scale_check', fromlist=['x'])._scale_check_args([\"codebook_check\"], {\"codebook_check\": {\"local_only\": True}})"
+# --- .data_similar_on_disk() ---------------------------------------------------
+- "id": "similar.many_folders"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_similar('many')}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).similar('many')"
+- "id": "similar.one_larger_and_one_with_more_columns"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_similar('mixed')}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).similar('mixed')"
+- "id": "similar.any_size"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_similar('mixed', size_factor = 20)}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).similar('mixed', size_factor=20)"
+- "id": "similar.five_of_each"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_similar('many', k = 5)}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).similar('many', k=5)"
+- "id": "similar.from_two"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_similar('studies', min_n = 3, k = 2)}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).similar('studies', min_n=3, k=2)"
+- "id": "similar.nine_files"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_similar('waves', rows = 1:9)}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).similar('waves', rows=range(9))"
+- "id": "similar.none"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_similar('waves', rows = integer(0))}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).similar('waves', rows=())"
+- "id": "similar.two_papers"
+  "r": "identity"
+  "py": "copy.copy"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U373"
+    "reason": "Two papers share a repository. metacheck puts the files of both in one group and reads 3 of the 24: 1 file for the first paper and 2 for the second."
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_similar('waves', papers = c('p1', 'p2'))}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).similar('waves', papers=['p1', 'p2'])"
+# --- the search for names in code, and for a stored score ----------------------
+- "id": "uses.names"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_uses(c(\"act1_1\", \"act1\", \"dat\", \"item1\", \"item1.mean()\", \"df.item1.mean()\", \"df.item1.mean\", \"foo.bar\", \"foo.bar.\", \"baz\", \"theta_mu[1]\", \"theta_mu[2]\", \"theta_mu\", \"item10\", \"item_1\", \"item_1.\", \"a.\", \"my col\", \"my\", \"h1 to h3\", \"dat[, c(\", \"notthere[1]\", \"x(y\", \".\"))}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).uses([\"act1_1\",\"act1\",\"dat\",\"item1\",\"item1.mean()\",\"df.item1.mean()\",\"df.item1.mean\",\"foo.bar\",\"foo.bar.\",\"baz\",\"theta_mu[1]\",\"theta_mu[2]\",\"theta_mu\",\"item10\",\"item_1\",\"item_1.\",\"a.\",\"my col\",\"my\",\"h1 to h3\",\"dat[, c(\",\"notthere[1]\",\"x(y\",\".\"])"
+- "id": "uses.compressed_code"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_uses(c(\"act1_1\", \"act1\", strrep(\"a\", 20000), strrep(\"a\", 1500), \"theta_mu[1]\"), compressed = TRUE)}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).uses([\"act1_1\", \"act1\", \"a\" * 20000, \"a\" * 1500, \"theta_mu[1]\"], compressed=True)"
+- "id": "scores.mean"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_scores('mean')}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).scores('mean')"
+- "id": "scores.sum"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_scores('sum')}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).scores('sum')"
+- "id": "scores.mean_rounded"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_scores('mean', 2)}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).scores('mean', 2)"
+- "id": "scores.mean_rounded_to_1"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_scores('mean', 1)}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).scores('mean', 1)"
+- "id": "scores.reversed"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_scores('reversed')}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).scores('reversed')"
+- "id": "scores.two_wrong"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_scores('mean', wrong = 2)}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).scores('mean', wrong=2)"
+- "id": "scores.three_wrong"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_scores('mean', wrong = 3)}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).scores('mean', wrong=3)"
+- "id": "scores.four_wrong"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_scores('mean', wrong = 4)}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).scores('mean', wrong=4)"
+# --- the RO-Crate of a folder with many like files -----------------------------
+- "id": "crate.like_files"
+  "r": "identity"
+  "py": "copy.copy"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U374"
+    "reason": "metacheck gives the variables of only 5 of the 12 tables, as data_check does not read the 7 others in full. The metadata of a folder should describe each table."
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/mod_codebook/scale_parity.R'); sp_crate('mixed')}"
+        "py": "__import__('tests.mod_codebook.scale_parity', fromlist=['x']).crate('mixed')"

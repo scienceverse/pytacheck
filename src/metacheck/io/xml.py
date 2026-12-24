@@ -789,13 +789,10 @@ def _xml_read_grobid(path: str | PathLike[str], pdf_repairs: bool = True) -> etr
     Web addresses are set aside while the text is repaired, so that a repair meant for a
     statistic does not change an address ("github.com/ajrp2/..." got a superscript two). With
     *pdf_repairs* false (TEI translated from a publisher's XML) the repairs of numbers a PDF
-    split, and of signs it misreads, are left out.
+    split, and of signs it misreads (:func:`_repair_signs`), are left out.
 
-    Differences from metacheck (bug fixes): a number printed before a tag is
-    not glued to the word before it, the omega and Hedges' g_z fixes do what
-    their comments say (U16), Grobid's sentence tags (``<s>``) are
-    unwrapped (U28, see :func:`_unwrap_sentences`), and signs from the symbol
-    font are put back (U281, see :func:`_repair_signs`).
+    Difference from metacheck (a bug fix): Grobid's sentence tags (``<s>``) are
+    unwrapped (U28, see :func:`_unwrap_sentences`).
     """
     p = Path(path)
     if not p.exists():

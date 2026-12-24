@@ -14,11 +14,12 @@ of every chosen scale (:func:`_scale_unassigned_items`).
 from __future__ import annotations
 
 import contextlib
+import functools
 import math
 import os
 import re
 import zipfile
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -915,8 +916,12 @@ def _stored_score_of(
     x: pd.DataFrame | np.ndarray[Any, Any],
     y: pd.DataFrame | None,
     dec: Sequence[int | None],
+    items: Collection[str] = (),
 ) -> dict[str, str | None]:
-    """Detect whether another column in *y* is the mean or sum of *x* (``.stored_score_of()``)."""
+    """Detect whether another column in *y* is the mean or sum of *x* (``.stored_score_of()``).
+
+    *items* are the names of columns of *y* to leave out: those of *x* itself.
+    """
     import numpy as np
     import pandas as pd
 
@@ -933,7 +938,8 @@ def _stored_score_of(
         return out
     xo = x_arr[ok]
     y_names = [str(c) for c in y.columns]
-    yo = y.to_numpy(dtype=np.float64)[ok]
+    y_arr = y.to_numpy(dtype=np.float64)
+    other = np.array([c not in items for c in y_names], dtype=bool)
     versions: list[tuple[str, np.ndarray[Any, np.dtype[np.float64]]]] = [("stored", xo)]
     try:
         rev = _reversed_items(xo)
@@ -945,7 +951,13 @@ def _stored_score_of(
         fl[:, rev] = lo_hi - fl[:, rev]
         versions.append(("reversed", fl))
 
-    head_n = min(50, int(ok.size))
+    head = ok[:50]
+    # A column that is the score may differ in at most 5% of the rows of `head`, so in one more row
+    # than that (3 of 50) it agrees at least once: only the columns that do, within the widest
+    # tolerance, are compared on `head` and on all rows. Comparing every column there for each
+    # candidate set took most of the search's time in a wide table.
+    few = head[: math.floor(head.size * 0.05 + 1e-9) + 1]
+    y_few = y_arr[few]
     tol_r = np.array(
         [
             0.006
@@ -955,21 +967,23 @@ def _stored_score_of(
         ],
         dtype=np.float64,
     )
-    tol_exact = np.full(yo.shape[1], 0.006, dtype=np.float64)
+    tol_exact = np.full(y_arr.shape[1], 0.006, dtype=np.float64)
 
     for v_name, mat in versions:
         for how in ("mean", "sum"):
             t = mat.mean(axis=1) if how == "mean" else mat.sum(axis=1)
+            near = np.abs(y_few - t[: few.size, None]) <= tol_r  # (False for a missing value)
+            may = np.flatnonzero(near.any(axis=0) & other)
+            if may.size == 0:
+                continue
+            diff_head = np.abs(y_arr[np.ix_(head, may)] - t[: head.size, None])
             for kind in ("exact", "rounded"):
                 if out[kind] is not None:
                     continue
                 tol = tol_exact if kind == "exact" else tol_r
-                diff_head = np.abs(yo[:head_n] - t[:head_n, None])
-                within = (~np.isnan(diff_head)) & (diff_head <= tol[None, :])
-                passed = np.flatnonzero(within.mean(axis=0) >= 0.95)
-                for j_idx in passed:
-                    j = int(j_idx)
-                    col_y = yo[:, j]
+                passed = may[(diff_head <= tol[may]).mean(axis=0) >= 0.95]
+                for j in passed.tolist():
+                    col_y = y_arr[ok, j]
                     k_mask = ~np.isnan(col_y)
                     if (
                         int(k_mask.sum()) >= 20
@@ -989,10 +1003,19 @@ def _stored_score_of(
     return out
 
 
+#: The longest run of characters that is indexed as a name: a longer one is no name but compressed
+#: JavaScript, or an image stored as text.
+_CODE_NAME_MAX = 1000
+#: What makes the text before or after a name in the code part of a longer name.
+_AFTER_A_NAME = frozenset("abcdefghijklmnopqrstuvwxyz0123456789_")
+_BEFORE_A_NAME = _AFTER_A_NAME | {"."}
+
+
 def _code_name_index(lines: Sequence[str]) -> dict[str, Any]:
     """Index identifier runs in lowercased code *lines* for fast name lookup.
 
-    Port of ``R/scale-candidates.R::.code_name_index()``.
+    Port of ``R/scale-candidates.R::.code_name_index()``: each run of letters, digits, ``_`` and
+    ``.``, and each such run cut off before each of its full stops, up to :data:`_CODE_NAME_MAX`.
     """
     runs: set[str] = set()
     run_re = re.compile(r"[a-z0-9_.]+")
@@ -1001,12 +1024,12 @@ def _code_name_index(lines: Sequence[str]) -> dict[str, Any]:
             continue
         for m in run_re.finditer(line):
             r = m.group(0)
-            runs.add(r)
-            if "." in r:
-                pos = r.find(".", 1)
-                while pos != -1:
-                    runs.add(r[:pos])
-                    pos = r.find(".", pos + 1)
+            if len(r) <= _CODE_NAME_MAX:
+                runs.add(r)
+            pos = r.find(".", 1, _CODE_NAME_MAX + 1)
+            while pos != -1:
+                runs.add(r[:pos])
+                pos = r.find(".", pos + 1, _CODE_NAME_MAX + 1)
     runs.discard("")
     return {"runs": runs, "asked": {}}
 
@@ -1016,21 +1039,32 @@ def _code_uses_name(x: str | None, index: dict[str, Any] | None, code_text: str)
 
     Port of ``R/scale-candidates.R::.code_uses_name()``.
     """
-    from metacheck.utils import _regex_escape
 
-    def search() -> bool:
-        if x is None:
-            return False
-        return bool(grepl(f"(?<![a-z0-9_.]){_regex_escape(x)}(?![a-z0-9_])", code_text, perl=True))
+    def search(name: str) -> bool:
+        at = code_text.find(name)
+        while at != -1:
+            end = at + len(name)
+            if (
+                code_text[max(at - 1, 0) : at] not in _BEFORE_A_NAME
+                and code_text[end : end + 1] not in _AFTER_A_NAME
+            ):
+                return True
+            at = code_text.find(name, at + 1)
+        return False
 
-    if index is None or x is None or not x:
-        return search()
-    if re.fullmatch(r"[a-z0-9_.]+", x):
-        return x in index["runs"]
+    if not x:
+        return False
+    if index is None or len(x) > _CODE_NAME_MAX:
+        return search(x)
+    # a name with other characters ("theta_mu[1]") stands in the code only where the part before
+    # the first of them stands there as a name of its own
+    start = re.match(r"[a-z0-9_.]+", x)
+    if start is not None and (start.group() == x or start.group() not in index["runs"]):
+        return start.group() in index["runs"]
     key = f"name:{x}"
     asked: dict[str, bool] = index["asked"]
     if key not in asked:
-        asked[key] = search()
+        asked[key] = search(x)
     return asked[key]
 
 
@@ -1095,6 +1129,10 @@ def _scale_candidate_properties(
             _decimals_of(y_df.iloc[:, j].to_numpy(dtype=np.float64)) for j in range(y_df.shape[1])
         ]
 
+    @functools.cache  # (a column is in many of the candidate sets)
+    def in_code(name: str) -> bool:
+        return _code_uses_name(name.lower(), code_names, code_text)
+
     records: list[dict[str, Any]] = []
     for raw_cols in cands["columns"].tolist():
         cols = [str(c) for c in raw_cols]
@@ -1121,11 +1159,7 @@ def _scale_candidate_properties(
         r["same_answer_set"] = all_same([aset_s[i] for i in p])
         r["share_likert"] = sum(1 for i in p if concept_s[i] == "likert") / len(p)
         r["share_labelled"] = sum(1 for i in p if lab_s[i] is not None and lab_s[i] != "") / len(p)
-        if code_text:
-            in_code = [_code_uses_name(c.lower(), code_names, code_text) for c in cols]
-            r["share_in_code"] = sum(in_code) / len(in_code)
-        else:
-            r["share_in_code"] = math.nan
+        r["share_in_code"] = sum(map(in_code, cols)) / len(cols) if code_text else math.nan
         r["rating_like"] = bool(_scale_block_is_ratinglike(cols, src, columns))
         nu_idx = [i for i in p if rep_s[i] == "numeric"]
         r["share_not_whole"] = (
@@ -1142,9 +1176,7 @@ def _scale_candidate_properties(
         if df is not None and all(c in df_cols_set for c in cols):
             x_mat = _numeric_matrix(df[cols])
             if y_df is not None:
-                cols_set = set(cols)
-                yk = [j for j, c in enumerate(y_df.columns) if str(c) not in cols_set]
-                sc = _stored_score_of(x_mat, y_df.iloc[:, yk], [dec[j] for j in yk])
+                sc = _stored_score_of(x_mat, y_df, dec, items=set(cols))
                 r["info_score_exact"] = sc["exact"]
                 r["info_score_rounded"] = sc["rounded"]
             try:

@@ -1,0 +1,657 @@
+{
+  "id": "prereg_check.ctgov.after_start",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "llm",
+      "registrations",
+      "registration_info"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "prereg_check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Preregistration Check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "method"
+        ]
+      },
+      {
+        "t": "null"
+      },
+      {
+        "t": "chr",
+        "v": [
+          "No OSF or AsPredicted preregistration links were found. We found 1 registration in other registries (ClinicalTrials.gov). 1 was registered after the study started.",
+          "The study's registration on ClinicalTrials.gov was read. ClinicalTrials.gov gives the current version of a registration; a registration changed after the study started may differ from what was registered then (its history is on its page). Compare it with the article:",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>registration<\/th><th>registered<\/th><th>study_<wbr>start<\/th><th>registered_<wbr>when<\/th><th>sample_<wbr>size<\/th><th>primary_<wbr>outcomes<\/th><th>last_<wbr>changed<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://clinicaltrials.gov/study/NCT99999903' target='_blank'>NCT99999903<\/a><\/td><td>2021-03-01<\/td><td>2021-01-01<\/td><td>59 days after it started<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "yellow"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "No OSF or AsPredicted preregistration links were found. We found 1 registration in other registries (ClinicalTrials.gov). 1 was registered after the study started."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "preregistration",
+          "project_without_registration",
+          "open_ended_not_counted",
+          "not_preregistered",
+          "not_preregistered_statement",
+          "registered_report",
+          "registrations_other",
+          "registration_ids",
+          "registered_after_start"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p1"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "NCT99999903"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "id",
+          "registry",
+          "registry_name",
+          "url",
+          "read_via",
+          "field",
+          "role",
+          "source",
+          "text_id",
+          "text"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "NCT99999903"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ctgov"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ClinicalTrials.gov"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://clinicaltrials.gov/study/NCT99999903"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ctgov"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "clinical"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "registration"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "The trial was registered at ClinicalTrials.gov (NCT99999903)."
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "id",
+          "registry",
+          "registry_name",
+          "read_via",
+          "field",
+          "role",
+          "source",
+          "text_id",
+          "text",
+          "url",
+          "title",
+          "official_title",
+          "acronym",
+          "secondary_ids",
+          "sponsor",
+          "status",
+          "date_registered",
+          "date_first_posted",
+          "date_start",
+          "date_start_type",
+          "date_primary_completion",
+          "date_completion",
+          "date_last_update",
+          "description",
+          "description_detailed",
+          "conditions",
+          "keywords",
+          "study_type",
+          "phases",
+          "primary_purpose",
+          "randomization",
+          "design_model",
+          "design_model_observational",
+          "blinding",
+          "blinding_who",
+          "sample_size_type",
+          "arms",
+          "interventions",
+          "intervention_types",
+          "primary_outcomes",
+          "primary_outcomes_time_frame",
+          "primary_outcomes_description",
+          "secondary_outcomes",
+          "secondary_outcomes_time_frame",
+          "other_outcomes",
+          "eligibility_criteria",
+          "eligibility_sex",
+          "eligibility_minimum_age",
+          "eligibility_maximum_age",
+          "documents",
+          "data_sharing",
+          "data_sharing_description",
+          "sample_size",
+          "has_results",
+          "eligibility_healthy_volunteers",
+          "registered_prospectively",
+          "days_registered_after_start",
+          "error"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "NCT99999903"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ctgov"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ClinicalTrials.gov"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ctgov"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "clinical"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "registration"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "The trial was registered at ClinicalTrials.gov (NCT99999903)."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://clinicaltrials.gov/study/NCT99999903"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Registered after it started"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2021-03-01"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2021-01-01"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              59
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -1,0 +1,620 @@
+# Parity cases for the reference checks of metacheck 0.6.1.24 (upstream sync 163b0a4f88 ->
+# d3f3679f5a): ref_table() keeps a reference that is not linked to the paper's text, and the
+# reports show such a reference by its details (.ref_shown()). ref_replication finds a
+# replication that is cited in this way by its title and first author.
+"area": "sync_06124_refs"
+"cases":
+# --- bibr's example export: references 2 and 3 are not linked to the text ------
+- "id": "ref_table.reader_contract"
+  "r": "ref_table"
+  "py": "metacheck.ref_table"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/reader_contract.json"
+- "id": "ref_retraction.reader_contract"
+  "module": "ref_retraction"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/reader_contract.json"
+- "id": "ref_replication.reader_contract"
+  "module": "ref_replication"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/reader_contract.json"
+- "id": "ref_miscitation.reader_contract"
+  "module": "ref_miscitation"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/reader_contract.json"
+- "id": "ref_consistency.reader_contract"
+  "module": "ref_consistency"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/reader_contract.json"
+- "id": "ref_summary.reader_contract"
+  "module": "ref_summary"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/reader_contract.json"
+- "id": "ref_consistency.reader_contract.report_tables"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); report_tables_of(fixture(\"bibr12/reader_contract.json\"), c(\"ref_consistency\"))"
+        "py": "(lambda H: H.report_tables_of(H.fixture('bibr12/reader_contract.json'), ['ref_consistency']))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_accuracy.reader_contract.report_tables"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); report_tables_of(fixture(\"bibr12/reader_contract.json\"), c(\"ref_accuracy\"))"
+        "py": "(lambda H: H.report_tables_of(H.fixture('bibr12/reader_contract.json'), ['ref_accuracy']))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_summary.reader_contract.report_tables"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); report_tables_of(fixture(\"bibr12/reader_contract.json\"), c(\"ref_retraction\", \"ref_summary\"))"
+        "py": "(lambda H: H.report_tables_of(H.fixture('bibr12/reader_contract.json'), ['ref_retraction', 'ref_summary']))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+# --- other exports of bibr with a reference that is not linked to the text -----
+- "id": "ref_retraction.v13_full"
+  "module": "ref_retraction"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/v13_full.json"
+- "id": "ref_replication.v13_full"
+  "module": "ref_replication"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/v13_full.json"
+- "id": "ref_consistency.v13_full"
+  "module": "ref_consistency"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/v13_full.json"
+- "id": "ref_summary.v13_full"
+  "module": "ref_summary"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/v13_full.json"
+- "id": "ref_retraction.publisher_xml_full_12_6"
+  "module": "ref_retraction"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_full_12_6.json"
+- "id": "ref_replication.publisher_xml_full_12_6"
+  "module": "ref_replication"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_full_12_6.json"
+- "id": "ref_consistency.publisher_xml_full_12_6"
+  "module": "ref_consistency"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_full_12_6.json"
+- "id": "ref_summary.publisher_xml_full_12_6"
+  "module": "ref_summary"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_full_12_6.json"
+- "id": "ref_consistency.publisher_xml_full_12_6.report_tables"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); report_tables_of(fixture(\"bibr12/publisher_xml_full_12_6.json\"), c(\"ref_consistency\"))"
+        "py": "(lambda H: H.report_tables_of(H.fixture('bibr12/publisher_xml_full_12_6.json'), ['ref_consistency']))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_accuracy.v13_full.report_tables"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); report_tables_of(fixture(\"bibr12/v13_full.json\"), c(\"ref_accuracy\"))"
+        "py": "(lambda H: H.report_tables_of(H.fixture('bibr12/v13_full.json'), ['ref_accuracy']))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+# --- how a reference without text is shown (.ref_shown) ------------------------
+- "id": "shown.preprint"
+  "tier": {"level":2,"reason":"a real paper with the links between its references and its text removed"}
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); shown(unlinked(fixture(\"bibr12/preprint.json\")))"
+        "py": "(lambda H: H.shown(H.unlinked(H.fixture('bibr12/preprint.json'))))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "shown.PMC4383902"
+  "tier": {"level":2,"reason":"a real paper with the links between its references and its text removed"}
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); shown(unlinked(fixture(\"bibr12/PMC4383902.json\")))"
+        "py": "(lambda H: H.shown(H.unlinked(H.fixture('bibr12/PMC4383902.json'))))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "shown.platform"
+  "tier": {"level":2,"reason":"a real paper with the links between its references and its text removed"}
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); shown(unlinked(fixture(\"bibr12/platform_12_1.json\")))"
+        "py": "(lambda H: H.shown(H.unlinked(H.fixture('bibr12/platform_12_1.json'))))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "shown.psychsci"
+  "tier": {"level":2,"reason":"a real paper with the links between its references and its text removed"}
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); shown(unlinked(fixture(\"psychsci/0956797613520608.json\")))"
+        "py": "(lambda H: H.shown(H.unlinked(H.fixture('psychsci/0956797613520608.json'))))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "shown.grobid"
+  "tier": {"level":2,"reason":"a real paper with the links between its references and its text removed"}
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); shown(unlinked(fixture(\"problems/203020.xml\")))"
+        "py": "(lambda H: H.shown(H.unlinked(H.fixture('problems/203020.xml'))))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "shown.jats"
+  "tier": {"level":2,"reason":"a real paper with the links between its references and its text removed"}
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); shown(unlinked(fixture(\"formats/apa.xml\")))"
+        "py": "(lambda H: H.shown(H.unlinked(H.fixture('formats/apa.xml'))))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "shown.word"
+  "tier": {"level":2,"reason":"a real paper with the links between its references and its text removed"}
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); shown(unlinked(fixture(\"docx/zotero_citations.docx\")))"
+        "py": "(lambda H: H.shown(H.unlinked(H.fixture('docx/zotero_citations.docx'))))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "shown.demo.two"
+  "tier": {"level":2,"reason":"a real paper with the links between its references and its text removed"}
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); shown(unlinked(demopaper(), c(1L, 4L)))"
+        "py": "(lambda H: H.shown(H.unlinked(pc.demopaper(), [1, 4])))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "shown.partly_known"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); shown(partly_known())"
+        "py": "(lambda H: H.shown(H.partly_known()))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "shown.odd_details"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); shown(odd_details())"
+        "py": "(lambda H: H.shown(H.odd_details()))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "shown.paperlist"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); local({ b <- partly_known(\"b\"); b$bib$authors <- \"Jones, K.\"; shown(paperlist(partly_known(\"a\"), b)) })"
+        "py": "(lambda H: (lambda b: H.shown(pc.PaperList([H.partly_known('a'), (b.__setitem__('bib', b['bib'].assign(authors='Jones, K.')), b)[1]])))(H.partly_known('b')))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "shown.only_gaps"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); local({ p <- partly_known(); refs <- ref_table(p)[c(2, 3, 1), ]; metacheck:::.ref_shown(c(\"As printed\", \"  \", NA), refs, p) })"
+        "py": "(lambda H: (lambda p: __import__('metacheck.report.blocks', fromlist=['x'])._ref_shown(pd.Series(['As printed', '  ', None], dtype='string'), pc.ref_table(p).iloc[[1, 2, 0]], p).tolist())(H.partly_known()))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "shown.no_columns"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); shown(listed(doi = c(\"10.1/a\", NA)))"
+        "py": "(lambda H: H.shown(H.listed(doi=['10.1/a', None])))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "shown.unknown_reference"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); local({ p <- partly_known(); metacheck:::.ref_shown(c(NA, NA), data.frame(paper_id = \"partly\", bib_id = c(99L, 1L)), p) })"
+        "py": "(lambda H: __import__('metacheck.report.blocks', fromlist=['x'])._ref_shown(pd.Series([None, None], dtype='string'), pd.DataFrame({'paper_id': ['partly'] * 2, 'bib_id': [99, 1]}), H.partly_known()).tolist())(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+# --- ref_table() ---------------------------------------------------------------
+- "id": "ref_table.unknown_text_id"
+  "r": "ref_table"
+  "py": "metacheck.ref_table"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); set_col(demopaper(), \"bib\", \"text_id\", c(30L, 99L, 32L, 33L, 34L))"
+        "py": "(lambda H: __import__('tests.mod_ref_db.helpers', fromlist=['x']).set_col(pc.demopaper(), 'bib', 'text_id', [30, 99, 32, 33, 34]))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_table.none_linked"
+  "r": "ref_table"
+  "py": "metacheck.ref_table"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); unlinked(demopaper())"
+        "py": "(lambda H: H.unlinked(pc.demopaper()))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_table.no_paper_id"
+  "r": "ref_table"
+  "py": "metacheck.ref_table"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); local({ p <- unlinked(demopaper(), 2L); p$paper_id <- NA_character_; p })"
+        "py": "(lambda H: (lambda p: (setattr(p, 'paper_id', None), p)[1])(H.unlinked(pc.demopaper(), [2])))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_table.no_text_id_column"
+  "r": "ref_table"
+  "py": "metacheck.ref_table"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); local({ p <- demopaper(); p$bib$text_id <- NULL; p })"
+        "py": "(lambda H: (lambda p: (p.__setitem__('bib', p['bib'].drop(columns='text_id')), p)[1])(pc.demopaper()))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_table.match_without_doi"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U363"
+    "reason": "the record matched to reference 3 has no DOI; metacheck puts this missing DOI in the place of the DOI in the reference list"
+  "r": "ref_table"
+  "py": "metacheck.ref_table"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); matched(demopaper(), 3L, NA_character_, \"openalex\")"
+        "py": "(lambda H: H.matched(pc.demopaper(), [3], [None], 'openalex'))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_consistency.no_reference_list"
+  "module": "ref_consistency"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); local({ p <- demopaper(); p$bib <- data.frame(); p })"
+        "py": "(lambda H: (lambda p: (p.__setitem__('bib', pd.DataFrame()), p)[1])(pc.demopaper()))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+# --- ref_replication: a replication that is in the reference list without text and DOI ---
+- "id": "ref_replication.by_title"
+  "module": "ref_replication"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); local({ r <- the_replication(); cites_replication(r$title, \"Zhang, Lingshan; Lee, Anthony J\") })"
+        "py": "(lambda H: H.cites_replication(H.the_replication()['title'], 'Zhang, Lingshan; Lee, Anthony J'))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_replication.by_title.capitals"
+  "module": "ref_replication"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); local({ r <- the_replication(); cites_replication(toupper(r$title), \"L. Zhang, A. J. Lee\") })"
+        "py": "(lambda H: H.cites_replication(H.the_replication()['title'].upper(), 'L. Zhang, A. J. Lee'))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_replication.by_title.other_author"
+  "module": "ref_replication"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); local({ r <- the_replication(); cites_replication(r$title, \"Smith, Jane\") })"
+        "py": "(lambda H: H.cites_replication(H.the_replication()['title'], 'Smith, Jane'))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_replication.by_title.no_author"
+  "module": "ref_replication"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); local({ r <- the_replication(); cites_replication(r$title, NA_character_) })"
+        "py": "(lambda H: H.cites_replication(H.the_replication()['title'], None))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_replication.by_title.half_a_title"
+  "module": "ref_replication"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); local({ r <- the_replication(); cites_replication(substr(r$title, 1, 30), \"Zhang, Lingshan; Lee, Anthony J\") })"
+        "py": "(lambda H: H.cites_replication(H.the_replication()['title'][:30], 'Zhang, Lingshan; Lee, Anthony J'))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_replication.by_title.title_runs_on"
+  "module": "ref_replication"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); local({ r <- the_replication(); cites_replication(substr(r$title, 1, 38), \"Zhang, Lingshan\", substring(r$title, 40)) })"
+        "py": "(lambda H: H.cites_replication(H.the_replication()['title'][:38], 'Zhang, Lingshan', H.the_replication()['title'][39:]))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_replication.by_title.blank_text"
+  "module": "ref_replication"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); local({ r <- the_replication(); cites_replication(r$title, \"Zhang, Lingshan\", text = \"  \") })"
+        "py": "(lambda H: H.cites_replication(H.the_replication()['title'], 'Zhang, Lingshan', text='  '))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_replication.by_title.other_paper"
+  "module": "ref_replication"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); local({ r <- the_replication(); a <- cites_replication(r$title, \"Zhang, Lingshan\"); a$paper_id <- \"a\"; b <- unlinked(demopaper(), 2L); b$paper_id <- \"b\"; paperlist(a, b) })"
+        "py": "(lambda H: (lambda a, b: (setattr(a, 'paper_id', 'a'), setattr(b, 'paper_id', 'b'), pc.PaperList([a, b]))[2])(H.cites_replication(H.the_replication()['title'], 'Zhang, Lingshan'), H.unlinked(pc.demopaper(), [2])))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_replication.outcomes.report_tables"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); pc_report_tables(module_run(unlinked(demopaper(), 2L), \"ref_replication\", show_outcomes = TRUE)$report)"
+        "py": "(lambda H: [b.data for b in pc.module_run(H.unlinked(pc.demopaper(), [2]), 'ref_replication', show_outcomes=True).report if hasattr(b, 'data')])(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+# --- every reference of a real paper without its text --------------------------
+- "id": "ref_retraction.none_linked.preprint"
+  "tier": {"level":2,"reason":"a real paper with the links between its references and its text removed"}
+  "module": "ref_retraction"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); unlinked(fixture(\"bibr12/preprint.json\"))"
+        "py": "(lambda H: H.unlinked(H.fixture('bibr12/preprint.json')))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_replication.none_linked.preprint"
+  "tier": {"level":2,"reason":"a real paper with the links between its references and its text removed"}
+  "module": "ref_replication"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); unlinked(fixture(\"bibr12/preprint.json\"))"
+        "py": "(lambda H: H.unlinked(H.fixture('bibr12/preprint.json')))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_consistency.none_linked.preprint"
+  "known_divergence":
+    "kind": "deliberate"
+    "ref": "D177"
+    "reason": "ref_consistency says in its report how many citations bibr could not link to a reference, from the export's own counts, which metacheck does not read"
+  "tier": {"level":2,"reason":"a real paper with the links between its references and its text removed"}
+  "module": "ref_consistency"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); unlinked(fixture(\"bibr12/preprint.json\"))"
+        "py": "(lambda H: H.unlinked(H.fixture('bibr12/preprint.json')))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_retraction.none_linked.psychsci"
+  "tier": {"level":2,"reason":"a real paper with the links between its references and its text removed"}
+  "module": "ref_retraction"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); unlinked(fixture(\"psychsci/0956797614527830.json\"))"
+        "py": "(lambda H: H.unlinked(H.fixture('psychsci/0956797614527830.json')))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_replication.none_linked.psychsci"
+  "tier": {"level":2,"reason":"a real paper with the links between its references and its text removed"}
+  "module": "ref_replication"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); unlinked(fixture(\"psychsci/0956797614527830.json\"))"
+        "py": "(lambda H: H.unlinked(H.fixture('psychsci/0956797614527830.json')))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_consistency.none_linked.psychsci"
+  "tier": {"level":2,"reason":"a real paper with the links between its references and its text removed"}
+  "module": "ref_consistency"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); unlinked(fixture(\"psychsci/0956797614527830.json\"))"
+        "py": "(lambda H: H.unlinked(H.fixture('psychsci/0956797614527830.json')))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_retraction.none_linked.grobid"
+  "tier": {"level":2,"reason":"a real paper with the links between its references and its text removed"}
+  "module": "ref_retraction"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); unlinked(fixture(\"problems/0956797617737129.xml\"))"
+        "py": "(lambda H: H.unlinked(H.fixture('problems/0956797617737129.xml')))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_replication.none_linked.grobid"
+  "tier": {"level":2,"reason":"a real paper with the links between its references and its text removed"}
+  "module": "ref_replication"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); unlinked(fixture(\"problems/0956797617737129.xml\"))"
+        "py": "(lambda H: H.unlinked(H.fixture('problems/0956797617737129.xml')))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_consistency.none_linked.grobid"
+  "tier": {"level":2,"reason":"a real paper with the links between its references and its text removed"}
+  "module": "ref_consistency"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); unlinked(fixture(\"problems/0956797617737129.xml\"))"
+        "py": "(lambda H: H.unlinked(H.fixture('problems/0956797617737129.xml')))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_consistency.none_linked.grobid.report_tables"
+  "tier": {"level":2,"reason":"a real paper with the links between its references and its text removed"}
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); report_tables_of(unlinked(fixture(\"problems/0956797617737129.xml\")), \"ref_consistency\")"
+        "py": "(lambda H: H.report_tables_of(H.unlinked(H.fixture('problems/0956797617737129.xml')), ['ref_consistency']))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_accuracy.none_linked.demo.report_tables"
+  "tier": {"level":2,"reason":"a real paper with the links between its references and its text removed"}
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); report_tables_of(unlinked(demopaper()), \"ref_accuracy\")"
+        "py": "(lambda H: H.report_tables_of(H.unlinked(pc.demopaper()), ['ref_accuracy']))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_accuracy.none_linked.preprint.report_tables"
+  "tier": {"level":2,"reason":"a real paper with the links between its references and its text removed"}
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); report_tables_of(unlinked(fixture(\"bibr12/preprint.json\")), \"ref_accuracy\")"
+        "py": "(lambda H: H.report_tables_of(H.unlinked(H.fixture('bibr12/preprint.json')), ['ref_accuracy']))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_summary.none_linked.demo.report_tables"
+  "tier": {"level":2,"reason":"a real paper with the links between its references and its text removed"}
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); report_tables_of(unlinked(demopaper()), c(\"ref_accuracy\", \"ref_replication\", \"ref_retraction\", \"ref_summary\"))"
+        "py": "(lambda H: H.report_tables_of(H.unlinked(pc.demopaper()), ['ref_accuracy', 'ref_replication', 'ref_retraction', 'ref_summary']))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+# --- references with little to show, and matched DOIs --------------------------
+- "id": "ref_retraction.matched_doi"
+  "module": "ref_retraction"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); matched(listed(authors = c(\"Gino, F.\", NA), year = c(2014L, NA)), 1:2, \"10.1177/0956797614520714\")"
+        "py": "(lambda H: H.matched(H.listed(authors=['Gino, F.', None], year=[2014, None]), [1, 2], ['10.1177/0956797614520714'] * 2))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_retraction.matched_doi.report_tables"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U365"
+    "reason": "the reference list has no details of a retracted reference; metacheck shows an empty cell, pytacheck the DOI that was matched to the reference"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); report_tables_of(matched(listed(authors = c(\"Gino, F.\", NA), year = c(2014L, NA)), 1:2, \"10.1177/0956797614520714\"), \"ref_retraction\")"
+        "py": "(lambda H: H.report_tables_of(H.matched(H.listed(authors=['Gino, F.', None], year=[2014, None]), [1, 2], ['10.1177/0956797614520714'] * 2), ['ref_retraction']))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_retraction.match_without_doi"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U363"
+    "reason": "the record matched to the retracted reference 3 has no DOI; metacheck loses the DOI in the reference list and does not report the retraction"
+  "module": "ref_retraction"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); matched(demopaper(), 3L, NA_character_, \"openalex\")"
+        "py": "(lambda H: H.matched(pc.demopaper(), [3], [None], 'openalex'))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_retraction.two_matches"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U364"
+    "reason": "two services give the same DOI for one retracted reference: metacheck lists it twice and says that 2 articles are cited"
+  "module": "ref_retraction"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); matched(demopaper(), c(3L, 3L), \"10.1177/0956797614520714\")"
+        "py": "(lambda H: H.matched(pc.demopaper(), [3, 3], ['10.1177/0956797614520714'] * 2))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_retraction.no_hit.two_matches"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U364"
+    "reason": "one of two references has a DOI, which two services give: metacheck counts it twice and says that both references were checked"
+  "module": "ref_retraction"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); matched(listed(doi = c(\"10.1/a\", NA)), c(1L, 1L), \"10.1/a\")"
+        "py": "(lambda H: H.matched(H.listed(doi=['10.1/a', None]), [1, 1], ['10.1/a'] * 2))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_retraction.no_hit.two_dois"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U364"
+    "reason": "one of two references has a DOI, and is matched to two: metacheck counts it twice and says that both references were checked"
+  "module": "ref_retraction"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); matched(listed(doi = c(\"10.1/a\", NA)), c(1L, 1L), c(\"10.1/a\", \"10.1/b\"))"
+        "py": "(lambda H: H.matched(H.listed(doi=['10.1/a', None]), [1, 1], ['10.1/a', '10.1/b']))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_replication.two_matches"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U364"
+    "reason": "two services give the same DOI for one reference: metacheck lists its replication twice"
+  "module": "ref_replication"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); matched(demopaper(), c(2L, 2L), \"10.1037/0003-066x.54.6.408\")"
+        "py": "(lambda H: H.matched(pc.demopaper(), [2, 2], ['10.1037/0003-066x.54.6.408'] * 2))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_summary.two_matches"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U364"
+    "reason": "two services give the same DOI for one of the 5 references: metacheck lists it twice and says that there are 6"
+  "module": "ref_summary"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); module_run(matched(demopaper(), c(3L, 3L), \"10.1177/0956797614520714\"), \"ref_retraction\")"
+        "py": "(lambda H: pc.module_run(H.matched(pc.demopaper(), [3, 3], ['10.1177/0956797614520714'] * 2), 'ref_retraction'))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_consistency.partly_known"
+  "module": "ref_consistency"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); partly_known()"
+        "py": "(lambda H: H.partly_known())(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_consistency.partly_known.report_tables"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); report_tables_of(partly_known(), \"ref_consistency\")"
+        "py": "(lambda H: H.report_tables_of(H.partly_known(), ['ref_consistency']))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+- "id": "ref_consistency.sentences_without_id"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U362"
+    "reason": "metacheck joins the uncited references to the text by text_id, and NA matches NA: each of the 4 uncited references gets the 3 sentences without a text_id, so it reports 12 uncited references"
+  "module": "ref_consistency"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); local({ p <- unlinked(demopaper(), 4L); p$text$text_id[1:3] <- NA; p })"
+        "py": "(lambda H: (lambda p: (p.__setitem__('text', p['text'].assign(text_id=[None] * 3 + p['text']['text_id'].tolist()[3:]).astype({'text_id': 'Int64'})), p)[1])(H.unlinked(pc.demopaper(), [4])))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
+# --- ref_pubpeer (recorded answers of PubPeer) -----------------------------------
+- "id": "ref_pubpeer.none_linked"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U118"
+    "reason": "metacheck leaves out a second reference with the same DOI; pytacheck lists every commented reference, as in mod_ref_pubpeer_summary/ref_pubpeer.paperlist"
+  "module": "ref_pubpeer"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_pubpeer_summary/helpers.R\")); local({ ps <- lapply(pp_list(), \\(p) { p$bib$text_id <- NA; p }); paperlist(ps) })"
+        "py": "(lambda H: pc.PaperList([(p.__setitem__('bib', p['bib'].assign(text_id=pd.array([None] * len(p['bib']), dtype='Int64'))), p)[1] for p in H.pp_list()]))(__import__(\"tests.mod_ref_pubpeer_summary.helpers\", fromlist=[\"x\"]))"
+  "mock_dir": "tests/mod_ref_pubpeer_summary/mock"
+- "id": "ref_pubpeer.none_linked.report_table"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U118"
+    "reason": "metacheck leaves out a second reference with the same DOI; pytacheck lists every commented reference, as in mod_ref_pubpeer_summary/ref_pubpeer.paperlist"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_pubpeer_summary/helpers.R\")); report_tbl(module_run(local({ ps <- lapply(pp_list(), \\(p) { p$bib$text_id <- NA; p }); paperlist(ps) }), \"ref_pubpeer\"))"
+        "py": "(lambda H: H.report_tbl(pc.module_run(pc.PaperList([(p.__setitem__('bib', p['bib'].assign(text_id=pd.array([None] * len(p['bib']), dtype='Int64'))), p)[1] for p in H.pp_list()]), 'ref_pubpeer')))(__import__(\"tests.mod_ref_pubpeer_summary.helpers\", fromlist=[\"x\"]))"
+  "mock_dir": "tests/mod_ref_pubpeer_summary/mock"
+- "id": "ref_pubpeer.two_dois"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U364"
+    "reason": "one of two references has a DOI, and is matched to two: metacheck counts it twice, says that both references were checked and that 2 references with comments are cited"
+  "module": "ref_pubpeer"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_pubpeer_summary/helpers.R\")); local({ p <- pp_paper(c(\"10.9999/pp.one\", NA), \"two\"); p$bib_match <- data.frame(bib_id = c(0L, 0L), doi = c(\"10.9999/pp.one\", \"10.9999/pp.many\")); p })"
+        "py": "(lambda H: (lambda p: (p.__setitem__('bib_match', pd.DataFrame({'bib_id': pd.array([0, 0], dtype='Int64'), 'doi': pd.array(['10.9999/pp.one', '10.9999/pp.many'], dtype='string')})), p)[1])(H.pp_paper(['10.9999/pp.one', None], 'two')))(__import__(\"tests.mod_ref_pubpeer_summary.helpers\", fromlist=[\"x\"]))"
+  "mock_dir": "tests/mod_ref_pubpeer_summary/mock"

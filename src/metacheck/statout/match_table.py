@@ -23,6 +23,7 @@ Column indices (``col``, :func:`_table_matrix_cols`) are 1-based, as in R.
 from __future__ import annotations
 
 import re
+from itertools import groupby
 from typing import Any
 
 import numpy as np
@@ -168,168 +169,62 @@ def _table_header_family(header: list[Any]) -> list[str | None]:
     return families
 
 
-_THEAD_OPEN_RX = re.compile(r"<thead\b", re.IGNORECASE)
-_THEAD_CLOSE_RX = re.compile(r"</thead>", re.IGNORECASE)
-_TR_RX = re.compile(r"<tr\b", re.IGNORECASE)
-_SCHEMA_VER_RX = re.compile(r"^\s*(\d+)(?:\.(\d+))?")
+_SCHEMA_VERSION_RX = re.compile(r"\d+(?:[.-]\d+)*")
 
 
-def _thead_rows(html: str) -> int:
-    """How many rows the first ``<thead>`` of *html* has (0 when it is never closed).
+def _table_contents_depths(paper: Any) -> list[Any]:
+    """How many rows of each table's ``contents`` are its header, in the order of ``paper_table()``.
 
-    One pattern for both tags would look for the closing tag again from every opening
-    tag, which takes minutes for thousands of tags that never close.
+    Port of ``R/text-extractors.R::.table_contents_depths()``. Since export schema 12.7 bibr joins
+    the header rows in the first row of ``contents`` ("Unadjusted / p"), and ``header_rows`` counts
+    the rows they take in ``html``. In older files it counts rows of ``contents``. Each paper of
+    a list goes by its own schema version.
     """
-    opened = _THEAD_OPEN_RX.search(html)
-    start = html.find(">", opened.end()) + 1 if opened else 0
-    closed = _THEAD_CLOSE_RX.search(html, start) if start else None
-    return len(_TR_RX.findall(html, start, closed.start())) if closed else 0
+    from metacheck.papers.tables import as_paper_list
+
+    depths: list[Any] = []
+    for p in as_paper_list(paper):
+        tables = p.get("table")
+        if not isinstance(tables, pd.DataFrame):
+            continue
+        if "header_rows" in tables and _joins_no_header_rows(p.get("info")):
+            depths += tables["header_rows"].tolist()
+        else:
+            depths += [1] * len(tables)
+    return depths
 
 
-def _schema_ge_126(paper: Any) -> bool:
-    info = paper.get("info")
+def _joins_no_header_rows(info: Any) -> bool:
+    """Is this the ``info`` table of an export older than schema 12.7?"""
     if not isinstance(info, pd.DataFrame) or info.empty or "schema_version" not in info:
         return False
-    val = info["schema_version"].iloc[0]
-    if val is None or pd.isna(val):
+    version = as_str(info["schema_version"].iloc[0]) or ""
+    if not _SCHEMA_VERSION_RX.fullmatch(version):
         return False
-    m = _SCHEMA_VER_RX.match(str(val))
-    if m is None:
-        return False
-    return (int(m.group(1)), int(m.group(2) or 0)) >= (12, 6)
+    return tuple(map(int, re.split("[.-]", version))) < (12, 7)
 
 
-def _row_effective_header_depth(content: Any, depth: Any, html: Any, schema_flattened: bool) -> Any:
-    """Resolve effective header depth for one table's ``contents`` grid.
+def _table_split_header(
+    rows: list[list[Any]], header_rows: Any = None
+) -> tuple[list[str | None], list[list[Any]]]:
+    """Split a table's rows into its header and its data rows.
 
-    When HTML ``<tr>`` counts are present, detect whether ``contents`` is
-    already flattened directly from row counts (covering bibr 12.0+ and
-    protecting JATS-extras unflattened fallbacks). Fall back to numeric
-    ``schema_version >= 12.6`` only when HTML is absent or uninformative.
+    Port of ``R/text-extractors.R::.table_split_header()``. *header_rows* is how many rows are the
+    header (:func:`_table_contents_depths`); a missing one is 1. The labels of a column in
+    several header rows are joined with ``" / "``, without a repeat of the one above.
     """
-    rows = _as_rows(content)
-    n_rows = len(rows) if rows is not None else 0
-
-    raw_h: int | None = None
-    if depth is not None and not isinstance(depth, bool):
-        try:
-            if not pd.isna(depth):
-                n = int(depth)
-                if n >= 1:
-                    raw_h = n
-        except (TypeError, ValueError):
-            pass
-
-    html_thead_h: int | None = None
-    n_tr = 0
-    if isinstance(html, str) and "<tr" in html.lower():
-        n_tr = len(_TR_RX.findall(html))
-        html_thead_h = _thead_rows(html) or None
-
-    effective_raw = raw_h if raw_h is not None else (html_thead_h or 1)
-    if effective_raw <= 1:
-        return 1 if raw_h == 1 else depth
-
-    if n_tr > 0 and n_rows > 0:
-        if n_rows == n_tr:
-            return effective_raw
-        if n_rows <= n_tr - effective_raw + 1:
-            return 1
-
-    return 1 if schema_flattened else effective_raw
-
-
-def _contents_header_rows(paper: Any, tables: pd.DataFrame) -> list[Any]:
-    """Effective header depth per row of *tables*, aligned by position."""
-    from metacheck.papers.model import PaperList
-
-    n = len(tables)
-    if n == 0:
-        return []
-    depths = tables["header_rows"].tolist() if "header_rows" in tables else [None] * n
-    contents = tables["contents"].tolist() if "contents" in tables else [None] * n
-    htmls = tables["html"].tolist() if "html" in tables else [None] * n
-
-    if not isinstance(paper, PaperList):
-        schema_flags = [_schema_ge_126(paper)] * n
-    else:
-        pos_flags: list[bool] = []
-        for p in paper:
-            pt = p.get("table")
-            cnt = len(pt) if isinstance(pt, pd.DataFrame) else 0
-            if cnt:
-                pos_flags.extend([_schema_ge_126(p)] * cnt)
-        if len(pos_flags) == n:
-            schema_flags = pos_flags
-        else:
-            by_id = {str(p.paper_id): _schema_ge_126(p) for p in paper}
-            pids = tables["paper_id"].tolist() if "paper_id" in tables else [None] * n
-            schema_flags = [by_id.get(str(pid), False) for pid in pids]
-
-    return [
-        _row_effective_header_depth(ct, d, h, sf)
-        for ct, d, h, sf in zip(contents, depths, htmls, schema_flags, strict=True)
-    ]
-
-
-def _header_row_count(n_rows: int, header_rows: Any = None, html: Any = None) -> int:
-    """How many leading rows of *rows* form the table header (default 1)."""
-    if n_rows < 2:
-        return 1
-    if header_rows is not None and not isinstance(header_rows, bool):
-        try:
-            if not pd.isna(header_rows):
-                n = int(header_rows)
-                if 1 <= n < n_rows:
-                    return n
-        except (TypeError, ValueError):
-            pass
-    if isinstance(html, str):
-        n = _thead_rows(html)
-        if 1 <= n < n_rows:
-            return n
-    return 1
-
-
-def _split_table_header(
-    rows: list[list[Any]], header_rows: Any = None, html: Any = None
-) -> tuple[list[Any], list[list[Any]]]:
-    """Split *rows* into ``(combined_header, data_rows)`` honoring multi-row headers.
-
-    When *header_rows* (or ``<thead>`` in *html*) indicates 2+ header rows, each
-    column combines its non-empty labels across those rows with ``" / "`` (dropping
-    adjacent duplicate spanners), matching the existing ``_last_segment()`` format.
-    """
-    n_hdr = _header_row_count(len(rows), header_rows=header_rows, html=html)
-    if n_hdr <= 1:
-        return rows[0], rows[1:]
-    hdr_block = rows[:n_hdr]
-    w = max((len(r) for r in hdr_block), default=0)
-    combined: list[Any] = []
-    for col in range(w):
-        parts: list[str] = []
-        for r in hdr_block:
-            if col >= len(r):
-                continue
-            raw = as_str(r[col])
-            if raw is None:
-                continue
-            s = trimws(raw)
-            if not s:
-                continue
-            if parts and parts[-1].lower() == s.lower():
-                continue
-            parts.append(s)
-        combined.append(" / ".join(parts) if parts else None)
-    return combined, rows[n_hdr:]
+    n = 1 if is_missing(header_rows) else int(header_rows)
+    if n <= 1 or n >= len(rows):
+        return [as_str(cell) for cell in rows[0]], rows[1:]
+    header: list[str | None] = []
+    for col in range(max(len(r) for r in rows[:n])):
+        labels = [trimws(as_str(r[col]) or "") for r in rows[:n] if col < len(r)]
+        header.append(" / ".join(label for label, _ in groupby(filter(None, labels))))
+    return header, rows[n:]
 
 
 def _table_typed_cells(
-    content: Any,
-    caption: Any,
-    *,
-    header_rows: Any = None,
-    html: Any = None,
+    content: Any, caption: Any, header_rows: Any = None
 ) -> list[list[dict[str, Any]]]:
     """Type every cell in a table's data rows (tiers 1-3).
 
@@ -343,9 +238,7 @@ def _table_typed_cells(
     rows = _as_rows(content)
     if rows is None or len(rows) < 2:
         return []
-    header, data_rows = _split_table_header(rows, header_rows=header_rows, html=html)
-    if not data_rows:
-        return []
+    header, data_rows = _table_split_header(rows, header_rows)
     w = len(header)
 
     hdr_last = [_last_segment(h) for h in header]
@@ -426,7 +319,7 @@ def _table_typed_cells(
     return out_rows
 
 
-def _table_matrix_cols(content: Any, *, header_rows: Any = None, html: Any = None) -> list[int]:
+def _table_matrix_cols(content: Any) -> list[int]:
     """Column indices (1-based) of a symmetric-matrix-shaped table.
 
     Port of ``R/match-table.R::.table_matrix_cols()``: the header columns
@@ -436,8 +329,7 @@ def _table_matrix_cols(content: Any, *, header_rows: Any = None, html: Any = Non
     rows = _as_rows(content)
     if rows is None or len(rows) < 2:
         return []
-    header, _ = _split_table_header(rows, header_rows=header_rows, html=html)
-    last_seg = [_last_segment(h, trim=True) for h in header]
+    last_seg = [_last_segment(h, trim=True) for h in rows[0]]
     num_cols = [i + 1 for i, s in enumerate(last_seg) if s is not None and grepl(r"^[0-9]+\.?$", s)]
     if len(num_cols) < 2:
         return []
@@ -454,12 +346,7 @@ def _neg_id(x: Any) -> Any:
 
 
 def _table_tests_one(
-    table_id: Any,
-    content: Any,
-    caption: Any,
-    *,
-    header_rows: Any = None,
-    html: Any = None,
+    table_id: Any, content: Any, caption: Any, header_rows: Any = None
 ) -> list[dict[str, Any]]:
     """Build ``match_reported_output()``'s test shape from ONE table.
 
@@ -471,8 +358,9 @@ def _table_tests_one(
     rows = _as_rows(content)
     if rows is None or len(rows) < 2:
         return []
-    matrix_cols = set(_table_matrix_cols(rows, header_rows=header_rows, html=html))
-    typed = _table_typed_cells(rows, caption, header_rows=header_rows, html=html)
+    header, data_rows = _table_split_header(rows, header_rows)
+    matrix_cols = set(_table_matrix_cols([header, *data_rows]))
+    typed = _table_typed_cells(rows, caption, header_rows)
     tid_base = _scalar(table_id)
     tests: list[dict[str, Any]] = []
     for ri, comps in enumerate(typed, start=1):
@@ -533,8 +421,7 @@ def _table_tests(paper: Any) -> list[dict[str, Any]]:
     # caption is unknown (R fails, dropping every table test; U142).
     v12 = is_bibr12(paper)
     captions = tab["caption"].tolist() if "caption" in tab.columns else [None] * len(tab)
-    header_rows_col = _contents_header_rows(paper, tab)
-    html_col = tab["html"].tolist() if "html" in tab.columns else [None] * len(tab)
+    depths = _table_contents_depths(paper)
     out: list[dict[str, Any]] = []
     for i in range(len(tab)):
         content = contents[i]
@@ -543,13 +430,5 @@ def _table_tests(paper: Any) -> list[dict[str, Any]]:
         caption = _scalar(captions[i])
         if not v12 and (caption is None or caption == "") and has_sid:
             caption = _table_caption(paper, _scalar(section_ids[i]))
-        out.extend(
-            _table_tests_one(
-                table_ids[i],
-                content,
-                caption,
-                header_rows=_scalar(header_rows_col[i]),
-                html=_scalar(html_col[i]),
-            )
-        )
+        out.extend(_table_tests_one(table_ids[i], content, caption, depths[i]))
     return out

@@ -6,12 +6,13 @@
 # R/rocrate.R and the shared parts of R/repo-file-metadata.R (.repo_metadata_id(),
 # .repo_metadata_variables(), .repo_metadata_sheets(), .repo_metadata_tables(), the DDI terms).
 [files]
-"R/rocrate.R" = ["src/metacheck/fair/rocrate.py"]
+"R/rocrate.R" = ["src/metacheck/fair/rocrate.py", "src/metacheck/fair/rocrate_tasks.py"]
 "R/rocrate-parts.R" = ["src/metacheck/fair/rocrate_parts.py"]
 "R/repo-file-metadata.R" = ["src/metacheck/fair/repo_file_metadata.py", "src/metacheck/fair/rocrate.py"]
 "R/metadata-cache.R" = ["src/metacheck/archives/metadata_cache.py", "src/metacheck/archives/cache.py"]
 "R/publisher-supplements.R" = ["src/metacheck/archives/supplements.py"]
 "R/repo-archive.R" = ["src/metacheck/archives/archive_pack.py"]
+"R/repo-store.R" = ["src/metacheck/archives/store.py"]
 # R/repo-files.R (0.5.2, A1-19e) gathers repo_check's per-platform file listings into one
 # function; pytacheck's repo_check already had that shape (_api_listing() -> _file_rows() with a
 # row function per platform, _typed_listing()), which is where the R file's code lives.
@@ -38,6 +39,8 @@
 ".rocrate_encode_ids" = "metacheck.fair.rocrate:_rocrate_encode_ids"
 ".rocrate_study_terms" = "metacheck.fair.rocrate:_rocrate_study_terms"
 ".rocrate_reference_types" = "metacheck.fair.rocrate:_rocrate_reference_types"
+".rocrate_tasks" = "metacheck.fair.rocrate_tasks:_rocrate_tasks"
+".rocrate_paper_tasks" = "metacheck.fair.rocrate_tasks:_rocrate_paper_tasks"
 # R/rocrate-parts.R
 ".rocrate_parts_new" = "metacheck.fair.rocrate_parts:_rocrate_parts_new"
 ".rocrate_parts_read" = "metacheck.fair.rocrate_parts:_rocrate_parts_read"
@@ -86,6 +89,8 @@
 ".europepmc_supplements" = "metacheck.archives.supplements:_europepmc_supplements"
 ".supplement_copies" = "metacheck.archives.supplements:_supplement_copies"
 ".supplement_report" = "metacheck.archives.supplements:_supplement_report"
+# R/repo-store.R
+"repo_files_to_store" = "metacheck.archives.store:repo_files_to_store"
 # R/repo-archive.R
 ".archive_media_ext" = "metacheck.archives.archive_pack:_archive_media_ext"
 ".archive_media_types" = "metacheck.archives.archive_pack:_archive_media_types"

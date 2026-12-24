@@ -1,0 +1,92 @@
+{
+  "id": "store.archives_in_archives",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 13,
+    "names": [
+      "path",
+      "size",
+      "store",
+      "reason"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "z/.archive_members/k1",
+          "z/.archive_members/k1.contents/deep/in.zip",
+          "z/.archive_members/k1.contents/deep/in.zip.contents/three.csv",
+          "z/.archive_members/k2",
+          "z/.contents/five.csv",
+          "z/all.zip",
+          "z/all.zip.contents/.DS_Store",
+          "z/all.zip.contents/code/run.R",
+          "z/all.zip.contents/in.zip",
+          "z/all.zip.contents/in.zip.contents/two.csv",
+          "z/all.zip.contents/one.csv",
+          "z/other.contents/four.csv",
+          "z/pic.png"
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          1,
+          1,
+          4,
+          1,
+          4,
+          1,
+          0,
+          19,
+          1,
+          4,
+          4,
+          4,
+          0
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "a copy of an archive whose unpacked files are stored",
+          null,
+          "unpacked from an archive that is stored",
+          null,
+          null,
+          null,
+          "unpacked from an archive that is stored",
+          "unpacked from an archive that is stored",
+          "unpacked from an archive that is stored",
+          "unpacked from an archive that is stored",
+          "unpacked from an archive that is stored",
+          null,
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

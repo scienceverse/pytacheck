@@ -1,0 +1,1056 @@
+{
+  "id": "scale_check.scale_and_task",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "llm",
+      "scales_osd",
+      "scale_unassigned",
+      "scale_groups_dropped",
+      "tasks",
+      "task_feedback",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "scale_check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Scale Check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "results"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "source_file",
+          "abbreviation",
+          "n_columns",
+          "scale",
+          "confidence",
+          "scale_source",
+          "recognised"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "survey.csv"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "dass"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              7
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Depression Anxiety Stress Scales"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "high"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "manuscript"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "#### Scales",
+          "We detected 1 column group (judged from their names, answers, labels and the authors' scripts) that look like scales; 1 was matched to a named instrument from the paper text or dictionary. Groups we could not name are listed too — they are real scale-like column families whose instrument the manuscript did not identify. Identified scales are exported in the OpenScales OSD structure.",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Abbrev<\/th><th class=\"dt-right\">Columns<\/th><th>Max item<\/th><th>Scale<\/th><th>Confidence<\/th><th>Source<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>survey.csv<\/td><td>dass<\/td><td class=\"dt-right\">7<\/td><td>7<\/td><td>Depression Anxiety Stress Scales<\/td><td>high<\/td><td>manuscript<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "#### Tasks",
+          "We found 1 experimental task in the trial-level data files (one row per trial, with a response time or an accuracy column):",
+          "- **Eriksen flanker task** (`flanker`, from the names of the files): `flanker_01.csv` and 3 more files; response time `rt`, accuracy `correct`"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "green"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We found 1 scale in the shared data, each matched to a named instrument. We found 1 experimental task in the trial-level data files."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "scales_n",
+          "scales_recognised_n",
+          "scales_not_recognised_n",
+          "rating_files_no_scale_n",
+          "tasks_n",
+          "task_naming_findings_n"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "list",
+            "names": [
+              "osd_version",
+              "definition",
+              "translations",
+              "_metacheck"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "1.1.0"
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "scale_info",
+                  "likert_options",
+                  "items",
+                  "dimensions",
+                  "scoring"
+                ],
+                "v": [
+                  {
+                    "t": "list",
+                    "names": [
+                      "name",
+                      "code",
+                      "abbreviation"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "Depression Anxiety Stress Scales"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "depression_anxiety_stress_scales"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "dass"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "points",
+                      "min",
+                      "max",
+                      "labels"
+                    ],
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          5
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          1
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          5
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": null,
+                        "v": [
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "dass_1"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "dass_1"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "dass_2"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "dass_2"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "dass_3"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "dass_3"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "dass_4"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "dass_4"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "dass_5"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "dass_5"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "dass_6"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "dass_6"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "dass_7"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "dass_7"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": []
+                  },
+                  {
+                    "t": "list",
+                    "names": [],
+                    "v": []
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "default"
+                ],
+                "v": [
+                  {
+                    "t": "list",
+                    "names": [
+                      "dass_1",
+                      "dass_2",
+                      "dass_3",
+                      "dass_4",
+                      "dass_5",
+                      "dass_6",
+                      "dass_7"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "dass_1"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "dass_2"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "dass_3"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "dass_4"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "dass_5"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "dass_6"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "dass_7"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "scale_source",
+                  "provenance",
+                  "confidence",
+                  "source_files",
+                  "n_columns",
+                  "declared_length",
+                  "rule_p",
+                  "rule_sources",
+                  "response_source",
+                  "item_text_from_column_name",
+                  "reliability"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "manuscript"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "A named instrument identified from the manuscript text but not present in the OpenScales registry."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "survey.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      7
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      7
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0.707
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "kept, number_any, word_start, same_range"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "observed"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "dass_1"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "dass_2"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "dass_3"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "dass_4"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "dass_5"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "dass_6"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "dass_7"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "file",
+                      "n_items",
+                      "n_complete",
+                      "alpha",
+                      "alpha_standardized",
+                      "omega_total",
+                      "mean_r",
+                      "alpha_as_stored",
+                      "item_rest_r"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "survey.csv"
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          7
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          60
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.926
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.926
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.926
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.64
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.926
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "dass_1",
+                          "dass_2",
+                          "dass_3",
+                          "dass_4",
+                          "dass_5",
+                          "dass_6",
+                          "dass_7"
+                        ],
+                        "v": [
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.784
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.799
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.758
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.717
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.786
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.756
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.757
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "source_file",
+          "n",
+          "columns"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "source_file",
+          "prefix",
+          "scale",
+          "columns",
+          "n_complete",
+          "alpha",
+          "reason"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "repo_url",
+          "name",
+          "name_source",
+          "standard_name",
+          "confidence",
+          "name_in_paper",
+          "software",
+          "first_file",
+          "n_files",
+          "n_version_files",
+          "response_time_column",
+          "accuracy_column",
+          "phases",
+          "named"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/both"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "flanker"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "the names of the files"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Eriksen flanker task"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "high"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "data/flanker/flanker_01.csv"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              4
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "rt"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "correct"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "kind",
+          "task",
+          "files"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "names": [
+          "scales_n",
+          "scales_recognised_n",
+          "scales_not_recognised_n",
+          "rating_files_no_scale_n",
+          "tasks_n",
+          "task_naming_findings_n"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

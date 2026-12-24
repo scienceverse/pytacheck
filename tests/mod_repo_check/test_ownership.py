@@ -20,6 +20,7 @@ from metacheck.archives.ownership import (
     _own_dep_type,
     _own_facts,
     _own_fam_keys,
+    _own_in_ref_list,
     _own_key,
     _own_mark_publications,
     _own_names_author,
@@ -1406,3 +1407,135 @@ def test_standalone_wording_nested_archive_path_and_file_tree(
     assert len(rc_zip["table"]) == 1
     assert rc_zip["table"]["archive_file_path"].iloc[0] == "data/bundle.zip"
     assert rc_zip["table"]["archive_member"].iloc[0] == "raw.csv"
+
+
+SPACY = {
+    "source": "text",
+    "repo_url": "https://doi.org/10.5281/zenodo.1212303",
+    "repo_type": "zenodo",
+    "context": "Zenodo. https://doi.org/10.5281/zenodo.1212303",
+    "sections": "data_availability:References",
+    "dep_title": "explosion/spaCy: v3.7.2",
+    "dep_creators": "Ines Montani; Matthew Honnibal",
+    "dep_type": "Software",
+    "dep_related": "isSupplementTo:https://github.com/explosion/spaCy/tree/v3.7.2",
+    "dep_date": "2022-10-16",
+    "listed": True,
+    "n_files": 1722,
+    "has_code": True,
+    "file_paper_words": 11,
+}
+
+
+def test_a_link_only_under_the_reference_lists_heading_is_a_reference() -> None:
+    """a link that stands only under the reference list's heading is a reference (EdArXiv dbm8w_v1)
+
+    spaCy's Zenodo record, cited as software: the conversion found no reference list and gave its
+    lines the type of the data availability statement.
+    """
+    assert own1(**SPACY, pkg_layout=True)["ownership"].tolist() == ["others_code"]
+    x = own1(**SPACY, pkg_layout=False)
+    assert x["ownership_group"].tolist() == ["others"]
+    assert x["ownership_reason"].tolist() == ["a link in the reference list, by others"]
+    # the same link in the data availability statement as well is presented as the paper's own
+    both = "data_availability:Data availability statement | data_availability:References"
+    x = own1(**{**SPACY, "sections": both}, pkg_layout=False)
+    assert x["ownership_group"].tolist() == ["own"]
+
+
+@pytest.mark.parametrize(
+    ("date", "ownership", "reason"),
+    [
+        (
+            "2023-05-01",
+            "own_this",
+            "a link in the reference list by the authors, from about the paper's time",
+        ),
+        (None, "own_earlier_code", "an older link in the reference list by the authors"),
+    ],
+)
+def test_the_authors_own_record_in_their_reference_list(
+    date: str | None, ownership: str, reason: str
+) -> None:
+    x = own1(
+        source="text",
+        repo_url="https://doi.org/10.5281/zenodo.2",
+        repo_type="zenodo",
+        context="Zenodo. https://doi.org/10.5281/zenodo.2",
+        sections="data_availability:7. References",
+        dep_title="Analysis code",
+        dep_creators="Smith, Anna",
+        dep_type="Software",
+        dep_date=date,
+        listed=True,
+        n_files=12,
+        has_code=True,
+    )
+    assert x["ownership"].tolist() == [ownership]
+    assert x["ownership_reason"].tolist() == [reason]
+
+
+def test_in_ref_list() -> None:
+    sections = [
+        "references:References",
+        "intro:Preferences of readers",
+        "method:Method | references:Bibliography",
+        None,
+    ]
+    assert _own_in_ref_list(sections) == [True, False, False, False]
+
+
+@pytest.mark.parametrize(
+    "heading",
+    [
+        *("References", "7. References", "VII. References", "R E F E R E N C E S"),
+        *("Reference list", "References and Notes", "Bibliography", "Literature Cited"),
+        # metacheck's rule misses these
+        *("References cited", "REFERENCES:", "Cited references", "List of References"),
+        *("References.", "Literaturverzeichnis", "Referencias bibliográficas", "参考文献"),
+    ],
+)
+def test_headings_of_a_reference_list(heading: str) -> None:
+    assert _own_in_ref_list([f"data_availability:{heading}"]) == [True]
+
+
+@pytest.mark.parametrize(
+    "heading",
+    ["Leadership preferences", "Reference group", "Data: references to code", ""],
+)
+def test_headings_that_only_hold_the_word(heading: str) -> None:
+    assert _own_in_ref_list([f"method:{heading}"]) == [False]
+
+
+def test_zenodos_copy_of_a_github_release_by_others() -> None:
+    """Zenodo's copy of a GitHub release by others is others' code, unless presented as the paper's
+    own"""
+
+    def release(context: str, sections: str) -> pd.DataFrame:
+        return own1(
+            source="text",
+            repo_url="https://doi.org/10.5281/zenodo.7199437",
+            repo_type="zenodo",
+            context=context,
+            sections=sections,
+            dep_title="rspeer/wordfreq: v3.0",
+            dep_creators="Robyn Speer",
+            dep_type="Software",
+            dep_date="2022-09-26",
+            dep_related="isSupplementTo:https://github.com/rspeer/wordfreq/tree/v3.0.2",
+            listed=True,
+            n_files=98,
+            has_code=True,
+            file_paper_words=4,
+        )
+
+    x = release(
+        "Word frequencies came with wordfreq (https://doi.org/10.5281/zenodo.7199437).",
+        "method:Method",
+    )
+    assert x["ownership"].tolist() == ["others_code"]
+    x = release(
+        "Our code is available at https://doi.org/10.5281/zenodo.7199437.",
+        "data_availability:Data availability",
+    )
+    assert x["ownership_group"].tolist() == ["own"]

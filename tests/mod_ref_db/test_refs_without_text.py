@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import random
 import re
+import warnings
 from collections.abc import Sequence
 from typing import Any
 
@@ -24,6 +25,7 @@ from metacheck.papers.tables import paper_table, ref_table
 from metacheck.report.blocks import ReportTable, _ref_shown
 from metacheck.report.render import table_gfm
 from tests.mod_ref_db.helpers import ref_paper, report_tbl, set_col
+from tests.mod_ref_db.without_text import cites_replication, the_replication
 
 RETRACTED = "10.1177/0956797614520714"
 #: what the demo paper's bib table has of its third reference, the retracted one
@@ -173,6 +175,28 @@ def test_ref_table_with_matched_dois() -> None:
     ]
 
 
+def test_ref_table_with_matches_that_have_no_doi() -> None:
+    # the record of a book, say: the reference keeps the DOI in the reference list
+    p = _match(_with_text_ids([1, None, 2], [1, 2]), [2, 3, 3], [None, "", "10.1/match"])
+    assert _rows(_ref_table(p), ["bib_id", "doi"]) == [
+        (1, "10.1/1"),
+        (2, "10.1/2"),
+        (3, "10.1/match"),
+    ]
+    # so a retraction that the paper cites is still found
+    paper = _match(pc.demopaper(), [3], [None])
+    assert module_run(paper, "ref_retraction").table["bib_id"].tolist() == [3]
+
+
+def test_ref_table_with_the_same_doi_from_two_services() -> None:
+    p = _match(_with_text_ids([1, 2], [1, 2]), [1, 1, 1], ["10.1/A", "10.1/a", "10.1/other"])
+    assert _rows(_ref_table(p), ["bib_id", "doi"]) == [
+        (1, "10.1/A"),
+        (1, "10.1/other"),
+        (2, "10.1/2"),
+    ]
+
+
 def test_ref_table_keeps_the_rows_of_a_reference_together() -> None:
     p = _with_text_ids([3, 1], [1, 2, 1, 3])
     p.bib = p.bib.assign(bib_id=pd.array([3, 1], dtype="Int64"))
@@ -198,6 +222,14 @@ def test_ref_table_with_an_untyped_text_id() -> None:
     p = _with_text_ids([1, 1], [1, 2])
     p.bib = pd.DataFrame({"bib_id": [1, 2], "text_id": [None, None], "doi": ["10.1/1", None]})
     assert _rows(ref_table(p), ["bib_id", "doi", "text"]) == [(1, "10.1/1", None), (2, None, None)]
+
+
+def test_ref_table_of_a_paper_without_an_id() -> None:
+    # a paper made by hand without an ID keeps the text of its references
+    p = _with_text_ids([2, None], [None, 2])
+    expected = _rows(ref_table(p))
+    p.paper_id = None
+    assert _rows(ref_table(p)) == expected == [(1, "line 1"), (2, None)]
 
 
 def test_ref_table_still_needs_a_text_id_column() -> None:
@@ -287,6 +319,61 @@ def test_ref_replication_sees_a_cited_replication_without_text() -> None:
     assert module_run(paper, "ref_replication").traffic_light == "na"
 
 
+def _replication_title() -> str:
+    title = the_replication()["title"]
+    assert isinstance(title, str) and len(title) > 40
+    return title
+
+
+@pytest.mark.parametrize("by", ["Zhang, Lingshan; Lee, Anthony J", "L. Zhang, A. J. Lee"])
+def test_ref_replication_finds_a_cited_replication_by_its_title(by: str) -> None:
+    # the replication is in the reference list without text and without a DOI
+    title = _replication_title()
+    out = module_run(cites_replication(title, by), "ref_replication")
+    assert len(out.table) == 0
+    assert out.traffic_light == "na"
+    assert out.report == (
+        "We checked 5 of 6 references; 1 had no DOI. We found no replications or reproductions "
+        "in the FLoRA database to add for the originals you cited."
+    )
+
+
+def test_ref_replication_finds_a_title_that_runs_into_the_journal() -> None:
+    title = _replication_title()
+    start, rest = title.split(" for ", 1)
+    paper = cites_replication(start, "Zhang, Lingshan", container=f"for {rest}")
+    assert len(module_run(paper, "ref_replication").table) == 0
+    # and only the start of the title is not enough
+    paper = cites_replication(start, "Zhang, Lingshan")
+    assert len(module_run(paper, "ref_replication").table) == 1
+
+
+@pytest.mark.parametrize(
+    ("title", "by"),
+    [
+        # another work with this title, and one with another title by this author
+        (None, "Smith, Jane"),
+        ("Sex differences", "Zhang, Lingshan"),
+        (None, ""),
+    ],
+)
+def test_ref_replication_still_lists_a_replication_that_is_not_cited(
+    title: str | None, by: str
+) -> None:
+    paper = cites_replication(title or _replication_title(), by)
+    out = module_run(paper, "ref_replication")
+    assert out.table["bib_id"].tolist() == [2] * len(out.table)
+    assert out.traffic_light == "info"
+
+
+def test_ref_replication_compares_with_the_references_of_the_same_paper() -> None:
+    a = cites_replication(_replication_title(), "Zhang, Lingshan")
+    b = pc.demopaper()
+    a.paper_id, b.paper_id = "a", "b"
+    out = module_run(pc.PaperList([a, b]), "ref_replication")
+    assert set(out.table["paper_id"]) == {"b"}
+
+
 def test_ref_accuracy_names_a_reference_without_text(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("metacheck.utils.online", lambda *_a, **_k: False)
     out = module_run(_without_text(pc.demopaper(), 1, 4), "ref_accuracy")
@@ -334,6 +421,76 @@ def test_ref_consistency_still_reports_a_citation_of_no_reference() -> None:
         (7, None, "Body sentence 2 cites 7.")
     ]
     assert report_tbl(out)["table"]["reference"].tolist() == ["Body sentence 2 cites 7."]
+
+
+def test_ref_consistency_without_a_reference_list() -> None:
+    # the reference list could not be read: a bib table without any column
+    paper = pc.demopaper()
+    paper.bib = pd.DataFrame()
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        out = module_run(paper, "ref_consistency")
+    assert out.traffic_light == "na"
+
+
+@pytest.mark.parametrize("module", ["ref_pubpeer", "ref_replication", "ref_retraction"])
+def test_a_reference_with_two_matched_dois_is_counted_once(
+    module: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def no_comments(dois: list[Any]) -> pd.DataFrame:
+        n = len(dois)
+        return pd.DataFrame(
+            {
+                "doi": pd.array(dois, dtype="string"),
+                "total_comments": [0.0] * n,
+                "url": pd.array([None] * n, dtype="string"),
+                "users": pd.array([None] * n, dtype="string"),
+            }
+        )
+
+    monkeypatch.setattr("metacheck.db.pubpeer.pubpeer_comments", no_comments)
+    paper = _match(ref_paper(["10.1/a", None]), [0, 0], ["10.1/a", "10.1/b"])
+    out = module_run(paper, module)
+    assert out.report.startswith("We checked 1 of 2 references; 1 had no DOI. ")
+
+
+def test_ref_pubpeer_counts_a_commented_reference_with_two_dois_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def comments(dois: list[Any]) -> pd.DataFrame:
+        n = len(dois)
+        return pd.DataFrame(
+            {
+                "doi": pd.array(dois, dtype="string"),
+                "total_comments": [1.0] * n,
+                "url": pd.array(["https://pubpeer.com/x"] * n, dtype="string"),
+                "users": pd.array(["Someone"] * n, dtype="string"),
+            }
+        )
+
+    monkeypatch.setattr("metacheck.db.pubpeer.pubpeer_comments", comments)
+    paper = _match(ref_paper(["10.1/a", "10.1/c"]), [0, 0], ["10.1/a", "10.1/b"])
+    out = module_run(paper, "ref_pubpeer")
+    # both DOIs are listed, each with its link
+    assert out.table["doi"].tolist() == ["10.1/a", "10.1/b", "10.1/c"]
+    assert out.summary_text == "You cited 2 references with comments in PubPeer."
+
+
+def test_a_reference_with_the_same_doi_from_two_services_is_listed_once() -> None:
+    paper = _match(pc.demopaper(), [3, 3], [RETRACTED, RETRACTED])
+    out = module_run(paper, "ref_retraction")
+    assert out.table["bib_id"].tolist() == [3]
+    assert out.summary_text == "You cited 1 article in the RetractionWatch database."
+    out = module_run(out, "ref_summary")
+    assert out.table["bib_id"].tolist() == [1, 2, 3, 4, 5]
+    assert out.summary_text == "Summary information provided for 5 references"
+
+
+def test_ref_summary_counts_a_reference_with_two_matched_dois_once() -> None:
+    paper = _match(pc.demopaper(), [3, 3], [RETRACTED, "10.1/other"])
+    out = module_run(paper, "ref_summary")
+    assert len(out.table) == 6
+    assert out.summary_text == "Summary information provided for 5 references"
 
 
 def test_ref_summary_lists_a_reference_without_text() -> None:
@@ -418,3 +575,14 @@ def test_ref_shown_without_details() -> None:
     ids = pd.DataFrame({"paper_id": [p.paper_id] * 2, "bib_id": ["99", "1"]})
     text = pd.Series([None, None], dtype="string")
     assert _ref_shown(text, ids, p).fillna("").tolist() == ["", "https://doi.org/10.1/a"]
+
+
+def test_ref_shown_gives_the_matched_doi_of_a_reference_without_details() -> None:
+    p = _match(_bib_paper(), [6, 4], [RETRACTED, "10.1/book"])
+    refs = ref_table(p)
+    shown = _ref_shown(refs["text"], refs, p).tolist()
+    # its details say which reference it is; without any, the DOI does
+    assert shown[3] == "(2014). Book."
+    assert shown[5] == f"https://doi.org/{RETRACTED}"
+    out = module_run(p, "ref_retraction")
+    assert report_tbl(out)["table"]["Reference"].tolist() == [f"https://doi.org/{RETRACTED}"]

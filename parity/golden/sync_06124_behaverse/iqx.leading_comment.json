@@ -1,0 +1,50 @@
+{
+  "id": "iqx.leading_comment",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "title",
+      "description",
+      "items",
+      "data_file",
+      "stem"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "Flowers and Insects"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Flowers and Insects A short test of implicit attitudes."
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Press E for flowers and I for insects."
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "flowers"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

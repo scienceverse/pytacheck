@@ -232,10 +232,20 @@ _REF_RX = r"<ref[^>]*>(?:(?!</ref>).)*</ref>"
 _TOKEN_RX = regex.compile(r"\{\{ref(\d+)-(\d+)\}\}")
 _COLORDER = ("text", "section", "header", "div", "p", "formatted")
 # a heading that names the reference list ("References", "7. REFERENCES", "R E F E R E N C E S"),
-# without its tags and spaces: metacheck's .ref_list_header_rx (U289)
+# without its tags and spaces: metacheck's .ref_list_header_rx (U289), which does not know
+# "References cited", "Cited references", "List of references" and a "." or ":" after the name
 _REF_LIST_HEADING = (
-    r"^([0-9]+|[ivx]+)?[.:]?(references?(list)?|referencesandnotes|bibliography|"
-    r"literaturecited|citedliterature|workscited)$"
+    r"^([0-9]+|[ivx]+)?[.:]?((cited|listof)?references?|references?(list|cited|andnotes)|"
+    r"bibliography|literaturecited|citedliterature|workscited)[.:]?$"
+)
+# headings that come after the reference list, not in it: "Appendix A", "Supplementary analyses",
+# "Study 2", "Funding", "Figure captions"
+_AFTER_REF_LIST_HEADING = (
+    r"^([0-9]+|[ivx]+)?[.:]?(appendi(x|ces)|annex|(online|electronic)?supp(lement|orting)|"
+    r"additional(analys|material|file|result|information)|(study|experiment)[0-9]|"
+    r"(figure|table)s?([0-9]|captions?|legends?|$)|(foot)?notes?$|funding|acknowledge?ments?|"
+    r"(data|code|materials?)(and\w+)?availability|availabilityof|authors?.?contributions?|"
+    r"(declarations?|conflicts?)of|competinginterests?|ethic|openpractices)"
 )
 
 
@@ -438,9 +448,13 @@ def _classify(ft: dict[str, list[Any]]) -> dict[str, list[Any]]:
             if not _na(div[k]) and r_as_character(div[k]) in targets:
                 section[k] = label
 
-    # assume sections are the same class as previous if unclassified
+    # assume sections are the same class as previous if unclassified; an appendix after the
+    # reference list is not a part of the list (metacheck reads it as one)
+    after_refs = cast("list[bool]", grepl(_AFTER_REF_LIST_HEADING, bare, ignore_case=True))
     for i in range(1, n):
-        if not abstract[i] and not abstract[i - 1] and section[i] is None:
+        if abstract[i] or abstract[i - 1] or section[i] is not None:
+            continue
+        if not (after_refs[i] and section[i - 1] == "references"):
             section[i] = section[i - 1]
 
     ft = dict(ft)

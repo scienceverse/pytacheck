@@ -61,6 +61,7 @@ from metacheck.repro.layout import (
     _repro_slash_rows,
     _repro_static_light,
     _repro_unique_script_names,
+    _repro_unsaved_code,
     _repro_written_later,
     _repro_written_later_text,
 )
@@ -274,6 +275,118 @@ def test_named_files_finds_the_files_the_code_names_by_name_or_extension() -> No
     # nothing to fetch, or no code: the answer is the rows to fetch / none
     assert _repro_named_files(s, []) == _repro_fetchable(s)
     assert _repro_named_files(None, "x") == []
+
+
+MEDIA = ["Figure6.png", "photo_01.png", "MhN.mp3", "x.svg", "fig_a.png"]
+
+
+def named(code: str | list[str]) -> list[str]:
+    """The files of MEDIA that are fetched for this code."""
+    s = pd.DataFrame({"file_name": MEDIA, "file_url": "u", "file_location": None})
+    return [n for n, w in zip(MEDIA, _repro_named_files(s, code), strict=True) if w]
+
+
+@pytest.mark.parametrize(
+    ("code", "fetched"),
+    [
+        # a figure the code makes
+        ('ggsave("Figures/Figure6.png", fig6, width = 5)', []),
+        ('plt.savefig(FIG + "Figure6.png", dpi=300)', []),
+        (["ggsave(", '  filename = file.path("plots", "x.svg"),', "  p)"], []),
+        # the path kept in a variable that only a save uses
+        (['fig_path <- paste0("Figure_", nm, ".png")', "ggsave(fig_path, p)"], []),
+        (["f = strcat(outdir, base, num2str(i), '.wav');", "audiowrite(f, y, fs)"], []),
+        # files the code reads, also when it saves others (psyarxiv eafsm_v2, 5v7y3)
+        (
+            "files = dir([image_location '*.png']);",
+            ["Figure6.png", "photo_01.png", "fig_a.png"],
+        ),
+        ("audioFiles = dir(fullfile(audioFolderPath, '*.mp3'));", ["MhN.mp3"]),
+        (
+            [
+                'fig_path <- paste0("Figure_", nm, ".png")',
+                "ggsave(fig_path, p)",
+                "knitr::include_graphics(fig_path)",
+            ],
+            ["Figure6.png", "photo_01.png", "fig_a.png"],
+        ),
+        (['ggsave("Figure6.png")', 'knitr::include_graphics("Figure6.png")'], ["Figure6.png"]),
+        # a name in a comment still counts
+        ("# the photos: photo_01.png", ["photo_01.png"]),
+    ],
+)
+def test_named_files_leaves_out_a_file_the_code_only_saves(
+    code: str | list[str], fetched: list[str]
+) -> None:
+    """.repro_named_files does not fetch a file the code only saves"""
+    assert named(code) == fetched
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        # what a variable holds was read from the file: it is no path
+        ['img = cv2.imread("photo_01.png")', 'cv2.imwrite("grey.png", cv2.blur(img, 5))'],
+        ['img <- readPNG("photo_01.png")', 'ggsave("poster.pdf", rasterGrob(img))'],
+        # an argument on a line of its own is no variable
+        [
+            "img <- magick::image_read(",
+            '  path = "photos/photo_01.png"',
+            ")",
+            'ggsave(filename = "fig.pdf", path = "figures", plot = p)',
+        ],
+        # a file read inside the call that saves another one
+        ["imwrite(rgb2gray(imread('photo_01.png')), 'grey.png');"],
+        # to_tensor() saves nothing
+        ['x = to_tensor(Image.open("photo_01.png"))'],
+        # a path that is both read and saved to
+        ['f = "photo_01.png"', "img = cv2.imread(f)", 'plt.savefig(f.replace("photo", "fig"))'],
+    ],
+)
+def test_named_files_keeps_a_file_the_code_reads(code: list[str]) -> None:
+    assert named(code) == ["photo_01.png"]
+
+
+def test_named_files_keeps_an_extension_that_is_read_inside_a_save() -> None:
+    code = [
+        "saveRDS(",
+        '  lapply(list.files("stimuli", pattern = "\\\\.png$"), readPNG),',
+        '  "stimuli.rds"',
+        ")",
+    ]
+    assert named(code) == ["Figure6.png", "photo_01.png", "fig_a.png"]
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        ['write.csv(ocr_data("photo_01.png"), "words.csv")'],
+        ["saveRDS(", '  list(size = image_size("photo_01.png")),', '  "size.rds"', ")"],
+        ['logo <- "photo_01.png"', 'ggsave("fig_a.png", add_logo(p, logo))'],
+        ['json.dump(sizes(open("photo_01.png", "rb")), open("fig_a.png", "w"))'],
+    ],
+)
+def test_named_files_keeps_a_file_that_a_call_inside_a_save_names(code: list[str]) -> None:
+    assert named(code) == ["photo_01.png"]
+
+
+def test_unsaved_code_leaves_out_the_other_calls_inside_a_save() -> None:
+    code = [
+        'fig <- "Figure6.png"',
+        'ggsave(fig, plot_grid(p, q) + ggtitle("Effect, p < .001"), width = 5)',
+        'write.csv(d, file("fig_a.png"))',
+        'pickle.dump(model, open("fig_a.png", "wb"))',
+        'ggsave(file.path(dir, paste0("fig", i, ".png")), draw(d))',
+    ]
+    assert _repro_unsaved_code(code) == []
+
+
+def test_unsaved_code_follows_a_path_through_variables() -> None:
+    code = ['base <- "Figure6.png"', 'path <- file.path("figs", base, "a.png")', "ggsave(path)"]
+    assert _repro_unsaved_code(code) == []
+    # read as well, so both lines stay
+    assert _repro_unsaved_code([*code, "readPNG(path)"]) == [*code[:2], "readPNG(path)"]
+    assert _repro_unsaved_code([]) == []
 
 
 def test_named_files_survives_bytes_that_are_not_utf8() -> None:

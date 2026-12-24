@@ -1,0 +1,4 @@
+subject,trial_type,trial_index,time_elapsed,rt,stimulus,response
+p1,html-keyboard-response,0,900,612,house,f
+p1,html-keyboard-response,1,1800,701,café,j
+p1,html-keyboard-response,2,2700,655,tree,f

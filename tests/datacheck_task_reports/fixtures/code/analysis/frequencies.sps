@@ -1,0 +1,3 @@
+SORT CASES BY Condition subject.
+SELECT IF (RT > 300 AND RT < 2500).
+AGGREGATE /OUTFILE=* /BREAK=Condition /m=MEAN(RT).

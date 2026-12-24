@@ -187,8 +187,7 @@ def main() -> None:
             _fb("10.9999/pp.zero", 0, "Nobody"),
         ],
     )
-    # a reference without a text_id is asked about too (metacheck asks about the first one only,
-    # as for pp_single())
+    # a reference without a text_id is asked about too
     _write_json(
         _module_dois(H.pp_without_text()),
         [

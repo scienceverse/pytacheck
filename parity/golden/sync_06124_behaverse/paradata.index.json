@@ -1,0 +1,214 @@
+{
+  "id": "paradata.index",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "index",
+      "keys",
+      "files",
+      "docs"
+    ],
+    "v": [
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "list",
+            "names": [
+              "instrument_id",
+              "path",
+              "format",
+              "n_responses",
+              "osd_link"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "flanker"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "paradata/flanker.json"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "jspsych"
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  2
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "instrument_id",
+              "path",
+              "format",
+              "n_responses",
+              "osd_link"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "stroop"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "paradata/stroop.json"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "jspsych"
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  5
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "instrument_id",
+              "path",
+              "format",
+              "n_responses",
+              "osd_link"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "html_keyboard_response_instructions"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "paradata/html_keyboard_response_instructions.json"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "jspsych"
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  4
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "instrument_id",
+              "path",
+              "format",
+              "n_responses",
+              "osd_link"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "wordpairs"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "paradata/wordpairs.json"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "inquisit"
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  4
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "scales/wordpairs.osd"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "flanker",
+          "stroop",
+          "html_keyboard_response_instructions",
+          "wordpairs"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "flanker.json",
+          "html_keyboard_response_instructions.json",
+          "stroop.json",
+          "wordpairs.json"
+        ]
+      },
+      {
+        "t": "null"
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

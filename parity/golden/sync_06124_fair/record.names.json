@@ -1,0 +1,68 @@
+{
+  "id": "record.names",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "lines",
+      "files",
+      "tasks"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "{",
+          "  \"tasks\": [",
+          "    {",
+          "      \"@id\": \"#task-1\",",
+          "      \"@type\": \"metacheck:Task\",",
+          "      \"metacheck:nameInPaper\": \"metabites task\",",
+          "      \"metacheck:sourceFiles\": [",
+          "        {",
+          "          \"@id\": \"a.csv\"",
+          "        }",
+          "      ],",
+          "      \"metacheck:numberOfFiles\": 1,",
+          "      \"metacheck:numberOfParticipants\": 3",
+          "    },",
+          "    {",
+          "      \"@id\": \"#task-2\",",
+          "      \"@type\": \"metacheck:Task\",",
+          "      \"name\": \"dotprobe\",",
+          "      \"metacheck:standardName\": \"dot-probe task\",",
+          "      \"metacheck:nameConfidence\": \"medium\",",
+          "      \"metacheck:sourceFiles\": [",
+          "        {",
+          "          \"@id\": \"b.csv\"",
+          "        }",
+          "      ],",
+          "      \"metacheck:numberOfFiles\": 1,",
+          "      \"metacheck:numberOfParticipants\": 3",
+          "    }",
+          "  ],",
+          "  \"named\": null",
+          "}"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "a.csv",
+          "b.csv"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "#task-1",
+          "#task-2"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

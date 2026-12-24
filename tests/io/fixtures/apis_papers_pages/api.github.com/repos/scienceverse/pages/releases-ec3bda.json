@@ -1,0 +1,5 @@
+[{"tag_name":"joc-2025-06-01","draft":false,"published_at":"2025-06-01T00:00:00Z","assets":[{"url":"https://api.github.com/a/joc","name":"joc.rds","size":1000,"browser_download_url":"https://example.org/joc.rds"}]},
+{"tag_name":"joc_xml-2025-11-01","draft":false,"published_at":"2025-11-01T00:00:00Z","assets":[{"url":"https://api.github.com/a/joc_xml","name":"joc_xml.rds","size":1000,"browser_download_url":"https://example.org/joc_xml.rds"}]},
+{"tag_name":"joc_xml-2026-02-01","draft":true,"published_at":null,"assets":[{"url":"https://api.github.com/a/joc_xml","name":"joc_xml.rds","size":1000,"browser_download_url":"https://example.org/joc_xml.rds"}]},
+{"tag_name":"new-2026-03-01","draft":true,"published_at":null,"assets":[{"url":"https://api.github.com/a/new","name":"new.rds","size":1000,"browser_download_url":"https://example.org/new.rds"}]},
+{"tag_name":"tools-2025-01-01","draft":false,"published_at":"2025-01-01T00:00:00Z","assets":[{"name":"readme.txt","size":5,"browser_download_url":"https://example.org/readme.txt"}]}]

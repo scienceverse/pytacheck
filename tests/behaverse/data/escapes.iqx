@@ -1,0 +1,9 @@
+title:
+Press the right key
+<item instructions>
+/ 1 = "Press ~"E~" for words and ~"I~" for pictures."
+/ 2 = "house"
+</item>
+<data >
+/ file = "C:\study\keys.iqdat"
+</data>

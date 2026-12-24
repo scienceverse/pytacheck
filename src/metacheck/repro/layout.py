@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 import os
 import re
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from typing import Any, cast
 
@@ -34,13 +35,14 @@ from metacheck._r import (
 )
 from metacheck._values import field, is_missing
 from metacheck.codecheck._rcoerce import r_unlist_chr
-from metacheck.codecheck.core import _json_load
+from metacheck.codecheck.core import _CODE_WRITE_CALLS, _json_load
 from metacheck.datacheck.files import _utf8_lines
 from metacheck.report.blocks import scroll_table
 from metacheck.repro.core import (
     _basename,
     _bs2fs,
     _chr_list,
+    _code_open_calls,
     _code_remove_comments,
     _col,
     _copy_file,
@@ -436,51 +438,240 @@ def _repro_named_files(
     code_text: str | Sequence[str | None] | None,
     by_extension: bool = True,
 ) -> list[bool]:
-    """Port of ``R/reproducibility_check.R::.repro_named_files()``.
+    """Port of ``R/repro-paths.R::.repro_named_files()``.
 
     Before a run: the files the repository lists, but that were not downloaded, which
-    the code names, by file name, or by extension in a pattern such as
-    ``list.files(pattern = "\\.wav$")`` or ``glob("*.tif")``. The first download leaves
+    the code names (:func:`_repro_code_names`). The first download leaves
     out images, sound, video and documents from hosts that send files one by one; a
     script that reads one gets it here (#568). With ``by_extension=False`` only names count: for
     the files of deposits that are not the paper's own (#648), where a pattern such as
-    ``"\\.csv$"`` fetched all 1,327 files of another team's repository.
+    ``"\\.csv$"`` fetched all 1,327 files of another team's repository. A file the code names
+    only where it saves a file is not fetched: it is made by the code.
     """
-    from metacheck.repro.software import _sw_escape
-
     want = _repro_fetchable(structure_df)
     code = _chr_list(code_text)
     if not any(want) or not code or structure_df is None:
         return want
+    base = [_basename(_bs2fs(x)) for x in _utf8_lines(_chr_list(structure_df["file_name"]))]
+    named = iter(
+        _repro_code_names([b for b, w in zip(base, want, strict=True) if w], code, by_extension)
+    )
+    return [w and next(named) for w in want]
+
+
+def _repro_code_names(
+    base: Sequence[str | None],
+    code_text: str | Sequence[str | None] | None,
+    by_extension: bool = True,
+) -> list[bool]:
+    """Port of ``R/repro-paths.R::.repro_code_names()``: which of the file names *base* the code
+    names.
+
+    By file name or, with *by_extension*, by extension in a pattern such as
+    ``list.files(pattern = "\\.wav$")`` or ``glob("*.tif")``. A name counts only where the code
+    does more than save a file by it (:func:`_repro_unsaved_code`): ``ggsave("Figure6.png")``
+    makes the figure.
+    """
+    from metacheck.repro.software import _sw_escape
+
+    code = [x for x in _utf8_lines(_chr_list(code_text)) if x is not None]
+    if not base or not code:
+        return [False] * len(base)
     # bytes that are not UTF-8 stopped tolower() for the whole paper (#568)
-    txt = _paste_lines(_utf8_lines(code)).lower()
-    base = [
-        _tolower(_basename(_bs2fs(x))) for x in _utf8_lines(_chr_list(structure_df["file_name"]))
-    ]
-    ext = [sub(r".*\.", "", b) if b is not None and grepl(r"\.", b) else "" for b in base]
-    # Only the files still to fetch are looked for, each name once, among the words
-    # of the code: searching all of the code for every listed file took more than 4
-    # minutes in a software repository (#568). A name with other characters than these
-    # is still searched for in the text.
-    cand = _unique(b for b, w in zip(base, want, strict=True) if w)
-    words = set(strsplit(txt, "[^a-z0-9._+-]+"))
+    txt = _paste_lines(_repro_unsaved_code(code)).lower()
+    low = [_tolower(b) for b in base]
+    # Each name is looked for once, among the words of the code: searching all of the code for
+    # every listed file took more than 4 minutes in a software repository (#568). A name with
+    # other characters than these is still searched for in the text.
+    words = set(re.findall(r"[a-z0-9._+-]+", txt))
     found = {
         b
-        for b in cand
+        for b in _unique(low)
         if b is not None
         and (b in words if grepl(r"^[a-z0-9._+-]+$", b) else b in txt)  # fixed=TRUE
     }
     if not by_extension:
-        return [w and b in found for b, w in zip(base, want, strict=True)]
-    exts = _unique(e for e, w in zip(ext, want, strict=True) if w and e)
+        return [b in found for b in low]
+    ext = [b.rpartition(".")[2] if b is not None and "." in b else "" for b in low]
     ext_named = {
         e
-        for e in exts
+        for e in _unique(e for e in ext if e)
         # the extension is escaped: what follows the last dot of a name such as
         # "README (v1.2)" ("2)") made the pattern invalid (0.4.4.41)
         if grepl(r"""(\\{1,2}\.|\*\.|['"]\.)""" + _sw_escape(cast(str, e)) + r"\b", txt, perl=True)
     }
-    return [w and (b in found or e in ext_named) for b, e, w in zip(base, ext, want, strict=True)]
+    return [b in found or e in ext_named for b, e in zip(low, ext, strict=True)]
+
+
+#: The calls by which code saves a file under a name it gives (``.repro_save_calls()``): the writes
+#: code_check knows (R, Python, MATLAB, downloads included, which make the file they save), the
+#: graphics devices of R, and other calls that save a figure, a table or a sound
+_SAVE_CALL = (
+    r"\b(?:"
+    + "|".join(
+        dict.fromkeys(
+            [
+                *(call for calls in _CODE_WRITE_CALLS.values() for call in calls),
+                *("pdf", "png", "jpeg", "tiff", "bmp", "svg", "svglite", "cairo_pdf", "cairo_ps"),
+                *("postscript", r"dev\.copy", r"dev\.print", "saveWidget", "save_as_image"),
+                *("save_kable", "anim_save", "tmap_save", "audiowrite", "imsave"),
+            ]
+        )
+    )
+    + r")\s*\("
+)
+_SAVE_CALL_RX = re.compile(_SAVE_CALL)
+#: A call that reads a file or lists a folder: ``readPNG(``, ``imread(``, ``list.files(``,
+#: ``Image.open(``; not ``download.file(`` or ``spread(``
+_READ_CALL_RX = re.compile(
+    r"(?:(?<!sp)(?<!th)read|(?<!down)(?<!up)load|import(?=(?:_list|data)?\s*\()|glob|list\.?files"
+    r"|listdir|scandir|dir_ls|include_graphics|draw_image|\.open|\bdir(?=\s*\())[\w.]*\s*\(",
+    re.IGNORECASE,
+)
+#: A line that assigns a value: ``fig <- ...`` or ``fig = ...`` (1: the name, 2: the sign)
+_ASSIGNMENT_RX = re.compile(r"\s*([A-Za-z_.][A-Za-z0-9_.]*)\s*(<-|=)(?!=)")
+#: A text with an extension: ``".png"``, ``"out/fig.svg"``
+_QUOTED_EXT_RX = re.compile(r"""['"][^'"]*\.[A-Za-z0-9]{1,5}['"]""")
+_CALL_NAME_RX = re.compile(r"([A-Za-z_][\w.]*)\s*\(")
+#: The calls that build the path of a file from pieces of text, in R, Python and MATLAB
+_PATH_CALLS = frozenset(
+    [
+        *("paste", "paste0", "file.path", "sprintf", "gettextf", "glue", "str_glue", "str_c", "c"),
+        *("here", "path", "function", "if", "ifelse", "sub", "gsub", "str_replace"),
+        *("str_replace_all", "str_remove", "str_remove_all", "basename", "dirname", "tolower"),
+        *("toupper", "trimws", "as.character", "toString", "format", "formatC", "round"),
+        *("normalizePath", "file_path_sans_ext", "path_ext_set", "path_ext_remove", "Sys.Date"),
+        *("Sys.time", "date"),
+        *("join", "Path", "PurePath", "str", "int", "len", "replace", "with_suffix", "with_name"),
+        *("splitext", "strftime", "now", "today", "lower", "upper", "strip", "abspath"),
+        *("expanduser", "strcat", "fullfile", "num2str", "int2str", "strrep", "datestr", "char"),
+        *("string", "file", "gzfile", "bzfile", "xzfile"),
+    ]
+)
+#: the end of a line inside a call, whose next line is its next argument
+_ARGUMENT_NEXT_RX = re.compile(r"[(,]\s*(?:[#%].*)?$")
+_WORD_RX = re.compile(r"[A-Za-z0-9_.]+")
+#: A longer line (compressed JavaScript, data written out in the code) is not searched for calls
+_LONG_CODE_LINE = 2000
+#: A quoted file name; not the "p < .001" of a title
+_QUOTED_FILE_RX = re.compile(r"""['"][^'"]*\.[A-Za-z][A-Za-z0-9]{0,4}['"]""")
+#: ``open("out.json", "w")`` makes the file it opens
+_OPEN_TO_WRITE_RX = re.compile(r"""open\s*\([^()]*,\s*(?:mode\s*=\s*)?['"][wax]""")
+
+
+def _calls_inside(call: str, start: int) -> list[str]:
+    """The calls among the arguments of a call that saves a file, from *start* on, without those
+    that build a path (:data:`_PATH_CALLS`), save a file themselves or say what they read
+    (:data:`_READ_CALL_RX`): ``ocr_data("scan.png")`` in ``write.csv(ocr_data("scan.png"),
+    "words.csv")``. A call inside one of these is part of it."""
+    out: list[str] = []
+    while m := _CALL_NAME_RX.search(call, start):
+        start = m.end()
+        if (
+            m[1] in _PATH_CALLS
+            or m[1].rpartition(".")[2] in _PATH_CALLS
+            or _SAVE_CALL_RX.match(call, m.start())
+            or _READ_CALL_RX.match(call, m.start())
+            or _OPEN_TO_WRITE_RX.match(call, m.start())
+        ):
+            continue
+        depth, quote = 1, ""
+        while start < len(call) and depth:
+            c = call[start]
+            if quote:
+                quote = "" if c == quote else quote
+            elif c in "'\"":
+                quote = c
+            else:
+                depth += (c == "(") - (c == ")")
+            start += 1
+        out.append(call[m.start() : start])
+    return out
+
+
+def _path_variable(line: str, before: str) -> str | None:
+    """The variable in which *line* keeps the path of a file (``fig <- paste0("Figure_", x,
+    ".png")``), if it does.
+
+    A value read from a file (``img <- readPNG("photo.png")``) is no path, so every call in the
+    line has to be one that builds text (:data:`_PATH_CALLS`). ``path = "photo.png"`` on a line
+    of its own inside a call is an argument, no variable: *before* is the line before it.
+    """
+    m = _ASSIGNMENT_RX.match(line)
+    if m is None or not _QUOTED_EXT_RX.search(line):
+        return None
+    if m[2] == "=" and _ARGUMENT_NEXT_RX.search(before):
+        return None
+    calls = _CALL_NAME_RX.findall(line, m.end())
+    if any(c not in _PATH_CALLS and c.rpartition(".")[2] not in _PATH_CALLS for c in calls):
+        return None
+    return m[1]
+
+
+def _repro_unsaved_code(lines: Sequence[str]) -> list[str]:
+    """Port of ``R/repro-paths.R::.repro_unsaved_code()``: the lines of code without the calls that
+    save a file (:data:`_SAVE_CALL`).
+
+    A call over several lines is taken as a whole. What such a call reads stays:
+    ``imwrite(imread("photo.png"), "grey.png")`` keeps the text from ``imread(`` on, and
+    ``write.csv(ocr_data("scan.png"), "words.csv")`` the call ``ocr_data("scan.png")``, which has the
+    name of a file (or a variable with one) among its arguments. A line that keeps a path in a
+    variable is left out too when every other line that uses the variable saves a file, or keeps a
+    path in another variable of which the same is true: ``fig <- paste0("Figure_", x, ".png")``
+    before ``ggsave(fig)``. Comments stay: a file name in a comment still counts.
+    """
+    long = [x for x in lines if len(x) > _LONG_CODE_LINE]
+    lines = [x for x in lines if len(x) <= _LONG_CODE_LINE]
+    calls, taken = _code_open_calls(lines, _SAVE_CALL)
+    inside = set(taken)
+    saving: list[str] = []
+    rest: list[str] = []
+    inner: list[str] = []  # the calls inside the calls that save a file
+    variable: dict[int, str] = {}  # line of `rest` -> the variable it keeps a path in
+    for i, line in enumerate([*lines, *calls]):
+        if i in inside:
+            continue
+        if "(" in line and (save := _SAVE_CALL_RX.search(line)):
+            inner += _calls_inside(line, save.end())
+            read = _READ_CALL_RX.search(line)
+            saving.append(line[: read.start()] if read else line)
+            if read:
+                rest.append(line[read.start() :])
+            continue
+        name = _path_variable(line, lines[i - 1] if 0 < i < len(lines) else "")
+        if name is not None:
+            variable[len(rest)] = name
+        rest.append(line)
+    names = set(variable.values())
+    rest += [
+        x for x in inner if _QUOTED_FILE_RX.search(x) or not names.isdisjoint(_WORD_RX.findall(x))
+    ]
+    if not variable or not saving:
+        return [*rest, *long]
+
+    saved = {name for x in saving for name in names.intersection(_WORD_RX.findall(x))}
+    # per variable, the other lines that use it and do not save a file; per line that keeps a path,
+    # the other variables it uses
+    left: Counter[str] = Counter()
+    uses: dict[int, set[str]] = {}
+    for i, line in enumerate(rest):
+        used = names.intersection(_WORD_RX.findall(line)) - {variable.get(i, "")}
+        left.update(used)
+        if i in variable:
+            uses[i] = used
+    kept_in: dict[str, list[int]] = {}
+    for i, name in variable.items():
+        kept_in.setdefault(name, []).append(i)
+    todo = [name for name in kept_in if name in saved and not left[name]]
+    out: set[int] = set()
+    while todo:
+        for i in kept_in[todo.pop()]:
+            out.add(i)
+            for name in uses[i]:
+                left[name] -= 1
+                if not left[name]:
+                    todo.append(name)
+    return [*(x for i, x in enumerate(rest) if i not in out), *long]
 
 
 def _repro_fetch_files(

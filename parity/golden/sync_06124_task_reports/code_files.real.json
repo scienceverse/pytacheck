@@ -1,0 +1,18 @@
+{
+  "id": "code_files.real",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "helper.R",
+      "analysis_no_comments.R",
+      "stata_latin1.do",
+      "stata_utf16.do",
+      "analysis.R"
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

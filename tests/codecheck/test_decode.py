@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import gzip
+from pathlib import Path
 
 import pytest
 
 from metacheck.codecheck._decode import decode_lines
+from metacheck.codecheck.core import code_read
+
+FIXTURES = Path(__file__).parent / "fixtures"
 
 GERMAN = "Die Teilnehmer berichten über Größe und Häufigkeit."
 
@@ -68,3 +72,23 @@ def test_compressed_files_are_not_decompressed() -> None:
 
 def test_corrupt_compressed_data_is_read_as_it_is() -> None:
     assert decode_lines(b"BZh is not bzip2\n") == ["BZh is not bzip2"]
+
+
+def test_the_two_code_points_that_no_text_may_hold_are_replaced(tmp_path: Path) -> None:
+    """code_read replaces the two code points that tolower() stops on"""
+    path = tmp_path / "a.py"
+    path.write_bytes(b'x = "A\xef\xbf\xbeB"\ny = "\xef\xbf\xbf"\n')
+    assert code_read(path) == ['x = "A\ufffdB"', 'y = "\ufffd"']
+
+
+def test_the_two_code_points_are_replaced_in_a_notebook_as_well() -> None:
+    # as JSON escapes they are plain text to code_read()
+    from metacheck.codecheck.core import code_extract_py
+
+    assert code_extract_py(FIXTURES / "nonchar" / "escape.ipynb") == [
+        "import pandas as pd",
+        'marks = "\ufffd\ufffd"',
+        'df = pd.read_csv("data.csv")',
+        "df.columns = [c.strip(marks) for c in df.columns]",
+        "",
+    ]

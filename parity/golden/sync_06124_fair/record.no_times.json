@@ -1,0 +1,89 @@
+{
+  "id": "record.no_times",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "lines",
+      "files",
+      "tasks"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "{",
+          "  \"tasks\": [",
+          "    {",
+          "      \"@id\": \"#task-1\",",
+          "      \"@type\": \"metacheck:Task\",",
+          "      \"name\": \"recall\",",
+          "      \"metacheck:sourceFiles\": [",
+          "        {",
+          "          \"@id\": \"a.csv\"",
+          "        }",
+          "      ],",
+          "      \"metacheck:numberOfFiles\": 1,",
+          "      \"metacheck:numberOfParticipants\": 5,",
+          "      \"metacheck:accuracy\": {",
+          "        \"mean\": 0.5,",
+          "        \"sd\": 0.1,",
+          "        \"n\": 5,",
+          "        \"metacheck:chance\": 0.5,",
+          "        \"metacheck:nearChance\": true",
+          "      },",
+          "      \"metacheck:reliability\": {",
+          "        \"metacheck:method\": \"split-half\",",
+          "        \"metacheck:conditionDifference\": {",
+          "          \"name\": \"b minus a\",",
+          "          \"metacheck:responseTime\": {",
+          "            \"mean\": 10,",
+          "            \"sd\": 2,",
+          "            \"n\": 5",
+          "          }",
+          "        }",
+          "      }",
+          "    },",
+          "    {",
+          "      \"@id\": \"#task-2\",",
+          "      \"@type\": \"metacheck:Task\",",
+          "      \"name\": \"one\",",
+          "      \"metacheck:sourceFiles\": [",
+          "        {",
+          "          \"@id\": \"b.csv\"",
+          "        }",
+          "      ],",
+          "      \"metacheck:numberOfFiles\": 1,",
+          "      \"metacheck:numberOfParticipants\": 1,",
+          "      \"metacheck:responseTime\": {",
+          "        \"unit\": \"ms\",",
+          "        \"metacheck:recordedUnit\": \"ms\",",
+          "        \"metacheck:trials\": \"all\"",
+          "      }",
+          "    }",
+          "  ],",
+          "  \"named\": null",
+          "}"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "a.csv",
+          "b.csv"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "#task-1",
+          "#task-2"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

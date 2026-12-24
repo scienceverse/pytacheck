@@ -1,0 +1,442 @@
+{
+  "id": "scale_check.names_keep_files_apart",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "llm",
+      "scales_osd",
+      "scale_unassigned",
+      "scale_groups_dropped",
+      "tasks",
+      "task_feedback",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "scale_check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Scale Check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "results"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "source_file",
+          "abbreviation",
+          "n_columns",
+          "scale",
+          "confidence",
+          "scale_source",
+          "recognised"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "lgl",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "#### Tasks",
+          "We found 2 experimental tasks in the trial-level data files (one row per trial, with a response time or an accuracy column):",
+          "- a task that its files do not name: `taskA_s1.csv` and 2 more files; response time `rt`, accuracy `correct`",
+          "- a task that its files do not name: `taskB_s1.csv` and 2 more files; response time `rt`, accuracy `correct`",
+          "**The names of these files do not say which task they hold.**",
+          "We found trials of a task in them, but neither the file names nor the folder names tell which task it is. Put the name of the task, as the paper calls it, in the file name or in the name of the folder, for example `stroop_sub-01.csv` or `stroop/sub-01.csv`.",
+          "- taskA_s1.csv; taskA_s2.csv; taskA_s3.csv",
+          "- taskB_s1.csv; taskB_s2.csv; taskB_s3.csv",
+          "**These files lie in one folder and have the same columns, but their names differ, so we describe them as separate tasks (each name with its first file).**",
+          "If they are one task (for example its blocks, its conditions, or the versions of the program that ran it), give them one shared name and put what differs behind it: `nback_block-1_sub-01.csv`, `nback_block-2_sub-01.csv`. If they are different tasks, give each the name of its task.",
+          "- `taskA` (taskA_s1.csv); `taskB` (taskB_s1.csv)"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "yellow"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We found no columns in the shared data that could be the items of a scale. We found 2 experimental tasks in the trial-level data files, and the names of some of their files do not say which task they hold or keep the files of one task apart."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "scales_n",
+          "scales_recognised_n",
+          "scales_not_recognised_n",
+          "rating_files_no_scale_n",
+          "tasks_n",
+          "task_naming_findings_n"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "list",
+        "names": null,
+        "v": []
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "source_file",
+          "n",
+          "columns"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "source_file",
+          "prefix",
+          "scale",
+          "columns",
+          "n_complete",
+          "alpha",
+          "reason"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 2,
+        "names": [
+          "paper_id",
+          "repo_url",
+          "name",
+          "name_source",
+          "standard_name",
+          "confidence",
+          "name_in_paper",
+          "software",
+          "first_file",
+          "n_files",
+          "n_version_files",
+          "response_time_column",
+          "accuracy_column",
+          "phases",
+          "named"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3",
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/split",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/split"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "taskA",
+              "taskB"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "the names of the files",
+              "the names of the files"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "data/taskA_s1.csv",
+              "data/taskB_s1.csv"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3,
+              3
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "rt",
+              "rt"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "correct",
+              "correct"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 3,
+        "names": [
+          "kind",
+          "task",
+          "files"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "no name",
+              "no name",
+              "split by name"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "taskA_s1.csv; taskA_s2.csv; taskA_s3.csv",
+              "taskB_s1.csv; taskB_s2.csv; taskB_s3.csv",
+              "`taskA` (taskA_s1.csv); `taskB` (taskB_s1.csv)"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "names": [
+          "scales_n",
+          "scales_recognised_n",
+          "scales_not_recognised_n",
+          "rating_files_no_scale_n",
+          "tasks_n",
+          "task_naming_findings_n"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

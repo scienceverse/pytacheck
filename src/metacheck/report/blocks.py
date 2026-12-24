@@ -601,13 +601,14 @@ def _ref_checked_text(n_doi: int, n_all: int) -> str:
 
 
 def _ref_shown(text: pd.Series, refs: pd.DataFrame, paper: Any) -> pd.Series:
-    """The references as the report of a reference check shows them.
+    """Port of ``.ref_shown()``: the references as the report of a reference check shows them.
 
     *text* has the text of each row of *refs* (whose ``paper_id`` and ``bib_id`` say which
     reference it is). A reference without text (see :func:`~metacheck.papers.tables.ref_table`)
     is shown by what the paper's bib table has of "Authors (year). Title. Container.
-    https://doi.org/...": an empty cell would not say which reference the row is about. It
-    stays missing when the bib table has none of these.
+    https://doi.org/...": an empty cell would not say which reference the row is about. A
+    reference with none of these is shown by the DOI in *refs*, which was matched to it, and
+    stays missing without one.
     """
     from metacheck._r.base import as_character, trimws
     from metacheck._r.regex import gsub
@@ -633,9 +634,15 @@ def _ref_shown(text: pd.Series, refs: pd.DataFrame, paper: Any) -> pd.Series:
     for j, key in enumerate(keys(bib)):
         row_of.setdefault(key, j)
     ref_keys = keys(refs)
+    checked = refs["doi"].tolist() if "doi" in refs.columns else [None] * len(refs)
+    details_of = {
+        col: bib[col].tolist()
+        for col in ("authors", "year", "title", "container", "doi")
+        if col in bib.columns
+    }
 
     def known(col: str, row: int) -> str:
-        value = as_character(bib[col].iloc[row]) if col in bib.columns else None
+        value = as_character(details_of[col][row]) if col in details_of else None
         return "" if value is None else str(trimws(value))
 
     def ended(part: str) -> str:
@@ -653,6 +660,9 @@ def _ref_shown(text: pd.Series, refs: pd.DataFrame, paper: Any) -> pd.Series:
             f"https://doi.org/{doi}" if doi else "",
         ]
         details = trimws(gsub(r"\s+", " ", " ".join(parts)))
+        if not details:
+            matched = doi_clean(as_character(checked[i]) or "")
+            details = f"https://doi.org/{matched}" if matched else ""
         if details:
             shown[i] = details
     return pd.Series(shown, index=text.index, dtype=text.dtype)

@@ -142,6 +142,18 @@ def test_the_works_a_paper_cites(tmp_path: Path) -> None:
     assert g["#reference-2"]["@type"] == "Report"
 
 
+def test_a_link_to_a_file_that_is_not_there(tmp_path: Path) -> None:
+    """The clones that git-annex and DataLad make have links in the place of the data."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "README.md").write_text("The data.\n")
+    (repo / "bold.nii.gz").symlink_to("../.git/annex/objects/bold.nii.gz")
+    crate = _crate(repo_file_metadata(str(repo), str(tmp_path / "out"), quiet=True))
+    files = _by_id(crate["@graph"])
+    assert files["README.md"]["contentSize"] == "10"
+    assert not {"contentSize", "sha256"} & set(files["bold.nii.gz"])
+
+
 def test_a_folder_without_files(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
     (repo / "empty").mkdir(parents=True)

@@ -1,0 +1,38 @@
+{
+  "id": "licence.osf_share_alike",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": null,
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "CC-By Attribution-ShareAlike 4.0 International"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "cc-by-sa-4.0"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "CC-By Attribution-NonCommercial-NoDerivatives 4.0 International"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "CC-BY-NC-ND-4.0"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

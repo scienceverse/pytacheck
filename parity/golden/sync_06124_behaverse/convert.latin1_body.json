@@ -1,0 +1,306 @@
+{
+  "id": "convert.latin1_body",
+  "ok": true,
+  "error": null,
+  "warnings": [
+    "invalid input found on input connection 'tests/datacheck_checks/data/jspsych_latin1_body.csv'",
+    "incomplete final line found by readTableHeader on 'tests/datacheck_checks/data/jspsych_latin1_body.csv'"
+  ],
+  "value": {
+    "t": "list",
+    "names": [
+      "html_keyboard_response"
+    ],
+    "v": [
+      {
+        "t": "list",
+        "names": [
+          "Instrument",
+          "Response",
+          "metacheck:sourceFormat",
+          "metacheck:fidelity"
+        ],
+        "v": [
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "instrument_id",
+                  "timeline_id",
+                  "block_id",
+                  "name"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "html_keyboard_response"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "html_keyboard_response"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "html_keyboard_response"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "jspsych_latin1_body"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "response_id",
+                  "study_name",
+                  "agent_id",
+                  "session_id",
+                  "instrument_id",
+                  "multitask_type",
+                  "block_index",
+                  "block_type",
+                  "transformation_name",
+                  "trial_index",
+                  "trial_start_datetime",
+                  "stimulus_id",
+                  "stimulus_type",
+                  "stimulus_description",
+                  "response_description"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "html_keyboard_response"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "single_task"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "html-keyboard-response"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "html-keyboard-response"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "0"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1970-01-01T00:00:00Z"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<p>blue<\/p>"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "j"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "response_id",
+                  "study_name",
+                  "agent_id",
+                  "session_id",
+                  "instrument_id",
+                  "multitask_type",
+                  "block_index",
+                  "block_type",
+                  "transformation_name",
+                  "trial_index",
+                  "trial_start_datetime",
+                  "stimulus_id",
+                  "stimulus_type",
+                  "stimulus_description"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "2"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "html_keyboard_response"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "single_task"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "html-keyboard-response"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "html-keyboard-response"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1970-01-01T00:00:00Z"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<p>r"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "jspsych"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "jsPsych; rt mapped to response_time (empty on non-response screens)."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

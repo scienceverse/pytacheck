@@ -1,0 +1,43 @@
+{
+  "id": "shown.word",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 3,
+    "names": [
+      "paper_id",
+      "bib_id",
+      "shown"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "zotero_citations",
+          "zotero_citations",
+          "zotero_citations"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Smith, Doug M.; Eade, Rosie; Pohlmann, Holger (2013). A comparison of full-field and anomaly initialization for seasonal to decadal climate prediction. Climate Dynamics. https://doi.org/10.1007/s00382-013-1683-2",
+          "Boer, G.J.; Smith, D.M.; Cassou, C.; Doblas-Reyes, F.; Danabasoglu, G.; Kirtman, B.; Kushnir, Y.; Kimoto, M.; Meehl, G.A.; Msadek, R.; Müller, W.A.; Taylor, K.E.; Zwiers, F.; Rixen, M.; Ruprich-Robert, Y.; Eade, R. (2016). The Decadal Climate Prediction Project (DCPP). Geoscientific Model Development. https://doi.org/10.5194/gmd-9-3751-2016",
+          "Bellomo, K.; Clement, A.C.; Murphy, L.N.; Polvani, L.M.; Cane, M.A. (2016). New observational evidence for a positive cloud feedback that amplifies the Atlantic Multidecadal Oscillation. Geophys. Res. Lett. https://doi.org/10.1002/2016gl069961"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -1,0 +1,43 @@
+{
+  "id": "standard.added",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "standard_name",
+      "atlas_id",
+      "url",
+      "confidence"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "dot-probe task"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          ""
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          ""
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "medium"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -1,0 +1,326 @@
+{
+  "id": "result.task_of_a_second_paper",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "table",
+      "tasks",
+      "task_feedback",
+      "summary_table",
+      "traffic_light",
+      "report",
+      "summary_text"
+    ],
+    "v": [
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "source_file",
+          "abbreviation",
+          "n_columns",
+          "scale",
+          "confidence",
+          "scale_source",
+          "recognised"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "survey.csv"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "dass"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              7
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Depression Anxiety Stress Scales"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "high"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "dictionary"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 2,
+        "names": [
+          "paper_id",
+          "repo_url",
+          "name",
+          "name_source",
+          "standard_name",
+          "confidence",
+          "name_in_paper",
+          "software",
+          "first_file",
+          "n_files",
+          "n_version_files",
+          "response_time_column",
+          "accuracy_column",
+          "phases",
+          "named"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p1",
+              "p2"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://osf.io/abc1",
+              "https://osf.io/abc2"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "stroop",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "the names of the files",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Stroop task",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "high",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "stroop1/s1.csv",
+              "data2/s1.csv"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3,
+              3
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "rt",
+              "rt"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "correct",
+              "correct"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "kind",
+          "task",
+          "files"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "no name"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "s1.csv; s2.csv; s3.csv"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "scales_n",
+          "scales_recognised_n",
+          "scales_not_recognised_n",
+          "rating_files_no_scale_n",
+          "tasks_n",
+          "task_naming_findings_n"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p1"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "yellow"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "#### Scales",
+          "The sets.",
+          "#### Tasks",
+          "We found 2 experimental tasks in the trial-level data files (one row per trial, with a response time or an accuracy column):",
+          "- **Stroop task** (`stroop`, from the names of the files): `s1.csv` and 2 more files; response time `rt`, accuracy `correct`",
+          "- a task that its files do not name: `s1.csv` and 2 more files; response time `rt`, accuracy `correct`",
+          "**The names of these files do not say which task they hold.**",
+          "We found trials of a task in them, but neither the file names nor the folder names tell which task it is. Put the name of the task, as the paper calls it, in the file name or in the name of the folder, for example `stroop_sub-01.csv` or `stroop/sub-01.csv`.",
+          "- s1.csv; s2.csv; s3.csv"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We found 1 scale in the shared data, each matched to a named instrument. We found 2 experimental tasks in the trial-level data files, and the names of some of their files do not say which task they hold or keep the files of one task apart."
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

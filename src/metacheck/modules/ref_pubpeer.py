@@ -151,7 +151,7 @@ def ref_pubpeer(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa:
     summary_table = _summarise_comments(table)
 
     # summary_text & report ----
-    n_doi = int(bib["doi"].notna().sum())
+    n_doi = len(bib.loc[:, ["paper_id", "bib_id"]].drop_duplicates())
     checked_text = _ref_checked_text(n_doi, n_refs)
     report: Any
     if len(table) == 0:
@@ -159,8 +159,9 @@ def ref_pubpeer(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa:
         report = f"{checked_text} {summary_text}"
     else:
         ## summary_text ----
-        # each commented work once per paper (U118)
+        # each commented work once per paper (U118), and a reference with two matched DOIs once
         works = table.drop_duplicates(subset=["paper_id", "doi"])
+        works = works.drop_duplicates(subset=["paper_id", "bib_id"])
         tc = pd.to_numeric(works["total_comments"], errors="coerce")
         n = int((tc > 0).fillna(False).sum())
         summary_text = f"You cited {n:d} reference{plural(n)} with comments in PubPeer."

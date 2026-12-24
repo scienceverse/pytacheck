@@ -1,0 +1,48 @@
+{
+  "id": "paper_tasks.task_paradigm",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 2,
+    "names": [
+      "name",
+      "n",
+      "listed",
+      "i"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "relational processing fMRI task paradigm",
+          "metabites task"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          1
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          true,
+          false
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          519,
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -1,0 +1,146 @@
+{
+  "id": "file.inquisit_version_lines",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "software",
+      "label_source",
+      "phases",
+      "error",
+      "roles",
+      "tables"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "Inquisit"
+        ]
+      },
+      {
+        "t": "null"
+      },
+      {
+        "t": "chr",
+        "v": []
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          ".participant",
+          ".block",
+          ".trial",
+          ".rt",
+          ".correct",
+          ".response",
+          ".stimulus",
+          ".kind"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "subject"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "blocknum"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "trialnum"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "latency"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "correct"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "response"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "trialcode"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          ""
+        ],
+        "v": [
+          {
+            "t": "list",
+            "names": [
+              "rows",
+              "participants",
+              "rt",
+              "correct"
+            ],
+            "v": [
+              {
+                "t": "int",
+                "v": [
+                  144
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  6
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  84916
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  128
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

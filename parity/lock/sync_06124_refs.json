@@ -1,0 +1,15 @@
+{
+"ref_consistency.none_linked.preprint": {"r": "9377d4c0ba46ecf0", "py": "2cd28f6a9e14dda3", "diff": ["report[]"]},
+"ref_consistency.sentences_without_id": {"r": "9f1b21f8dd09c05d", "py": "7f8406591d03a418", "diff": ["summary_table.n_extra[]", "table"]},
+"ref_pubpeer.none_linked": {"r": "e44a2f2aa34e08c8", "py": "524a760dbd99dff6", "diff": ["table"]},
+"ref_pubpeer.none_linked.report_table": {"r": "5c2936e0839f3b74", "py": "809087dfe8e3ea72", "diff": ["table"]},
+"ref_pubpeer.two_dois": {"r": "a2485dc9c3462a40", "py": "8b5dee4cd3d31d64", "diff": ["report[]", "summary_text[]"]},
+"ref_replication.two_matches": {"r": "ac80ff5561bd3b66", "py": "b41bd660bfdc389e", "diff": ["report[]", "table"]},
+"ref_retraction.match_without_doi": {"r": "38bc7c3558422140", "py": "7e9003e06ab00a73", "diff": ["report[]", "summary_table.retractionwatch[]", "summary_text[]", "table", "traffic_light[]"]},
+"ref_retraction.matched_doi.report_tables": {"r": "e57b1af32152d6bd", "py": "2503f4c04dea5822", "diff": ["[].Reference[]"]},
+"ref_retraction.no_hit.two_dois": {"r": "656cc4eba32779d7", "py": "9e624e5599ff8ebb", "diff": ["report[]"]},
+"ref_retraction.no_hit.two_matches": {"r": "656cc4eba32779d7", "py": "9e624e5599ff8ebb", "diff": ["report[]"]},
+"ref_retraction.two_matches": {"r": "79724249ecf4523f", "py": "7e9003e06ab00a73", "diff": ["report[]", "summary_table.retractionwatch[]", "summary_text[]", "table"]},
+"ref_summary.two_matches": {"r": "c8430c8b4b112f54", "py": "9dcb30c954110562", "diff": ["summary_table.retractionwatch[]", "summary_text[]", "table"]},
+"ref_table.match_without_doi": {"r": "f4915e9700259f21", "py": "01d8cd2b8a55d66c", "diff": ["doi[]"]}
+}

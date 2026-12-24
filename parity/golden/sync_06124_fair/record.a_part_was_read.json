@@ -1,0 +1,64 @@
+{
+  "id": "record.a_part_was_read",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "lines",
+      "files",
+      "tasks"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "{",
+          "  \"tasks\": [",
+          "    {",
+          "      \"@id\": \"#task-1\",",
+          "      \"@type\": \"metacheck:Task\",",
+          "      \"name\": \"Results\",",
+          "      \"metacheck:nameSource\": \"the names of the files\",",
+          "      \"metacheck:sourceFiles\": [",
+          "        {",
+          "          \"@id\": \"a/Results%201.csv\"",
+          "        },",
+          "        {",
+          "          \"@id\": \"a/Results%202.csv\"",
+          "        }",
+          "      ],",
+          "      \"metacheck:numberOfFiles\": 3,",
+          "      \"metacheck:numberOfFilesRead\": 2,",
+          "      \"metacheck:numberOfParticipants\": 2,",
+          "      \"metacheck:trialsPerParticipant\": {",
+          "        \"median\": 40,",
+          "        \"min\": 38,",
+          "        \"max\": 42.5",
+          "      }",
+          "    }",
+          "  ],",
+          "  \"named\": null",
+          "}"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "a/Results%201.csv",
+          "a/Results%202.csv"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "#task-1",
+          "#task-1"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

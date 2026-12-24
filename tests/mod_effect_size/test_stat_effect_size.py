@@ -954,6 +954,40 @@ def test_structured_merge_rejects_pseudocode_df_and_deduplicates_formatted_super
     assert res_sup["es"].tolist() == ["ηp² = 0.10", "ηp² = .240", "ηp² = .23"]
 
 
+def test_structured_merge_keeps_the_order_of_the_sentence() -> None:
+    """ "-0.01" and ".08" stand twice: each test keeps the effect size that follows it."""
+    p = pc.test_paper(
+        [
+            "Boundary extension was reliable, CI = [-0.15, -0.01], t(34) = -2.23, p = .03, "
+            "d = -0.38, but not later, t(34) = -0.06, p = .96, d = -0.01, BF01 ) = 5.51.",
+            "Load mattered, F(2, 70) = 4.08, p = .021, ηp2 = .10, and so did age, "
+            "F(2, 70) = 3.10, p = .051, ηp2 = .08, but not both, BF01 ) = 3.",
+        ]
+    )
+    p["stat"] = pd.DataFrame(
+        [
+            {"text_id": 1, "lhs": "BF01 )", "df": None, "comp": "=", "rhs": "5.51"},
+            {"text_id": 2, "lhs": "BF01 )", "df": None, "comp": "=", "rhs": "3"},
+        ]
+    )
+    res = module_run(p, MODULE).table
+    assert res["test_text"].tolist() == [
+        "t(34) = -2.23", "t(34) = -0.06", "F(2, 70) = 4.08", "F(2, 70) = 3.10",
+    ]  # fmt: skip
+    assert res["es"].tolist() == ["d = -0.38", "d = -0.01", "ηp2 = .10", "ηp2 = .08"]
+
+
+def test_structured_merge_leaves_out_intervals() -> None:
+    p = pc.test_paper("Load mattered, t(37) = 9.63, p < .001, dz = 1.56, 95% CId [1.08, 2.03].")
+    p["stat"] = pd.DataFrame(
+        [
+            {"text_id": 1, "lhs": "dz", "df": None, "comp": "=", "rhs": "1.56"},
+            {"text_id": 1, "lhs": "d", "df": None, "comp": "=", "rhs": "[1.08, 2.03]"},
+        ]
+    )
+    assert module_run(p, MODULE).table["es"].tolist() == ["dz = 1.56"]
+
+
 def test_structured_merge_deduplicates_eta_sup2_sub_p() -> None:
     """Formatted ``η<sup>2</sup> <sub>p</sub>`` (``ηp²``) deduplicates against plain ``stat[]`` ``η2 p``."""
     p = pc.test_paper(

@@ -1,0 +1,273 @@
+{
+  "id": "tasks.accuracy_only",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": null,
+    "v": [
+      {
+        "t": "list",
+        "names": [
+          "name",
+          "name_source",
+          "files",
+          "participants",
+          "trials",
+          "stimuli",
+          "response_options",
+          "accuracy_column",
+          "condition_column",
+          "conditions",
+          "accuracy",
+          "quality"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "recognition"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "the names of the files"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "recognition_01.csv",
+              "recognition_02.csv",
+              "recognition_03.csv",
+              "recognition_04.csv",
+              "recognition_05.csv",
+              "recognition_06.csv",
+              "recognition_07.csv",
+              "recognition_08.csv",
+              "recognition_09.csv",
+              "recognition_10.csv",
+              "recognition_11.csv",
+              "recognition_12.csv"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "median",
+              "min",
+              "max"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  20
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  20
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  20
+                ]
+              }
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              20
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "correct"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "old"
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "name",
+                  "trials_per_participant",
+                  "accuracy"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "new"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      10
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.7333
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.1155
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "name",
+                  "trials_per_participant",
+                  "accuracy"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "old"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      10
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.7667
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.0577
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "mean",
+              "sd",
+              "n",
+              "chance",
+              "near_chance"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  0.75
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  0.05
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  3
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  0.5
+                ]
+              },
+              {
+                "t": "lgl",
+                "v": [
+                  false
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [],
+            "v": []
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

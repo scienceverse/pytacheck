@@ -1,0 +1,734 @@
+{
+  "id": "summaries.cueing",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": null,
+    "v": [
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "list",
+            "names": [
+              "file",
+              "column",
+              "row_filter",
+              "participant_column",
+              "measure",
+              "statistic",
+              "trials",
+              "condition",
+              "form",
+              "exclusion",
+              "agreement",
+              "participants",
+              "correlation"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "long_means.csv"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "mean_rt"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "cue == 'valid'"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "participant"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "response time"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "mean"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "all"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "validity == 'valid'"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "in seconds"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "none"
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  1
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "file",
+              "column",
+              "row_filter",
+              "participant_column",
+              "measure",
+              "statistic",
+              "trials",
+              "condition",
+              "form",
+              "exclusion",
+              "code",
+              "agreement",
+              "participants",
+              "correlation"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "long_means.csv"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "mean_rt_ms"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "cue == 'valid'"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "participant"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "response time"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "mean"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "all"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "validity == 'valid'"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "as computed"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "response times 0 to 1000 ms"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "analysis.R:2"
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  1
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "file",
+              "column",
+              "row_filter",
+              "participant_column",
+              "measure",
+              "statistic",
+              "trials",
+              "condition",
+              "form",
+              "exclusion",
+              "code",
+              "agreement",
+              "participants",
+              "correlation"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "long_means.csv"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "pct_correct"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "cue == 'valid'"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "participant"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "accuracy"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "proportion"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "all"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "validity == 'valid'"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "as a percentage"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "response times 0 to 1000 ms"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "analysis.R:2"
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  1
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  0.999
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "file",
+              "column",
+              "row_filter",
+              "participant_column",
+              "measure",
+              "statistic",
+              "trials",
+              "condition",
+              "form",
+              "exclusion",
+              "agreement",
+              "participants",
+              "correlation"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "long_means.csv"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "mean_rt"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "cue == 'invalid'"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "participant"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "response time"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "mean"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "all"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "validity == 'invalid'"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "in seconds"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "none"
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  1
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "file",
+              "column",
+              "row_filter",
+              "participant_column",
+              "measure",
+              "statistic",
+              "trials",
+              "condition",
+              "form",
+              "exclusion",
+              "code",
+              "agreement",
+              "participants",
+              "correlation"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "long_means.csv"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "mean_rt_ms"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "cue == 'invalid'"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "participant"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "response time"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "mean"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "all"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "validity == 'invalid'"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "as computed"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "response times 0 to 1000 ms"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "analysis.R:2"
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  1
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "file",
+              "column",
+              "row_filter",
+              "participant_column",
+              "measure",
+              "statistic",
+              "trials",
+              "condition",
+              "form",
+              "exclusion",
+              "agreement",
+              "participants",
+              "correlation"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "long_means.csv"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "pct_correct"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "cue == 'invalid'"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "participant"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "accuracy"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "proportion"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "all"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "validity == 'invalid'"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "as a percentage"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "none"
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  1
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "file",
+              "column",
+              "row_filter",
+              "participant_column",
+              "measure",
+              "statistic",
+              "trials",
+              "condition",
+              "form",
+              "exclusion",
+              "code",
+              "agreement",
+              "participants",
+              "correlation"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "long_means.csv"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "mean_rt_ms"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "pct_correct == '87.5'"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "participant"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "response time"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "mean"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "all"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "validity == 'valid'"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "as computed"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "response times 0 to 1000 ms"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "analysis.R:2"
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  0.833
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  6
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  0.993
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -1,0 +1,31 @@
+{
+  "id": "ref_summary.reader_contract.report_tables",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": null,
+    "v": [
+      {
+        "t": "df",
+        "nrow": 3,
+        "names": [
+          "text"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "Otterly, C. (2019). Sorting buttons by hand. Journal of Invented Results, 4(2), 11-19. https://doi.org/10.1234/jir.2019.011",
+              "Badgerov, D., & Marmotte, E. (2021). Journal of Invented Results. https://doi.org/10.1234/jir.2021.040",
+              "Marmotte, E. (1998)."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

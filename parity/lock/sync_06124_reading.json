@@ -1,0 +1,6 @@
+{
+".tei_text.reference_headings_more": {"r": "8da6f5f2293374e6", "py": "a3ad9ea9a9aabe3d", "diff": ["section_type[]"]},
+"all_p_values.appendix_after_references": {"r": "d92ee276f1953061", "py": "28027f078b5fff40", "diff": ["summary_table.p_values[]", "summary_text[]", "table"]},
+"all_p_values.reference_headings_more": {"r": "dab3689f19744f1a", "py": "8066ea2ebf55b9f5", "diff": ["summary_table.p_values[]", "summary_text[]", "table"]},
+"extract_p_values.partial_omega_with_a_2": {"r": "ad3c21ad47fdd508", "py": "a7fe6a851687f0bf", "diff": ["<root>"]}
+}

@@ -68,9 +68,10 @@ _SCI_10 = f"(\\s*[x\\*×\u00c2\u00c3]\\s*10\\s*\\^?\\s*{_SCI_MINUS}\\s*{_SCI_DIG
 # Eta, or a Latin letter that looks like it (U+019E, U+0220, U+0273; metacheck #748), with an
 # optional squared sign: before a p, it is partial eta squared written with its subscript after
 # it ("η² p = .06"), which extract_p_values() and extract_eq() do not read as a p-value
-# (metacheck 0.4.3.27, #336)
+# (metacheck 0.4.3.27, #336). With the squared sign, omega and epsilon are such effect sizes too
+# ("ω² p = .46"); without it they are symbols ("ω p = .95", see _P_SYMBOL_PREFIX).
 _ETA = "\u03b7\u019e\u0220\u0273"
-_ETA_P_PREFIX = f"[{_ETA}]\\s*[\u00b22\u2082]?\\s*"
+_ETA_P_PREFIX = f"(?:[{_ETA}]\\s*[\u00b22\u2082]?|[\u03c9\u03b5\u03f5]\\s*[\u00b22\u2082])\\s*"
 
 # Names written after p, glued or after a space, hyphen or underscore, that make it a corrected
 # or otherwise named p-value ("pFWE = .006", "p adj = .034", "P MCMC = 0.27", "p interaction =
@@ -356,7 +357,7 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
     if not isinstance(p, pd.DataFrame):  # pragma: no cover - strings became a table
         raise TypeError("$ operator is invalid for atomic vectors")
     # a p right after eta is partial eta squared ("η² p = .06"), not a p-value (#336)
-    eta = grepl(f"^[{_ETA}]", p["text"].tolist())
+    eta = grepl(f"^{_ETA_P_PREFIX}[pP]", p["text"].tolist(), perl=True)
     p = p.loc[[not e for e in eta]].copy()
     # where each p-value stands, and the p-values in the cells of the tables, which are no
     # sentence of the text (metacheck #736)
@@ -607,42 +608,6 @@ _CELL_VALUE = f"^\\s*({_CELL_COMP})?\\s*({_CELL_NUMBER})\\s*[*\u2217\u2020\u2021
 _CELL_VALUE_NEGATIVE = f"^\\s*({_CELL_COMP})?\\s*({_P_SIGN}\\s*(?:0?\\.\\d+|1\\.0+))\\s*[*\u2217\u2020\u2021\u00a7a-z]*\\s*$"
 
 
-def _table_split_header(content: Any, header_rows: Any = None) -> dict[str, Any] | None:
-    """Port of ``.table_split_header()`` in ``R/text-extractors.R``.
-
-    Split a table's contents (sequence of row character sequences) into a combined
-    header list and remaining data rows, honouring bibr 12.6+/13.0 ``header_rows``
-    when > 1. For ``header_rows`` missing or 1, returns row 0 and rows 1..N unchanged.
-    """
-    if not isinstance(content, list | tuple) or len(content) < 2:
-        return None
-    raw_h = header_rows[0] if isinstance(header_rows, list | tuple) and header_rows else header_rows
-    try:
-        h = int(raw_h) if not is_missing(raw_h) else 1
-    except (TypeError, ValueError):
-        h = 1
-    if h < 1 or h >= len(content):
-        h = 1
-    if h == 1:
-        first = _cells(content[0])
-        return {
-            "header": [None if is_missing(c) else str(c) for c in first],
-            "data": list(content[1:]),
-        }
-    hdr_rows = [_cells(r) for r in content[:h]]
-    ncols = max((len(r) for r in hdr_rows), default=0)
-    header: list[str] = []
-    for k in range(ncols):
-        parts: list[str] = []
-        for r in hdr_rows:
-            if k < len(r) and not is_missing(r[k]):
-                s = str(r[k]).strip()
-                if s and (not parts or parts[-1] != s):
-                    parts.append(s)
-        header.append(" / ".join(parts))
-    return {"header": header, "data": list(content[h:])}
-
-
 def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.DataFrame | None:
     """The p-values in the cells of a paper's tables (port of ``.p_table_cells()``, #736).
 
@@ -650,15 +615,14 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
     whose header names a p-value (a header of the family "p", as the readers of statistical
     output type it), written as "p = .03" or "p < .001" with the cell's own comparison. A bare 0
     or 1 is left out: in a p column it is as often a count. Each row stands at its table's line
-    in the text (``text_id``, the caption) with place "table_cell". The printed header depth only
-    applies to raw grids, since bibr already flattens the header in contents.
+    in the text (``text_id``, the caption) with place "table_cell".
     """
     from metacheck.papers.model import Paper, PaperList
     from metacheck.papers.tables import paper_table
     from metacheck.statout.match_table import (
-        _contents_header_rows,
-        _split_table_header,
+        _table_contents_depths,
         _table_header_family,
+        _table_split_header,
     )
 
     if not isinstance(paper, Paper | PaperList):
@@ -670,25 +634,19 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
     cell_rx = compile_r(_CELL_VALUE_NEGATIVE if negative else _CELL_VALUE, perl=True)
     hit_rx = compile_r(pattern, perl=True)
     sids = tb["section_id"].tolist() if "section_id" in tb.columns else [None] * len(tb)
-    hdr_rows_col = _contents_header_rows(paper, tb)
-    html_col = tb["html"].tolist() if "html" in tb.columns else [None] * len(tb)
     rows: list[tuple[Any, Any, Any, str]] = []
-    for ct, tid, sid, pid, hdr_n, tbl_html in zip(
+    for ct, tid, sid, pid, depth in zip(
         tb["contents"].tolist(),
         tb["text_id"].tolist(),
         sids,
         tb["paper_id"].tolist(),
-        hdr_rows_col,
-        html_col,
+        _table_contents_depths(paper),
         strict=True,
     ):
         if not isinstance(ct, list | tuple) or len(ct) < 2 or is_missing(tid):
             continue
-        raw_rows = [_cells(r) for r in ct]
-        hdr_cells, data_rows = _split_table_header(raw_rows, header_rows=hdr_n, html=tbl_html)
-        if not data_rows:
-            continue
-        p_col = {k for k, fam in enumerate(_table_header_family(hdr_cells)) if fam == "p"}
+        header, data_rows = _table_split_header([_cells(r) for r in ct], depth)
+        p_col = {k for k, fam in enumerate(_table_header_family(header)) if fam == "p"}
         for row in data_rows:
             for k, value in enumerate(row):
                 cell = "" if is_missing(value) else str(value).strip(" \t\r\n")

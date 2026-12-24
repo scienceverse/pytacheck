@@ -1,0 +1,584 @@
+# Parity cases for metacheck 0.6.1.24 (upstream sync 163b0a4f88 -> d3f3679f5a): the tasks in the RO-Crate
+# (R/rocrate.R, R/repo-file-metadata.R), licences named in two ways, and the files to store (R/repo-store.R).
+# Helpers: tests/rocrate/parity_tasks.R and .py; the folders of the last group: tests/rocrate/downloads.json.
+"area": "sync_06124_fair"
+"cases":
+# --- the tasks in the crate (repo_file_metadata(tasks = TRUE)) ---
+- "id": "crate.jspsych"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_crate(fixture = \"datacheck_tasks/jspsych\", paper = list(\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_crate(fixture=\"datacheck_tasks/jspsych\", paper=[\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"])"
+- "id": "crate.experiment"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_crate(fixture = \"rocrate/experiment\", paper = list(\"Participants did an Eriksen flanker task.\", \"The flanker task had 40 trials per participant.\", \"Slow responses in the flanker task were left out.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_crate(fixture=\"rocrate/experiment\", paper=[\"Participants did an Eriksen flanker task.\", \"The flanker task had 40 trials per participant.\", \"Slow responses in the flanker task were left out.\"])"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U329"
+    "reason": "the script says rt > 200 & rt < 1500; metacheck names the first bounds that leave the same trials"
+    "r_text":
+    - ["response times 0 to 1500 ms", "response times 200 to 1500 ms"]
+- "id": "crate.no_paper"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_crate(fixture = \"rocrate/experiment\")}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_crate(fixture=\"rocrate/experiment\")"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U329"
+    "reason": "the script says rt > 200 & rt < 1500; metacheck names the first bounds that leave the same trials"
+    "r_text":
+    - ["response times 0 to 1500 ms", "response times 200 to 1500 ms"]
+- "id": "crate.demo"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_crate(fixture = \"demo\", paper = list(\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_crate(fixture=\"demo\", paper=[\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\"])"
+- "id": "crate.no_tasks_in_files"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_crate(fixture = \"rocrate/study\", paper = list(\"Participants did an Eriksen flanker task.\", \"The flanker task had 40 trials per participant.\", \"Slow responses in the flanker task were left out.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_crate(fixture=\"rocrate/study\", paper=[\"Participants did an Eriksen flanker task.\", \"The flanker task had 40 trials per participant.\", \"Slow responses in the flanker task were left out.\"])"
+- "id": "crate.without_tasks"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_crate(fixture = \"rocrate/experiment\", how = \"without\", paper = list(\"Participants did an Eriksen flanker task.\", \"The flanker task had 40 trials per participant.\", \"Slow responses in the flanker task were left out.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_crate(fixture=\"rocrate/experiment\", how=\"without\", paper=[\"Participants did an Eriksen flanker task.\", \"The flanker task had 40 trials per participant.\", \"Slow responses in the flanker task were left out.\"])"
+- "id": "crate.tasks_added_to_parts"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_crate(fixture = \"rocrate/experiment\", how = \"added\", paper = list(\"Participants did an Eriksen flanker task.\", \"The flanker task had 40 trials per participant.\", \"Slow responses in the flanker task were left out.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_crate(fixture=\"rocrate/experiment\", how=\"added\", paper=[\"Participants did an Eriksen flanker task.\", \"The flanker task had 40 trials per participant.\", \"Slow responses in the flanker task were left out.\"])"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U329"
+    "reason": "the script says rt > 200 & rt < 1500; metacheck names the first bounds that leave the same trials"
+    "r_text":
+    - ["response times 0 to 1500 ms", "response times 200 to 1500 ms"]
+- "id": "crate.tasks_added_with_another_paper"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_crate(fixture = \"rocrate/experiment\", how = \"added\", paper = list(\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\"), later = list(\"Participants did an Eriksen flanker task.\", \"The flanker task had 40 trials per participant.\", \"Slow responses in the flanker task were left out.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_crate(fixture=\"rocrate/experiment\", how=\"added\", paper=[\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\"], later=[\"Participants did an Eriksen flanker task.\", \"The flanker task had 40 trials per participant.\", \"Slow responses in the flanker task were left out.\"])"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U329"
+    "reason": "the script says rt > 200 & rt < 1500; metacheck names the first bounds that leave the same trials"
+    "r_text":
+    - ["response times 0 to 1500 ms", "response times 200 to 1500 ms"]
+- "id": "crate.written_again"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_crate(fixture = \"rocrate/experiment\", how = \"again\", paper = list(\"Participants did an Eriksen flanker task.\", \"The flanker task had 40 trials per participant.\", \"Slow responses in the flanker task were left out.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_crate(fixture=\"rocrate/experiment\", how=\"again\", paper=[\"Participants did an Eriksen flanker task.\", \"The flanker task had 40 trials per participant.\", \"Slow responses in the flanker task were left out.\"])"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U329"
+    "reason": "the script says rt > 200 & rt < 1500; metacheck names the first bounds that leave the same trials"
+    "r_text":
+    - ["response times 0 to 1500 ms", "response times 200 to 1500 ms"]
+- "id": "crate.written_again_with_a_paper"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_crate(fixture = \"rocrate/experiment\", how = \"again\", later = list(\"Participants did an Eriksen flanker task.\", \"The flanker task had 40 trials per participant.\", \"Slow responses in the flanker task were left out.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_crate(fixture=\"rocrate/experiment\", how=\"again\", later=[\"Participants did an Eriksen flanker task.\", \"The flanker task had 40 trials per participant.\", \"Slow responses in the flanker task were left out.\"])"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U368"
+    "reason": "the paper is given when the description is written again from its parts: it has the full name of the task, so the confidence of the name is high; metacheck keeps the medium of the run without a paper"
+    "r_text":
+    - ["response times 0 to 1500 ms", "response times 200 to 1500 ms"]
+    "xfail": true
+- "id": "crate.written_again_unnamed"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_crate(fixture = \"rocrate/unnamed_task\", how = \"again\", later = list(\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_crate(fixture=\"rocrate/unnamed_task\", how=\"again\", later=[\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\"])"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U368"
+    "reason": "the paper given now names one task, which the crate lists at its top: the task without a name gets it, as in a run with this paper; metacheck leaves the task without a name"
+- "id": "crate.unnamed_with_paper"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_crate(fixture = \"rocrate/unnamed_task\", paper = list(\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_crate(fixture=\"rocrate/unnamed_task\", paper=[\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\"])"
+# --- a task as it is written, line by line (.rocrate_tasks(), .rocrate_paper_tasks()) ---
+- "id": "entities.jspsych"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_entities(fixture = \"datacheck_tasks/jspsych\", paper = list(\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_entities(fixture=\"datacheck_tasks/jspsych\", paper=[\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"])"
+- "id": "entities.inquisit"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_entities(fixture = \"datacheck_tasks/inquisit\", paper = list(\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_entities(fixture=\"datacheck_tasks/inquisit\", paper=[\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"])"
+- "id": "entities.psychopy"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_entities(fixture = \"datacheck_tasks/psychopy\", paper = list(\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_entities(fixture=\"datacheck_tasks/psychopy\", paper=[\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"])"
+- "id": "entities.opensesame"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_entities(fixture = \"datacheck_tasks/opensesame\", paper = list(\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_entities(fixture=\"datacheck_tasks/opensesame\", paper=[\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"])"
+- "id": "entities.bids"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_entities(fixture = \"datacheck_tasks/bids\", paper = list(\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_entities(fixture=\"datacheck_tasks/bids\", paper=[\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"])"
+- "id": "entities.versions"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_entities(fixture = \"datacheck_tasks/own/versions\", paper = list(\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_entities(fixture=\"datacheck_tasks/own/versions\", paper=[\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"])"
+- "id": "entities.phases"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_entities(fixture = \"datacheck_tasks/own/phases\", paper = list(\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_entities(fixture=\"datacheck_tasks/own/phases\", paper=[\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"])"
+- "id": "entities.tasks"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_entities(fixture = \"datacheck_tasks/own/tasks\", paper = list(\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_entities(fixture=\"datacheck_tasks/own/tasks\", paper=[\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"])"
+- "id": "entities.gorilla"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_entities(fixture = \"datacheck_tasks/gorilla\", paper = list(\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_entities(fixture=\"datacheck_tasks/gorilla\", paper=[\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"])"
+- "id": "entities.experiment"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_entities(fixture = \"rocrate/experiment\", paper = list(\"Participants did an Eriksen flanker task.\", \"The flanker task had 40 trials per participant.\", \"Slow responses in the flanker task were left out.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_entities(fixture=\"rocrate/experiment\", paper=[\"Participants did an Eriksen flanker task.\", \"The flanker task had 40 trials per participant.\", \"Slow responses in the flanker task were left out.\"])"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U329"
+    "reason": "the script says rt > 200 & rt < 1500; metacheck names the first bounds that leave the same trials"
+    "r_text":
+    - ["response times 0 to 1500 ms", "response times 200 to 1500 ms"]
+- "id": "entities.a_part_of_the_files"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_entities(fixture = \"rocrate/experiment\", only = list(\"data/flanker_raw.csv\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_entities(fixture=\"rocrate/experiment\", only=[\"data/flanker_raw.csv\"])"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U329"
+    "reason": "the script says rt > 200 & rt < 1500; metacheck names the first bounds that leave the same trials"
+    "r_text":
+    - ["response times 0 to 1500 ms", "response times 200 to 1500 ms"]
+- "id": "entities.no_program_in_the_crate"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_entities(fixture = \"datacheck_tasks/psychopy\", only = list(\"data/none.csv\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_entities(fixture=\"datacheck_tasks/psychopy\", only=[\"data/none.csv\"])"
+- "id": "record.a_part_was_read"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_record(json = \"[{\\\"name\\\":\\\"Results\\\",\\\"name_source\\\":\\\"the names of the files\\\",\\\"files\\\":[\\\"a/Results 1.csv\\\",\\\"a/Results 2.csv\\\",\\\"a/Results 3.csv\\\"],\\\"files_read\\\":2,\\\"participants\\\":2,\\\"trials\\\":{\\\"median\\\":40,\\\"min\\\":38,\\\"max\\\":42.5}}]\", files = list(\"a/Results 1.csv\", \"a/Results 2.csv\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_record(records=\"[{\\\"name\\\":\\\"Results\\\",\\\"name_source\\\":\\\"the names of the files\\\",\\\"files\\\":[\\\"a/Results 1.csv\\\",\\\"a/Results 2.csv\\\",\\\"a/Results 3.csv\\\"],\\\"files_read\\\":2,\\\"participants\\\":2,\\\"trials\\\":{\\\"median\\\":40,\\\"min\\\":38,\\\"max\\\":42.5}}]\", files=[\"a/Results 1.csv\", \"a/Results 2.csv\"])"
+- "id": "record.two_tasks_in_a_file"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_record(json = \"[{\\\"name\\\":\\\"wm\\\",\\\"files\\\":[\\\"memory.csv\\\"],\\\"participants\\\":6},{\\\"name\\\":\\\"ltm\\\",\\\"files\\\":[\\\"memory.csv\\\",\\\"more.csv\\\"],\\\"versions\\\":[\\\"memory.csv\\\",\\\"clean.csv\\\",\\\"gone.csv\\\"],\\\"participants\\\":6}]\", files = list(\"memory.csv\", \"more.csv\", \"clean.csv\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_record(records=\"[{\\\"name\\\":\\\"wm\\\",\\\"files\\\":[\\\"memory.csv\\\"],\\\"participants\\\":6},{\\\"name\\\":\\\"ltm\\\",\\\"files\\\":[\\\"memory.csv\\\",\\\"more.csv\\\"],\\\"versions\\\":[\\\"memory.csv\\\",\\\"clean.csv\\\",\\\"gone.csv\\\"],\\\"participants\\\":6}]\", files=[\"memory.csv\", \"more.csv\", \"clean.csv\"])"
+- "id": "record.names"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_record(json = \"[{\\\"files\\\":[\\\"a.csv\\\"],\\\"participants\\\":3,\\\"name_in_paper\\\":\\\"metabites task\\\"},{\\\"name\\\":\\\"dotprobe\\\",\\\"files\\\":[\\\"b.csv\\\"],\\\"participants\\\":3,\\\"standard_name\\\":\\\"dot-probe task\\\",\\\"standard_name_confidence\\\":\\\"medium\\\"}]\", files = list(\"a.csv\", \"b.csv\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_record(records=\"[{\\\"files\\\":[\\\"a.csv\\\"],\\\"participants\\\":3,\\\"name_in_paper\\\":\\\"metabites task\\\"},{\\\"name\\\":\\\"dotprobe\\\",\\\"files\\\":[\\\"b.csv\\\"],\\\"participants\\\":3,\\\"standard_name\\\":\\\"dot-probe task\\\",\\\"standard_name_confidence\\\":\\\"medium\\\"}]\", files=[\"a.csv\", \"b.csv\"])"
+- "id": "record.every_field"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_record(json = \"[{\\\"name\\\":\\\"simon\\\",\\\"name_source\\\":\\\"the column task\\\",\\\"standard_name\\\":\\\"Simon task\\\",\\\"standard_name_url\\\":\\\"https://www.cognitiveatlas.org/x\\\",\\\"standard_name_confidence\\\":\\\"high\\\",\\\"name_in_paper\\\":\\\"Simon task\\\",\\\"software\\\":\\\"PsychoPy\\\",\\\"program\\\":\\\"exp/simon.psyexp\\\",\\\"files\\\":[\\\"d/s1.csv\\\"],\\\"files_read\\\":1,\\\"versions\\\":[\\\"d/all.csv\\\"],\\\"phases\\\":[\\\"learning\\\",\\\"test\\\"],\\\"participants\\\":12,\\\"participant_column\\\":\\\"participant\\\",\\\"trials\\\":{\\\"median\\\":96,\\\"min\\\":90,\\\"max\\\":96},\\\"practice_trials\\\":8.5,\\\"blocks\\\":3,\\\"stimuli\\\":4,\\\"response_options\\\":2,\\\"response_time_column\\\":\\\"rt\\\",\\\"accuracy_column\\\":\\\"acc\\\",\\\"condition_column\\\":\\\"side\\\",\\\"other_condition_columns\\\":[\\\"hand\\\"],\\\"conditions\\\":[{\\\"name\\\":\\\"left\\\",\\\"trials_per_participant\\\":48,\\\"response_time\\\":{\\\"mean\\\":501.23456,\\\"sd\\\":40.1,\\\"n\\\":12},\\\"accuracy\\\":{\\\"mean\\\":0.9512345,\\\"sd\\\":0.0212,\\\"n\\\":12}},{\\\"name\\\":\\\"right\\\",\\\"trials_per_participant\\\":48}],\\\"response_time\\\":{\\\"mean\\\":512.3,\\\"sd\\\":41.23456,\\\"n\\\":12,\\\"unit\\\":\\\"ms\\\",\\\"recorded_unit\\\":\\\"s\\\",\\\"trials\\\":\\\"answered correctly\\\"},\\\"accuracy\\\":{\\\"mean\\\":0.94,\\\"sd\\\":0.03,\\\"n\\\":12,\\\"chance\\\":0.5,\\\"near_chance\\\":false},\\\"reliability\\\":{\\\"method\\\":\\\"split-half (odd and even trials), Spearman-Brown corrected\\\",\\\"response_time\\\":{\\\"coefficient\\\":0.91234,\\\"n\\\":12},\\\"accuracy\\\":{\\\"coefficient\\\":-0.2,\\\"n\\\":12},\\\"condition_difference\\\":{\\\"contrast\\\":\\\"right minus left\\\",\\\"response_time\\\":{\\\"mean\\\":21.5,\\\"sd\\\":9.8,\\\"n\\\":12},\\\"coefficient\\\":0.41,\\\"n\\\":11}},\\\"quality\\\":{\\\"no_response\\\":0.0123,\\\"faster_than_200_ms\\\":0},\\\"summaries\\\":[{\\\"file\\\":\\\"r/means one.csv\\\",\\\"column\\\":\\\"rt_left\\\",\\\"row_filter\\\":\\\"group == 'a'\\\",\\\"participant_column\\\":\\\"pp\\\",\\\"measure\\\":\\\"response time\\\",\\\"statistic\\\":\\\"mean\\\",\\\"trials\\\":\\\"correct\\\",\\\"condition\\\":\\\"side == 'left'\\\",\\\"form\\\":\\\"divided by 1000\\\",\\\"exclusion\\\":\\\"response times 200 to 2000 ms\\\",\\\"code\\\":[\\\"run.R:3\\\",\\\"run.R:9\\\"],\\\"agreement\\\":0.98765,\\\"participants\\\":12,\\\"correlation\\\":0.99999},{\\\"file\\\":\\\"elsewhere.csv\\\",\\\"column\\\":\\\"diff\\\",\\\"participant_column\\\":\\\"pp\\\",\\\"measure\\\":\\\"response time\\\",\\\"statistic\\\":\\\"median\\\",\\\"trials\\\":\\\"all\\\",\\\"difference\\\":\\\"side: right minus left\\\",\\\"exclusion\\\":\\\"none\\\",\\\"agreement\\\":1,\\\"participants\\\":12,\\\"correlation\\\":1}]}]\", files = list(\"d/s1.csv\", \"d/all.csv\", \"exp/simon.psyexp\", \"r/means one.csv\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_record(records=\"[{\\\"name\\\":\\\"simon\\\",\\\"name_source\\\":\\\"the column task\\\",\\\"standard_name\\\":\\\"Simon task\\\",\\\"standard_name_url\\\":\\\"https://www.cognitiveatlas.org/x\\\",\\\"standard_name_confidence\\\":\\\"high\\\",\\\"name_in_paper\\\":\\\"Simon task\\\",\\\"software\\\":\\\"PsychoPy\\\",\\\"program\\\":\\\"exp/simon.psyexp\\\",\\\"files\\\":[\\\"d/s1.csv\\\"],\\\"files_read\\\":1,\\\"versions\\\":[\\\"d/all.csv\\\"],\\\"phases\\\":[\\\"learning\\\",\\\"test\\\"],\\\"participants\\\":12,\\\"participant_column\\\":\\\"participant\\\",\\\"trials\\\":{\\\"median\\\":96,\\\"min\\\":90,\\\"max\\\":96},\\\"practice_trials\\\":8.5,\\\"blocks\\\":3,\\\"stimuli\\\":4,\\\"response_options\\\":2,\\\"response_time_column\\\":\\\"rt\\\",\\\"accuracy_column\\\":\\\"acc\\\",\\\"condition_column\\\":\\\"side\\\",\\\"other_condition_columns\\\":[\\\"hand\\\"],\\\"conditions\\\":[{\\\"name\\\":\\\"left\\\",\\\"trials_per_participant\\\":48,\\\"response_time\\\":{\\\"mean\\\":501.23456,\\\"sd\\\":40.1,\\\"n\\\":12},\\\"accuracy\\\":{\\\"mean\\\":0.9512345,\\\"sd\\\":0.0212,\\\"n\\\":12}},{\\\"name\\\":\\\"right\\\",\\\"trials_per_participant\\\":48}],\\\"response_time\\\":{\\\"mean\\\":512.3,\\\"sd\\\":41.23456,\\\"n\\\":12,\\\"unit\\\":\\\"ms\\\",\\\"recorded_unit\\\":\\\"s\\\",\\\"trials\\\":\\\"answered correctly\\\"},\\\"accuracy\\\":{\\\"mean\\\":0.94,\\\"sd\\\":0.03,\\\"n\\\":12,\\\"chance\\\":0.5,\\\"near_chance\\\":false},\\\"reliability\\\":{\\\"method\\\":\\\"split-half (odd and even trials), Spearman-Brown corrected\\\",\\\"response_time\\\":{\\\"coefficient\\\":0.91234,\\\"n\\\":12},\\\"accuracy\\\":{\\\"coefficient\\\":-0.2,\\\"n\\\":12},\\\"condition_difference\\\":{\\\"contrast\\\":\\\"right minus left\\\",\\\"response_time\\\":{\\\"mean\\\":21.5,\\\"sd\\\":9.8,\\\"n\\\":12},\\\"coefficient\\\":0.41,\\\"n\\\":11}},\\\"quality\\\":{\\\"no_response\\\":0.0123,\\\"faster_than_200_ms\\\":0},\\\"summaries\\\":[{\\\"file\\\":\\\"r/means one.csv\\\",\\\"column\\\":\\\"rt_left\\\",\\\"row_filter\\\":\\\"group == 'a'\\\",\\\"participant_column\\\":\\\"pp\\\",\\\"measure\\\":\\\"response time\\\",\\\"statistic\\\":\\\"mean\\\",\\\"trials\\\":\\\"correct\\\",\\\"condition\\\":\\\"side == 'left'\\\",\\\"form\\\":\\\"divided by 1000\\\",\\\"exclusion\\\":\\\"response times 200 to 2000 ms\\\",\\\"code\\\":[\\\"run.R:3\\\",\\\"run.R:9\\\"],\\\"agreement\\\":0.98765,\\\"participants\\\":12,\\\"correlation\\\":0.99999},{\\\"file\\\":\\\"elsewhere.csv\\\",\\\"column\\\":\\\"diff\\\",\\\"participant_column\\\":\\\"pp\\\",\\\"measure\\\":\\\"response time\\\",\\\"statistic\\\":\\\"median\\\",\\\"trials\\\":\\\"all\\\",\\\"difference\\\":\\\"side: right minus left\\\",\\\"exclusion\\\":\\\"none\\\",\\\"agreement\\\":1,\\\"participants\\\":12,\\\"correlation\\\":1}]}]\", files=[\"d/s1.csv\", \"d/all.csv\", \"exp/simon.psyexp\", \"r/means one.csv\"])"
+- "id": "record.no_times"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_record(json = \"[{\\\"name\\\":\\\"recall\\\",\\\"files\\\":[\\\"a.csv\\\"],\\\"participants\\\":5,\\\"accuracy\\\":{\\\"mean\\\":0.5,\\\"sd\\\":0.1,\\\"n\\\":5,\\\"chance\\\":0.5,\\\"near_chance\\\":true},\\\"reliability\\\":{\\\"method\\\":\\\"split-half\\\",\\\"condition_difference\\\":{\\\"contrast\\\":\\\"b minus a\\\",\\\"response_time\\\":{\\\"mean\\\":10,\\\"sd\\\":2,\\\"n\\\":5},\\\"n\\\":5}},\\\"quality\\\":{}},{\\\"name\\\":\\\"one\\\",\\\"files\\\":[\\\"b.csv\\\"],\\\"participants\\\":1,\\\"response_time\\\":{\\\"unit\\\":\\\"ms\\\",\\\"recorded_unit\\\":\\\"ms\\\",\\\"trials\\\":\\\"all\\\"}}]\", files = list(\"a.csv\", \"b.csv\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_record(records=\"[{\\\"name\\\":\\\"recall\\\",\\\"files\\\":[\\\"a.csv\\\"],\\\"participants\\\":5,\\\"accuracy\\\":{\\\"mean\\\":0.5,\\\"sd\\\":0.1,\\\"n\\\":5,\\\"chance\\\":0.5,\\\"near_chance\\\":true},\\\"reliability\\\":{\\\"method\\\":\\\"split-half\\\",\\\"condition_difference\\\":{\\\"contrast\\\":\\\"b minus a\\\",\\\"response_time\\\":{\\\"mean\\\":10,\\\"sd\\\":2,\\\"n\\\":5},\\\"n\\\":5}},\\\"quality\\\":{}},{\\\"name\\\":\\\"one\\\",\\\"files\\\":[\\\"b.csv\\\"],\\\"participants\\\":1,\\\"response_time\\\":{\\\"unit\\\":\\\"ms\\\",\\\"recorded_unit\\\":\\\"ms\\\",\\\"trials\\\":\\\"all\\\"}}]\", files=[\"a.csv\", \"b.csv\"])"
+- "id": "record.none"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_record(json = \"[]\", files = list(\"a.csv\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_record(records=\"[]\", files=[\"a.csv\"])"
+- "id": "paper_tasks.stroop"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_paper_tasks(sentences = list(\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_paper_tasks(sentences=[\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"])"
+- "id": "paper_tasks.once"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_paper_tasks(sentences = list(\"An odd task was used.\", \"They did an n-back task.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_paper_tasks(sentences=[\"An odd task was used.\", \"They did an n-back task.\"])"
+- "id": "paper_tasks.min_n"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_paper_tasks(sentences = list(\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"), min_n = 3)}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_paper_tasks(sentences=[\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"], min_n=3)"
+- "id": "paper_tasks.max"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_paper_tasks(sentences = list(\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"), max = 1)}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_paper_tasks(sentences=[\"Participants did a Stroop task.\", \"The Stroop task had 40 trials.\", \"Response times in the Stroop task were analysed.\", \"A metabites task followed.\", \"In the metabites task they rested.\"], max=1)"
+- "id": "paper_tasks.none"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_paper_tasks(sentences = list(\"Nothing was measured.\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_paper_tasks(sentences=[\"Nothing was measured.\"])"
+# --- one licence that two platforms name differently (.repo_metadata_licence()) ---
+- "id": "licence.mit"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_licence(licence = list(\"mit-license\", \"MIT\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_licence(licence=[\"mit-license\", \"MIT\"])"
+- "id": "licence.cc_by"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_licence(licence = list(\"CC-BY-4.0\", \"cc-by-4.0\", \"CC BY 4.0\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_licence(licence=[\"CC-BY-4.0\", \"cc-by-4.0\", \"CC BY 4.0\"])"
+- "id": "licence.two"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_licence(licence = list(\"CC-BY-4.0\", \"CC0 1.0\", \"cc-by-4.0\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_licence(licence=[\"CC-BY-4.0\", \"CC0 1.0\", \"cc-by-4.0\"])"
+- "id": "licence.gpl"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_licence(licence = list(\"GPL-3.0-only\", \"GPL-3.0-or-later\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_licence(licence=[\"GPL-3.0-only\", \"GPL-3.0-or-later\"])"
+- "id": "licence.none"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_licence(licence = list())}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_licence(licence=[])"
+- "id": "licence.no_licence"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_licence(licence = list(\"No license\", \"MIT License\", \"MIT\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_licence(licence=[\"No license\", \"MIT License\", \"MIT\"])"
+- "id": "licence.repositories"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_licence(licence = c(`https://osf.io/abcde` = \"MIT License\", `https://github.com/a/b/` = \"MIT\"), path = list(\"osf.io_abcde/a.csv\", \"github.com_a_b/LICENSE\"), repo = list(\"https://osf.io/abcde\", \"https://github.com/a/b\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_licence(licence={\"https://osf.io/abcde\": \"MIT License\", \"https://github.com/a/b/\": \"MIT\"}, path=[\"osf.io_abcde/a.csv\", \"github.com_a_b/LICENSE\"], repo=[\"https://osf.io/abcde\", \"https://github.com/a/b\"])"
+- "id": "licence.file_of_the_other"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_licence(licence = c(`https://osf.io/abcde` = \"MIT\"), path = list(\"osf.io_abcde/a.csv\", \"github.com_a_b/LICENSE\"), repo = list(\"https://osf.io/abcde\", \"https://github.com/a/b\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_licence(licence={\"https://osf.io/abcde\": \"MIT\"}, path=[\"osf.io_abcde/a.csv\", \"github.com_a_b/LICENSE\"], repo=[\"https://osf.io/abcde\", \"https://github.com/a/b\"])"
+- "id": "licence.osf_and_zenodo"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_licence(licence = list(\"CC-By Attribution 4.0 International\", \"cc-by-4.0\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_licence(licence=[\"CC-By Attribution 4.0 International\", \"cc-by-4.0\"])"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U367"
+    "reason": "the OSF's name for CC BY 4.0 and Zenodo's are one licence"
+- "id": "licence.apache"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_licence(licence = list(\"Apache License 2.0\", \"Apache-2.0\", \"apache-2.0\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_licence(licence=[\"Apache License 2.0\", \"Apache-2.0\", \"apache-2.0\"])"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U367"
+    "reason": "\"License\" is inside the OSF's name for the Apache License 2.0, not its last word"
+- "id": "licence.osf_share_alike"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_licence(licence = list(\"CC-By Attribution-ShareAlike 4.0 International\", \"cc-by-sa-4.0\", \"CC-By Attribution-NonCommercial-NoDerivatives 4.0 International\", \"CC-BY-NC-ND-4.0\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_licence(licence=[\"CC-By Attribution-ShareAlike 4.0 International\", \"cc-by-sa-4.0\", \"CC-By Attribution-NonCommercial-NoDerivatives 4.0 International\", \"CC-BY-NC-ND-4.0\"])"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U367"
+    "reason": "the OSF's names for CC BY-SA 4.0 and CC BY-NC-ND 4.0 and those of Zenodo and GitHub are one licence each"
+- "id": "licence.osf_and_github"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_licence(licence = c(`https://osf.io/abcde` = \"GNU General Public License (GPL) 3.0\", `https://github.com/a/b` = \"GPL-3.0\"), path = list(\"osf.io_abcde/a.csv\", \"github.com_a_b/x.R\"), repo = list(\"https://osf.io/abcde\", \"https://github.com/a/b\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_licence(licence={\"https://osf.io/abcde\": \"GNU General Public License (GPL) 3.0\", \"https://github.com/a/b\": \"GPL-3.0\"}, path=[\"osf.io_abcde/a.csv\", \"github.com_a_b/x.R\"], repo=[\"https://osf.io/abcde\", \"https://github.com/a/b\"])"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U367"
+    "reason": "the OSF's name for the GPL 3.0 and GitHub's are one licence"
+- "id": "licence.dryad_and_zenodo"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_licence(licence = list(\"https://spdx.org/licenses/CC0-1.0.html\", \"cc0-1.0\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_licence(licence=[\"https://spdx.org/licenses/CC0-1.0.html\", \"cc0-1.0\"])"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U367"
+    "reason": "Dryad gives the address of the licence that Zenodo names"
+- "id": "licence.address"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_licence(licence = list(\"http://creativecommons.org/licenses/by-nc/4.0/\", \"CC BY-NC 4.0\", \"https://creativecommons.org/publicdomain/zero/1.0/\", \"CC0 1.0\"))}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_licence(licence=[\"http://creativecommons.org/licenses/by-nc/4.0/\", \"CC BY-NC 4.0\", \"https://creativecommons.org/publicdomain/zero/1.0/\", \"CC0 1.0\"])"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U367"
+    "reason": "the address of a Creative Commons licence and its name are one licence"
+- "id": "zenodo_license_id.share_alike"
+  "r": "metacheck:::.zenodo_license_id"
+  "py": "metacheck.archives.zenodo_upload._zenodo_license_id"
+  "args":
+    "osf_license": "CC-By Attribution-ShareAlike 4.0 International"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U369"
+    "reason": "Zenodo has this licence, cc-by-sa-4.0; metacheck does not know the OSF's name for it, so the project is uploaded as CC BY 4.0"
+- "id": "zenodo_license_id.no_derivatives"
+  "r": "metacheck:::.zenodo_license_id"
+  "py": "metacheck.archives.zenodo_upload._zenodo_license_id"
+  "args":
+    "osf_license": "CC-By Attribution-NonCommercial-NoDerivatives 4.0 International"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U369"
+    "reason": "Zenodo has this licence, cc-by-nc-nd-4.0; metacheck does not know the OSF's name for it, so the project is uploaded as CC BY 4.0"
+# --- the files to store (repo_files_to_store(), R/repo-store.R) ---
+- "id": "store.every_kind"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_store(name = \"every_kind\")}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_store(name=\"every_kind\")"
+- "id": "store.unpacked_alone"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_store(name = \"unpacked_alone\")}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_store(name=\"unpacked_alone\")"
+- "id": "store.empty"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_store(name = \"empty\")}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_store(name=\"empty\")"
+- "id": "store.no_code"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_store(name = \"no_code\")}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_store(name=\"no_code\")"
+- "id": "store.code_of_others"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_store(name = \"code_of_others\")}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_store(name=\"code_of_others\")"
+- "id": "store.names_in_code"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_store(name = \"names_in_code\")}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_store(name=\"names_in_code\")"
+- "id": "store.archives_in_archives"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_store(name = \"archives_in_archives\")}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_store(name=\"archives_in_archives\")"
+- "id": "store.useless"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_store(name = \"useless\")}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_store(name=\"useless\")"
+- "id": "store.copy_not_unpacked"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_store(name = \"copy_not_unpacked\")}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_store(name=\"copy_not_unpacked\")"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U366"
+    "reason": "nothing was unpacked from the copy of damaged.zip, so it is kept; metacheck leaves it out because its unpacked files are stored, and there are none"
+- "id": "store.installed_archive"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/rocrate/parity_tasks.R'); rt_store(name = \"installed_archive\")}"
+        "py": "__import__('tests.rocrate.parity_tasks', fromlist=['x']).rt_store(name=\"installed_archive\")"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U366"
+    "reason": "the archive in node_modules is not stored, so its unpacked file is left out as installed software, not because the archive is stored"

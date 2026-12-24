@@ -37,57 +37,6 @@
 
 # ref_consistency -----------------------------------------------------------------
 
-# a reference without a row in the text (U282) ------------------------------------
-# metacheck's ref_table() drops it. The one reference of metacheck's bibr 12 example (full.json,
-# also in the lists "list" and "mixed") has no text_id, and neither has the one of
-# publisher_xml_full_12_6.json; the marks of module.ref_consistency.list and .mixed are in
-# deliberate.yaml, because these cases also differ by D177.
-"bibr12/ref_table.full": &u282_table
-  kind: r_bug_fixed
-  ref: U282
-  reason: the reference of full.json, which has no text_id, is in ref_table() with a missing text; metacheck's ref_table() drops it
-"bibr12/ref_table.pyfull": *u282_table
-"bibr12/ref_table.list": *u282_table
-"bibr12/ref_table.mixed": *u282_table
-"bibr12/ref_table.publisher_xml_full_12_6":
-  kind: r_bug_fixed
-  ref: U282
-  reason: the reference of publisher_xml_full_12_6.json, which has no text_id, is in ref_table() with a missing text; metacheck's ref_table() drops it
-"bibr12/module.ref_consistency.full":
-  kind: r_bug_fixed
-  ref: U282
-  reason: the reference of full.json, which has no text_id, is in the bibliography, so its citation is not reported as missing from it; metacheck drops the reference and says that no bibliography entries were detected
-"bibr12/module.ref_miscitation.full": &u282_doi
-  kind: r_bug_fixed
-  ref: U282
-  reason: the DOI of the reference of full.json, which has no text_id, is checked and counted; metacheck drops the reference
-"bibr12/module.ref_miscitation.list": *u282_doi
-"bibr12/module.ref_miscitation.mixed": *u282_doi
-"bibr12/module.ref_miscitation.full.db": *u282_doi
-"bibr12/module.ref_miscitation.mixed.db": *u282_doi
-"bibr12/module.ref_replication.full": *u282_doi
-"bibr12/module.ref_replication.list": *u282_doi
-"bibr12/module.ref_replication.mixed": *u282_doi
-"bibr12/module.ref_retraction.full": *u282_doi
-"bibr12/module.ref_retraction.list": *u282_doi
-"bibr12/module.ref_retraction.mixed": *u282_doi
-"bibr12/module.ref_summary.full": &u282_summary
-  kind: r_bug_fixed
-  ref: U282
-  reason: the reference of full.json, which has no text_id, is in the summary; metacheck drops it
-"bibr12/module.ref_summary.list": *u282_summary
-"bibr12/module.ref_summary.mixed": *u282_summary
-"mod_ref_pubpeer_summary_review/ref_summary.bibr12.full": *u282_summary
-"mod_ref_pubpeer_summary_review/ref_pubpeer.without_text": &u282_pubpeer
-  kind: r_bug_fixed
-  ref: U282
-  reason: the DOI of the reference without a text_id is looked up on PubPeer too, and the report shows the reference by its DOI (its bib row has nothing else); metacheck drops the reference
-"mod_ref_pubpeer_summary_review/ref_pubpeer.without_text.report_table": *u282_pubpeer
-"mod_ref_accuracy_review/ref_accuracy.report_tables.without_text":
-  kind: r_bug_fixed
-  ref: U282
-  reason: 'the report shows a reference without a text_id by the details its bib row has, with its DOI; metacheck writes "NA" for a missing one ("Faux: Simulation for Factorial Designs. NA") and leaves the DOI out'
-
 # power ---------------------------------------------------------------------------
 
 # prereg_check --------------------------------------------------------------------
@@ -135,14 +84,3 @@
   ref: U269
   reason: "a text_search() table with no tests returns traffic light 'na' and zero counts per paper_id instead of stopping in .per_paper_table() (reverted upstream in 0.6.1.2)"
 "mod_p_values_review/stat_check.review.text_table_no_tests": *u269
-
-# signs Grobid misread put back (U281): metacheck's debruine-fret, debruine-sex and published.pdf.tei
-"mod_effect_size/stat_effect_size.xml_unsorted": &signs_effect_size
-  kind: r_bug_fixed
-  ref: U281
-  reason: "signs of a symbol font that Grobid misread are put back in two articles of metacheck's own test data ('p \u03fd 0.05' -> 'p < 0.05' and '\u03ea0.53' -> '\u22120.53' in debruine-fret; 'p , .001' -> 'p < .001', '\u00c01.33' -> '\u22121.33' and 'h G2' -> '\u03b7G\u00b2' in published.pdf.tei), so their texts differ and the checks find more results"
-"mod_effect_size/stat_effect_size.published_tei": *signs_effect_size
-"mod_ethics/ethics_check.debruine_list":
-  kind: r_bug_fixed
-  ref: U281
-  reason: "'=' read as '\u00bc' is put back in debruine-sex ('mean age \u00bc 19:2 years, s:d: \u00bc 1:6' -> 'mean age = 19:2 years, s:d: = 1:6'), so the participant statements reported by ethics_check differ in text"

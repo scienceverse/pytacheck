@@ -1,0 +1,44 @@
+# R source -> Python location for trial-level data: files of experiment software as Behaverse
+# documents, the check of such documents, and Inquisit scripts (metacheck 0.6.1.24).
+# Cases: parity/cases/sync_06124_behaverse.yaml, on files in tests/behaverse/data/.
+# Small helpers of the R code point to the Python function that does their work. The .BH_* constants
+# are the .PARADATA_* of metacheck.modules._codebook, which have the same values.
+[files]
+"R/behaverse-convert.R" = ["src/metacheck/datacheck/behaverse.py"]
+"R/behaverse-validate.R" = ["src/metacheck/datacheck/behaverse_validate.py"]
+"R/iqx.R" = ["src/metacheck/datacheck/iqx.py"]
+"inst/schema/behaverse-trial-v26.0608.json" = ["src/metacheck/resources/schema/behaverse-trial-v26.0608.json"]
+"inst/schema/behaverse-trial-PROVENANCE.md" = ["src/metacheck/resources/schema/behaverse-trial-PROVENANCE.md"]
+
+[functions]
+"convert_behaverse" = "metacheck.datacheck.behaverse:convert_behaverse"
+".bh_num" = "metacheck.datacheck.behaverse:_number"
+".bh_int" = "metacheck.datacheck.behaverse:_whole"
+".bh_str" = "metacheck.datacheck.behaverse:_Table"
+".bh_bool" = "metacheck.datacheck.behaverse:_FLAGS"
+".bh_instrument_row" = "metacheck.datacheck.behaverse:_trialdata"
+".bh_instrument_key_vec" = "metacheck.datacheck.behaverse:_source"
+".bh_jspsych_fingerprint" = "metacheck.datacheck.behaverse:_read_jspsych"
+".bh_eprime_field" = "metacheck.datacheck.behaverse:_eprime_response"
+".bh_instrument_key" = "metacheck.datacheck.behaverse:_bh_instrument_key"
+".bh_response_row" = "metacheck.datacheck.behaverse:_response_row"
+".bh_trialdata" = "metacheck.datacheck.behaverse:_trialdata"
+".bh_read_behaverse" = "metacheck.datacheck.behaverse:_read_behaverse"
+".bh_is_machinery_col" = "metacheck.datacheck.behaverse:_bh_is_machinery_col"
+".bh_read_inquisit" = "metacheck.datacheck.behaverse:_read_inquisit"
+".bh_read_jspsych" = "metacheck.datacheck.behaverse:_read_jspsych"
+".bh_parse_eprime" = "metacheck.datacheck.behaverse:_bh_parse_eprime"
+".bh_read_eprime" = "metacheck.datacheck.behaverse:_read_eprime"
+".bh_read_file" = "metacheck.datacheck.behaverse:_bh_read_file"
+"behaverse_validate" = "metacheck.datacheck.behaverse_validate:behaverse_validate"
+".behaverse_schema" = "metacheck.datacheck.behaverse_validate:_classes"
+".behaverse_class" = "metacheck.datacheck.behaverse_validate:_classes"
+".behaverse_prop_types" = "metacheck.datacheck.behaverse_validate:field_types"
+".behaverse_value_ok" = "metacheck.datacheck.behaverse_validate:_has_type"
+".behaverse_issue" = "metacheck.datacheck.behaverse_validate:_issue"
+".behaverse_result" = "metacheck.datacheck.behaverse_validate:_result"
+"print.behaverse_validation" = "metacheck.datacheck.behaverse_validate:BehaverseValidation"
+"read_iqx" = "metacheck.datacheck.iqx:read_iqx"
+".iqx_items" = "metacheck.datacheck.iqx:_items"
+".iqx_data_file" = "metacheck.datacheck.iqx:read_iqx"
+".iqx_read_text" = "metacheck.datacheck.iqx:read_iqx"

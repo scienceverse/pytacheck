@@ -1,0 +1,15 @@
+{
+  "id": "repro_unsaved_code.project_prep",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "raw <- read.csv(\"data/raw_data.csv\")",
+      "clean <- raw[!is.na(raw$score), ]"
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

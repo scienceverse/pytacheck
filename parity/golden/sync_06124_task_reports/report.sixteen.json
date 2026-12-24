@@ -1,0 +1,473 @@
+{
+  "id": "report.sixteen",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "lines",
+      "feedback",
+      "table",
+      "problems"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "#### Tasks",
+          "We found 16 experimental tasks in the trial-level data files (one row per trial, with a response time or an accuracy column):",
+          "- a task that its files do not name: `t.csv`; response time `rt`",
+          "- a task that its files do not name: `t.csv`; response time `rt`",
+          "- a task that its files do not name: `t.csv`; response time `rt`",
+          "- a task that its files do not name: `t.csv`; response time `rt`",
+          "- a task that its files do not name: `t.csv`; response time `rt`",
+          "- a task that its files do not name: `t.csv`; response time `rt`",
+          "- a task that its files do not name: `t.csv`; response time `rt`",
+          "- a task that its files do not name: `t.csv`; response time `rt`",
+          "- a task that its files do not name: `t.csv`; response time `rt`",
+          "- a task that its files do not name: `t.csv`; response time `rt`",
+          "- a task that its files do not name: `t.csv`; response time `rt`",
+          "- a task that its files do not name: `t.csv`; response time `rt`",
+          "- a task that its files do not name: `t.csv`; response time `rt`",
+          "- a task that its files do not name: `t.csv`; response time `rt`",
+          "- a task that its files do not name: `t.csv`; response time `rt`",
+          "- and 1 more tasks",
+          "**The names of these files do not say which task they hold.**",
+          "We found trials of a task in them, but neither the file names nor the folder names tell which task it is. Put the name of the task, as the paper calls it, in the file name or in the name of the folder, for example `stroop_sub-01.csv` or `stroop/sub-01.csv`.",
+          "- t.csv",
+          "- t.csv",
+          "- t.csv",
+          "- t.csv",
+          "- t.csv",
+          "- t.csv",
+          "- t.csv",
+          "- t.csv",
+          "- t.csv",
+          "- t.csv",
+          "- and 6 more sets of files"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 16,
+        "names": [
+          "kind",
+          "task",
+          "files"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "no name",
+              "no name",
+              "no name",
+              "no name",
+              "no name",
+              "no name",
+              "no name",
+              "no name",
+              "no name",
+              "no name",
+              "no name",
+              "no name",
+              "no name",
+              "no name",
+              "no name",
+              "no name"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "t.csv",
+              "t.csv",
+              "t.csv",
+              "t.csv",
+              "t.csv",
+              "t.csv",
+              "t.csv",
+              "t.csv",
+              "t.csv",
+              "t.csv",
+              "t.csv",
+              "t.csv",
+              "t.csv",
+              "t.csv",
+              "t.csv",
+              "t.csv"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 16,
+        "names": [
+          "paper_id",
+          "repo_url",
+          "name",
+          "name_source",
+          "standard_name",
+          "confidence",
+          "name_in_paper",
+          "software",
+          "first_file",
+          "n_files",
+          "n_version_files",
+          "response_time_column",
+          "accuracy_column",
+          "phases",
+          "named"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "r1",
+              "r2",
+              "r3",
+              "r4",
+              "r5",
+              "r6",
+              "r7",
+              "r8",
+              "r9",
+              "r10",
+              "r11",
+              "r12",
+              "r13",
+              "r14",
+              "r15",
+              "r16"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "study1/data/t.csv",
+              "study2/data/t.csv",
+              "study3/data/t.csv",
+              "study4/data/t.csv",
+              "study5/data/t.csv",
+              "study6/data/t.csv",
+              "study7/data/t.csv",
+              "study8/data/t.csv",
+              "study9/data/t.csv",
+              "study10/data/t.csv",
+              "study11/data/t.csv",
+              "study12/data/t.csv",
+              "study13/data/t.csv",
+              "study14/data/t.csv",
+              "study15/data/t.csv",
+              "study16/data/t.csv"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "rt",
+              "rt",
+              "rt",
+              "rt",
+              "rt",
+              "rt",
+              "rt",
+              "rt",
+              "rt",
+              "rt",
+              "rt",
+              "rt",
+              "rt",
+              "rt",
+              "rt",
+              "rt"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          16
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

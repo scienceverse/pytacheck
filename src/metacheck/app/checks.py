@@ -51,6 +51,7 @@ NEVER: dict[str, str] = {
     "code_check": "downloads code repositories (333 s on the demo paper)",
     "repo_check": "downloads repository listings (46 s on the demo paper)",
     "codebook_check": "downloads data files and needs a key for an external service",
+    "scale_check": "downloads data files, for the scales and tasks in them",
     "psychds_check": "downloads data files and needs a key for an external service",
     "reproducibility_check": "downloads data files",
     "reg_check": "needs a local RegCheck server",

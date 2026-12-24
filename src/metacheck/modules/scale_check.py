@@ -18,8 +18,10 @@ from metacheck.module import module
         This module reports the scales in the shared data: the sets of columns that
         are the items of one questionnaire. It lists the scales it recognised, and
         the columns that could be a scale but that it could not recognise as one,
-        with what the authors can do so that they are recognised. It says nothing
-        when the data hold no columns that could be a scale.
+        with what the authors can do so that they are recognised. When the data
+        files hold columns but no scale and no experimental task was found, it
+        gives general advice on how to make scales and tasks findable. It says
+        nothing when there are no data files.
     """,
     details="""
         The scales are found by `codebook_check` (its `extract_scales = TRUE`),
@@ -33,7 +35,9 @@ from metacheck.module import module
         the scales are reported once, by this module. Otherwise this module runs
         `codebook_check` itself, which reads the data again.
 
-        The result is "na" when no set of columns could be a scale, green when
+        The result is "na" when no set of columns could be a scale ("info", with
+        the general advice, when the data files hold columns and `codebook_check`
+        also saw no file with the columns of an experimental task), green when
         every scale found was matched with high confidence to a named instrument
         and no file has rating columns left over, and yellow when something could
         be a scale but was not recognised as one: a set of columns without a name
@@ -46,6 +50,19 @@ from metacheck.module import module
         [repo_file_metadata()] writes into the RO-Crate, `table` (one row per
         scale), `scale_unassigned` (per data file, the rating columns in no
         scale) and `scale_groups_dropped` (sets of columns proposed and rejected).
+
+        Under the scales, the module reports the experimental tasks that
+        `codebook_check` found in the trial-level data files (its
+        `extract_tasks`): the name of each task and where it comes from, its
+        files, its response-time and accuracy columns and its phases, and
+        feedback on the names of the files: files that do not say which task they
+        hold, files of one folder that only their names keep apart (possibly one
+        task), files with the same trials as another (raw and processed
+        versions), and files in which only a column tells tasks or experiments
+        apart. The first two make the result yellow. No numbers of participants
+        or trials are given, as a report does not download every file of a task.
+        The tasks are returned as `tasks` (one row per task) and `task_feedback`
+        (one row per finding).
 
         <validation>This module has not been validated. All checks in the scale_check module have unknown error rates. Carefully evaluate the output of this module.</validation>
     """,
@@ -78,9 +95,10 @@ def scale_check(
 ) -> dict[str, Any]:
     """Port of ``inst/modules/scale_check.R::scale_check()``.
 
-    Reports psychometric scales detected in shared data files. Reuses the
-    results of an earlier ``codebook_check(extract_scales=True)`` in the same
-    run when present; otherwise runs ``codebook_check`` itself.
+    Reports the psychometric scales and the experimental tasks detected in
+    shared data files. Reuses the results of an earlier
+    ``codebook_check(extract_scales=True)`` in the same run when present;
+    otherwise runs ``codebook_check`` itself.
     """
     from metacheck.module import _chain_with_prev, get_prev_outputs, module_run, use_setting
     from metacheck.modules._scale_check import _scale_check_result
@@ -93,11 +111,20 @@ def scale_check(
     # extract_scales; otherwise it is run here
     if is_true(get_prev_outputs("codebook_check", "scales_extracted")):
         found: Any = {
-            "scale_groups": get_prev_outputs("codebook_check", "scale_groups"),
-            "scale_report": get_prev_outputs("codebook_check", "scale_report"),
-            "scales_osd": get_prev_outputs("codebook_check", "scales_osd"),
-            "scale_unassigned": get_prev_outputs("codebook_check", "scale_unassigned"),
-            "scale_groups_dropped": get_prev_outputs("codebook_check", "scale_groups_dropped"),
+            item: get_prev_outputs("codebook_check", item)
+            for item in (
+                "scale_groups",
+                "scale_report",
+                "scales_osd",
+                "scale_unassigned",
+                "scale_groups_dropped",
+                "table",
+                "task_files_n",
+                "tasks",
+                "task_feedback",
+                "task_report",
+                "task_problems_n",
+            )
         }
     else:
         kwargs: dict[str, Any] = {

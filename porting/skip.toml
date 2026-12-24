@@ -284,6 +284,7 @@
 ".session_active" = "R session-memoisation state helper (R/session.R); Python uses ContextVar memos in metacheck.archives._memo and metacheck.http."
 ".session_enter" = "R session-memoisation entry helper (R/session.R); covered by metacheck.archives._memo / metacheck.http."
 ".session_exit" = "R session-memoisation exit helper (R/session.R); covered by metacheck.archives._memo / metacheck.http."
+".session_file_cached" = "R session file-cache helper (R/session.R); the tables that metacheck.datacheck.data_read_head() keeps are found by calling it again."
 ".session_file_memo" = "R session file-cache helper (R/session.R); covered by metacheck.datacheck._read_file."
 ".session_memo" = "R session memo helper (R/session.R); covered by metacheck.archives._memo."
 ".session_module_ambient" = "R session module-cache helper (R/session.R); covered by metacheck.report.report."
@@ -316,6 +317,16 @@
 ".load_haven_if_labelled" = "R helper calling requireNamespace('haven') so base::load()/readRDS() dispatch haven_labelled methods (R/data-read.R); Python's _files_rdata reader reads labelled attributes directly without R."
 ".metacheck_libpaths" = "R .libPaths() helper for callr child processes (R/memory_guard.R); Python memory-guarded children inherit sys.path automatically."
 
+# metacheck 0.6.1.24: helpers of a convert_psychds() that is not in the package yet (U349). No
+# function of metacheck calls them; port them with their caller.
+".bh_read_qualtrics_timing" = "The timer of a page of a Qualtrics export (R/behaverse-convert.R)."
+".bh_data_files" = "The files of a Psych-DS dataset that can hold trials (R/behaverse-convert.R)."
+".bh_iqx_by_key" = "The Inquisit scripts of a dataset by instrument (R/behaverse-convert.R)."
+".iqx_title_is_weak" = "Whether the title of an Inquisit script says what the task is (R/behaverse-convert.R)."
+".iqx_llm_name" = "The name a language model gives the task of an Inquisit script (R/behaverse-convert.R)."
+".bh_paradata_keys" = "The instruments with trials in a dataset (R/behaverse-convert.R)."
+".osd_write_paradata" = "Writes the trials of a dataset, a file per instrument (R/behaverse-convert.R)."
+
 [skip_files]
 "R/app.R" = "Shiny app launchers (see [skip])."
 "inst/app" = "Shiny apps: report_app.R, osf_app.R, shiny_app/, tabs/, www/ (including the app's usage telemetry)."
@@ -323,6 +334,7 @@
 "R/metacheck-package.R" = "roxygen package documentation."
 "inst/CITATION" = "R's citation() entry. pytacheck has CITATION.cff."
 "inst/--CITATION" = "An inactive copy of inst/CITATION."
+"inst/osd" = "An example of an experimental task written as an .osd file, and its description. No code of metacheck reads them."
 "inst/plumber/Dockerfile" = "R deployment. pytacheck has its own Dockerfile, docker-compose.yml and `pytacheck serve` (the API itself is ported as metacheck.api)."
 "inst/plumber/docker-compose.yml" = "R deployment (see inst/plumber/Dockerfile)."
 "inst/plumber/.dockerignore" = "R deployment (see inst/plumber/Dockerfile)."

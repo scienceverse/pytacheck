@@ -42,7 +42,7 @@ from metacheck._r.regex import (
     strsplit,
     sub,
 )
-from metacheck._values import field, is_missing
+from metacheck._values import as_str, field, is_missing
 from metacheck.codecheck._rcoerce import r_as_character, r_unlist_chr
 from metacheck.utils import _is_web_address
 
@@ -652,6 +652,13 @@ def _col(df: pd.DataFrame, name: str, default: Any = None) -> list[Any]:
     return [default] * len(df)
 
 
+def _listed_paths(files: pd.DataFrame) -> list[Any]:
+    """Each file's path in its deposit, or its name when a row has no path."""
+    paths = _col(files, "file_path")
+    names = _col(files, "file_name")
+    return [n if is_missing(p) or str(p) == "" else p for p, n in zip(paths, names, strict=True)]
+
+
 def _in_folder(files: pd.DataFrame, folder: str) -> list[bool]:
     """Whether each file is in a folder of this name, at any depth.
 
@@ -660,11 +667,11 @@ def _in_folder(files: pd.DataFrame, folder: str) -> list[bool]:
     """
     if len(files) == 0:
         return []
-    paths = _col(files, "file_path")
-    names = _col(files, "file_name")
-    where = [n if is_missing(p) or str(p) == "" else p for p, n in zip(paths, names, strict=True)]
     rx = re.compile(f"(^|/){re.escape(folder)}/", re.IGNORECASE)
-    return [not is_missing(w) and rx.search(str(w).replace("\\", "/")) is not None for w in where]
+    return [
+        not is_missing(w) and rx.search(str(w).replace("\\", "/")) is not None
+        for w in _listed_paths(files)
+    ]
 
 
 def _in_renv_folder(files: pd.DataFrame) -> list[bool]:
@@ -757,15 +764,29 @@ def _in_others_code_folder(files: pd.DataFrame) -> list[bool]:
     """
     if len(files) == 0:
         return []
-    paths = _col(files, "file_path")
-    names = _col(files, "file_name")
-    where = [n if is_missing(p) or str(p) == "" else p for p, n in zip(paths, names, strict=True)]
     language = _col(files, "language")
     if "repo_url" in files.columns:
         group = _col(files, "repo_url")
     else:
         group = _col(files, "paper_id")
-    return _is_others_code_path(where, [not is_missing(v) for v in language], group)
+    return _is_others_code_path(_listed_paths(files), [not is_missing(v) for v in language], group)
+
+
+def _in_installed_software_rows(files: pd.DataFrame) -> list[bool]:
+    """Whether each file of a listing is in a folder that a package manager fills.
+
+    Port of ``R/code_check.R::.in_installed_software_rows()``; the folders are those of
+    :func:`metacheck.archives.zip_peek._in_installed_software_folder`. A README, a package list, a
+    page of help or coverage and the code in such a folder are the installed software's, never the
+    authors'. ``code_check`` does not download them one by one: one deposit had 380 READMEs and 16
+    .html pages in node_modules, each fetched to look for a sessionInfo() or an analysis report
+    (metacheck #920).
+    """
+    from metacheck.archives.zip_peek import _in_installed_software_folder
+
+    if len(files) == 0:
+        return []
+    return _in_installed_software_folder([as_str(w) for w in _listed_paths(files)])
 
 
 def _empty_loc(values: list[Any]) -> list[bool]:
@@ -865,13 +886,13 @@ def _code_predownload(
     ]
     # renv's own files are left out of code_check, so they are not downloaded either: a shared
     # renv/library/ would otherwise spend the repository's download budget before the paper's own
-    # code
-    in_renv = _in_renv_folder(all_files)
+    # code. Nor are the files of a folder of installed software such as node_modules (#920)
     need = [
-        c and not r and e and t
-        for c, r, e, t in zip(
+        c and not r and not i and e and t
+        for c, r, i, e, t in zip(
             is_candidate,
-            in_renv,
+            _in_renv_folder(all_files),
+            _in_installed_software_rows(all_files),
             _empty_loc(_col(all_files, "file_location")),
             has_target,
             strict=True,
@@ -1097,12 +1118,14 @@ def _code_expand_html(
     ``data_type = "output"`` when that column exists.
     """
     # not the help pages and vignettes of the packages in a shared renv/library/: renv's own files
-    # are left out of code_check (see _in_renv_folder())
+    # are left out of code_check (see _in_renv_folder()), nor those of a folder of installed software
+    # such as node_modules (#920)
     is_html = [
-        h and not r
-        for h, r in zip(
+        h and not r and not i
+        for h, r, i in zip(
             grepl(r"\.html?$", _col(all_files, "file_name"), ignore_case=True),
             _in_renv_folder(all_files),
+            _in_installed_software_rows(all_files),
             strict=True,
         )
     ]
@@ -1518,6 +1541,8 @@ def _code_notebook_parts(text: Sequence[str | None]) -> tuple[list[str], list[st
     is_r = (_first_chr(field(kernel, "language")) or "").lower() == "r" or (
         _first_chr(field(kernel, "name")) or ""
     ).lower() in ("ir", "r")
+    from metacheck.codecheck._decode import replace_noncharacters
+
     lines: list[str] = []
     removed: list[str] = []
     for cl in _r_elements(cells):
@@ -1526,7 +1551,8 @@ def _code_notebook_parts(text: Sequence[str | None]) -> tuple[list[str], list[st
         src = field(cl, "source")
         if src is None or _r_length(src) == 0:
             continue
-        joined = "".join(r_unlist_chr(src))
+        # the JSON escape "\uffff" is plain text to code_read(), so it is replaced here
+        joined = replace_noncharacters("".join(r_unlist_chr(src)))
         cell_lines = [s for piece in strsplit([joined], "\n") for s in piece]
         kept: list[str]
         gone: list[str]
@@ -3111,9 +3137,14 @@ def _version_pin_scan(
     # a README is: each candidate may be downloaded.
     is_readme = grepl(r"^read[ _.-]?me", base_nm, ignore_case=True)
     # revdep/ holds a package's tests of other packages; its README names the R version of those
-    # tests, not of the analysis (found in real repositories)
+    # tests, not of the analysis (found in real repositories). A README in a folder of installed
+    # software (node_modules) is a package's own, never the authors' sessionInfo() (#920)
     in_revdep = _in_folder(all_files, "revdep")
-    si_mask = [(a or b) and not r for a, b, r in zip(is_si, is_readme, in_revdep, strict=True)]
+    installed = _in_installed_software_rows(all_files)
+    si_mask = [
+        (a or b) and not r and not i
+        for a, b, r, i in zip(is_si, is_readme, in_revdep, installed, strict=True)
+    ]
     if any(si_mask):
         rows = fetch(si_mask)
         for fname, loc in zip(_col(rows, "file_name"), _col(rows, "file_location"), strict=True):
@@ -3178,14 +3209,16 @@ def _version_pin_scan(
     if "checkpoint" in mechs:
         out["mechanisms"].append("checkpoint")
 
-    # Python package lists, by file name only: the files pip, conda, pipenv, poetry and uv write
+    # Python package lists, by file name only: the files pip, conda, pipenv, poetry and uv write.
+    # Not the one of an installed package, such as node_modules/node-gyp/gyp/pyproject.toml
     py_re = (
         r"^(requirements|constraints)([_.-][a-z0-9]+)*\.(txt|in)$|"
         r"^pipfile(\.lock)?$|^poetry\.lock$|^uv\.lock$|"
         r"^environment\.ya?ml$|^conda[_.-]?lock\.ya?ml$|^pyproject\.toml$"
     )
+    is_list = grepl(py_re, base_nm, ignore_case=True)
     out["python_files"] = [
-        n for n, h in zip(names, grepl(py_re, base_nm, ignore_case=True), strict=True) if h
+        n for n, h, i in zip(names, is_list, installed, strict=True) if h and not i
     ]
     out["python_pinned"] = len(out["python_files"]) > 0
 

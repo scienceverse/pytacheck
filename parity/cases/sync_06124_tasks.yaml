@@ -1,0 +1,1164 @@
+# Parity cases for metacheck 0.6.1.24 (upstream sync 163b0a4f88 -> d3f3679f5a): the tasks in the data
+# files of a repository (R/task-stats.R). The deposits are in tests/datacheck_tasks/fixtures/, written
+# by make_fixtures.py and make_fixtures.R in that folder.
+"area": "sync_06124_tasks"
+"cases":
+# --- the tasks in a repository ---------------------------------------------------
+- "id": "tasks.jspsych"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('jspsych')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('jspsych')"
+- "id": "tasks.inquisit"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('inquisit')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('inquisit')"
+- "id": "tasks.psychopy"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('psychopy')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('psychopy')"
+- "id": "tasks.gorilla"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('gorilla')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('gorilla')"
+- "id": "tasks.opensesame"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('opensesame')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('opensesame')"
+- "id": "tasks.bids"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('bids')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('bids')"
+- "id": "tasks.own_tasks"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('own/tasks')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('own/tasks')"
+- "id": "tasks.own_sessions"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('own/sessions')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('own/sessions')"
+- "id": "tasks.own_versions"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('own/versions')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('own/versions')"
+- "id": "tasks.own_phases"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('own/phases')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('own/phases')"
+- "id": "tasks.own_folders"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('own/folders')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('own/folders')"
+- "id": "tasks.own_spaces"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('own/spaces')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('own/spaces')"
+- "id": "tasks.jatos"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('jatos')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('jatos')"
+- "id": "tasks.r_files"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('r_files')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('r_files')"
+- "id": "tasks.no_tasks"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('no_tasks')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('no_tasks')"
+- "id": "tasks.eprime_text"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('eprime', files = paste0('Flanker-', 1:6, '-1.txt'))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('eprime', [f'Flanker-{p}-1.txt' for p in range(1, 7)])"
+- "id": "tasks.cut_at_max_rows"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('jspsych', max_rows = 100)}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('jspsych', max_rows=100)"
+- "id": "tasks.too_large_files"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('jspsych', max_bytes = 100)}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('jspsych', max_bytes=100)"
+- "id": "tasks.sheets_of_phases"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('workbook/phases')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('workbook/phases')"
+# --- faults of metacheck that are not copied ---------------------------------------
+- "id": "tasks.eprime_merged"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('eprime/merged')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('eprime/merged')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U298"
+    "reason": "A line above the names of the columns hides the trials from R"
+- "id": "tasks.respondent"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('names/respondent')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('names/respondent')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U294"
+    "reason": "R takes no column with resp in its name as the participant"
+- "id": "tasks.priming_rt"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('names/priming')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('names/priming')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U295"
+    "reason": "R takes no response time from priming_rt, because min is in the name"
+- "id": "tasks.is_error"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('names/errors')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('names/errors')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U297"
+    "reason": "R takes isError as right answers"
+- "id": "tasks.constraint"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('names/constraint')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('names/constraint')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U296"
+    "reason": "R takes the condition constraint as practice trials"
+- "id": "tasks.bias"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('names/bias')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('names/bias')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U300"
+    "reason": "R names the task of bias.csv bia"
+- "id": "tasks.fake_news"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('names', files = 'fake_news/headlines.csv')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('names', ['fake_news/headlines.csv'])"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U301"
+    "reason": "R takes a study of fake news as made-up data"
+- "id": "tasks.endogenous"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('names/endogenous')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('names/endogenous')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U299"
+    "reason": "R takes the trials of the kind endogenous as the end of a task, because end is in the name"
+- "id": "tasks.sentiment"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('names/sentiment')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('names/sentiment')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U305"
+    "reason": "R takes sentiment as a time, because time is in the name"
+- "id": "tasks.top_folder"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('names/top')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('names/top')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U304"
+    "reason": "R names the task of files at the top of the repository \".\""
+- "id": "tasks.accuracy_only"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('accuracy_only')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('accuracy_only')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U302"
+    "reason": "R takes participants with the same number of right answers as copies"
+- "id": "tasks.no_errors"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('no_errors')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('no_errors')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U306"
+    "reason": "R makes a participant without errors in a folder of their own a second task"
+- "id": "tasks.no_errors_and_no_times"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('all_right/files')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('all_right/files')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U306"
+    "reason": "R leaves out a participant without errors when there are no response times"
+- "id": "tasks.no_errors_in_a_sheet"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('all_right/sheets')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('all_right/sheets')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U306"
+    "reason": "R does not count the right answers of a participant without errors, whose trials are in a sheet"
+- "id": "tasks.sessions_in_folders"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('visits/sessions')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('visits/sessions')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U310"
+    "reason": "R takes the three sessions of a participant as three participants"
+- "id": "tasks.bids_runs"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('visits/bids')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('visits/bids')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U311"
+    "reason": "R counts each run of a participant as a participant"
+- "id": "tasks.blocks_in_folders"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('visits/blocks')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('visits/blocks')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U311"
+    "reason": "R counts each block of a participant as a participant"
+- "id": "tasks.sessions_in_file_names"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('paths/sessions')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('paths/sessions')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U311"
+    "reason": "R counts each session of a participant (1001_s1.csv, 1001_s2.csv) as a participant"
+- "id": "tasks.experiments_in_file_names"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('paths/experiments')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('paths/experiments')"
+- "id": "tasks.order_of_the_answers"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('order')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('order')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U302"
+    "reason": "R takes participants with the same number of right answers as copies, also when the answers are in another order"
+- "id": "tasks.thousands"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('thousands')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('thousands')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U375"
+    "reason": "R reads \"1,234\" as a missing time, so the mean is that of the times below 1000 ms"
+- "id": "tasks.unnamed_column_json"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('unnamed/json')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('unnamed/json')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U307"
+    "reason": "R finds no task in a table with a column without a name"
+- "id": "tasks.unnamed_column_spaces"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('unnamed/spaces')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('unnamed/spaces')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U307"
+    "reason": "R finds no task in a table with a column without a name"
+- "id": "tasks.copies"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('copies')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('copies')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U308"
+    "reason": "R does not list a copy of a copy"
+- "id": "tasks.infinite"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('infinite')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('infinite')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U309"
+    "reason": "R gives no mean response time when each participant has a trial with Inf"
+- "id": "tasks.sheets"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_tasks('workbook/participants')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).tasks('workbook/participants')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U303"
+    "reason": "R counts the sheets of six participants as one participant"
+# --- the tables in a file ----------------------------------------------------------
+- "id": "file.jspsych"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_file('jspsych/stroop_001.csv')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).file('jspsych/stroop_001.csv')"
+- "id": "file.jspsych_no_error"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_file('jspsych/stroop_003.csv')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).file('jspsych/stroop_003.csv')"
+- "id": "file.inquisit"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_file('inquisit/gonogo_raw.iqdat')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).file('inquisit/gonogo_raw.iqdat')"
+- "id": "file.inquisit_version_lines"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_file('inquisit/iat.dat')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).file('inquisit/iat.dat')"
+- "id": "file.eprime_text"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_file('eprime/Flanker-1-1.txt')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).file('eprime/Flanker-1-1.txt')"
+- "id": "file.gorilla"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_file('gorilla/data_exp_1234-v5_task-abcd.csv')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).file('gorilla/data_exp_1234-v5_task-abcd.csv')"
+- "id": "file.opensesame"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_file('opensesame/subject-2.csv')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).file('opensesame/subject-2.csv')"
+- "id": "file.psychopy"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_file('psychopy/data/anna_gaze_2026-03-01_15h07.09.142.csv')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).file('psychopy/data/anna_gaze_2026-03-01_15h07.09.142.csv')"
+- "id": "file.two_tasks"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_file('own/tasks/memory.csv')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).file('own/tasks/memory.csv')"
+- "id": "file.phases"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_file('own/phases/category_learning.csv')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).file('own/phases/category_learning.csv')"
+- "id": "file.spaces"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_file('own/spaces/eriksen.txt')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).file('own/spaces/eriksen.txt')"
+- "id": "file.means"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_file('no_tasks/means.csv')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).file('no_tasks/means.csv')"
+- "id": "file.per_participant"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_file('no_tasks/per_participant.csv')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).file('no_tasks/per_participant.csv')"
+- "id": "file.survey"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_file('no_tasks/survey.csv')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).file('no_tasks/survey.csv')"
+- "id": "file.demographics"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_file('jspsych/demographics.csv')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).file('jspsych/demographics.csv')"
+- "id": "file.json"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_file('jatos/jatos_results.txt', 'json')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).file('jatos/jatos_results.txt', 'json')"
+- "id": "file.sheet"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_file('workbook/phases/motor.xlsx', 'relearning')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).file('workbook/phases/motor.xlsx', 'relearning')"
+- "id": "file.data_frame"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_file('r_files/all.RData', 'cleo')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).file('r_files/all.RData', 'cleo')"
+- "id": "columns.jspsych"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_columns('jspsych/stroop_001.csv')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).columns('jspsych/stroop_001.csv')"
+- "id": "columns.spaces"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_columns('own/spaces/eriksen.txt')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).columns('own/spaces/eriksen.txt')"
+- "id": "columns.iqdat"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_columns('inquisit/gonogo_raw.iqdat')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).columns('inquisit/gonogo_raw.iqdat')"
+- "id": "columns.demographics"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_columns('jspsych/demographics.csv')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).columns('jspsych/demographics.csv')"
+- "id": "columns.rds"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_columns('r_files/simon.rds')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).columns('r_files/simon.rds')"
+- "id": "columns.below_a_title"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_columns('eprime/merged/Simon_merged.txt')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).columns('eprime/merged/Simon_merged.txt')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U298"
+    "reason": "R takes the line above the names of the columns as the names"
+- "id": "columns.below_a_note"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_columns('eprime/note/simon.csv')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).columns('eprime/note/simon.csv')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U298"
+    "reason": "R takes the line above the names of the columns as the names"
+# --- the roles of columns by their names -------------------------------------------
+- "id": "roles.usual"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_roles(c(`participant` = 'who', `trial` = 'row', `cond` = 'cond', `rt` = 'rt', `acc` = 'right', `key` = 'key'))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).roles({'participant': 'who', 'trial': 'row', 'cond': 'cond', 'rt': 'rt', 'acc': 'right', 'key': 'key'})"
+- "id": "roles.errors"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_roles(c(`Subject` = 'who', `RT` = 'rt', `error` = 'wrong', `Condition` = 'cond'))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).roles({'Subject': 'who', 'RT': 'rt', 'error': 'wrong', 'Condition': 'cond'})"
+- "id": "roles.no_name_for_the_participant"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_roles(c(`kod` = 'code', `cond` = 'cond', `latency` = 'rt', `correct` = 'right'))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).roles({'kod': 'code', 'cond': 'cond', 'latency': 'rt', 'correct': 'right'})"
+- "id": "roles.several_participant_columns"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_roles(c(`session_id` = 'row', `ID` = 'who', `Participant Private ID` = 'code', `Reaction Time` = 'rt', `Correct` = 'right'))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).roles({'session_id': 'row', 'ID': 'who', 'Participant Private ID': 'code', 'Reaction Time': 'rt', 'Correct': 'right'})"
+- "id": "roles.unclear_name"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_roles(c(`SNo` = 'who', `reaction_time` = 'rt', `response` = 'key'))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).roles({'SNo': 'who', 'reaction_time': 'rt', 'response': 'key'})"
+- "id": "roles.rating_only"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_roles(c(`subject` = 'who', `rating_rt` = 'rt', `rating` = 'key'))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).roles({'subject': 'who', 'rating_rt': 'rt', 'rating': 'key'})"
+- "id": "roles.respondent"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_roles(c(`respondent` = 'turn', `rt` = 'rt', `correct` = 'right'))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).roles({'respondent': 'turn', 'rt': 'rt', 'correct': 'right'})"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U294"
+    "reason": "R takes no column with resp in its name as the participant"
+- "id": "roles.agent"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_roles(c(`agent_id` = 'turn', `rt` = 'rt', `correct` = 'right'))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).roles({'agent_id': 'turn', 'rt': 'rt', 'correct': 'right'})"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U294"
+    "reason": "R takes no column with age in its name as the participant"
+- "id": "roles.subjective"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_roles(c(`subjective_value` = 'rating', `rt` = 'rt', `correct` = 'right'))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).roles({'subjective_value': 'rating', 'rt': 'rt', 'correct': 'right'})"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U294"
+    "reason": "R takes subjective_value as the participant"
+- "id": "roles.parti_nr"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_roles(c(`partiNr` = 'turn', `partition` = 'cond', `rt` = 'rt', `correct` = 'right'))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).roles({'partiNr': 'turn', 'partition': 'cond', 'rt': 'rt', 'correct': 'right'})"
+- "id": "roles.priming_rt"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_roles(c(`participant` = 'who', `priming_rt` = 'rt', `correct` = 'right'))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).roles({'participant': 'who', 'priming_rt': 'rt', 'correct': 'right'})"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U295"
+    "reason": "R takes no response time from priming_rt, because min is in the name"
+- "id": "roles.is_error"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_roles(c(`participant` = 'who', `rt` = 'rt', `isError` = 'wrong'))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).roles({'participant': 'who', 'rt': 'rt', 'isError': 'wrong'})"
+- "id": "rt_name.usual"
+  "r": ".task_rt_name"
+  "py": "metacheck.datacheck._task_roles._task_rt_name"
+  "args":
+    "nm":
+      "$chr":
+      - "rt"
+      - "RT"
+      - "cue.RT"
+      - "cue.RTTime"
+      - "TagRT"
+      - "RTRecog"
+      - "reaction_time"
+      - "Reaction Time"
+      - "latency"
+      - "response_time_keyboard"
+      - "key_resp.rt"
+      - "rts"
+      - "start"
+      - "mean_rt"
+      - "rt_max"
+      - "log_rt"
+      - "logRT"
+      - "rt_min"
+      - "zRT"
+      - "part"
+      - "trial_rt_ms"
+      - "RT1"
+      - "resp_rt"
+- "id": "rt_name.words_inside"
+  "r": ".task_rt_name"
+  "py": "metacheck.datacheck._task_roles._task_rt_name"
+  "args":
+    "nm":
+      "$chr":
+      - "priming_rt"
+      - "phonological_rt"
+      - "conflict_rt"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U295"
+    "reason": "R finds min, log and conf inside other words"
+- "id": "rt_name.computed"
+  "r": ".task_rt_name"
+  "py": "metacheck.datacheck._task_roles._task_rt_name"
+  "args":
+    "nm":
+      "$chr":
+      - "ReadingTime"
+      - "LogReadingTime"
+      - "LogTransformedRT"
+      - "RT_logtransformed"
+      - "SumResponseTime"
+      - "rt_minus_baseline"
+      - "rt_minutes"
+      - "RTmaximum"
+- "id": "acc_name.usual"
+  "r": ".task_acc_name"
+  "py": "metacheck.datacheck._task_roles._task_acc_name"
+  "args":
+    "nm":
+      "$chr":
+      - "acc"
+      - "ACC"
+      - "accuracy"
+      - "correct"
+      - "key_resp.corr"
+      - "isCorrect"
+      - "Target.ACC"
+      - "is_correct"
+      - "response_correct"
+      - "correct_response"
+      - "correctAnswer"
+      - "corr_key"
+      - "error"
+      - "num_correct"
+      - "mean_acc"
+      - "prop_correct"
+      - "account"
+      - "accent"
+      - "score"
+      - "trial_error"
+- "id": "columns_screen.trials"
+  "r": ".task_columns_screen"
+  "py": "metacheck.datacheck._task_files._task_columns_screen"
+  "args":
+    "columns":
+      "$chr":
+      - "id"
+      - "key_resp.rt"
+- "id": "columns_screen.none"
+  "r": ".task_columns_screen"
+  "py": "metacheck.datacheck._task_files._task_columns_screen"
+  "args":
+    "columns":
+      "$chr":
+      - "id"
+      - "age"
+      - "start_date"
+- "id": "columns_screen.labjs"
+  "r": ".task_columns_screen"
+  "py": "metacheck.datacheck._task_files._task_columns_screen"
+  "args":
+    "columns":
+      "$chr":
+      - "sender"
+      - "ended_on"
+      - "duration"
+# --- names -------------------------------------------------------------------------
+- "id": "names.shared"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_shared('gonogo_raw.iqdat', c('stroop_01.csv', 'stroop_02.csv'), c('stroop_s01.csv', 'stroop_s12.csv'), 'flanker_data.csv', c('sub-01_task-nback_beh.tsv', 'sub-02_task-nback_beh.tsv'), 'data.csv', c('s1.csv', 's2.csv'), 'Exp 2 summary.csv', c('a/Navon-1.csv', 'b/Navon-22.csv'), 'spr_results_2021-05-03.csv')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).shared(['gonogo_raw.iqdat'], ['stroop_01.csv', 'stroop_02.csv'], ['stroop_s01.csv', 'stroop_s12.csv'], ['flanker_data.csv'], ['sub-01_task-nback_beh.tsv', 'sub-02_task-nback_beh.tsv'], ['data.csv'], ['s1.csv', 's2.csv'], ['Exp 2 summary.csv'], ['a/Navon-1.csv', 'b/Navon-22.csv'], ['spr_results_2021-05-03.csv'])"
+- "id": "names.last_letters"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_shared('bias.csv', 'trials.csv', 'words.csv', 'compass.csv')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).shared(['bias.csv'], ['trials.csv'], ['words.csv'], ['compass.csv'])"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U300"
+    "reason": "R takes the last s of a word as a sign for subject"
+- "id": "family.numbers"
+  "r": ".task_file_family"
+  "py": "metacheck.datacheck._task_names._task_file_family"
+  "args":
+    "path": "a/stroop_01_run2.csv"
+- "id": "family.bids"
+  "r": ".task_file_family"
+  "py": "metacheck.datacheck._task_names._task_file_family"
+  "args":
+    "path": "x/sub-5d87a3c_task-risk_run-1_events.tsv"
+- "id": "family.own_code"
+  "r": ".task_file_family"
+  "py": "metacheck.datacheck._task_names._task_file_family"
+  "args":
+    "path": "day1_A15J42M6EC7Y1K.csv"
+    "who": "A15J42M6EC7Y1K"
+- "id": "family.initials"
+  "r": ".task_file_family"
+  "py": "metacheck.datacheck._task_names._task_file_family"
+  "args":
+    "path": "01MG_rw.csv"
+    "who": "1"
+- "id": "family.not_a_code"
+  "r": ".task_file_family"
+  "py": "metacheck.datacheck._task_names._task_file_family"
+  "args":
+    "path": "1back_2.csv"
+    "who": "1"
+- "id": "label_stem.1"
+  "r": ".task_label_stem"
+  "py": "metacheck.datacheck._task_names._task_label_stem"
+  "args":
+    "label": "DELONG_LIST_1_random"
+- "id": "label_stem.2"
+  "r": ".task_label_stem"
+  "py": "metacheck.datacheck._task_names._task_label_stem"
+  "args":
+    "label": "stroop_v2"
+- "id": "label_stem.3"
+  "r": ".task_label_stem"
+  "py": "metacheck.datacheck._task_names._task_label_stem"
+  "args":
+    "label": "flanker version 3"
+- "id": "label_stem.4"
+  "r": ".task_label_stem"
+  "py": "metacheck.datacheck._task_names._task_label_stem"
+  "args":
+    "label": "Experiment 1"
+- "id": "label_stem.5"
+  "r": ".task_label_stem"
+  "py": "metacheck.datacheck._task_names._task_label_stem"
+  "args":
+    "label": "list1"
+- "id": "standard.stroop"
+  "r": ".task_standard_name"
+  "py": "metacheck.datacheck._task_names._task_standard_name"
+  "args":
+    "name": "DFStroop"
+    "files":
+      "$chr":
+      - "data/sub_01.csv"
+- "id": "standard.gonogo"
+  "r": ".task_standard_name"
+  "py": "metacheck.datacheck._task_names._task_standard_name"
+  "args":
+    "name": "x1"
+    "files":
+      "$chr":
+      - "gonogo/p1.csv"
+- "id": "standard.nback"
+  "r": ".task_standard_name"
+  "py": "metacheck.datacheck._task_names._task_standard_name"
+  "args":
+    "name": "x1"
+    "files":
+      "$chr":
+      - "exp/2back_s1.csv"
+- "id": "standard.flanker"
+  "r": ".task_standard_name"
+  "py": "metacheck.datacheck._task_names._task_standard_name"
+  "args":
+    "name": "x1"
+    "files":
+      "$chr":
+      - "exp/flanker_s1.csv"
+- "id": "standard.two_words"
+  "r": ".task_standard_name"
+  "py": "metacheck.datacheck._task_names._task_standard_name"
+  "args":
+    "name": "colorword stroop"
+    "files":
+      "$chr":
+      - "a/b.csv"
+- "id": "standard.feedback"
+  "r": ".task_standard_name"
+  "py": "metacheck.datacheck._task_names._task_standard_name"
+  "args":
+    "name": "x1"
+    "files":
+      "$chr":
+      - "feedback/s1.csv"
+- "id": "standard.measure"
+  "r": ".task_standard_name"
+  "py": "metacheck.datacheck._task_names._task_standard_name"
+  "args":
+    "name": "reaction time"
+    "files":
+      "$chr":
+      - "rt/s1.csv"
+- "id": "standard.added"
+  "r": ".task_standard_name"
+  "py": "metacheck.datacheck._task_names._task_standard_name"
+  "args":
+    "name": "x1"
+    "files":
+      "$chr":
+      - "exp/dot_probe_s1.csv"
+- "id": "standard.word_left_out"
+  "r": ".task_standard_name"
+  "py": "metacheck.datacheck._task_names._task_standard_name"
+  "args":
+    "name": "voluntary switching"
+    "files":
+      "$chr":
+      - "a/b.csv"
+- "id": "standard.acronym_in_brackets"
+  "r": ".task_standard_name"
+  "py": "metacheck.datacheck._task_names._task_standard_name"
+  "args":
+    "name": "x1"
+    "files":
+      "$chr":
+      - "ultimatum_game/p1.csv"
+- "id": "standard.posner"
+  "r": ".task_standard_name"
+  "py": "metacheck.datacheck._task_names._task_standard_name"
+  "args":
+    "name": "posner_ant"
+    "files":
+      "$chr":
+      - "a/b.csv"
+- "id": "standard.two_tasks"
+  "r": ".task_standard_name"
+  "py": "metacheck.datacheck._task_names._task_standard_name"
+  "args":
+    "name": "stroop_flanker"
+    "files":
+      "$chr":
+      - "a/b.csv"
+- "id": "standard.word_with_the_paper"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_standard('recall', 'x/recall_1.csv', 'They then did a recall test.')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x'])._task_names._task_standard_name('recall', ['x/recall_1.csv'], 'They then did a recall test.')"
+- "id": "standard.acronym_with_the_paper"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_standard('IAT', 'exp/s1.csv', 'the Implicit Association Task was used')}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x'])._task_names._task_standard_name('IAT', ['exp/s1.csv'], 'the Implicit Association Task was used')"
+- "id": "standard.tasks_and_paper"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); metacheck:::.task_standard_names(list(list(name = 'stroop', files = 'd/s.csv'), list(name = 'other', files = 'd/o.csv')), demopaper('stroop_effect'))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x'])._task_names._task_standard_names([dict(name='stroop', files=['d/s.csv']), dict(name='other', files=['d/o.csv'])], pc.demopaper('stroop_effect'))"
+- "id": "standard.one_task_of_the_paper"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); metacheck:::.task_standard_names(list(list(name = 'exp1', files = 'd/1.csv'), list(name = 'exp2', files = 'd/2.csv')), test_paper(rep('We used the visual search task.', 3)))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x'])._task_names._task_standard_names([dict(name='exp1', files=['d/1.csv']), dict(name='exp2', files=['d/2.csv'])], pc.test_paper(['We used the visual search task.'] * 3))"
+- "id": "standard.different_tasks"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); metacheck:::.task_standard_names(list(list(name = 'abc', files = 'd/1.csv'), list(name = 'xyz', files = 'd/2.csv')), test_paper(rep('We used the visual search task.', 3)))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x'])._task_names._task_standard_names([dict(name='abc', files=['d/1.csv']), dict(name='xyz', files=['d/2.csv'])], pc.test_paper(['We used the visual search task.'] * 3))"
+- "id": "standard.columns_and_paper"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); metacheck:::.task_standard_names(list(list(name = 'data', files = 'd/data.csv', condition_column = 'congruency', conditions = list(list(name = 'congruent'), list(name = 'incongruent')))), test_paper(c('Participants did a Simon task.', 'The Simon task had 200 trials.', 'A Stroop task was not used.')))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x'])._task_names._task_standard_names([dict(name='data', files=['d/data.csv'], condition_column='congruency', conditions=[dict(name='congruent'), dict(name='incongruent')])], pc.test_paper(['Participants did a Simon task.', 'The Simon task had 200 trials.', 'A Stroop task was not used.']))"
+- "id": "program.loops"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); metacheck:::.task_psychopy_program(file.path(tk_dir, 'psychopy/gaze.psyexp'))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).program('psychopy/gaze.psyexp')"
+- "id": "session_forms"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); {x <- metacheck:::.task_session_forms(c('d/01_s_2026-03-06_15h07.09.142.csv', 'd/01_s_2026-03-06_15h07.09.142.xlsx', 'd/01_s_2026-03-06_15h07.09.142_trials_2.csv', 'd/x.csv', 'd/02_s_2020_May_19_1620.csv', 'd/02_s_2020_May_19_1620.xlsx')); x - 1L}}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).session_forms(['d/01_s_2026-03-06_15h07.09.142.csv', 'd/01_s_2026-03-06_15h07.09.142.xlsx', 'd/01_s_2026-03-06_15h07.09.142_trials_2.csv', 'd/x.csv', 'd/02_s_2020_May_19_1620.csv', 'd/02_s_2020_May_19_1620.xlsx'])"
+# --- the same trials in several tables ---------------------------------------------
+- "id": "versions.cleaned_and_other"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_versions(list(list(8, 0, 24, 'p'), list(10, 0, 30, 'p'), list(10, 5003, 30, 'p')))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).versions([(8, 0, 24, 'p'), (10, 0, 30, 'p'), (10, 5003, 30, 'p')])"
+- "id": "versions.participants_renamed"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_versions(list(list(10, 0, 30, 'p'), list(8, 0, 30, 'anon')))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).versions([(10, 0, 30, 'p'), (8, 0, 30, 'anon')])"
+- "id": "versions.all_experiments"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_versions(list(list(12, 0, 30, 'p'), list(8, 0, 30, 'p'), list(8, 0, 26, 'p')))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).versions([(12, 0, 30, 'p'), (8, 0, 30, 'p'), (8, 0, 26, 'p')])"
+- "id": "versions.too_few_trials"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_tasks/parity_helpers.R'); tk_versions(list(list(10, 0, 30, 'p'), list(1, 0, 15, 'p')))}"
+        "py": "__import__('tests.datacheck_tasks.parity_helpers', fromlist=['x']).versions([(10, 0, 30, 'p'), (1, 0, 15, 'p')])"

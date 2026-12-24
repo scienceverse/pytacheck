@@ -1,0 +1,1291 @@
+{
+  "id": "prereg_check.local.paperlist",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "llm",
+      "registrations",
+      "registration_info"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "prereg_check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Preregistration Check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "method"
+        ]
+      },
+      {
+        "t": "null"
+      },
+      {
+        "t": "chr",
+        "v": [
+          "No OSF or AsPredicted preregistration links were found. We found 4 registrations in other registries (ClinicalTrials.gov, Japan Registry of Clinical Trials (jRCT), Clinical Trials Registry - India (CTRI), PROSPERO). 2 were registered after the study started (for a review: after data extraction had started).",
+          "The study's registration on ClinicalTrials.gov was read. ClinicalTrials.gov gives the current version of a registration; a registration changed after the study started may differ from what was registered then (its history is on its page). Compare it with the article:",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>paper_<wbr>id<\/th><th>registration<\/th><th>registered<\/th><th>study_<wbr>start<\/th><th>registered_<wbr>when<\/th><th>sample_<wbr>size<\/th><th>primary_<wbr>outcomes<\/th><th>last_<wbr>changed<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>early<\/td><td><a href='https://clinicaltrials.gov/study/NCT99999901' target='_blank'>NCT99999901<\/a><\/td><td>2020-01-05<\/td><td>2020-02-01<\/td><td>before it started<\/td><td>40 (enrolled)<\/td><td>Sleep; Mood<\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "The review's registration on PROSPERO was read. PROSPERO keeps every version of a registration; the stage of the review and the main outcomes are those of the first version, as registered.  Compare it with the article:",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>paper_<wbr>id<\/th><th>registration<\/th><th>registered<\/th><th>review_<wbr>start<\/th><th>registered_<wbr>when<\/th><th>stage_<wbr>when_<wbr>registered<\/th><th>changed_<wbr>since<\/th><th>main_<wbr>outcomes_<wbr>registered<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>late<\/td><td><a href='https://www.crd.york.ac.uk/PROSPERO/view/CRD42019990102' target='_blank'>CRD42019990102<\/a><\/td><td>2016-11-29<\/td><td>2016-09-01<\/td><td>89 days after it started<\/td><td data-na=\"1\"><\/td><td>title; funding<\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "The study's registrations were read from the WHO International Clinical Trials Registry Platform (ICTRP) (data processed by WHO ICTRP on 2026-12-17), which gives the current version of a registration in the items of the WHO Trial Registration Data Set. Compare them with the article:",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>paper_<wbr>id<\/th><th>registration<\/th><th>registry<\/th><th>registered<\/th><th>study_<wbr>start<\/th><th>registered_<wbr>when<\/th><th class=\"dt-right\">sample_<wbr>size<\/th><th>primary_<wbr>outcomes<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>early<\/td><td><a href='https://trialsearch.who.int/Trial2.aspx?TrialID=jRCTs099240105' target='_blank'>jRCTs099240105<\/a><\/td><td>JPRN<\/td><td>2024-03-01<\/td><td>2024-05-09<\/td><td>before it started<\/td><td class=\"dt-right\">8<\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>late<\/td><td><a href='https://trialsearch.who.int/Trial2.aspx?TrialID=CTRI/2099/01/000102' target='_blank'>CTRI/2099/01/000102<\/a><\/td><td>CTRI<\/td><td>2023-06-15<\/td><td>2023-06-01<\/td><td>14 days after it started<\/td><td class=\"dt-right\">120<\/td><td>Pain on a scale from 0 to 10<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "yellow"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "No OSF or AsPredicted preregistration links were found. We found 4 registrations in other registries (ClinicalTrials.gov, Japan Registry of Clinical Trials (jRCT), Clinical Trials Registry - India (CTRI), PROSPERO). 2 were registered after the study started (for a review: after data extraction had started)."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 3,
+        "names": [
+          "paper_id",
+          "preregistration",
+          "project_without_registration",
+          "open_ended_not_counted",
+          "not_preregistered",
+          "not_preregistered_statement",
+          "registered_report",
+          "registrations_other",
+          "registration_ids",
+          "registered_after_start"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "early",
+              "late",
+              "none"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2,
+              2,
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "NCT99999901; jRCTs099240105",
+              "CTRI/2099/01/000102; CRD42019990102",
+              ""
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              2,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 4,
+        "names": [
+          "paper_id",
+          "id",
+          "registry",
+          "registry_name",
+          "url",
+          "read_via",
+          "field",
+          "role",
+          "source",
+          "text_id",
+          "text"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "early",
+              "early",
+              "late",
+              "late"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "NCT99999901",
+              "jRCTs099240105",
+              "CTRI/2099/01/000102",
+              "CRD42019990102"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ctgov",
+              "jrct",
+              "ctri",
+              "prospero"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ClinicalTrials.gov",
+              "Japan Registry of Clinical Trials (jRCT)",
+              "Clinical Trials Registry - India (CTRI)",
+              "PROSPERO"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://clinicaltrials.gov/study/NCT99999901",
+              "https://jrct.niph.go.jp/en-latest-detail/jRCTs099240105",
+              "https://trialsearch.who.int/Trial2.aspx?TrialID=CTRI/2099/01/000102",
+              "https://www.crd.york.ac.uk/PROSPERO/view/CRD42019990102"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ctgov",
+              "ictrp",
+              "ictrp",
+              "prospero"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "clinical",
+              "clinical",
+              "clinical",
+              "systematic review"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "registration",
+              "registration",
+              "registration",
+              "registration"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text",
+              "text",
+              "text",
+              "text"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "The trial was registered at ClinicalTrials.gov (NCT99999901) and in Japan (jRCTs099240105).",
+              "The trial was registered at ClinicalTrials.gov (NCT99999901) and in Japan (jRCTs099240105).",
+              "This trial was registered with the Clinical Trials Registry - India (CTRI/2099/01/000102). The protocol of the review was registered in PROSPERO (CRD42019990102).",
+              "This trial was registered with the Clinical Trials Registry - India (CTRI/2099/01/000102). The protocol of the review was registered in PROSPERO (CRD42019990102)."
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 4,
+        "names": [
+          "paper_id",
+          "id",
+          "registry",
+          "registry_name",
+          "read_via",
+          "field",
+          "role",
+          "source",
+          "text_id",
+          "text",
+          "url",
+          "title",
+          "official_title",
+          "acronym",
+          "secondary_ids",
+          "sponsor",
+          "status",
+          "date_registered",
+          "date_first_posted",
+          "date_start",
+          "date_start_type",
+          "date_primary_completion",
+          "date_completion",
+          "date_last_update",
+          "description",
+          "description_detailed",
+          "conditions",
+          "keywords",
+          "study_type",
+          "phases",
+          "primary_purpose",
+          "randomization",
+          "design_model",
+          "design_model_observational",
+          "blinding",
+          "blinding_who",
+          "sample_size_type",
+          "arms",
+          "interventions",
+          "intervention_types",
+          "primary_outcomes",
+          "primary_outcomes_time_frame",
+          "primary_outcomes_description",
+          "secondary_outcomes",
+          "secondary_outcomes_time_frame",
+          "other_outcomes",
+          "eligibility_criteria",
+          "eligibility_sex",
+          "eligibility_minimum_age",
+          "eligibility_maximum_age",
+          "documents",
+          "data_sharing",
+          "data_sharing_description",
+          "sample_size",
+          "has_results",
+          "eligibility_healthy_volunteers",
+          "registered_prospectively",
+          "days_registered_after_start",
+          "error",
+          "research_questions",
+          "searches",
+          "eligibility_study_designs",
+          "eligibility_population",
+          "comparators",
+          "eligibility_context",
+          "data_extraction",
+          "risk_of_bias",
+          "statistical_tests",
+          "subgroup_analyses",
+          "funding",
+          "conflicts_of_interest",
+          "country",
+          "review_timeline",
+          "review_stage",
+          "review_publication",
+          "revision_note",
+          "other_registration",
+          "mesh",
+          "review_team",
+          "contact",
+          "primary_outcomes_registered",
+          "versions",
+          "version_current",
+          "review_stage_at_registration",
+          "data_extraction_started_at_registration",
+          "changed_since_registration",
+          "source_register",
+          "registry_url",
+          "scientific_title",
+          "prospective_who",
+          "sample_size_text",
+          "design",
+          "phase",
+          "countries",
+          "exclusion_criteria",
+          "ethics_approval",
+          "ethics_approval_date",
+          "date_processed",
+          "ictrp_id"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "early",
+              "late",
+              "early",
+              "late"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "NCT99999901",
+              "CRD42019990102",
+              "jRCTs099240105",
+              "CTRI/2099/01/000102"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ctgov",
+              "prospero",
+              "jrct",
+              "ctri"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ClinicalTrials.gov",
+              "PROSPERO",
+              "Japan Registry of Clinical Trials (jRCT)",
+              "Clinical Trials Registry - India (CTRI)"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ctgov",
+              "prospero",
+              "ictrp",
+              "ictrp"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "clinical",
+              "systematic review",
+              "clinical",
+              "clinical"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "registration",
+              "registration",
+              "registration",
+              "registration"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text",
+              "text",
+              "text",
+              "text"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "The trial was registered at ClinicalTrials.gov (NCT99999901) and in Japan (jRCTs099240105).",
+              "This trial was registered with the Clinical Trials Registry - India (CTRI/2099/01/000102). The protocol of the review was registered in PROSPERO (CRD42019990102).",
+              "The trial was registered at ClinicalTrials.gov (NCT99999901) and in Japan (jRCTs099240105).",
+              "This trial was registered with the Clinical Trials Registry - India (CTRI/2099/01/000102). The protocol of the review was registered in PROSPERO (CRD42019990102)."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://clinicaltrials.gov/study/NCT99999901",
+              "https://www.crd.york.ac.uk/PROSPERO/view/CRD42019990102",
+              "https://trialsearch.who.int/Trial2.aspx?TrialID=jRCTs099240105",
+              "https://trialsearch.who.int/Trial2.aspx?TrialID=CTRI/2099/01/000102"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Registered before it started",
+              "Not submitted, read from its day of publication",
+              "Ginseng and fatigue, names a Dutch trial",
+              "Yoga and back pain"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              "NL-OMON99006",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2020-01-05",
+              "2016-11-29",
+              "2024-03-01",
+              "2023-06-15"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "2016-11-29",
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2020-02-01",
+              "2016-09-01",
+              "2024-05-09",
+              "2023-06-01"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ACTUAL",
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Sleep\nMood",
+              null,
+              null,
+              "Pain on a scale from 0 to 10"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              40,
+              null,
+              8,
+              120
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              -27,
+              89,
+              -69,
+              14
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              "Bo Example, Example Hospital",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              2,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "2.0",
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "title; funding",
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              "JPRN",
+              "CTRI"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              "Yes",
+              "No"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              "8",
+              "120"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              "2026-12-17 05:01:48",
+              "2026-12-17 05:01:48"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              "JPRN-jRCTs099240105",
+              "CTRI/2099/01/000102"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

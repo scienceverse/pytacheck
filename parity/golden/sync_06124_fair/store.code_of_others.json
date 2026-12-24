@@ -1,0 +1,92 @@
+{
+  "id": "store.code_of_others",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 13,
+    "names": [
+      "path",
+      "size",
+      "store",
+      "reason"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "a/plot.svg",
+          "a/run.py",
+          "b/__MACOSX/._run.R",
+          "b/banner.png",
+          "b/Face 01.png",
+          "b/logo.png",
+          "b/node_modules/x/load.py",
+          "b/node_modules/x/use.js",
+          "b/out.png",
+          "c/fig/scheme.png",
+          "c/map.png",
+          "c/notes.ipynb",
+          "c/report.Rmd"
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0,
+          139,
+          20,
+          0,
+          0,
+          0,
+          25,
+          0,
+          0,
+          0,
+          0,
+          238,
+          38
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          true,
+          true,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          "not for a repository (operating system)",
+          "image, sound, video or document the code does not read",
+          null,
+          "image, sound, video or document the code does not read",
+          "installed software (a folder such as node_modules)",
+          "installed software (a folder such as node_modules)",
+          "image, sound, video or document the code does not read",
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

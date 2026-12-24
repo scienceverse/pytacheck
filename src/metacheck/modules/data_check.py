@@ -29,7 +29,7 @@ from metacheck.archives.download import (
     _repo_disk_bytes,
 )
 from metacheck.archives.zip_peek import _in_download_folder, _unzip_failed_text
-from metacheck.codecheck.core import _in_renv_folder
+from metacheck.codecheck.core import _in_installed_software_rows, _in_renv_folder
 from metacheck.module import module
 from metacheck.modules import _data_check as h
 from metacheck.modules._count_refused import _repos_over_count
@@ -93,6 +93,10 @@ _CONCEPT_PROMPT = " ".join(
         "Return one {index, value} per numbered line, echoing its index.",
     ]
 )
+
+#: Data files on disk with the same columns are all read when they are no more than this
+_FEW_FILES = 50
+_FEW_BYTES = 50 * 1024**2
 
 _CHECK_PHRASE = {
     "Out-of-range values": "with values outside the column's apparent range (likely data-entry errors)",
@@ -408,7 +412,12 @@ def _sample_values(df: pd.DataFrame, j: int) -> str:
         "downloaded zip is also unpacked, and its files are classified and\n"
         "listed as their own rows. On by default. Of 10 or more similar data\n"
         "files, zips, or single compressed files in one folder, 3 are sampled\n"
-        "first; when these agree, the others are neither downloaded nor read\n"
+        "first; when these agree, the others are neither downloaded nor read.\n"
+        "Of the data files that are on disk (a local folder, or the files\n"
+        "unpacked from a downloaded zip) every one is read, except in a group of\n"
+        "more than 50 files, or of more than 50 MB, with the same columns, sheets\n"
+        "and a similar size, wherever they lie: the first rows of each are read,\n"
+        "and 3 are read in full and described\n"
         "(`options(metacheck.sample_similar = FALSE)` reads every file).",
         "max_file_size": "largest single file to download, in MB (default 100).",
         "max_download_size": "largest total download per repository, in MB (default 500).\n"
@@ -892,12 +901,16 @@ def _data_check_body(
 
     sim_col = h._col(all_files, "similar_to") or [None] * n_files
     arch_vec = _is_readable_archive(h._col(all_files, "file_name") or [None] * n_files)
-    sim_rows = [
-        sim_col[i] is not None and data_type[i] == "data" and not arch_vec[i]
+    on_disk: list[bool] = ex["alike_on_disk"]
+    alike = [
+        (i, sim_col[i])
         for i in range(n_files)
+        if sim_col[i] is not None and data_type[i] == "data" and not arch_vec[i]
     ]
-    n_similar = sum(sim_rows)
-    n_similar_groups = len({sim_col[i] for i in range(n_files) if sim_rows[i]})
+    n_similar = sum(not on_disk[i] for i, _ in alike)
+    n_similar_groups = len({like for i, like in alike if not on_disk[i]})
+    n_alike_disk = len(alike) - n_similar
+    n_alike_disk_groups = len({like for i, like in alike if on_disk[i]})
     n_zip_similar = dl["n_zip_similar"]
     n_zip_similar_groups = dl["n_zip_similar_groups"]
     n_gz_similar = dl["n_gz_similar"]
@@ -912,6 +925,15 @@ def _data_check_body(
             "of many data files of the same kind and similar size in one folder; we read "
             "3 of each group, and as these had the same columns, we took the others to "
             "have the same."
+        )
+    if n_alike_disk > 0:
+        summary_similar.append(
+            f"{n_alike_disk:d} data file{plural(n_alike_disk)} "
+            f"{'was' if n_alike_disk == 1 else 'were'} not read in full. "
+            f"{'It belongs' if n_alike_disk == 1 else 'They belong'} to "
+            f"{'a group' if n_alike_disk_groups == 1 else f'{n_alike_disk_groups:d} groups'} "
+            "of many data files of the same kind and similar size with the same columns; we "
+            "read 3 of each group in full."
         )
     if n_zip_similar > 0:
         summary_similar.append(
@@ -1169,6 +1191,7 @@ def _data_check_body(
         r_object_files=ex["r_object_files"],
         n_tabular_all=n_tabular_all,
         n_sampled_out=n_similar + n_zip_similar + n_gz_similar,
+        n_alike_disk=n_alike_disk,
         paper_ids=_summary_paper_ids(summary_table),
     )
     rank = {"na": 0, "green": 1, "yellow": 2, "red": 3}
@@ -1426,6 +1449,13 @@ def _classify(
         for i in range(n):
             if sim_zip[i] and rc_type[i] is not None:
                 data_type[i] = rc_type[i]
+    # A file in a folder of installed software (node_modules, site-packages, renv/library) is the
+    # software's own, also when it reads as data or documentation (a package's package.json, README
+    # or test .csv): materials, which are not downloaded (#920).
+    data_type = [
+        "materials" if sw else t
+        for t, sw in zip(data_type, _in_installed_software_rows(all_files), strict=True)
+    ]
     _set(all_files, "data_type", data_type)
     doc_role = list(_data_doc_role(names, data_type))
     _set(all_files, "doc_role", doc_role)
@@ -1618,6 +1648,10 @@ def _download(
             (w and t not in never_fetch) or bool(k)
             for w, t, k in zip(want, data_type, keep_archive, strict=True)
         ]
+    # not the files of installed software, also with download = "all" or skip_types = [] (#920)
+    want = [
+        w and not sw for w, sw in zip(want, _in_installed_software_rows(all_files), strict=True)
+    ]
 
     # A zip repo_check did not open because a sample of its group was
     # (similar_to, #864) is downloaded only when that sample holds a file the
@@ -2331,6 +2365,7 @@ def _read_time_limit_secs() -> float:
 def _extract(
     all_files: pd.DataFrame, paper: Any, model: Any, params: dict[str, Any], state: dict[str, Any]
 ) -> dict[str, Any]:
+    from metacheck.archives.similar_files import _data_similar_on_disk, _sample_similar_on
     from metacheck.datacheck._memory_guard import OutOfMemoryWarning
     from metacheck.datacheck._read_file import _data_read_file, _file_facts_get
     from metacheck.datacheck._relations import _col_answer_order, _col_shape_level
@@ -2355,7 +2390,8 @@ def _extract(
     data_type = h._col(all_files, "data_type") or [None] * n
     data_format = h._col(all_files, "data_format") or [None] * n
     locs = h._col(all_files, "file_location")
-    is_similar = [s is not None for s in (h._col(all_files, "similar_to") or [None] * n)]
+    similar_to: list[Any] = h._col(all_files, "similar_to") or [None] * n
+    alike_on_disk = [False] * n
     is_tab = [t == "data" and f == "tabular" for t, f in zip(data_type, data_format, strict=True)]
     if locs is None:
         # R: every file_location-based vector is zero-length without the column
@@ -2413,6 +2449,25 @@ def _extract(
                 for f, t, tb in zip(data_format, is_trial, is_tab, strict=True)
             ]
             _set(all_files, "data_format", data_format)
+        # Many data files with the same columns that are on disk already (a folder of the user's
+        # own, the files unpacked from a downloaded zip) are not all read in full and described:
+        # the first rows of each are read, and of a large group with the same columns 3 are read.
+        if _sample_similar_on():
+            candidates = [
+                i
+                for i in range(n)
+                if is_tab[i] and has_local[i] and not is_json_text[i] and similar_to[i] is None
+            ]
+            like = _data_similar_on_disk(
+                all_files, candidates, all_of=_FEW_FILES, all_bytes=_FEW_BYTES
+            )
+            alike_on_disk = [s is not None for s in like]
+            if any(alike_on_disk):
+                similar_to = [
+                    s if s is not None else x for x, s in zip(similar_to, like, strict=True)
+                ]
+                _set(all_files, "similar_to", similar_to)
+        is_similar = [s is not None for s in similar_to]
         # A file taken to be like a sampled one (similar_to, #864) is not read,
         # also when on disk, and is not counted as unread.
         data_rows = [
@@ -2814,6 +2869,8 @@ def _extract(
         "n_tabular_all": n_tabular_all,
         "n_no_local": n_no_local,
         "lfs_text": lfs_text,
+        # rows taken to be like another file that is on disk with them
+        "alike_on_disk": alike_on_disk,
         "n_data_files": len(data_rows),
         "n_extracted": n_extracted,
         "manifest_files": manifest_files,
@@ -3204,6 +3261,7 @@ def _validate(
     r_object_files: Mapping[Any, Mapping[str, Any]] | None = None,
     n_tabular_all: int = 0,
     n_sampled_out: int = 0,
+    n_alike_disk: int = 0,
     paper_ids: Sequence[Any] = (),
 ) -> dict[str, Any]:
     from metacheck._r import bind_rows
@@ -3419,6 +3477,13 @@ def _validate(
             f"belong{'s' if n_sampled_out == 1 else ''} to groups of many similar files in one "
             "folder, and opening all of them would take too long. We opened a sample of each "
             "group; the column counts and the traffic light are based on the files opened."
+        )
+    if n_alike_disk > 0:
+        report.append(
+            f"Not every file was read in full: {n_alike_disk:d} file{plural(n_alike_disk)} "
+            f"belong{'s' if n_alike_disk == 1 else ''} to groups of many files with the same columns "
+            "and a similar size, and reading all of them would take too long. We read a sample of "
+            "each group; the column counts and the traffic light are based on the files read."
         )
     all_issue = bind_rows([column_findings, sp_df, sc_df]).reset_index(drop=True)
     if len(all_issue) > 0:

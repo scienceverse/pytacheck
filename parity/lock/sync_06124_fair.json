@@ -1,0 +1,14 @@
+{
+"crate.written_again_unnamed": {"r": "f863bfa4acd41536", "py": "c01ee7148d3f11a0", "diff": ["tasks[].metacheck:nameConfidence", "tasks[].metacheck:standardName", "tasks[].sameAs"]},
+"crate.written_again_with_a_paper": {"r": "81d9b764b8abfd3c", "py": "a51efcf0bad20838", "diff": ["tasks[].metacheck:nameConfidence[]"]},
+"licence.address": {"r": "32f88c2876be4bb0", "py": "ccd73dc381f53f29", "diff": ["<root>"]},
+"licence.apache": {"r": "3e8cc2dcb162b0fd", "py": "7b18c2c0ba191113", "diff": ["<root>"]},
+"licence.dryad_and_zenodo": {"r": "506d6a53f365d6ae", "py": "e25fea28806ce5b9", "diff": ["<root>"]},
+"licence.osf_and_github": {"r": "2153cad4dd3972b4", "py": "29af38cde2c3b5d8", "diff": ["<root>"]},
+"licence.osf_and_zenodo": {"r": "ac5950d7e2d76364", "py": "e00f3f11abf49a9b", "diff": ["<root>"]},
+"licence.osf_share_alike": {"r": "2e7b6fafb161e456", "py": "bf94ef78c500e046", "diff": ["<root>"]},
+"store.copy_not_unpacked": {"r": "b33b555bb935c71b", "py": "e76c2c8555eac05c", "diff": ["reason[]", "store[]"]},
+"store.installed_archive": {"r": "8ba5b4c94b56fc69", "py": "ba5f65b8d71d65b0", "diff": ["reason[]"]},
+"zenodo_license_id.no_derivatives": {"r": "d12272df8f3952a3", "py": "866d6fe0c627f377", "diff": ["[]"]},
+"zenodo_license_id.share_alike": {"r": "d12272df8f3952a3", "py": "d296c70581c3e312", "diff": ["[]"]}
+}

@@ -753,7 +753,7 @@
   "args":
     "x":
       "$expr":
-        "r": "dataone_info(data.frame(dataone_pid = \"stale\", u = c(\"10.18739/A2GT5FG86\", \"https://arcticdata.io/catalog/view/doi:10.18739/A2GT5FG86\", \"10.18739/MISSING\"), dataone_host = \"stale\", title = \"mine\"), id_col = 2)"
+        "r": "testthat::with_mocked_bindings(dataone_info(data.frame(dataone_pid = \"stale\", u = c(\"10.18739/A2GT5FG86\", \"https://arcticdata.io/catalog/view/doi:10.18739/A2GT5FG86\", \"10.18739/MISSING\"), dataone_host = \"stale\", title = \"mine\"), id_col = 2), online = function(...) TRUE, .package = \"metacheck\")"
         "py": "lambda m: m.dataone.dataone_info(m.pd.DataFrame({'dataone_pid': ['stale'] * 3, 'u': ['10.18739/A2GT5FG86', 'https://arcticdata.io/catalog/view/doi:10.18739/A2GT5FG86', '10.18739/MISSING'], 'dataone_host': ['stale'] * 3, 'title': ['mine'] * 3}), id_col=2)"
   "mock_dir": "tests/archives_d2/mocks"
 - "id": "reshare_info.review.table_collisions"

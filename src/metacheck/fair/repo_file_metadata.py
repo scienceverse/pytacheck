@@ -41,6 +41,7 @@ from metacheck.fair.rocrate_parts import (
     _rocrate_parts_read,
     _rocrate_parts_save,
 )
+from metacheck.fair.rocrate_tasks import _rocrate_paper_tasks, _rocrate_tasks
 
 __all__ = ["repo_file_metadata"]
 
@@ -68,6 +69,7 @@ def _repo_metadata_run_checks(
     the run stops."""
     from metacheck.papers.io import test_paper
     from metacheck.report.report import report_module_run
+    from metacheck.utils import local_options
 
     use_scales = is_true(scales)
     args: dict[str, dict[str, Any]] = {
@@ -76,12 +78,15 @@ def _repo_metadata_run_checks(
         "codebook_check": {
             "local_only": True,
             "extract_scales": use_scales,
+            "extract_tasks": False,  # the tasks are described from the files themselves
             "deposit_files": deposit_files,
         },
     }
     target_paper = (paper if paper is not None else test_paper()) if use_scales else test_paper()
     try:
-        return report_module_run(target_paper, list(args), args=args)
+        # each table is described, also the many that are alike, of which data_check reads three
+        with local_options({"metacheck.sample_similar": False}):
+            return report_module_run(target_paper, list(args), args=args)
     except Exception:
         return None
 
@@ -922,6 +927,33 @@ def _has(x: Any) -> bool:
 _LICENCE_FILE_RE = re.compile(r"^(LICEN[CS]E|COPYING)([.][A-Za-z]+)?$", re.IGNORECASE)
 
 
+#: A licence given as its page at Creative Commons or SPDX
+_LICENCE_PAGE_RE = re.compile(
+    r"https?://(?:www\.)?(?:creativecommons\.org/(?:licenses|publicdomain)/(?P<cc>[a-z-]+)/(?P<version>\d\.\d)"
+    r"|spdx\.org/licenses/(?P<spdx>[a-z0-9.+-]+?)(?:\.html|\.json)?$)"
+)
+
+
+def _licence_key(name: str) -> str:
+    """The *name* of a licence as it is compared with others.
+
+    Platforms name one licence in different ways: GitHub "MIT" and Zenodo "mit-license", GitHub
+    "CC-BY-4.0" and Zenodo "cc-by-4.0". Names are compared in small letters, without a last word
+    "license" and without spaces, dashes and underscores. The long names of the OSF ("CC-By
+    Attribution 4.0 International") and an address (Dryad's
+    "https://spdx.org/licenses/CC0-1.0.html") are compared as the licence they stand for.
+    """
+    from metacheck.archives.zenodo_upload import _zenodo_license_id
+
+    key = name.lower()
+    if page := _LICENCE_PAGE_RE.match(key):
+        key = page["spdx"] or f"cc-{page['cc']}-{page['version']}".replace("cc-zero", "cc0")
+    elif osf := _zenodo_license_id(name):
+        # (the OSF does not say "or later", which Zenodo's id for its GPL adds)
+        key = osf.removesuffix("-or-later")
+    return re.sub(r"[ _-]", "", re.sub(r"[ _-]*licen[cs]e$", "", key))
+
+
 def _repo_metadata_licence(
     files: pd.DataFrame,
     ids: Sequence[str],
@@ -988,10 +1020,11 @@ def _repo_metadata_licence(
         if top_files:
             out.append({"@id": top_files[0]})
 
-    uniq: list[Any] = []
+    # one licence that two platforms name differently is written once, as it was found first
+    found: dict[str, Any] = {}
     for item in out:
-        if item not in uniq:
-            uniq.append(item)
+        found.setdefault(item["@id"] if isinstance(item, dict) else _licence_key(item), item)
+    uniq = list(found.values())
     if not uniq:
         return _FAIR_repo_unknown
     if len(uniq) == 1:
@@ -1013,8 +1046,13 @@ def _repo_metadata_write(
     unassigned: Mapping[str, Sequence[str]] | None = None,
     downloads: Mapping[str, Any] | None = None,
     failed: Sequence[str] = (),
+    tasks: Sequence[Mapping[str, Any]] = (),
+    paper_tasks: pd.DataFrame | None = None,
 ) -> str:
-    """Write ``ro-crate-metadata.json`` into *output_dir* (``.repo_metadata_write()``)."""
+    """Write ``ro-crate-metadata.json`` into *output_dir* (``.repo_metadata_write()``).
+
+    *tasks* are the experimental tasks in the trial-level files (``_repo_metadata_tasks()``),
+    *paper_tasks* those the paper names (``_task_paper_tasks()``)."""
     from metacheck import __version__
     from metacheck.fair.metadata import (
         _FAIR_repo_authors,
@@ -1031,6 +1069,7 @@ def _repo_metadata_write(
     vars_ = _rocrate_variables(variables)
     sc = _rocrate_scales(scales, unassigned or {}, vars_, taken=ids)
     vars_["entities"] = sc["variables"]
+    task_entities, tasks_of = _rocrate_tasks(tasks, ids)
     rows_of = {_repo_metadata_id(k): v for k, v in rows.items()}
     # each scale's definition in the OpenScales format, as a file beside the crate
     for p, osd_obj in sc["osd_files"].items():
@@ -1094,6 +1133,8 @@ def _repo_metadata_write(
             e["metacheck:scales"] = _rocrate_ref(sc["by_file"][ids[i]])
         if sc["free"].get(ids[i]):
             e["metacheck:ratingColumnsNotInScale"] = _rocrate_ref(sc["free"][ids[i]])
+        if ids[i] in tasks_of:
+            e["metacheck:tasks"] = _rocrate_ref(tasks_of[ids[i]])
         if stored[i] is not None:
             e["metacheck:stored"] = bool(stored[i])
         if reason[i] is not None:
@@ -1175,6 +1216,9 @@ def _repo_metadata_write(
             root["metacheck:filesNotDownloaded"] = _RList(miss_items)
     if failed:
         root["metacheck:checksFailed"] = _RList(sorted({str(x) for x in failed}, key=r_sort_key))
+    named = _rocrate_paper_tasks(paper_tasks)
+    if named is not None:
+        root["metacheck:tasksNamedInPaper"] = named
     if vars_["ids"]:
         root["variableMeasured"] = _rocrate_ref(vars_["ids"])
     about = [*study["about"], *_rocrate_ref([c["@id"] for c in pl["credit"]])]
@@ -1189,6 +1233,7 @@ def _repo_metadata_write(
             *sc["osd_entities"],
             *vars_["entities"],
             *sc["entities"],
+            *task_entities,
             *pl["paper_entity"],
             *pl["grant"],
             *pl["funders"],
@@ -1286,7 +1331,9 @@ def _repo_metadata_from_parts(
     quiet: bool = True,
 ) -> str:
     """Write ``ro-crate-metadata.json`` into *output_dir* from stored parts (``.repo_metadata_from_parts()``)."""
+    from metacheck.datacheck._task_names import _task_standard_names
     from metacheck.datacheck.files import data_classify_files
+    from metacheck.datacheck.task_paper import _task_paper_tasks
 
     def part(nm: str) -> Any:
         return _rocrate_part(parts, nm)
@@ -1467,6 +1514,11 @@ def _repo_metadata_from_parts(
         for check in ("repo_check", "data_check", "codebook_check")
         if any(is_true(k.get("failed")) for k in (part(check) or ()) if isinstance(k, Mapping))
     ]
+    # the part holds the tasks as the files give them; they are named here, from the paper the
+    # crate is written with
+    found_tasks = part("tasks")
+    tasks = _task_standard_names(found_tasks or [], paper)
+    paper_tasks = None if found_tasks is None or paper is None else _task_paper_tasks(paper)
     os.makedirs(output_dir, exist_ok=True)
     crate_name = str(parts.get("name") or "")
     out_path = _repo_metadata_write(
@@ -1483,6 +1535,8 @@ def _repo_metadata_from_parts(
         unassigned=all_unassigned,
         downloads=downloads,
         failed=failed,
+        tasks=tasks,
+        paper_tasks=paper_tasks,
     )
     if is_true(psychds):
         pd_path = _repo_metadata_write_psychds(
@@ -1514,6 +1568,7 @@ def repo_file_metadata(
     checks: bool = True,
     results: Mapping[str, Any] | None = None,
     name: str | None = None,
+    tasks: bool = False,
 ) -> str:
     """Port of R/repo-file-metadata.R::repo_file_metadata(): describe the files of a repository.
 
@@ -1524,8 +1579,35 @@ def repo_file_metadata(
     With *parts*, each source of information is stored so a later call with ``checks=False``
     can rewrite the crate without reading the repository files. With *results*, pre-computed
     results from ``report_module_run()`` or ``report()`` are reused directly.
+
+    With *tasks*, the experimental tasks (a Stroop task, a go/no-go task) in the trial-by-trial
+    files that jsPsych, Inquisit, E-Prime and Behaverse write are found and each is described as
+    a ``metacheck:Task``: its files, the number of participants and of trials, the columns of the
+    response time, the accuracy and the condition, the mean and standard deviation of the
+    participants' response times and accuracy (overall and per condition), and their split-half
+    reliability. It reads every such file in full. The columns of the folder's other tables that
+    hold the participants' averages of a task (a mean response time per condition, a percentage
+    of errors) are listed as its ``metacheck:summaryColumns``: each is compared with the averages
+    of the trials under rules for excluding outlying trials (bounds and standard deviations, also
+    those the scripts state), and listed when at least 70% of the participants agree and the
+    correlation is at least .9, with the rule that agrees best (``metacheck:trialExclusion``). A
+    task whose name, files or folders carry the name of a task in the dictionary of tasks
+    (:func:`~metacheck.datacheck.tasks.tasks`) also gets that name as ``metacheck:standardName``,
+    with the task's page in the Cognitive Atlas when it has one (``sameAs``) and
+    ``metacheck:nameConfidence`` ("high" when *paper* has the full name, else "medium"). A task
+    whose columns fit certain tasks (a condition "congruent" fits a Stroop, a Simon and a flanker
+    task) gets the fitting name that *paper* uses in at least two sentences. The files PsychoPy
+    saves of one session (a file with every trial, a workbook and a file per loop) count once, and
+    a task links to the PsychoPy program that wrote it (``metacheck:program``) when the deposit
+    holds it.
+
+    The tasks can be added on their own: with ``checks=False`` and ``tasks=True``, only the tasks
+    are found in the files of *repo_dir* (the files the parts list), and the rest of the
+    description is kept as the parts hold it. The tasks are named from *paper* when it is given,
+    else from the paper the parts hold.
     """
-    from metacheck.fair.metadata import _mo_table
+    from metacheck.datacheck._task_grouping import _repo_metadata_tasks
+    from metacheck.fair.metadata import _file_size, _mo_table
     from metacheck.repro.provenance import _sha256_file
 
     licence_pairs = _validate_licence(licence)
@@ -1551,6 +1633,10 @@ def repo_file_metadata(
         if not quiet:
             _message(f"{what}: {time.monotonic() - t0:.1f} s")
         return out
+
+    def find_tasks(folder: str, paths: Sequence[str]) -> Any:
+        """The experimental tasks in the trial-level files of the folder."""
+        return step("tasks in the trial-level files", lambda: _repo_metadata_tasks(folder, paths))
 
     own: str | None = None
     if is_true(checks):
@@ -1641,7 +1727,7 @@ def repo_file_metadata(
         else:
             path = _list_all_files(full)
             n = len(path)
-            size = [os.path.getsize(os.path.join(full, x)) for x in path]
+            size = [_file_size(os.path.join(full, x)) for x in path]  # None: a link to nothing
             sha = step("hashes", lambda: _sha256_file([os.path.join(full, x) for x in path]))
             ftype = [None] * n
             stored = [None] * n
@@ -1658,6 +1744,7 @@ def repo_file_metadata(
             }
         )
         p = _rocrate_part_set(p, "files", files)
+        p = _rocrate_part_set(p, "tasks", find_tasks(full, path) if is_true(tasks) else None)
         p = _rocrate_part_set(p, "url", url)
         p = _rocrate_part_set(p, "listing", listing)
         p = _rocrate_part_set(p, "licence", licence_pairs if licence is not None else None)
@@ -1684,6 +1771,16 @@ def repo_file_metadata(
             p = _rocrate_part_set(p, "paper", paper)
         if name is not None:
             p["name"] = name
+        # the tasks alone, found in the files of the folder that the parts list: a description
+        # made without them gets them without running the checks
+        if is_true(tasks):
+            if not isinstance(repo_dir, str | os.PathLike) or not os.path.isdir(repo_dir):
+                raise ValueError(
+                    "With `checks = FALSE`, `tasks = TRUE` needs `repo_dir`, the folder of the "
+                    "repository's files"
+                )
+            listed = _rocrate_part(p, "files")["path"].tolist()
+            p = _rocrate_part_set(p, "tasks", find_tasks(os.path.realpath(repo_dir), listed))
 
     # the funding the paper states, as FAIR_repo() finds it
     if paper is not None:

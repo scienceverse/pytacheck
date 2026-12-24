@@ -1,0 +1,181 @@
+{
+  "id": "ref_replication.none_linked.grobid",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "llm",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "ref_replication"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Replication Check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "reference"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "bib_id",
+          "doi",
+          "text",
+          "replication_ref",
+          "replication_doi",
+          "replication_url",
+          "replication_title",
+          "replication_alt",
+          "replication_outcome",
+          "replication_type"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "0956797617737129"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              24
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "10.1016/j.jesp.2017.01.006"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Adams, T. L., Li, Y., & Liu, H. (2020). A replication of Beyond the Turk: Alternative platforms for crowdsourcing behavioral research – Sometimes preferable to student groups. AIS Transactions on Replication Research, 6(1), Article 15."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://aisel.aisnet.org/trr/vol6/iss1/15/"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "A replication of Beyond the Turk: Alternative platforms for crowdsourcing behavioral research – Sometimes preferable to student groups"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "successful"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "replication"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We checked 30 of 38 references; 8 had no DOI. We found 1 replication for 1 original you cited.\n\nCheck if you are aware of the replication studies, and cite them where appropriate.",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:50%\"/><col style=\"width:50%\"/><\/colgroup><thead><tr><th>Reference<\/th><th>Replication<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Peer, E; Brandimarte, L; Samat, S; Acquisti, A (2017). Beyond the Turk: Alternative platforms for crowdsourcing behavioral research. Journal of Experimental Social Psychology. https://doi.org/10.1016/j.jesp.2017.01.006<\/td><td>Adams, T. L., Li, Y., & Liu, H. (2020). A replication of Beyond the Turk: Alternative platforms for crowdsourcing behavioral research – Sometimes preferable to student groups. AIS Transactions on Replication Research, 6(1), Article 15. <a href='https://aisel.aisnet.org/trr/vol6/iss1/15/' target='_blank'>aisel.aisnet.org/trr/vol6/iss1/15/<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "info"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We found 1 replication for 1 original you cited."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "replications"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "0956797617737129"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

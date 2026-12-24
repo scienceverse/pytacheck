@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xml:space="preserve" xmlns="http://www.tei-c.org/ns/1.0">
+	<teiHeader xml:lang="en"><fileDesc><titleStmt><title level="a" type="main">An equals sign read as one quarter</title></titleStmt></fileDesc></teiHeader>
+	<text xml:lang="en">
+		<body>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Results</head>
+<p>The effect was significant, F(1, 72) ¼ 9.73, p ¼ .003, Z 2 p ¼ .12, and the slope was not, b ¼ À0.12, p ¼ .28.</p>
+<p>We tested whether b 6 ¼ 0. A P-value below 0.05 was not reached, P > 0.05.</p></div>
+		</body>
+	</text>
+</TEI>

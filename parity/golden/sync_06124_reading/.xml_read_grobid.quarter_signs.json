@@ -1,0 +1,14 @@
+{
+  "id": ".xml_read_grobid.quarter_signs",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<TEI xml:space=\"preserve\">\n\t<teiHeader xml:lang=\"en\"><fileDesc><titleStmt><title level=\"a\" type=\"main\">An equals sign read as one quarter<\/title><\/titleStmt><\/fileDesc><\/teiHeader>\n\t<text xml:lang=\"en\">\n\t\t<body>\n<div><head>Results<\/head>\n<p>The effect was significant, F(1, 72) = 9.73, p = .003, ηp² = .12, and the slope was not, b = −0.12, p = .28.<\/p>\n<p>We tested whether b 6 ¼ 0. A P-value below 0.05 was not reached, P &gt; 0.05.<\/p><\/div>\n\t\t<\/body>\n\t<\/text>\n<\/TEI>\n"
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

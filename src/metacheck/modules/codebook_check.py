@@ -8,7 +8,11 @@ from __future__ import annotations
 
 import math
 import os
+import re
+from collections import Counter
 from collections.abc import Mapping
+from dataclasses import replace
+from itertools import compress
 from typing import Any
 
 from metacheck._values import is_true
@@ -32,6 +36,8 @@ _NA_REPLACE = {
     "task_files_n": 0,
     "task_named_n": 0,
     "task_paper_only_n": 0,
+    "trial_tasks_n": 0,
+    "trial_tasks_unnamed_n": 0,
 }
 
 # Documentation ROLES carrying codebook-like content worth parsing.
@@ -137,6 +143,15 @@ _INTRO = (
         "-- with `llm_use(TRUE)` -- an LLM fallback for unmatched blocks), and report them in "
         'a "Scales"/"Tasks" section. This part of the module is experimental and has not been '
         "validated, so it defaults to FALSE; set TRUE to opt in.",
+        "extract_tasks": "if TRUE, also find the experimental tasks in the trial-level data files "
+        "(one row per trial, with a response time or an accuracy column), as [repo_file_metadata()] "
+        "does for the RO-Crate, name them from the names of their files and from the paper, and "
+        'report them in the "Tasks" section with feedback on how the files are named: files that do '
+        "not say which task they hold, files of one folder that their names keep apart, files with "
+        "the same trials as another, and files in which only a column tells tasks apart. Only the "
+        "files that `data_check` has on disk are read, so the report gives no numbers of "
+        "participants or trials. Experimental and not validated, as `extract_scales`, whose value "
+        "is the default.",
         "scale_method": "how the groups of columns that are scales are chosen (only relevant "
         'when `extract_scales = TRUE`): "rule" (the default) judges every set of columns that '
         "the names, answers, labels, scripts, jamovi files and stored scores propose with "
@@ -178,6 +193,7 @@ def codebook_check(
     local_path: str | os.PathLike[str] | None = None,
     local_only: bool = False,
     extract_scales: bool = False,
+    extract_tasks: bool | None = None,
     scale_method: str = "rule",
     codebook_max_calls: int = 40,
     model: Any = None,
@@ -196,7 +212,8 @@ def codebook_check(
     ``extract_scales=True`` (experimental, off by default) it also reports the
     scale / task inventory (chosen via *scale_method*, named from the
     manuscript, the ``scales`` / ``tasks`` dictionaries, column names, or an
-    LLM). *model* defaults to :func:`~metacheck.llm_model`.
+    LLM), and, unless ``extract_tasks=False``, the experimental tasks in the
+    trial-level files. *model* defaults to :func:`~metacheck.llm_model`.
     """
     import contextlib
 
@@ -256,7 +273,10 @@ def codebook_check(
             paper,
             columns_df,
             structure_df,
-            "We found no extracted data columns to check against a codebook.",
+            # (`--offline` leaves out data_check, which needs the network)
+            "We did not look for data files, because the network is switched off."
+            if offline_mode and mo is not None and local_path is None
+            else "We found no extracted data columns to check against a codebook.",
             count_refused,
             extract_scales=extract_scales is True,
         )
@@ -273,6 +293,7 @@ def codebook_check(
             model,
             params,
             extract_scales=extract_scales is True,
+            extract_tasks=(extract_scales if extract_tasks is None else extract_tasks) is True,
             doc_sheets=doc_sheets,
             scale_method=scale_method,
             llm_scale_names=llm_scale_names,
@@ -364,6 +385,7 @@ def _codebook_check(
     model: Any,
     params: dict[str, Any],
     extract_scales: bool = False,
+    extract_tasks: bool = False,
     doc_sheets: Any = None,
     scale_method: str = "rule",
     llm_scale_names: bool = False,
@@ -397,6 +419,13 @@ def _codebook_check(
         _scale_standard_names,
     )
     from metacheck.datacheck.scale_occasions import _osd_merge_occasions
+    from metacheck.datacheck.task_check import (
+        FoundTasks,
+        _task_check_find,
+        _task_check_report,
+        _task_check_tables,
+    )
+    from metacheck.datacheck.task_paper import _task_paper_file_words, _task_paper_fit
     from metacheck.llm.cap_prompt import cap_report
     from metacheck.modules import _codebook as cb
     from metacheck.report import scroll_table
@@ -582,8 +611,33 @@ def _codebook_check(
     scale_groups_dropped: pd.DataFrame | None = None
     scale_unassigned: pd.DataFrame = _scale_unassigned_items(None, None)
     have_previews = extract_scales and previews is not None and len(previews) > 0
+
+    # The tasks in the files of trials (extract_tasks) are found first: read in full and put
+    # together over files, as for the RO-Crate. A file they hold is theirs, and the search for
+    # scales and the matcher of column names (stage 2b), which see one file at a time, read only
+    # the other tables. A table of trials with 3 or more columns of rating answers stays in the
+    # search for scales: a study that asked its participants the same questions many times
+    # (experience sampling) has a row per occasion with a response time.
+    trial_tasks = _task_check_find(structure_df, paper) if extract_tasks else FoundTasks()
+    n_rating = Counter(
+        f
+        for f, c in zip(
+            _vals(columns_df, "source_file") or [], _vals(columns_df, "concept") or [], strict=False
+        )
+        if c == "likert"
+    )
+    trial_keys = {
+        k
+        for k in _task_check_tables(trial_tasks, structure_df, list(previews or {}))
+        if n_rating[k] < 3
+    }
     scale_input = (
-        cb._scale_numbers_from_answers(previews, columns_df)
+        cb._scale_numbers_from_answers(
+            {k: d for k, d in previews.items() if k not in trial_keys},
+            columns_df[~columns_df["source_file"].isin(list(trial_keys))]
+            if trial_keys
+            else columns_df,
+        )
         if have_previews
         else {"previews": previews, "columns": columns_df}
     )
@@ -663,20 +717,16 @@ def _codebook_check(
             n_scale_files = max(n_scale_files, scr.attrs["n_detected"])
         apply_scale(scr, source="matched")
 
-    # Stage 2b: behavioural tasks
+    # Stage 2b: behavioural tasks, by the names of the columns of the other tables (one column
+    # per condition, "stroop_rt_congruent")
     if have_previews:
         tkr = cb._identify_tasks_rules(scale_previews, state["labels_df"], paper)
         if len(tkr) > 0:
             apply_scale(tkr, source="task_matched")
-            n_tasks_found = len(
-                _unique(
-                    f"{_pstr(f)} {_pstr(s)}"
-                    for f, s in zip(
-                        _vals(tkr, "source_file") or [], _vals(tkr, "scale") or [], strict=True
-                    )
-                )
-            )
+            # (metacheck counts a task again for every file it is in)
+            n_tasks_found = len(_unique(_vals(tkr, "scale") or []))
         n_task_files = tkr.attrs.get("n_detected") or 0
+    n_task_files += len({re.sub(r" \[[^]]*\]$", "", k) for k in trial_keys})
 
     # Stage 3: LLM self-generated construct labels
     # BLOCKED: the LLM steps that find scales do not add enough to run them
@@ -954,14 +1004,25 @@ def _codebook_check(
 
         raw_tasks = cb._scan_paper_for_tasks(paper)
         tasks_in_paper = _unique(_scale_standard_names(raw_tasks)) if raw_tasks else []
-        tasks_in_data = set(
-            _unique(
-                s
-                for s, nm, src in zip(l_scale, named, l_ssrc, strict=True)
-                if nm and src == "task_matched"
-            )
-        )
-        tasks_paper_only = _unique(t for t in tasks_in_paper if t not in tasks_in_data)
+        tasks_in_data = [
+            s
+            for s, nm, src in zip(l_scale, named, l_ssrc, strict=True)
+            if nm and src == "task_matched"
+        ]
+        of_trials = [t.get(k) for t in trial_tasks for k in ("standard_name", "name_in_paper")]
+        if any(map(_ok, of_trials)):
+            tasks_in_data += _scale_standard_names([n for n in of_trials if _ok(n)])
+        in_data = {str(s).lower() for s in tasks_in_data}
+        tasks_paper_only = [t for t in tasks_in_paper if str(t).lower() not in in_data]
+        # (a column with the task's name is data of it: "NBack_Acc"; initials of two letters, as
+        # "ds" for a digit span task, are too common in the names of columns)
+        columns = _unique(_vals(labels_df, "column_name") or []) if tasks_paper_only else []
+        in_columns = [
+            replace(_task_paper_file_words(_pstr(c), ()), names=frozenset()) for c in columns
+        ]
+        tasks_paper_only = [
+            t for t in tasks_paper_only if not any(_task_paper_fit(w, str(t)) for w in in_columns)
+        ]
         n_tasks_paper_only = len(tasks_paper_only)
 
     # ── 4c. data values the codebook does not allow ──────────────────────────
@@ -1266,12 +1327,28 @@ def _codebook_check(
         )
         if scale_report:
             report += scale_lines
-        report += _tasks_section_report(
-            cb,
-            n_task_files=n_task_files,
-            n_tasks_found=n_tasks_found,
-            tasks_paper_only=tasks_paper_only,
-        )
+        if not extract_tasks:
+            report += _tasks_section_report(
+                cb,
+                n_task_files=n_task_files,
+                n_tasks_found=n_tasks_found,
+                tasks_paper_only=tasks_paper_only,
+            )
+
+    # the tasks in the files of trials, with the feedback on the names of the files, and the tasks
+    # the paper names without data: apart, as `task_report`, for scale_check, as the scales are
+    task_found = _task_check_report(trial_tasks, tasks_paper_only)
+    task_lines: list[Any] = task_found["lines"] if extract_tasks else []
+    if extract_tasks and n_tasks_found > 0 and not trial_tasks:
+        # (metacheck leaves out the tasks the paper names without data here)
+        task_lines = [
+            "#### Tasks",
+            f"The names of the columns in the data files name {n_tasks_found:d} "
+            f"task{plural(n_tasks_found)}.",
+            *task_lines[1:],
+        ]
+    if scale_report:
+        report += task_lines
 
     if llm_on:
         who = f"LLM model '{llm_model_used}' " if llm_model_used is not None else "LLM "
@@ -1327,6 +1404,16 @@ def _codebook_check(
         ("task_paper_only_n", n_tasks_paper_only),
     ):
         summary[col] = pd.Series([val] * len(summary), dtype="Int64")
+    # the tasks in the files of trials, and those that their files do not name
+    unnamed = [not nm for nm in task_found["table"]["named"].tolist()]
+    for col, tasks_of in (
+        ("trial_tasks_n", trial_tasks),
+        ("trial_tasks_unnamed_n", list(compress(trial_tasks, unnamed))),
+    ):
+        n_of = Counter(t["paper_id"] for t in tasks_of)
+        summary[col] = pd.Series(
+            [n_of[p] for p in pids] if len(pids) > 1 else [len(tasks_of)], dtype="Int64"
+        )
 
     return {
         "table": labels_df,
@@ -1338,6 +1425,15 @@ def _codebook_check(
         "scale_report": scale_lines,
         "scale_groups_dropped": scale_groups_dropped,
         "scale_unassigned": scale_unassigned,
+        # for scale_check: the files with the columns of a task; the tasks in the files of trials
+        # (one row per task), the findings on the names of their files, what the report says about
+        # them, and how many findings the authors can act on
+        "task_files_n": n_task_files,
+        "tasks_extracted": bool(extract_tasks),
+        "tasks": task_found["table"],
+        "task_feedback": task_found["feedback"],
+        "task_report": task_lines,
+        "task_problems_n": task_found["problems"],
         "summary_table": summary,
         "na_replace": dict(_NA_REPLACE),
         "traffic_light": tl,

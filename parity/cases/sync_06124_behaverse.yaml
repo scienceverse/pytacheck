@@ -1,0 +1,651 @@
+# Parity cases for metacheck 0.6.1.24 (upstream sync 163b0a4f -> d3f3679f): trial-level data as
+# Behaverse documents (R/behaverse-convert.R), their check (R/behaverse-validate.R) and Inquisit
+# scripts (R/iqx.R). The files are made up (tests/behaverse/data), except the three of
+# tests/mod_data_check/fixtures/repos/trial. bh_helpers.R and bh_helpers.py leave the times out
+# where a case compares the rest: metacheck writes them in milliseconds (U334).
+"area": "sync_06124_behaverse"
+"cases":
+# --- convert_behaverse(): each format, without the times ---------------------
+- "id": "convert.trial_repo.sub01"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('tests/mod_data_check/fixtures/repos/trial/data/sub-01.csv')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('tests/mod_data_check/fixtures/repos/trial/data/sub-01.csv')"
+- "id": "convert.trial_repo.sub02"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('tests/mod_data_check/fixtures/repos/trial/data/sub-02.csv')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('tests/mod_data_check/fixtures/repos/trial/data/sub-02.csv')"
+- "id": "convert.trial_repo.no_trials"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('tests/mod_data_check/fixtures/repos/trial/data/demographics.csv')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('tests/mod_data_check/fixtures/repos/trial/data/demographics.csv')"
+- "id": "convert.inquisit.blocks"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('stroop.iqdat')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('stroop.iqdat')"
+- "id": "convert.inquisit.practice"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('tests/datacheck_checks/data/inquisit.iqdat')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('tests/datacheck_checks/data/inquisit.iqdat')"
+- "id": "convert.jspsych.tasks"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('online.csv')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('online.csv')"
+- "id": "convert.jspsych.no_task"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('tests/datacheck_checks/data/jspsych.csv')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('tests/datacheck_checks/data/jspsych.csv')"
+- "id": "convert.jspsych.bom"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('tests/datacheck_checks/data/jspsych_bom.csv')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('tests/datacheck_checks/data/jspsych_bom.csv')"
+- "id": "convert.jspsych.bom_blank"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('tests/datacheck_checks/data/jspsych_bom_blank.csv')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('tests/datacheck_checks/data/jspsych_bom_blank.csv')"
+- "id": "convert.eprime.fields"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('words-3-1.txt')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('words-3-1.txt')"
+- "id": "convert.eprime.level3"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('tests/datacheck_checks/data/eprime.txt')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('tests/datacheck_checks/data/eprime.txt')"
+- "id": "convert.eprime.utf16"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('tests/datacheck_checks/data/eprime_utf16.txt')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('tests/datacheck_checks/data/eprime_utf16.txt')"
+- "id": "convert.behaverse.study_name"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('behaverse.csv', study_name='sleep')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('behaverse.csv', study_name='sleep')"
+- "id": "convert.behaverse.times"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('behaverse.csv', times=TRUE)})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('behaverse.csv', times=True)"
+- "id": "convert.behaverse.few_columns"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('tests/datacheck_checks/data/behaverse.csv', times=TRUE)})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('tests/datacheck_checks/data/behaverse.csv', times=True)"
+- "id": "convert.behaverse.wide"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('tests/datacheck_checks/data/behaverse_wide.csv')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('tests/datacheck_checks/data/behaverse_wide.csv')"
+- "id": "convert.plain_table"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('tests/datacheck_checks/data/plain.csv')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('tests/datacheck_checks/data/plain.csv')"
+- "id": "convert.notes"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('tests/datacheck_checks/data/notes.txt')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('tests/datacheck_checks/data/notes.txt')"
+- "id": "convert.empty_file"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('tests/datacheck_checks/data/empty.csv')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('tests/datacheck_checks/data/empty.csv')"
+- "id": "convert.empty_byte"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('empty_byte.csv')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('empty_byte.csv')"
+# --- convert_behaverse(): where pytacheck differs ----------------------------
+- "id": "convert.no_such_file"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('tests/datacheck_checks/data/no_such_file.csv')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('tests/datacheck_checks/data/no_such_file.csv')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U379"
+    "reason": "a file that does not exist is an error, not a file without trials"
+- "id": "convert.inquisit.seconds"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('stroop.iqdat', times=TRUE)})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('stroop.iqdat', times=True)"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U334"
+    "reason": "the times of an Inquisit file, in milliseconds, are written in seconds"
+- "id": "convert.jspsych.seconds"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('tests/mod_data_check/fixtures/repos/trial/data/sub-01.csv', times=TRUE)})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('tests/mod_data_check/fixtures/repos/trial/data/sub-01.csv', times=True)"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U334"
+    "reason": "the times of a jsPsych file, in milliseconds, are written in seconds"
+- "id": "convert.eprime.seconds"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('words-3-1.txt', times=TRUE)})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('words-3-1.txt', times=True)"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U334"
+    "reason": "the times of an E-Prime file, in milliseconds, are written in seconds"
+- "id": "convert.eprime.block_and_session_frames"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('naming-7-1.txt')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('naming-7-1.txt')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U335"
+    "reason": "the frames of the block and the session are not trials, and the response is that of the picture, not of the fixation cross before it (U336)"
+- "id": "convert.eprime.no_response"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('naming-7-1.txt', times=TRUE)})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('naming-7-1.txt', times=True)"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U337"
+    "reason": "a trial without a response has no response time, instead of 0 (and U334 to U336)"
+- "id": "convert.task_names"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('task_names.csv')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('task_names.csv')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U338"
+    "reason": "task names that end in a bracket or are not in Latin script get a key of their own"
+- "id": "convert.semicolon"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('semicolon.csv')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('semicolon.csv')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U339"
+    "reason": "a file with semicolons between the columns is read"
+- "id": "convert.tabs"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('tabs.tsv')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('tabs.tsv')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U339"
+    "reason": "a file with tabs between the columns is read"
+- "id": "convert.latin1"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('latin1.csv')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('latin1.csv')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U340"
+    "reason": "the rows from the first accented letter on are read"
+- "id": "convert.latin1_body"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('tests/datacheck_checks/data/jspsych_latin1_body.csv')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('tests/datacheck_checks/data/jspsych_latin1_body.csv')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U340"
+    "reason": "the rows from the first accented letter on are read"
+- "id": "convert.keys_t_f"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('keys_t_f.csv')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('keys_t_f.csv')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U341"
+    "reason": "the response keys T and F stay T and F"
+- "id": "convert.inquisit.no_blockcode"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('no_blockcode.iqdat')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('no_blockcode.iqdat')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U342"
+    "reason": "an Inquisit file without the column blockcode is read"
+- "id": "convert.inquisit.other_case"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('other_case.iqdat')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('other_case.iqdat')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U342"
+    "reason": "the columns of an Inquisit file are found in any case"
+- "id": "convert.behaverse.all_fields"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('behaverse_full.csv', times=TRUE)})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('behaverse_full.csv', times=True)"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U343"
+    "reason": "every field of the schema that the file has is taken over"
+- "id": "convert.jspsych.space_bar"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('space_bar.csv')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('space_bar.csv')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U344"
+    "reason": "the space bar is a response"
+- "id": "convert.trailing_comma"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('trailing_comma.csv')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('trailing_comma.csv')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U346"
+    "reason": "a comma at the end of the rows does not shift the columns"
+- "id": "convert.long_row"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('long_row.iqdat')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('long_row.iqdat')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U346"
+    "reason": "what a row has beyond the last name is left out, and makes no rows of its own"
+- "id": "convert.two_cells_more"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_docs('two_cells_more.csv')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_docs('two_cells_more.csv')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U346"
+    "reason": "what a row has beyond the last name is left out; read.csv() fails"
+- "id": "text_peek.empty_byte"
+  "r": "text_peek"
+  "py": "metacheck.datacheck.files.text_peek"
+  "args":
+    "path": {"$file": "tests/behaverse/data/empty_byte.csv"}
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U380"
+    "reason": "a byte of 0 after the first 1,000 bytes does not make the text unreadable"
+# --- parts of the converter --------------------------------------------------
+- "id": "eprime.fields"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_eprime('naming-7-1.txt')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_eprime('naming-7-1.txt')"
+- "id": "instrument_key"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "lapply(list('BFI-2', 'x_bfi2', 'RedBlue_IAT1', '  Stroop Task ', 'naming', '', NA, NULL, 12), metacheck:::.bh_instrument_key)"
+        "py": "[__import__('metacheck.datacheck.behaverse', fromlist=['_'])._bh_instrument_key(k) for k in ('BFI-2', 'x_bfi2', 'RedBlue_IAT1', '  Stroop Task ', 'naming', '', None, None, 12)]"
+- "id": "machinery_col.jspsych"
+  "r": ".bh_is_machinery_col"
+  "py": "metacheck.datacheck.behaverse._bh_is_machinery_col"
+  "args":
+    "col_names": ["rt", "response", "Time_Elapsed", "browser", "stimulusonset1", "stimulusitem1", "posttrialpause", "stimulus_onset", "loop.thisRepN", "key.rt", "date", "my_condition"]
+    "format": "jspsych"
+- "id": "machinery_col.inquisit"
+  "r": ".bh_is_machinery_col"
+  "py": "metacheck.datacheck.behaverse._bh_is_machinery_col"
+  "args":
+    "col_names": ["rt", "response", "Time_Elapsed", "browser", "stimulusonset1", "stimulusitem1", "posttrialpause", "stimulus_onset", "loop.thisRepN", "key.rt", "date", "my_condition"]
+    "format": "inquisit"
+- "id": "machinery_col.behaverse"
+  "r": ".bh_is_machinery_col"
+  "py": "metacheck.datacheck.behaverse._bh_is_machinery_col"
+  "args":
+    "col_names": ["rt", "response", "Time_Elapsed", "browser", "stimulusonset1", "stimulusitem1", "posttrialpause", "stimulus_onset", "loop.thisRepN", "key.rt", "date", "my_condition"]
+    "format": "behaverse"
+- "id": "machinery_col.psychopy"
+  "r": ".bh_is_machinery_col"
+  "py": "metacheck.datacheck.behaverse._bh_is_machinery_col"
+  "args":
+    "col_names": ["rt", "response", "Time_Elapsed", "browser", "stimulusonset1", "stimulusitem1", "posttrialpause", "stimulus_onset", "loop.thisRepN", "key.rt", "date", "my_condition"]
+    "format": "psychopy"
+- "id": "machinery_col.eprime"
+  "r": ".bh_is_machinery_col"
+  "py": "metacheck.datacheck.behaverse._bh_is_machinery_col"
+  "args":
+    "col_names": ["rt", "response", "Time_Elapsed", "browser", "stimulusonset1", "stimulusitem1", "posttrialpause", "stimulus_onset", "loop.thisRepN", "key.rt", "date", "my_condition"]
+    "format": "eprime"
+# --- behaverse_validate() ----------------------------------------------------
+- "id": "validate.valid"
+  "r": "behaverse_validate"
+  "py": "metacheck.datacheck.behaverse_validate.behaverse_validate"
+  "args":
+    "doc":
+      "$expr":
+        "r": "jsonlite::fromJSON('{\"Instrument\":[{\"instrument_id\":\"psqi\",\"timeline_id\":\"psqi\",\"block_id\":\"psqi\",\"name\":\"PSQI\"}],\"Response\":[{\"response_id\":\"1\",\"study_name\":\"s\",\"agent_id\":\"001\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2}]}', simplifyVector = FALSE)"
+        "py": "__import__('json').loads('{\"Instrument\":[{\"instrument_id\":\"psqi\",\"timeline_id\":\"psqi\",\"block_id\":\"psqi\",\"name\":\"PSQI\"}],\"Response\":[{\"response_id\":\"1\",\"study_name\":\"s\",\"agent_id\":\"001\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2}]}')"
+- "id": "validate.valid.other_keys"
+  "r": "behaverse_validate"
+  "py": "metacheck.datacheck.behaverse_validate.behaverse_validate"
+  "args":
+    "doc":
+      "$expr":
+        "r": "jsonlite::fromJSON('{\"Instrument\":[{\"instrument_id\":\"psqi\",\"timeline_id\":\"psqi\",\"block_id\":\"psqi\",\"name\":\"PSQI\"}],\"Response\":[{\"response_id\":\"1\",\"study_name\":\"s\",\"agent_id\":\"001\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":null,\"my_field\":1}],\"metacheck:sourceFormat\":\"jspsych\",\"Notes\":5}', simplifyVector = FALSE)"
+        "py": "__import__('json').loads('{\"Instrument\":[{\"instrument_id\":\"psqi\",\"timeline_id\":\"psqi\",\"block_id\":\"psqi\",\"name\":\"PSQI\"}],\"Response\":[{\"response_id\":\"1\",\"study_name\":\"s\",\"agent_id\":\"001\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":null,\"my_field\":1}],\"metacheck:sourceFormat\":\"jspsych\",\"Notes\":5}')"
+- "id": "validate.no_rows"
+  "r": "behaverse_validate"
+  "py": "metacheck.datacheck.behaverse_validate.behaverse_validate"
+  "args":
+    "doc":
+      "$expr":
+        "r": "jsonlite::fromJSON('{\"Response\":[]}', simplifyVector = FALSE)"
+        "py": "__import__('json').loads('{\"Response\":[]}')"
+- "id": "validate.missing_field"
+  "r": "behaverse_validate"
+  "py": "metacheck.datacheck.behaverse_validate.behaverse_validate"
+  "args":
+    "doc":
+      "$expr":
+        "r": "jsonlite::fromJSON('{\"Response\":[{\"response_id\":\"1\",\"study_name\":\"s\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2}]}', simplifyVector = FALSE)"
+        "py": "__import__('json').loads('{\"Response\":[{\"response_id\":\"1\",\"study_name\":\"s\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2}]}')"
+- "id": "validate.missing_fields"
+  "r": "behaverse_validate"
+  "py": "metacheck.datacheck.behaverse_validate.behaverse_validate"
+  "args":
+    "doc":
+      "$expr":
+        "r": "jsonlite::fromJSON('{\"Response\":[{\"response_id\":\"1\",\"study_name\":\"s\",\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2},{\"response_id\":\"1\",\"study_name\":\"s\",\"agent_id\":\"001\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2}],\"Instrument\":[{\"instrument_id\":\"psqi\",\"timeline_id\":\"psqi\",\"block_id\":\"psqi\"}]}', simplifyVector = FALSE)"
+        "py": "__import__('json').loads('{\"Response\":[{\"response_id\":\"1\",\"study_name\":\"s\",\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2},{\"response_id\":\"1\",\"study_name\":\"s\",\"agent_id\":\"001\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2}],\"Instrument\":[{\"instrument_id\":\"psqi\",\"timeline_id\":\"psqi\",\"block_id\":\"psqi\"}]}')"
+- "id": "validate.null_in_required_field"
+  "r": "behaverse_validate"
+  "py": "metacheck.datacheck.behaverse_validate.behaverse_validate"
+  "args":
+    "doc":
+      "$expr":
+        "r": "jsonlite::fromJSON('{\"Response\":[{\"response_id\":\"1\",\"study_name\":\"s\",\"agent_id\":null,\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2}]}', simplifyVector = FALSE)"
+        "py": "__import__('json').loads('{\"Response\":[{\"response_id\":\"1\",\"study_name\":\"s\",\"agent_id\":null,\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2}]}')"
+- "id": "validate.wrong_types"
+  "r": "behaverse_validate"
+  "py": "metacheck.datacheck.behaverse_validate.behaverse_validate"
+  "args":
+    "doc":
+      "$expr":
+        "r": "jsonlite::fromJSON('{\"Response\":[{\"response_id\":\"1\",\"study_name\":\"s\",\"agent_id\":7,\"session_id\":\"one\",\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1.5,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":\"5.2\",\"correct\":1}]}', simplifyVector = FALSE)"
+        "py": "__import__('json').loads('{\"Response\":[{\"response_id\":\"1\",\"study_name\":\"s\",\"agent_id\":7,\"session_id\":\"one\",\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1.5,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":\"5.2\",\"correct\":1}]}')"
+- "id": "validate.object_for_table"
+  "r": "behaverse_validate"
+  "py": "metacheck.datacheck.behaverse_validate.behaverse_validate"
+  "args":
+    "doc":
+      "$expr":
+        "r": "jsonlite::fromJSON('{\"Response\":{\"response_id\":\"1\",\"study_name\":\"s\",\"agent_id\":\"001\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2},\"Instrument\":[{\"instrument_id\":\"psqi\",\"timeline_id\":\"psqi\",\"block_id\":\"psqi\",\"name\":\"PSQI\"}]}', simplifyVector = FALSE)"
+        "py": "__import__('json').loads('{\"Response\":{\"response_id\":\"1\",\"study_name\":\"s\",\"agent_id\":\"001\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2},\"Instrument\":[{\"instrument_id\":\"psqi\",\"timeline_id\":\"psqi\",\"block_id\":\"psqi\",\"name\":\"PSQI\"}]}')"
+- "id": "validate.text_for_table"
+  "r": "behaverse_validate"
+  "py": "metacheck.datacheck.behaverse_validate.behaverse_validate"
+  "args":
+    "doc":
+      "$expr":
+        "r": "jsonlite::fromJSON('{\"Response\":\"none\"}', simplifyVector = FALSE)"
+        "py": "__import__('json').loads('{\"Response\":\"none\"}')"
+- "id": "validate.no_tables"
+  "r": "behaverse_validate"
+  "py": "metacheck.datacheck.behaverse_validate.behaverse_validate"
+  "args":
+    "doc":
+      "$expr":
+        "r": "jsonlite::fromJSON('{}', simplifyVector = FALSE)"
+        "py": "__import__('json').loads('{}')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U348"
+    "reason": "no table has an issue, so n_tables is 0"
+- "id": "validate.not_json"
+  "r": "behaverse_validate"
+  "py": "metacheck.datacheck.behaverse_validate.behaverse_validate"
+  "args":
+    "doc": "{\"Response\": ["
+- "id": "validate.json_text"
+  "r": "behaverse_validate"
+  "py": "metacheck.datacheck.behaverse_validate.behaverse_validate"
+  "args":
+    "doc": "{\"Instrument\":[{\"instrument_id\":\"psqi\",\"timeline_id\":\"psqi\",\"block_id\":\"psqi\",\"name\":\"PSQI\"}],\"Response\":[{\"response_id\":\"1\",\"study_name\":\"s\",\"agent_id\":\"001\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2}]}"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U348"
+    "reason": "a document given as JSON text is read; metacheck calls every one invalid JSON"
+- "id": "validate.null_table"
+  "r": "behaverse_validate"
+  "py": "metacheck.datacheck.behaverse_validate.behaverse_validate"
+  "args":
+    "doc":
+      "$expr":
+        "r": "jsonlite::fromJSON('{\"Instrument\":[{\"instrument_id\":\"psqi\",\"timeline_id\":\"psqi\",\"block_id\":\"psqi\",\"name\":\"PSQI\"}],\"Response\":[{\"response_id\":\"1\",\"study_name\":\"s\",\"agent_id\":\"001\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2}],\"Option\":null}', simplifyVector = FALSE)"
+        "py": "__import__('json').loads('{\"Instrument\":[{\"instrument_id\":\"psqi\",\"timeline_id\":\"psqi\",\"block_id\":\"psqi\",\"name\":\"PSQI\"}],\"Response\":[{\"response_id\":\"1\",\"study_name\":\"s\",\"agent_id\":\"001\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2}],\"Option\":null}')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U348"
+    "reason": "the schema allows null for a table"
+- "id": "validate.row_is_a_number"
+  "r": "behaverse_validate"
+  "py": "metacheck.datacheck.behaverse_validate.behaverse_validate"
+  "args":
+    "doc":
+      "$expr":
+        "r": "jsonlite::fromJSON('{\"Response\":[1,2]}', simplifyVector = FALSE)"
+        "py": "__import__('json').loads('{\"Response\":[1,2]}')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U348"
+    "reason": "a row that is no object is reported; metacheck stops with an error"
+- "id": "validate.list_for_document"
+  "r": "behaverse_validate"
+  "py": "metacheck.datacheck.behaverse_validate.behaverse_validate"
+  "args":
+    "doc":
+      "$expr":
+        "r": "jsonlite::fromJSON('[1, 2]', simplifyVector = FALSE)"
+        "py": "__import__('json').loads('[1, 2]')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U348"
+    "reason": "no table has an issue, so n_tables is 0"
+- "id": "validate.report.valid"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_report('{\"Response\":[{\"response_id\":\"1\",\"study_name\":\"s\",\"agent_id\":\"001\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2}]}')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_report('{\"Response\":[{\"response_id\":\"1\",\"study_name\":\"s\",\"agent_id\":\"001\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2}]}')"
+- "id": "validate.report.invalid"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_report('{\"Response\":[{\"response_id\":\"1\",\"study_name\":\"s\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2},{\"response_id\":\"1\",\"study_name\":\"s\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2},{\"response_id\":\"1\",\"study_name\":\"s\",\"agent_id\":\"001\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2,\"correct\":\"yes\"}],\"Instrument\":[{\"instrument_id\":\"psqi\",\"timeline_id\":\"psqi\",\"block_id\":\"psqi\",\"name\":\"PSQI\"}]}')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_report('{\"Response\":[{\"response_id\":\"1\",\"study_name\":\"s\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2},{\"response_id\":\"1\",\"study_name\":\"s\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2},{\"response_id\":\"1\",\"study_name\":\"s\",\"agent_id\":\"001\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2,\"correct\":\"yes\"}],\"Instrument\":[{\"instrument_id\":\"psqi\",\"timeline_id\":\"psqi\",\"block_id\":\"psqi\",\"name\":\"PSQI\"}]}')"
+- "id": "validate.report.one_error"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/behaverse/bh_helpers.R', local = TRUE); bh_report('{\"Response\":[{\"response_id\":\"1\",\"study_name\":\"s\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2}]}')})"
+        "py": "__import__('tests.behaverse.bh_helpers', fromlist=['_']).bh_report('{\"Response\":[{\"response_id\":\"1\",\"study_name\":\"s\",\"session_id\":1,\"instrument_id\":\"psqi\",\"multitask_type\":\"single_task\",\"block_index\":1,\"block_type\":\"questionnaire\",\"transformation_name\":\"identity\",\"trial_index\":\"1\",\"trial_start_datetime\":\"1970-01-01T00:00:00Z\",\"stimulus_id\":1,\"stimulus_type\":\"question\",\"response_numeric\":3,\"response_time\":5.2}]}')"
+# --- read_iqx() --------------------------------------------------------------
+- "id": "iqx.title_items_data"
+  "r": "read_iqx"
+  "py": "metacheck.datacheck.iqx.read_iqx"
+  "args":
+    "path": {"$file": "tests/behaverse/data/wordpairs.iqx"}
+- "id": "iqx.leading_comment"
+  "r": "read_iqx"
+  "py": "metacheck.datacheck.iqx.read_iqx"
+  "args":
+    "path": {"$file": "tests/behaverse/data/flowers.iqx"}
+- "id": "iqx.no_elements"
+  "r": "read_iqx"
+  "py": "metacheck.datacheck.iqx.read_iqx"
+  "args":
+    "path": {"$file": "tests/behaverse/data/plain.iqx"}
+- "id": "iqx.no_such_file"
+  "r": "read_iqx"
+  "py": "metacheck.datacheck.iqx.read_iqx"
+  "args":
+    "path": {"$file": "tests/behaverse/data/no_such_script.iqx"}
+- "id": "iqx.escaped_quotes"
+  "r": "read_iqx"
+  "py": "metacheck.datacheck.iqx.read_iqx"
+  "args":
+    "path": {"$file": "tests/behaverse/data/escapes.iqx"}
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U347"
+    "reason": "an item with escaped quotes is read whole, an empty title is not a title, and the data file is named without its folder"
+- "id": "iqx.user_manual"
+  "r": "read_iqx"
+  "py": "metacheck.datacheck.iqx.read_iqx"
+  "args":
+    "path": {"$file": "tests/behaverse/data/manual.iqx"}
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U347"
+    "reason": "the description is read from the element <usermanual>, and the data file from <data>, not from <summarydata>"

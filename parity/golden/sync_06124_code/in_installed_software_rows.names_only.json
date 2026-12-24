@@ -1,0 +1,20 @@
+{
+  "id": "in_installed_software_rows.names_only",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "lgl",
+    "v": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}
