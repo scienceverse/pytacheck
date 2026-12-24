@@ -1492,11 +1492,14 @@ def test_in_ref_list() -> None:
         *("Reference list", "References and Notes", "Bibliography", "Literature Cited"),
         # metacheck's rule misses these
         *("References cited", "REFERENCES:", "Cited references", "List of References"),
+        *("6 | References", "6 | REFERENCES:", "Notes and references"),
         *("References.", "Literaturverzeichnis", "Referencias bibliográficas", "参考文献"),
     ],
 )
 def test_headings_of_a_reference_list(heading: str) -> None:
     assert _own_in_ref_list([f"data_availability:{heading}"]) == [True]
+    assert _own_in_ref_list([f"other:{heading} | NA:{heading}"]) == [True]
+    assert _own_in_ref_list([f"other:{heading} | results:3 | Results"]) == [False]
 
 
 @pytest.mark.parametrize(

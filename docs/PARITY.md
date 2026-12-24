@@ -221,7 +221,7 @@ overrides the rule: `tier: {level: 1 | 2, reason: ...}` on a case or at the top 
 hand-written case file, or an `[[override]]` table in `parity/corpus.toml` for
 generated files (a case that runs a real input through made-up test modules or
 edited module output). `check --tier` and the pytest markers `tier1`/`tier2` select
-them. Today 1,596 cases are tier 1 and 9,924 tier 2.
+them. Today 1,596 cases are tier 1 and 9,925 tier 2.
 
 ## Marks: cases that differ from R on purpose
 

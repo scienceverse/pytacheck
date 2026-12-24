@@ -2000,8 +2000,12 @@ def _own_in_ref_list(sections: Sequence[Any]) -> list[bool]:
     *sections*: per link, the sections of its sentences as "type:header", joined by " | "
     (:func:`_own_text_context`).
     """
+    # a heading can hold the bar itself ("6 | References"): split only before the next "type:"
     return [
-        all(_is_ref_list_heading(x.split(":", 1)[-1]) for x in (_chr(s) or "").split(" | "))
+        all(
+            _is_ref_list_heading(x.split(":", 1)[-1])
+            for x in re.split(r" \| (?=(?:[a-z_]*|NA):)", _chr(s) or "")
+        )
         for s in sections
     ]
 
