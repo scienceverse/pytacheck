@@ -1,0 +1,170 @@
+{
+  "id": "extract_p_values.p_after_a_squared_sign",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 5,
+    "names": [
+      "text",
+      "text_id",
+      "paragraph_id",
+      "section_id",
+      "page_number",
+      "formatted",
+      "kind",
+      "paper_id",
+      "header",
+      "section_type",
+      "place",
+      "p_comp",
+      "p_value",
+      "p_name"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "P = 0.0037",
+          "p = .021",
+          "p = .021",
+          "p = .001",
+          "p = .021"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          2,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "The studies differed (χ2 P = 0.0037).",
+          "It differed, F(1, 48) = 5.68, p = .021, ω² p = .11.",
+          "It differed, F(1, 48) = 5.68, p = .021, ε²p = .11.",
+          "The model fit, p = .001, R²p = .12.",
+          "A lost eta, p = .021, ²p = .11."
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "6c4258abe0fec3",
+          "6c4258abe0fec3",
+          "6c4258abe0fec3",
+          "6c4258abe0fec3",
+          "6c4258abe0fec3"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Test",
+          "Test",
+          "Test",
+          "Test",
+          "Test"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "unknown",
+          "unknown",
+          "unknown",
+          "unknown",
+          "unknown"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "body",
+          "body",
+          "body",
+          "body",
+          "body"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "=",
+          "=",
+          "=",
+          "=",
+          "="
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0.0037,
+          0.021,
+          0.021,
+          0.001,
+          0.021
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.2",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

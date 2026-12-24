@@ -35,6 +35,7 @@ from collections.abc import Sequence
 from os import PathLike
 from pathlib import Path
 from typing import Any, cast
+from urllib.parse import unquote
 
 import pandas as pd
 import regex
@@ -231,11 +232,13 @@ def _drop_bom(s: str) -> str:
 _REF_RX = r"<ref[^>]*>(?:(?!</ref>).)*</ref>"
 _TOKEN_RX = regex.compile(r"\{\{ref(\d+)-(\d+)\}\}")
 _COLORDER = ("text", "section", "header", "div", "p", "formatted")
-# a heading that names the reference list ("References", "7. REFERENCES", "R E F E R E N C E S"),
-# without its tags and spaces: metacheck's .ref_list_header_rx (U289)
+# a heading that names the reference list ("References", "7. REFERENCES", "R E F E R E N C E S",
+# "6 | References", "Notes and references"), without its tags and spaces: metacheck's
+# .ref_list_header_rx (U289) with more names and a closing "." or ":"
 _REF_LIST_HEADING = (
-    r"^([0-9]+|[ivx]+)?[.:]?(references?(list)?|referencesandnotes|bibliography|"
-    r"literaturecited|citedliterature|workscited)$"
+    r"^([0-9]+|[ivx]+)?[.:|]?(references?(list|cited|andnotes)?|notesandreferences|"
+    r"(listof|selected|bibliographic(al)?)references|bibliography|"
+    r"literaturecited|citedliterature|workscited)[.:]?$"
 )
 
 
@@ -735,6 +738,12 @@ def _printed_url(link_text: str, href: str) -> tuple[str, int, int] | None:
         return f"{lead}{stripped}{trail}", len(lead), len(lead) + len(stripped)
     target = regex.sub(r"(?i)^https?://", "", href).lower()
     at = target.find(printed) if url_like else -1
+    if at < 0 and url_like and "%" in target:
+        # the link can encode a sign that the paper prints ("%26" for "&")
+        plain, printed_plain = unquote(target), unquote(printed)
+        if printed_plain in plain:
+            target, printed = plain, printed_plain
+            at = target.find(printed)
     after = target[at + len(printed) :] if at >= 0 else ""
     if at < 0 and url_like and regex.search(r"(?<=\S)[-\u2010]\s|\u00ad", link_text):
         # PDF line breaks can insert a discretionary hyphen ("Sup- plementary", "3bil- lion"):

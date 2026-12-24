@@ -1005,3 +1005,34 @@ def test_captionless_table_in_results_section_does_not_relabel_prose_as_table_no
     ev = extract_p_values(p)
     assert len(ev) == 1
     assert ev["place"].tolist() == ["body"]
+
+
+def _merged(text: str, stat: list[dict[str, object]]) -> pd.DataFrame:
+    p = pc.test_paper([text])
+    p["stat"] = pd.DataFrame(stat)
+    return module_run(p, MODULE).table
+
+
+def test_structured_merge_partly_read_value_stands_for_one_result_only() -> None:
+    # two tests start with the same digits: only one of them is the one in the text
+    stat = [
+        {"text_id": 1, "lhs": "t", "df": "(20)", "comp": "=", "rhs": "1.0 × 107"},
+        {"text_id": 1, "lhs": "t", "df": "(20)", "comp": "=", "rhs": "1.0 × 108"},
+    ]
+    res = _merged("It took t(20) = 1.0 × 107 and then more, p = .33.", stat)
+    assert res["test_text"].tolist() == ["t(20) = 1.0", "t(20) = 1.0 × 108"]
+
+
+def test_structured_merge_name_with_a_caret_is_the_same_name() -> None:
+    stat = [{"text_id": 1, "lhs": "η^2", "df": None, "comp": "=", "rhs": ".11"}]
+    res = _merged("They differed, F(1, 48) = 5.68, p = .021, η2 = .11.", stat)
+    assert len(res) == 1
+    assert ";" not in res["es"].iloc[0]
+
+
+def test_structured_merge_value_that_the_structured_result_has_in_part() -> None:
+    # the text gives "2.5e-1", the structured result only "2.5"
+    stat = [{"text_id": 1, "lhs": "d", "df": None, "comp": "=", "rhs": "2.5"}]
+    res = _merged("They differed, t(20) = 2.50, p = .021, d = 2.5e-1.", stat)
+    assert len(res) == 1
+    assert ";" not in res["es"].iloc[0]

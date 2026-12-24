@@ -107,3 +107,28 @@ def test_adjusted_r2_and_partial_eta2_keep_modifier_with_formatted_superscripts(
     assert b["eta_coherence"].iloc[1] == "indeterminate"
     assert b["es"].iloc[2] == "partial \u03b7\u00b2 = .11"
     assert b["eta_coherence"].iloc[2] == "match_under_assumptions"
+
+
+@pytest.mark.parametrize("minus", ["-", "\u2212", "\u2013", "\u2212 "])
+@pytest.mark.parametrize("r2", ["R\u00b2", "R2"])
+def test_negative_adjusted_r2_keeps_its_word_with_every_minus(minus: str, r2: str) -> None:
+    b = module_run(
+        pc.test_paper(
+            f"The model did not fit, F(3, 40) = 0.72, p = .55, adjusted {r2} = {minus}.02."
+        ),
+        "stat_effect_size",
+    )
+    assert b.traffic_light == "green"
+    assert b.table["es"].tolist() == [f"adjusted {r2} = -.02"]
+    assert b.table["eta_coherence"].tolist() == ["indeterminate"]
+
+
+def test_partial_joined_to_eta_squared_by_a_hyphen_with_formatted_superscripts() -> None:
+    plain = "They differed, F(1, 48) = 5.68, p = .021, partial - \u03b72 = .11."
+    p = pc.test_paper([plain])
+    want = module_run(p, "stat_effect_size").table
+    p = pc.test_paper([plain])
+    p.text["formatted"] = [plain.replace("\u03b72", "\u03b7<sup>2</sup>")]
+    got = module_run(p, "stat_effect_size").table
+    assert got["eta_coherence"].tolist() == want["eta_coherence"].tolist()
+    assert got["eta_coherence_note"].tolist() == want["eta_coherence_note"].tolist()

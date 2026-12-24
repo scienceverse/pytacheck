@@ -117,10 +117,13 @@ _P_NUMBER = (
 # .95"). With "<" or ">" the symbol marks a significance level in a note ("a p < 0.05", "α p <
 # 0.05", "ΔΔ p < 0.01"), and the p is a p-value. Written against the p, a superscript 2 is
 # partial eta squared whose eta was lost ("²p = 0.02"), and a Delta a change in p or a
-# contingency ("Δp = .33"), whatever the comparison. Port of ``.p_symbol_prefix``.
+# contingency ("Δp = .33"), whatever the comparison. After a letter, the 2 is that of a statistic
+# with a p-value of its own ("χ² P = 0.0037"; metacheck reads none, U291), except in an effect
+# size: omega or epsilon squared ("ω² p = .11"), and R² and the like with the p directly after the
+# 2 ("R²p = .11"). Port of ``.p_symbol_prefix``.
 _P_SYMBOL_PREFIX = (
     "(?<![\\w.'’-])[rRΑ-Ωα-ω]\\s+"  # a standing letter
-    "|(?<![\\w\u0370-\u03ff])²\\s*|[Δ∆]"  # against the p (standing ², not χ²/R²/I²)
+    "|(?<![\\w\u0370-\u03ff])²\\s*|(?<=[ωΩεΕηΗ])²\\s*|(?<=[σRrn])²(?=[pP])|[Δ∆]"  # against the p
 )
 # a p-value with a minus: the minus (also an en dash, or GROBID's A with a grave accent) and a
 # number with a decimal point (#351)

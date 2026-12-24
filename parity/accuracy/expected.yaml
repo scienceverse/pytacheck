@@ -95,6 +95,16 @@ differences:
       the paper reports one test, 'χ² (1, N = 32) = 5.24, p = .022', which statcheck reads only
       with a plain 2; pytacheck finds it and says that there is no t- or F-test, metacheck says
       that it finds no test at all
+  # tests whose minus has a space after it (U292) ------------------------------
+  - module: stat_check
+    input: bibr12/preprint.json
+    field: [summary_table.statcheck_found, table]
+    match: values
+    kind: r_bug_fixed
+    ref: U292
+    reason: >-
+      two more t-tests (121 instead of 119), printed with a space after the minus: 't(97) = - 3.37'
+      and 't(491) = - 2.79'; statcheck reads the number only when the minus stands against it
   # all_urls on bibr's links (D82) -------------------------------------------
   - module: all_urls
     input: "*"

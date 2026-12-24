@@ -142,3 +142,10 @@
   ref: U281
   reason: "signs of a symbol font that Grobid misread are put back in two articles of metacheck's own test data ('p \u03fd 0.05' -> 'p < 0.05' and '\u03ea0.53' -> '\u22120.53' in debruine-fret; 'p , .001' -> 'p < .001', '\u00c01.33' -> '\u22121.33' and 'h G2' -> '\u03b7G\u00b2' in published.pdf.tei), so their texts differ and the checks find more results"
 "mod_effect_size/stat_effect_size.published_tei": *signs_effect_size
+
+# stats() reads a minus with a space after it (U292) -----------------------------------------
+"bibr12/module.stat_check.preprint": &u292_spaced_minus
+  kind: r_bug_fixed
+  ref: U292
+  reason: "two more t-tests in preprint.json, printed with a space after the minus ('t(97) = - 3.37', 't(491) = - 2.79'); statcheck reads the number only when the minus stands against it"
+"bibr12/module.stat_check.mixed": *u292_spaced_minus

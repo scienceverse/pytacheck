@@ -870,6 +870,12 @@
   "py": "metacheck.text.extract.extract_p_values"
   "args": {"paper": {"$test_paper": {"text": ["A correlation emerged (r p = 0.51, P < 0.001).", "Refinement gave R p = 3.83% and R wp = 4.13%.", "F(2, 54) = 0.77, ²p = 0.02, p = 0.46.", "The contingency is Δp = .33.", "Reliability was α s = 0.67, α p = 0.64.", "Significant: a p < 0.05, b p < 0.01.", "ΔΔ p < 0.01, α p < 0.05.", "Mann-Whitney U p = .199, or p = .03."]}}}
   "compare": {"ignore": ["paper_id"]}
+- "id": "extract_p_values.p_after_a_squared_sign"
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U291", "reason": "the p-values directly after a statistic or unit with the sign ² are read (χ² P = 0.0037, I² P = 0.02, kg/m² P = 0.03); metacheck takes the ² for a partial eta squared that lost its eta"}
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args": {"paper": {"$test_paper": {"text": ["The studies differed (χ² P = 0.0037).", "The studies differed (χ2 P = 0.0037).", "The studies differed, I² P = 0.02, and the weight too (kg/m² P = 0.03).", "It differed, F(1, 48) = 5.68, p = .021, ω² p = .11.", "It differed, F(1, 48) = 5.68, p = .021, ε²p = .11.", "The model fit, p = .001, R²p = .12.", "A lost eta, p = .021, ²p = .11."]}}}
+  "compare": {"ignore": ["paper_id"]}
 - "id": "extract_p_values.nightly.unit_log_ratio"
   "r": "extract_p_values"
   "py": "metacheck.text.extract.extract_p_values"

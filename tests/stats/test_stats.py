@@ -355,3 +355,41 @@ def test_stats_chi_squared_with_the_sign_and_p_after_the_2_of_eta_squared() -> N
     assert stats(s)["apa_factor"].tolist() == [1.0, 1.0, 1.0]
     # a real second p-value still counts
     assert stats("F(1, 48) = 5.68, p = .021, and later p = .11.")["apa_factor"].tolist() == [0.5]
+
+
+def test_stats_the_p_of_partial_omega_squared_is_no_second_p_value() -> None:
+    assert stats("F(1, 48) = 5.68, p = .021, \u03c92 p = .11.")["apa_factor"].tolist() == [1.0]
+
+
+def test_stats_raw_has_the_sign_of_chi_squared_after_a_space() -> None:
+    # statcheck's raw starts with the 2 when no space stands before the chi
+    st = stats(
+        ["They differed (\u03c7 \u00b2 (1) = 5.24, p = .022) and \u03c72(2) = 22.24, p = .52."]
+    )
+    assert st["raw"].tolist() == ["\u00b2 (1) = 5.24, p = .022", "\u03c72(2) = 22.24, p = .52"]
+
+
+@pytest.mark.parametrize("minus", ["\u2212 ", "\u2013 ", "- ", "\u2212", "-"])
+def test_stats_reads_a_minus_with_a_space_after_it(minus: str) -> None:
+    # U292: 10.1038/s44271-026-00549-x and metacheck's preprint.json
+    s = f"It fell, t(28) = {minus}2.20, p = .036, and z = {minus}1.48, p = .139."
+    st = stats([s])
+    assert st["test_type"].tolist() == ["t", "Z"]
+    assert st["test_value"].tolist() == [-2.2, -1.48]
+    assert st["error"].tolist() == [False, False]
+    assert st["raw"].tolist() == [f"t(28) = {minus}2.20, p = .036", f"z = {minus}1.48, p = .139"]
+    assert st["text"].tolist() == [s, s]
+
+
+def test_extract_eq_keeps_the_sign_of_chi_squared_in_papers_from_bibr() -> None:
+    p = pc.test_paper("They differed, \u03c72(1) = 5.24, p = .022, R2 = .17.")
+    p.text["formatted"] = pd.Series(
+        [
+            "They differed, \u03c7<sup>2</sup>(1) = 5.24, <i>p</i> = .022, <i>R</i><sup>2</sup> = .17."
+        ],
+        dtype="string",
+    )
+    assert pc.extract_eq(p)["lhs"].tolist() == ["\u03c7\u00b2", "p", "R\u00b2"]
+    st = stats(p)
+    assert st["test_type"].tolist() == ["Chi2"]
+    assert st["raw"].tolist() == ["\u03c72(1) = 5.24, p = .022"]
