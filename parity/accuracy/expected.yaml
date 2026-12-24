@@ -84,6 +84,16 @@ differences:
       Grobid reads 'p < 0.05' as 'p Ͻ 0.05' in this article (Proc. R. Soc. Lond. B, 2002) and
       a minus as 'Ϫ'. With the signs put back pytacheck finds 11 p-values (metacheck 6), five
       of them imprecise (0), and one t-test without an effect size (0)
+  - module: ethics_check
+    input: debruine/debruine-sex.xml
+    field: [report, summary_table.data_source_statements, table.text]
+    match: wording
+    kind: r_bug_fixed
+    ref: U281
+    reason: >-
+      Grobid reads '=' as '¼' in this article (Proc. R. Soc. Lond. B, 2004). With '=' put back,
+      the participant statements in ethics_check read 'mean age = 19:2 years, s:d: = 1:6' and
+      'mean age = 19:7 years, s:d: = 1:2' instead of '¼'
   # all_urls on bibr's links (D82) -------------------------------------------
   - module: all_urls
     input: "*"

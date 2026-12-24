@@ -7,6 +7,11 @@ package's. The R commit each release is compared against is in
 
 ## Unreleased
 
+### Fixed: more signs and Greek letters that Grobid misreads
+
+- **Fixed:** statistics are read when Grobid reads `=` as the fraction one quarter (`F(1,13) ¼ 0.06, p ¼ .811`), mostly in Elsevier's journals, while leaving real quarters ("within ¼ of the diameter") and `6 ¼` (`≠`) alone (`U281`).
+- **Fixed:** eta, omega and chi squared are read when Grobid reads the Greek letter as another letter (`g 2 p = .21`, `Z 2 p = .21`, `v 2 = .21`, `c 2 (1) = 4.1`, `␩ 2 = .23`, mathematical letters) or leaves it out (`2 p = .21`, `2 (1) = 4.1, p = .043`, `GLMM: 2 = 44, p < .001`) (`U281`). `stat_effect_size` finds these effect sizes again, and `all_p_values` no longer mistakes a mangled partial eta squared such as `g 2 p = .21` for a p-value. Papers saved after reading have to be read again from their TEI file to gain the signs. The same changes are in metacheck (0.6.1.18–0.6.1.20).
+
 ### Fixed: tables with "P-value" as a title over several columns
 
 - **Fixed:** the p-values of a table are read when "P-value" is printed once, over several columns such as the contrasts "Cut", "Linear" and "Quad". What a column holds was read from the last part of its header ("P-value / Linear"), so these columns counted as unknown and their values were lost. A title that is nothing but the name of a p-value ("P-value", "p", "Sig.") now decides for a column whose own name is no statistic. In 420 papers read by bibr, `extract_p_values()` finds 3,588 p-values in tables instead of 3,572. The same change is in metacheck.

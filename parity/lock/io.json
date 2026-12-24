@@ -1,8 +1,11 @@
 {
 ".grobid_to_bibr.debruine.debruine-fret": {"r": "2e77043a7fbb0893", "py": "c7ae7ec0218d27d5", "diff": ["eq", "figure.caption[]", "text.text[]"]},
+".grobid_to_bibr.debruine.debruine-sex": {"r": "b443971f1f3771cd", "py": "77bee512e9458701", "diff": ["eq", "text.text[]"]},
 ".grobid_to_bibr.formats.published.pdf.tei": {"r": "ec01a948b94177d9", "py": "62a149d9bc24128b", "diff": ["eq", "figure.caption[]", "text.text[]"]},
 ".grobid_to_bibr.grobid.pfd-1181af": {"r": "43527c841d226145", "py": "c0bba34739ef1d07", "diff": ["eq", "figure.caption[]", "text.text[]"]},
+".grobid_to_bibr.grobid.pfd-9c61e4": {"r": "ae5ce959c4160a43", "py": "3916f5f2b5b7a20d", "diff": ["eq", "text.text[]"]},
 ".grobid_to_bibr.grobidorg.pfd-1181af": {"r": "dd7dd0dfe10a33b6", "py": "8d1890885ddcc640", "diff": ["eq", "figure.caption[]", "text.text[]"]},
+".grobid_to_bibr.grobidorg.pfd-9c61e4": {"r": "6dbe72a98290b694", "py": "b348abed3e1d5847", "diff": ["eq", "text.text[]"]},
 ".grobid_to_bibr.problems.0956797615569889": {"r": "e393ff7c27962893", "py": "1ed9b27c2ae4ef49", "diff": ["text.text[]", "url.end[]", "url.start[]", "xref.end[]", "xref.start[]"]},
 ".grobid_to_bibr.problems.0956797617737129": {"r": "798ebc8f4c8e0a6a", "py": "1731c92c5cace428", "diff": ["eq", "text.text[]", "url.end[]", "url.start[]", "xref.end[]", "xref.start[]"]},
 ".grobid_to_bibr.synthetic.edge_body": {"r": "01ed242076d078a3", "py": "d7a1dd8d97ca0a05", "diff": ["bib.text_id[]", "eq", "extraction.warnings.message[]", "figure.text_id[]", "footnote.text_id[]", "table.text_id[]", "text", "url.end[]", "url.start[]", "url.text_id[]", "xref"]},
