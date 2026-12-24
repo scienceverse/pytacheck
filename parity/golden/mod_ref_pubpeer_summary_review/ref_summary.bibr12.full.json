@@ -36,24 +36,58 @@
         ]
       },
       {
-        "t": "null"
-      },
-      {
-        "t": "chr",
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "bib_id",
+          "doi",
+          "text"
+        ],
         "v": [
-          "No references to summarise"
+          {
+            "t": "chr",
+            "v": [
+              "demo"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "10.1234/prior"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "na"
+          "See the specific reports above for details.",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:75%\"/><\/colgroup><thead><tr><th>text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Smith, J., & Doe, A. (2020). A Prior Study. Journal of Things. https://doi.org/10.1234/prior<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "No references to summarise"
+          "info"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Summary information provided for 1 reference"
         ]
       },
       {
@@ -79,6 +113,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

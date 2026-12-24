@@ -1,9 +1,9 @@
 {
   "id": "papers_load.nords",
   "ok": false,
-  "error": "'misc' not found in releases of scienceverse/nords. Available: ",
+  "error": "Could not reach GitHub API: GET https://api.github.com/repos/scienceverse/nords/releases?per_page=100&page=1",
   "warnings": [],
   "value": null,
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

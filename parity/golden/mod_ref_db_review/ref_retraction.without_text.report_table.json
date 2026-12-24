@@ -14,7 +14,7 @@
     "v": [
       {
         "t": "df",
-        "nrow": 1,
+        "nrow": 2,
         "names": [
           "Reference",
           "RW Type",
@@ -24,18 +24,21 @@
           {
             "t": "chr",
             "v": [
+              "Gino, Francesca; Wiltermuth, Scott S (2014). Evil Genius? How Dishonesty Can Lead to Greater Creativity. Psychological Science. https://doi.org/10.1177/0956797614520714",
               "Gino, Francesca, and Scott S. Wiltermuth. 2014. \"Evil Genius? How Dishonesty Can Lead to Greater Creativity.\" Psychological Science 25 (4): 973-81. https://doi.org/10.1177/0956797614520714."
             ]
           },
           {
             "t": "chr",
             "v": [
+              "Retraction",
               "Retraction"
             ]
           },
           {
             "t": "chr",
             "v": [
+              "2023-07-06",
               "2023-07-06"
             ]
           }
@@ -61,6 +64,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

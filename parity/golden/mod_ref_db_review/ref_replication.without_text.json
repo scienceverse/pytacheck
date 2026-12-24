@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 1,
+        "nrow": 2,
         "names": [
           "paper_id",
           "bib_id",
@@ -56,66 +56,77 @@
           {
             "t": "chr",
             "v": [
+              "a",
               "b"
             ]
           },
           {
             "t": "int",
             "v": [
+              2,
               2
             ]
           },
           {
             "t": "chr",
             "v": [
+              "10.1037/0003-066x.54.6.408",
               "10.1037/0003-066x.54.6.408"
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
               "Eagly, Alice H., and Wendy Wood. 1999. \"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408."
             ]
           },
           {
             "t": "chr",
             "v": [
+              "Zhang, L., Lee, A. J., DeBruine, L. M., & Jones, B. C. (2019). Are Sex Differences in Preferences for Physical Attractiveness and Good Earning Capacity in Potential Mates Smaller in Countries With Greater Gender Equality? Evolutionary Psychology, 17(2).",
               "Zhang, L., Lee, A. J., DeBruine, L. M., & Jones, B. C. (2019). Are Sex Differences in Preferences for Physical Attractiveness and Good Earning Capacity in Potential Mates Smaller in Countries With Greater Gender Equality? Evolutionary Psychology, 17(2)."
             ]
           },
           {
             "t": "chr",
             "v": [
+              "10.1177/1474704919852921",
               "10.1177/1474704919852921"
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              "Are Sex Differences in Preferences for Physical Attractiveness and Good Earning Capacity in Potential Mates Smaller in Countries With Greater Gender Equality?",
               "Are Sex Differences in Preferences for Physical Attractiveness and Good Earning Capacity in Potential Mates Smaller in Countries With Greater Gender Equality?"
             ]
           },
           {
             "t": "chr",
             "v": [
+              "10.31234/osf.io/mtsx8",
               "10.31234/osf.io/mtsx8"
             ]
           },
           {
             "t": "chr",
             "v": [
+              "failed",
               "failed"
             ]
           },
           {
             "t": "chr",
             "v": [
+              "replication",
               "replication"
             ]
           }
@@ -124,8 +135,8 @@
       {
         "t": "chr",
         "v": [
-          "We checked 7 references with DOIs. We found 1 replication for 1 original you cited.\n\nCheck if you are aware of the replication studies, and cite them where appropriate.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:50%\"/><col style=\"width:50%\"/><\/colgroup><thead><tr><th>Reference<\/th><th>Replication<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Eagly, Alice H., and Wendy Wood. 1999. \"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.<\/td><td>Zhang, L., Lee, A. J., DeBruine, L. M., & Jones, B. C. (2019). Are Sex Differences in Preferences for Physical Attractiveness and Good Earning Capacity in Potential Mates Smaller in Countries With Greater Gender Equality? Evolutionary Psychology, 17(2). <a href='https://doi.org/10.1177/1474704919852921' target='_blank'>doi:10.1177/1474704919852921<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "We checked 10 references with DOIs. We found 2 replications for 1 original you cited.\n\nCheck if you are aware of the replication studies, and cite them where appropriate.",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:50%\"/><col style=\"width:50%\"/><\/colgroup><thead><tr><th>Reference<\/th><th>Replication<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Eagly, Alice H; Wood, Wendy (1999). The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles. American Psychologist. https://doi.org/10.1037/0003-066x.54.6.408<\/td><td>Zhang, L., Lee, A. J., DeBruine, L. M., & Jones, B. C. (2019). Are Sex Differences in Preferences for Physical Attractiveness and Good Earning Capacity in Potential Mates Smaller in Countries With Greater Gender Equality? Evolutionary Psychology, 17(2). <a href='https://doi.org/10.1177/1474704919852921' target='_blank'>doi:10.1177/1474704919852921<\/a><\/td><\/tr><tr class=\"even\"><td>Eagly, Alice H., and Wendy Wood. 1999. \"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.<\/td><td>Zhang, L., Lee, A. J., DeBruine, L. M., & Jones, B. C. (2019). Are Sex Differences in Preferences for Physical Attractiveness and Good Earning Capacity in Potential Mates Smaller in Countries With Greater Gender Equality? Evolutionary Psychology, 17(2). <a href='https://doi.org/10.1177/1474704919852921' target='_blank'>doi:10.1177/1474704919852921<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -137,7 +148,7 @@
       {
         "t": "chr",
         "v": [
-          "We found 1 replication for 1 original you cited."
+          "We found 2 replications for 1 original you cited."
         ]
       },
       {
@@ -156,9 +167,9 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
+              1,
               1
             ]
           }
@@ -178,6 +189,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

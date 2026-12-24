@@ -602,7 +602,7 @@
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:45%\"/><col style=\"width:40%\"/><col style=\"width:15%\"/><\/colgroup><thead><tr><th>Reference as printed<\/th><th>Printed → record<\/th><th>Record<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.<\/td><td>No DOI cited. The work found by its title in Crossref differs:<br><b>authors:<\/b> Scheel is in the record but not in the reference; Isager is in the record but not in the reference<\/td><td><a href='https://doi.org/10.1177/2515245918770963' target='_blank'>10.1177/2515245918770963<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "### Other references without a DOI\n",
           "These references have no DOI, and no record found for them matches the reference closely enough for its DOI to be suggested; the table gives the reason. Where the closest record is linked, check whether it is the cited work before using its DOI; one marked (?) is Crossref's best guess and is more likely to be another work.\n",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:55%\"/><col style=\"width:30%\"/><col style=\"width:15%\"/><\/colgroup><thead><tr><th>Reference as printed<\/th><th>Why not suggested<\/th><th>Closest record<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Debruine, Lisa (2025). Faux: Simulation for Factorial Designs. NA<\/td><td>The title search failed: run the module again.<\/td><td><\/td><\/tr><tr class=\"even\"><td>Smith, F (2021). Human Error Is a Symptom of a Poor Design. Journal of Journals<\/td><td>The title search failed: run the module again.<\/td><td><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:55%\"/><col style=\"width:30%\"/><col style=\"width:15%\"/><\/colgroup><thead><tr><th>Reference as printed<\/th><th>Why not suggested<\/th><th>Closest record<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Debruine, Lisa (2025). Faux: Simulation for Factorial Designs.<\/td><td>The title search failed: run the module again.<\/td><td><\/td><\/tr><tr class=\"even\"><td>Smith, F (2021). Human Error Is a Symptom of a Poor Design. Journal of Journals.<\/td><td>The title search failed: run the module again.<\/td><td><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -688,6 +688,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 3,
+        "nrow": 2,
         "names": [
           "paper_id",
           "bib_id",
@@ -51,23 +51,27 @@
             "t": "chr",
             "v": [
               "10.1234/example.5678",
-              "PMC4383902",
-              "demo"
+              "PMC4383902"
             ]
           },
           {
             "t": "int",
             "v": [
               2,
-              13,
-              1
+              13
             ]
           },
           {
             "t": "chr",
             "v": [
               "This is sentence four.",
-              "13. Corpas M., Jimenez R., Carbon S.J., García A., Garcia L., Goldberg T., Gomez J., Kalderimis A., Lewis S.E., Mulvany I. BioJS: an open source standard for biological visualisation—its status in 2014. F1000Res. 2014;3:55. doi: 10.12688/f1000research.3-55.v1.",
+              "13. Corpas M., Jimenez R., Carbon S.J., García A., Garcia L., Goldberg T., Gomez J., Kalderimis A., Lewis S.E., Mulvany I. BioJS: an open source standard for biological visualisation—its status in 2014. F1000Res. 2014;3:55. doi: 10.12688/f1000research.3-55.v1."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
               null
             ]
           },
@@ -75,16 +79,7 @@
             "t": "chr",
             "v": [
               null,
-              null,
-              "[1]"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null,
-              null,
-              "It replicated prior work [1], t(28) = 3.42, see Table 1 and data."
+              null
             ]
           }
         ]
@@ -93,7 +88,7 @@
         "t": "chr",
         "v": [
           "This module relies on Grobid correctly parsing the references. There are likely to be some false positives.",
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">bib_<wbr>id<\/th><th>type<\/th><th>contents<\/th><th>reference<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">2<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>This is sentence four.<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">13<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>13. Corpas M., Jimenez R., Carbon S.J., García A., Garcia L., Goldberg T., Gomez J., Kalderimis A., Lewis S.E., Mulvany I. BioJS: an open source standard for biological visualisation—its status in 2014. F1000Res. 2014;3:55. doi: 10.12688/f1000research.3-55.v1.<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>missing<\/td><td>[1]<\/td><td>It replicated prior work [1], t(28) = 3.42, see Table 1 and data.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">bib_<wbr>id<\/th><th>type<\/th><th>contents<\/th><th>reference<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">2<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>This is sentence four.<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">13<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>13. Corpas M., Jimenez R., Carbon S.J., García A., Garcia L., Goldberg T., Gomez J., Kalderimis A., Lewis S.E., Mulvany I. BioJS: an open source standard for biological visualisation—its status in 2014. F1000Res. 2014;3:55. doi: 10.12688/f1000research.3-55.v1.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -133,7 +128,7 @@
             "t": "dbl",
             "v": [
               17,
-              0,
+              1,
               78,
               0,
               2
@@ -153,7 +148,7 @@
             "t": "int",
             "v": [
               0,
-              1,
+              0,
               0,
               0,
               0
@@ -185,6 +180,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

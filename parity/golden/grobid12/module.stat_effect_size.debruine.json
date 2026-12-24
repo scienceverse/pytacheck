@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 7,
+        "nrow": 8,
         "names": [
           "paper_id",
           "text_id",
@@ -83,7 +83,8 @@
               "debruine-child",
               "debruine-child",
               "debruine-child",
-              "debruine-child"
+              "debruine-child",
+              "debruine-fret"
             ]
           },
           {
@@ -95,7 +96,8 @@
               114,
               114,
               115,
-              116
+              116,
+              97
             ]
           },
           {
@@ -107,7 +109,8 @@
               "F-test",
               "F-test",
               "F-test",
-              "F-test"
+              "F-test",
+              "t-test"
             ]
           },
           {
@@ -119,12 +122,14 @@
               "F(1,16) = 4.16",
               "F(1,16) = 2.60",
               "F(1,16) = 3.12",
-              "F(1,16) < 2.9"
+              "F(1,16) < 2.9",
+              "t = -0.53"
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
               null,
               null,
               null,
@@ -143,7 +148,8 @@
               13,
               13,
               13,
-              13
+              13,
+              7
             ]
           },
           {
@@ -155,7 +161,8 @@
               34,
               34,
               34,
-              34
+              34,
+              23
             ]
           },
           {
@@ -167,12 +174,14 @@
               "Judges matched images of female participants to their self-morphs somewhat more accurately than they matched male participants to their self-morphs [ F(1,16) = 4.16, P < .06], and female judges were no better than male judges at matching participants with their self-morphs [ F(1,16) = 2.60, P = .13].",
               "Judges matched images of female participants to their self-morphs somewhat more accurately than they matched male participants to their self-morphs [ F(1,16) = 4.16, P < .06], and female judges were no better than male judges at matching participants with their self-morphs [ F(1,16) = 2.60, P = .13].",
               "Judges were slightly, but not significantly, better at matching participants to self-morphs made using my morphing method than those made using Platek et al.'s method [ F(1,16) = 3.12, P < .10].",
-              "No interactions were significant (all F(1,16) < 2.9, all P > .10)."
+              "No interactions were significant (all F(1,16) < 2.9, all P > .10).",
+              "those that did not (M trust = 4.14 ± 1.04, M no trust = 4.28 ± 1.25, t = −0.53, n.s.)."
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
               null,
               null,
               null,
@@ -191,17 +200,6 @@
               null,
               null,
               null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null,
-              null,
-              null,
-              null,
-              null,
               null,
               null
             ]
@@ -210,17 +208,6 @@
             "t": "chr",
             "v": [
               null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
               null,
               null,
               null,
@@ -239,17 +226,6 @@
               null,
               null,
               null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null,
-              null,
-              null,
-              null,
-              null,
               null,
               null
             ]
@@ -258,17 +234,6 @@
             "t": "chr",
             "v": [
               null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
               null,
               null,
               null,
@@ -287,6 +252,20 @@
               null,
               null,
               null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null
             ]
           },
@@ -299,12 +278,53 @@
               null,
               null,
               null,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
               null,
               null,
               null,
@@ -323,7 +343,8 @@
               null,
               null,
               null,
-              null
+              null,
+              "indeterminate"
             ]
           },
           {
@@ -335,7 +356,8 @@
               null,
               null,
               null,
-              null
+              null,
+              "none"
             ]
           },
           {
@@ -347,7 +369,8 @@
               null,
               null,
               null,
-              null
+              null,
+              "No parseable t(df)=value found."
             ]
           },
           {
@@ -359,6 +382,7 @@
               "4.16",
               "2.6",
               "3.12",
+              null,
               null
             ]
           },
@@ -371,6 +395,7 @@
               "F(1,16) = 4.16",
               "F(1,16) = 2.60",
               "F(1,16) = 3.12",
+              null,
               null
             ]
           },
@@ -383,6 +408,7 @@
               "1",
               "1",
               "1",
+              null,
               null
             ]
           },
@@ -395,6 +421,7 @@
               "16",
               "16",
               "16",
+              null,
               null
             ]
           },
@@ -407,6 +434,7 @@
               "0.206349206349206",
               "0.139784946236559",
               "0.163179916317992",
+              null,
               null
             ]
           },
@@ -419,6 +447,7 @@
               "0.149338374291115",
               "0.0816326530612245",
               "0.105367793240557",
+              null,
               null
             ]
           },
@@ -431,7 +460,8 @@
               "indeterminate",
               "indeterminate",
               "indeterminate",
-              "indeterminate"
+              "indeterminate",
+              null
             ]
           },
           {
@@ -443,7 +473,8 @@
               "none",
               "none",
               "none",
-              "none"
+              "none",
+              null
             ]
           },
           {
@@ -455,7 +486,8 @@
               "No parseable eta-squared effect size found.",
               "No parseable eta-squared effect size found.",
               "No parseable eta-squared effect size found.",
-              "No parseable F(df1,df2)=value found."
+              "No parseable F(df1,df2)=value found.",
+              null
             ]
           }
         ]
@@ -464,9 +496,9 @@
         "t": "chr",
         "v": [
           "We recommend checking the sentences below, and add any missing effect sizes.",
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Analysis of the composite scores revealed that participants chose their own self-morphs more often than other participants did [ F(1,51) = 7.24, P = .01] and there was no statistically significant interaction with sex [ F(1,51) = 0.52, P = .48], although men chose slightly fewer self-morphs (M = 1.2…<\/td><\/tr><tr class=\"even\"><td>Analysis of the composite scores revealed that participants chose their own self-morphs more often than other participants did [ F(1,51) = 7.24, P = .01] and there was no statistically significant interaction with sex [ F(1,51) = 0.52, P = .48], although men chose slightly fewer self-morphs (M = 1.2…<\/td><\/tr><tr class=\"odd\"><td>Morphs were made using either the method used by Platek et al. or the method used in the current study. Platek et al.'s method. Participants matched faces within each group at levels greater than chance (all t(17) > 5.2, P &lt; .001).<\/td><\/tr><tr class=\"even\"><td>Judges matched images of female participants to their self-morphs somewhat more accurately than they matched male participants to their self-morphs [ F(1,16) = 4.16, P &lt; .06], and female judges were no better than male judges at matching participants with their self-morphs [ F(1,16) = 2.60, P = .13]…<\/td><\/tr><tr class=\"odd\"><td>Judges matched images of female participants to their self-morphs somewhat more accurately than they matched male participants to their self-morphs [ F(1,16) = 4.16, P &lt; .06], and female judges were no better than male judges at matching participants with their self-morphs [ F(1,16) = 2.60, P = .13]…<\/td><\/tr><tr class=\"even\"><td>Judges were slightly, but not significantly, better at matching participants to self-morphs made using my morphing method than those made using Platek et al.'s method [ F(1,16) = 3.12, P &lt; .10].<\/td><\/tr><tr class=\"odd\"><td>No interactions were significant (all F(1,16) &lt; 2.9, all P > .10).<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Analysis of the composite scores revealed that participants chose their own self-morphs more often than other participants did [ F(1,51) = 7.24, P = .01] and there was no statistically significant interaction with sex [ F(1,51) = 0.52, P = .48], although men chose slightly fewer self-morphs (M = 1.2…<\/td><\/tr><tr class=\"even\"><td>Analysis of the composite scores revealed that participants chose their own self-morphs more often than other participants did [ F(1,51) = 7.24, P = .01] and there was no statistically significant interaction with sex [ F(1,51) = 0.52, P = .48], although men chose slightly fewer self-morphs (M = 1.2…<\/td><\/tr><tr class=\"odd\"><td>Morphs were made using either the method used by Platek et al. or the method used in the current study. Platek et al.'s method. Participants matched faces within each group at levels greater than chance (all t(17) > 5.2, P &lt; .001).<\/td><\/tr><tr class=\"even\"><td>Judges matched images of female participants to their self-morphs somewhat more accurately than they matched male participants to their self-morphs [ F(1,16) = 4.16, P &lt; .06], and female judges were no better than male judges at matching participants with their self-morphs [ F(1,16) = 2.60, P = .13]…<\/td><\/tr><tr class=\"odd\"><td>Judges matched images of female participants to their self-morphs somewhat more accurately than they matched male participants to their self-morphs [ F(1,16) = 4.16, P &lt; .06], and female judges were no better than male judges at matching participants with their self-morphs [ F(1,16) = 2.60, P = .13]…<\/td><\/tr><tr class=\"even\"><td>Judges were slightly, but not significantly, better at matching participants to self-morphs made using my morphing method than those made using Platek et al.'s method [ F(1,16) = 3.12, P &lt; .10].<\/td><\/tr><tr class=\"odd\"><td>No interactions were significant (all F(1,16) &lt; 2.9, all P > .10).<\/td><\/tr><tr class=\"even\"><td>those that did not (M trust = 4.14 ± 1.04, M no trust = 4.28 ± 1.25, t = −0.53, n.s.).<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
           "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nFor metascientific articles demonstrating that effect sizes are often not reported:\n\n* Peng, C.-Y. J., Chen, L.-T., Chiang, H.-M., & Chiang, Y.-C. (2013). The Impact of APA and AERA Guidelines on Effect Size Reporting. Educational Psychology Review, 25(2), 157–209. doi:[10.1007/s10648-013-9218-2](https://doi.org/10.1007/s10648-013-9218-2).\n\nFor educational material on reporting effect sizes:\n\n* [Guide to Effect Sizes and Confidence Intervals](https://matthewbjane.quarto.pub/guide-to-effect-sizes-and-confidence-intervals/)\n\n:::\n",
-          "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"5\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"5\" selected>5<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Sentence<\/th><th>Effect Size<\/th><th>Reported Test<\/th><th>Test Type<\/th><th>d Coherence<\/th><th>d Assumption<\/th><th>d Coherence Note<\/th><th>eta Coherence<\/th><th>eta Assumption<\/th><th>eta Coherence Note<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Analysis of the composite scores revealed that participants chose their own self-morphs more often than other participants did [ F(1,51) = 7.24, P = .01] and there was no statistically significant interaction with sex [ F(1,51) = 0.52, P = .48], although men chose slightly fewer self-morphs (M = 1.2…<\/td><td data-na=\"1\"><\/td><td>F(1,51) = 7.24<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>indeterminate<\/td><td>none<\/td><td>No parseable eta-squared effect size found.<\/td><\/tr><tr class=\"even\"><td>Analysis of the composite scores revealed that participants chose their own self-morphs more often than other participants did [ F(1,51) = 7.24, P = .01] and there was no statistically significant interaction with sex [ F(1,51) = 0.52, P = .48], although men chose slightly fewer self-morphs (M = 1.2…<\/td><td data-na=\"1\"><\/td><td>F(1,51) = 0.52<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>indeterminate<\/td><td>none<\/td><td>No parseable eta-squared effect size found.<\/td><\/tr><tr class=\"odd\"><td>Morphs were made using either the method used by Platek et al. or the method used in the current study. Platek et al.'s method. Participants matched faces within each group at levels greater than chance (all t(17) > 5.2, P &lt; .001).<\/td><td data-na=\"1\"><\/td><td>t(17) > 5.2<\/td><td>t-test<\/td><td>indeterminate<\/td><td>none<\/td><td>No parseable t(df)=value found.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>Judges matched images of female participants to their self-morphs somewhat more accurately than they matched male participants to their self-morphs [ F(1,16) = 4.16, P &lt; .06], and female judges were no better than male judges at matching participants with their self-morphs [ F(1,16) = 2.60, P = .13]…<\/td><td data-na=\"1\"><\/td><td>F(1,16) = 4.16<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>indeterminate<\/td><td>none<\/td><td>No parseable eta-squared effect size found.<\/td><\/tr><tr class=\"odd\"><td>Judges matched images of female participants to their self-morphs somewhat more accurately than they matched male participants to their self-morphs [ F(1,16) = 4.16, P &lt; .06], and female judges were no better than male judges at matching participants with their self-morphs [ F(1,16) = 2.60, P = .13]…<\/td><td data-na=\"1\"><\/td><td>F(1,16) = 2.60<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>indeterminate<\/td><td>none<\/td><td>No parseable eta-squared effect size found.<\/td><\/tr><tr class=\"even\"><td>Judges were slightly, but not significantly, better at matching participants to self-morphs made using my morphing method than those made using Platek et al.'s method [ F(1,16) = 3.12, P &lt; .10].<\/td><td data-na=\"1\"><\/td><td>F(1,16) = 3.12<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>indeterminate<\/td><td>none<\/td><td>No parseable eta-squared effect size found.<\/td><\/tr><tr class=\"odd\"><td>No interactions were significant (all F(1,16) &lt; 2.9, all P > .10).<\/td><td data-na=\"1\"><\/td><td>F(1,16) &lt; 2.9<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>indeterminate<\/td><td>none<\/td><td>No parseable F(df1,df2)=value found.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n\n\n:::\n"
+          "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"5\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"5\" selected>5<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Sentence<\/th><th>Effect Size<\/th><th>Reported Test<\/th><th>Test Type<\/th><th>d Coherence<\/th><th>d Assumption<\/th><th>d Coherence Note<\/th><th>eta Coherence<\/th><th>eta Assumption<\/th><th>eta Coherence Note<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Analysis of the composite scores revealed that participants chose their own self-morphs more often than other participants did [ F(1,51) = 7.24, P = .01] and there was no statistically significant interaction with sex [ F(1,51) = 0.52, P = .48], although men chose slightly fewer self-morphs (M = 1.2…<\/td><td data-na=\"1\"><\/td><td>F(1,51) = 7.24<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>indeterminate<\/td><td>none<\/td><td>No parseable eta-squared effect size found.<\/td><\/tr><tr class=\"even\"><td>Analysis of the composite scores revealed that participants chose their own self-morphs more often than other participants did [ F(1,51) = 7.24, P = .01] and there was no statistically significant interaction with sex [ F(1,51) = 0.52, P = .48], although men chose slightly fewer self-morphs (M = 1.2…<\/td><td data-na=\"1\"><\/td><td>F(1,51) = 0.52<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>indeterminate<\/td><td>none<\/td><td>No parseable eta-squared effect size found.<\/td><\/tr><tr class=\"odd\"><td>Morphs were made using either the method used by Platek et al. or the method used in the current study. Platek et al.'s method. Participants matched faces within each group at levels greater than chance (all t(17) > 5.2, P &lt; .001).<\/td><td data-na=\"1\"><\/td><td>t(17) > 5.2<\/td><td>t-test<\/td><td>indeterminate<\/td><td>none<\/td><td>No parseable t(df)=value found.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>Judges matched images of female participants to their self-morphs somewhat more accurately than they matched male participants to their self-morphs [ F(1,16) = 4.16, P &lt; .06], and female judges were no better than male judges at matching participants with their self-morphs [ F(1,16) = 2.60, P = .13]…<\/td><td data-na=\"1\"><\/td><td>F(1,16) = 4.16<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>indeterminate<\/td><td>none<\/td><td>No parseable eta-squared effect size found.<\/td><\/tr><tr class=\"odd\"><td>Judges matched images of female participants to their self-morphs somewhat more accurately than they matched male participants to their self-morphs [ F(1,16) = 4.16, P &lt; .06], and female judges were no better than male judges at matching participants with their self-morphs [ F(1,16) = 2.60, P = .13]…<\/td><td data-na=\"1\"><\/td><td>F(1,16) = 2.60<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>indeterminate<\/td><td>none<\/td><td>No parseable eta-squared effect size found.<\/td><\/tr><tr class=\"even\"><td>Judges were slightly, but not significantly, better at matching participants to self-morphs made using my morphing method than those made using Platek et al.'s method [ F(1,16) = 3.12, P &lt; .10].<\/td><td data-na=\"1\"><\/td><td>F(1,16) = 3.12<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>indeterminate<\/td><td>none<\/td><td>No parseable eta-squared effect size found.<\/td><\/tr><tr class=\"odd\"><td>No interactions were significant (all F(1,16) &lt; 2.9, all P > .10).<\/td><td data-na=\"1\"><\/td><td>F(1,16) &lt; 2.9<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>indeterminate<\/td><td>none<\/td><td>No parseable F(df1,df2)=value found.<\/td><\/tr><tr class=\"even\"><td>those that did not (M trust = 4.14 ± 1.04, M no trust = 4.28 ± 1.25, t = −0.53, n.s.).<\/td><td data-na=\"1\"><\/td><td>t = -0.53<\/td><td>t-test<\/td><td>indeterminate<\/td><td>none<\/td><td>No parseable t(df)=value found.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n\n\n:::\n"
         ]
       },
       {
@@ -478,7 +510,7 @@
       {
         "t": "chr",
         "v": [
-          "We found 7 t-tests and/or F-tests where effect sizes are not reported. Check these tests in the table below, and consider adding effect sizes."
+          "We found 8 t-tests and/or F-tests where effect sizes are not reported. Check these tests in the table below, and consider adding effect sizes."
         ]
       },
       {
@@ -514,7 +546,7 @@
             "t": "dbl",
             "v": [
               1,
-              0,
+              1,
               0,
               0
             ]
@@ -553,6 +585,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

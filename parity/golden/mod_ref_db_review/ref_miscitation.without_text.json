@@ -37,7 +37,7 @@
       },
       {
         "t": "df",
-        "nrow": 0,
+        "nrow": 1,
         "names": [
           "paper_id",
           "bib_id",
@@ -49,59 +49,79 @@
         "v": [
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "synthetic"
+            ]
           },
           {
             "t": "int",
-            "v": []
+            "v": [
+              1
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "10.1000/b"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "Body sentence 1 cites 1."
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "Ref B"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "Warn B"
+            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "We checked 1 reference with DOIs. We detected no miscited papers"
+          "We checked 2 references with DOIs.",
+          "**10.1000/b**\n\nRef B\n\nWarn B\n\n*1 Instance:*\n\n> Body sentence 1 cites 1."
         ]
       },
       {
         "t": "chr",
         "v": [
-          "na"
+          "yellow"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "We detected no miscited papers"
+          "We found 1 citation to papers that are commonly miscited."
         ]
       },
       {
         "t": "df",
         "nrow": 1,
         "names": [
-          "paper_id"
+          "paper_id",
+          "miscite_10.1000/b"
         ],
         "v": [
           {
             "t": "chr",
             "v": [
               "synthetic"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
             ]
           }
         ]
@@ -114,6 +134,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -70,11 +70,11 @@
               "The same procedure was used to prepare the images of the 24 research participants ('subjects'), who ranged in age from 18 to 24 (mean age 21 years).",
               "At the end of the session, subjects were paid the appropriate amount from one randomly chosen game, as promised at the beginning of the session.",
               "In this second experiment, participants were asked to make a judgement as to whether one face was more average than another face.",
-              "Participants were 53 male and 55 female undergraduate students enrolled in an introductory psychology course (mean age ¼ 19:2 years, s:d: ¼ 1:6).",
+              "Participants were 53 male and 55 female undergraduate students enrolled in an introductory psychology course (mean age = 19:2 years, s:d: = 1:6).",
               "They were of various ethnic backgrounds, but were divided into the broad phenotypic categories of East Asian (14 male, 16 female), European (25 male, 32 female) and West Asian (14 male, 7 female) for the purposes of transforming faces.",
               "(ii) Transformed facial stimuli Average composite faces were created using the images of 20 individuals of the same sex and phenotypic category with a mean age of 19 years.",
               "After the experiment was completed, participants were asked to write down what they thought the experiment was testing and how the images were manipulated.",
-              "Participants were 33 male and 45 female undergraduates taking an introductory psychology course (mean age ¼ 19:7 years, s:d: ¼ 1:2).",
+              "Participants were 33 male and 45 female undergraduates taking an introductory psychology course (mean age = 19:7 years, s:d: = 1:2).",
               "Participants were instructed, 'You will be asked to choose which one is more average in each pair.",
               "Participants were of varying ethnic backgrounds, but were divided for the purposes of transforming faces into the broad phenotypic categories of African/Afro-Carribean (6 male, 0 female), East Asian (13 male, 17 female), European (31 male, 52 female) and West Asian (16 male, 9 female)."
             ]
@@ -505,11 +505,11 @@
                 "t": "chr",
                 "v": [
                   "In this second experiment, participants were asked to make a judgement as to whether one face was more average than another face.",
-                  "Participants were 53 male and 55 female undergraduate students enrolled in an introductory psychology course (mean age ¼ 19:2 years, s:d: ¼ 1:6).",
+                  "Participants were 53 male and 55 female undergraduate students enrolled in an introductory psychology course (mean age = 19:2 years, s:d: = 1:6).",
                   "They were of various ethnic backgrounds, but were divided into the broad phenotypic categories of East Asian (14 male, 16 female), European (25 male, 32 female) and West Asian (14 male, 7 female) for the purposes of transforming faces.",
                   "(ii) Transformed facial stimuli Average composite faces were created using the images of 20 individuals of the same sex and phenotypic category with a mean age of 19 years.",
                   "After the experiment was completed, participants were asked to write down what they thought the experiment was testing and how the images were manipulated.",
-                  "Participants were 33 male and 45 female undergraduates taking an introductory psychology course (mean age ¼ 19:7 years, s:d: ¼ 1:2).",
+                  "Participants were 33 male and 45 female undergraduates taking an introductory psychology course (mean age = 19:7 years, s:d: = 1:2).",
                   "Participants were instructed, 'You will be asked to choose which one is more average in each pair."
                 ]
               },
@@ -554,6 +554,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

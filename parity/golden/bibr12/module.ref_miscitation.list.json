@@ -76,7 +76,7 @@
       {
         "t": "chr",
         "v": [
-          "We checked 87 of 97 references; 10 had no DOI. We detected no miscited papers"
+          "We checked 88 of 98 references; 10 had no DOI. We detected no miscited papers"
         ]
       },
       {
@@ -118,6 +118,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

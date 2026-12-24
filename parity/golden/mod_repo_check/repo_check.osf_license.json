@@ -4,6 +4,6 @@
   "error": "Running the module 'repo_check' produced errors: unused argument (osf_license = TRUE)",
   "warnings": [],
   "value": null,
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }
