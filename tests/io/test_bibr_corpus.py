@@ -594,7 +594,8 @@ def test_bibr_batch_output_directories_and_force_dedup(
         read_json = pc.read(json_out)
     assert isinstance(read_json, pc.Paper)
     assert read_json.paper_id == "p2"
-    assert not caught
+    # Python may collect a socket or an event loop of another test in between and warn of it.
+    assert not [w for w in caught if not issubclass(w.category, ResourceWarning)]
 
     # 4. write_jsonl_corpus single file + sharded directory roundtrip
     out_single = tmp_path / "export.jsonl.zst"
