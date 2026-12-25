@@ -7,8 +7,6 @@ from pathlib import Path
 from unittest import mock
 
 import pandas as pd
-import pyarrow as pa
-import pyarrow.parquet as pq
 import pytest
 
 import metacheck as pc
@@ -33,6 +31,9 @@ from metacheck.prereg.readers import (
 from metacheck.prereg.registries import _prereg_registries, registration_ids
 from tests.fair.rds_writer import write_table_rds
 from tests.httpmock import replay
+
+pa = pytest.importorskip("pyarrow")
+pq = pytest.importorskip("pyarrow.parquet")
 
 
 def test_ctgov_info_contract() -> None:

@@ -7,8 +7,6 @@ from pathlib import Path
 from unittest import mock
 
 import pandas as pd
-import pyarrow as pa
-import pyarrow.parquet as pq
 import pytest
 
 import metacheck as pc
@@ -27,6 +25,9 @@ from metacheck.prereg.readers import (
     _read_rds_frame,
 )
 from tests.fair.rds_writer import write_table_rds
+
+pa = pytest.importorskip("pyarrow")
+pq = pytest.importorskip("pyarrow.parquet")
 
 
 def _ictrp_test_snapshot(root: Path) -> Path:

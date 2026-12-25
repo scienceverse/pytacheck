@@ -18,7 +18,8 @@ from metacheck.datacheck.tasks import tasks as task_dictionary
 from metacheck.fair.repo_file_metadata import repo_file_metadata
 from metacheck.fair.rocrate_parts import _rocrate_part, _rocrate_parts_read
 from metacheck.fair.rocrate_tasks import _rocrate_paper_tasks, _rocrate_tasks
-from metacheck.papers.io import demopaper, test_paper
+from metacheck.papers.io import demopaper
+from metacheck.papers.io import test_paper as _test_paper
 from tests.rocrate.parity_helpers import rc_fixture_dir
 
 STROOP = ["Participants did a Stroop task.", "The Stroop task had 40 trials."]
@@ -61,7 +62,7 @@ def test_writes_the_tasks_into_the_crate(tmp_path: Path) -> None:
     assert "metacheck:tasksNamedInPaper" not in _entity(path, "./")
 
     # without `tasks`, no task is written
-    path = repo_file_metadata(folder, tmp_path, paper=test_paper(STROOP), quiet=True)
+    path = repo_file_metadata(folder, tmp_path, paper=_test_paper(STROOP), quiet=True)
     assert _tasks(path) == []
     assert "metacheck:tasksNamedInPaper" not in _entity(path, "./")
 
@@ -103,10 +104,10 @@ def test_the_tasks_are_named_from_the_paper_given_last(fixture: str, tmp_path: P
     """A description that is written again with another paper is the one a full run with that paper
     gives, also when the first run had no paper or one that names another task."""
     folder, parts = rc_fixture_dir(fixture), tmp_path / "parts"
-    flanker = test_paper(
+    flanker = _test_paper(
         ["An Eriksen flanker task was used.", "The Eriksen flanker task was short."]
     )
-    stroop = test_paper(STROOP)
+    stroop = _test_paper(STROOP)
     fresh = {
         name: _tasks(repo_file_metadata(folder, tmp_path, paper=p, tasks=True, quiet=True))
         for name, p in {"stroop": stroop, "flanker": flanker, "none": None}.items()
@@ -144,14 +145,14 @@ def test_the_tasks_a_paper_names() -> None:
 
 def test_the_tasks_a_paper_names_are_in_the_crate(tmp_path: Path) -> None:
     folder = rc_fixture_dir("rocrate/unnamed_task")
-    path = repo_file_metadata(folder, tmp_path, paper=test_paper(STROOP), tasks=True, quiet=True)
+    path = repo_file_metadata(folder, tmp_path, paper=_test_paper(STROOP), tasks=True, quiet=True)
     assert _entity(path, "./")["metacheck:tasksNamedInPaper"][0]["name"] == "Stroop task"
     assert _tasks(path)[0]["metacheck:standardName"] == "Stroop task"
 
 
 def test_a_task_the_files_do_not_name_gets_the_name_in_the_paper() -> None:
     unnamed = [{"name": "data", "files": ["data/s1.csv"]}]
-    paper = test_paper([*STROOP, "Response times in the Stroop task were analysed."])
+    paper = _test_paper([*STROOP, "Response times in the Stroop task were analysed."])
     entities, _ = _rocrate_tasks(_task_standard_names(unnamed, paper), ["data/s1.csv"])
     assert entities[0]["metacheck:nameInPaper"] == "Stroop task"
     assert entities[0]["metacheck:nameConfidence"] == "low"

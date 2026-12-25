@@ -587,16 +587,16 @@ def _data_similar_on_disk(
     for group in alike.values():
         if len(group) < min_n:
             continue
-        size = [os.path.getsize(location[i]) for i in group]
-        middle = statistics.median(size)
-        group = [
-            i
-            for i, s in zip(group, size, strict=True)
+        sizes = [os.path.getsize(location[i]) for i in group]
+        middle = statistics.median(sizes)
+        kept = [
+            (i, s)
+            for i, s in zip(group, sizes, strict=True)
             if middle / size_factor <= s <= middle * size_factor
         ]
-        if len(group) < min_n or (len(group) <= all_of and sum(size) <= all_bytes):
+        if len(kept) < min_n or (len(kept) <= all_of and sum(s for _, s in kept) <= all_bytes):
             continue
-        group.sort(key=lambda i: r_sort_key(paths[i]))
+        group = sorted((i for i, _ in kept), key=lambda i: r_sort_key(paths[i]))
         read = [group[at] for at in _spread_positions(len(group), k)]
         url = files["file_url"].iloc[read[0]] if "file_url" in files.columns else None
         like = paths[read[0]] if is_missing(url) else str(url)

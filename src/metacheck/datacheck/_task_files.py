@@ -14,8 +14,10 @@ import math
 import os
 import re
 import shutil
+import struct
 import tempfile
 import warnings
+import zlib
 from collections import Counter
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from typing import Any
@@ -165,14 +167,14 @@ def _task_without_version_lines(path: str) -> Iterator[str]:
     try:
         copy = os.path.join(folder, os.path.basename(path))
         # (E-DataAid writes UTF-16)
-        utf16 = lines[0][:2] in (b"\xff\xfe", b"\xfe\xff")
+        utf16 = bool(lines) and lines[0][:2] in (b"\xff\xfe", b"\xfe\xff")
         with open(path, "rb") as file, open(copy, "wb") as out:
             rows: Iterator[bytes] = iter(file)
             if utf16:
                 text = io.TextIOWrapper(file, "utf-16", "replace", newline="")
                 rows = (line.encode() for line in text)
             if exported:
-                next(rows)
+                next(rows, None)
             out.writelines(line for line in rows if not _INQUISIT_VERSION.fullmatch(line))
         yield copy
     finally:
@@ -346,21 +348,103 @@ def _task_mat_frame(s: Any, min_rows: int = 10) -> pd.DataFrame | None:
     return pd.DataFrame({f: _typed_values(v.ravel(order="F").tolist()) for f, v in found.items()})
 
 
-def _task_mat_frames(
-    path: str, min_rows: int = 10, max_bytes: float = 50 * 1024**2
-) -> dict[str, pd.DataFrame] | None:
-    """Port of ``.task_mat_frames()``: the tables of trials a MATLAB file holds, by the names of its
-    variables, or None when it cannot be read.
+_MAT_MI_MATRIX = 14
+_MAT_MI_COMPRESSED = 15
+#: Maximum total uncompressed MAT v5 payload bytes read before refusing a potential zip bomb.
+_MAT_MAX_UNCOMPRESSED_BYTES = 200 * 1024**2
 
-    A structure is a table when its fields hold one value per trial: lists of the same length (the
-    most common one, of at least ``min_rows``), or matrices of the same size, as Psychtoolbox
-    programs keep blocks by trials (the cells of each matrix are the rows, numbered in ``mat_row``
-    and ``mat_column``); so is a structure array with one element per trial. A matrix outside a
-    structure has no column names and is not read. Files up to MATLAB version 7 are read (not 7.3).
-    A file of more than ``max_bytes`` is not read.
+
+def _mat_v5_uncompressed_bytes(path: str, max_bytes: float) -> int | None:
+    """Inspect a MAT-file Level 5 stream's top-level elements without loading arrays into memory.
+
+    Returns total uncompressed payload bytes across top-level elements (``0`` for non-v5 files such
+    as MAT v4 or HDF5/v7.3), or ``None`` if the file exceeds *max_bytes* (e.g. a zlib decompression
+    bomb) or contains a corrupt compressed block.
     """
-    if not _file_size(path) <= max_bytes:
+    try:
+        file_size = os.path.getsize(path)
+        with open(path, "rb") as fh:
+            header = fh.read(128)
+            if len(header) < 128 or 0 in header[:4]:
+                return 0
+            endian_tag = header[126:128]
+            if endian_tag == b"IM":
+                endian = "<"
+                major = header[125]
+            elif endian_tag == b"MI":
+                endian = ">"
+                major = header[124]
+            else:
+                return 0
+            if major != 1:  # v7.3 (HDF5) or unknown version
+                return 0
+
+            total = 0
+            pos = 128
+            while pos + 8 <= file_size:
+                fh.seek(pos)
+                tag = fh.read(8)
+                if len(tag) < 8:
+                    break
+                raw_type, byte_count = struct.unpack(endian + "II", tag)
+                if raw_type >> 16:  # Small Data Element (<= 4 bytes inline)
+                    total += raw_type >> 16
+                    if total > max_bytes:
+                        return None
+                    pos += 8
+                    continue
+                if byte_count == 0:
+                    pos += 8
+                    continue
+                if raw_type == _MAT_MI_COMPRESSED:
+                    remaining = min(byte_count, file_size - (pos + 8))
+                    decomp = zlib.decompressobj()
+                    head = bytearray()
+                    checked_inner = False
+                    elem_bytes = 0
+                    while remaining > 0:
+                        chunk = fh.read(min(65536, remaining))
+                        if not chunk:
+                            break
+                        remaining -= len(chunk)
+                        data = chunk
+                        while data:
+                            out = decomp.decompress(data, 65536)
+                            if not checked_inner and len(head) < 8:
+                                head.extend(out[: 8 - len(head)])
+                                if len(head) == 8:
+                                    checked_inner = True
+                                    inner_type, inner_bytes = struct.unpack(endian + "II", head)
+                                    if (
+                                        inner_type == _MAT_MI_MATRIX
+                                        and total + 8 + inner_bytes > max_bytes
+                                    ):
+                                        return None
+                            elem_bytes += len(out)
+                            if total + elem_bytes > max_bytes:
+                                return None
+                            nxt = decomp.unconsumed_tail
+                            if not out and nxt == data:
+                                break
+                            data = nxt
+                    tail = decomp.flush()
+                    elem_bytes += len(tail)
+                    if total + elem_bytes > max_bytes:
+                        return None
+                    total += elem_bytes
+                    pos += 8 + byte_count
+                else:
+                    total += 8 + byte_count
+                    if total > max_bytes:
+                        return None
+                    pos += 8 + ((byte_count + 7) & ~7)
+            return total
+    except (OSError, zlib.error, struct.error):
         return None
+
+
+def _load_mat_frames(path: str, min_rows: int) -> dict[str, pd.DataFrame] | None:
+    """Load a MAT file via ``scipy.io.loadmat`` and extract trial tables."""
     from scipy.io import loadmat
 
     try:
@@ -375,6 +459,47 @@ def _task_mat_frames(
         if not name.startswith("__")
     }
     return {name: frame for name, frame in frames.items() if frame is not None}
+
+
+def _task_mat_frames(
+    path: str,
+    min_rows: int = 10,
+    max_bytes: float = 50 * 1024**2,
+    max_uncompressed_bytes: float = _MAT_MAX_UNCOMPRESSED_BYTES,
+) -> dict[str, pd.DataFrame] | None:
+    """Port of ``.task_mat_frames()``: the tables of trials a MATLAB file holds, by the names of its
+    variables, or None when it cannot be read.
+
+    A structure is a table when its fields hold one value per trial: lists of the same length (the
+    most common one, of at least ``min_rows``), or matrices of the same size, as Psychtoolbox
+    programs keep blocks by trials (the cells of each matrix are the rows, numbered in ``mat_row``
+    and ``mat_column``); so is a structure array with one element per trial. A matrix outside a
+    structure has no column names and is not read. Files up to MATLAB version 7 are read (not 7.3).
+    A file of more than ``max_bytes`` on disk, or whose MAT v5 uncompressed payload exceeds
+    ``max_uncompressed_bytes``, is not read.
+    """
+    if not _file_size(path) <= max_bytes:
+        return None
+    uncompressed = _mat_v5_uncompressed_bytes(path, max_uncompressed_bytes)
+    if uncompressed is None:
+        return None
+    from metacheck.datacheck._memory_guard import (
+        _in_memory_guard,
+        _memory_guard_bytes,
+        _memory_guard_needed,
+        _run_memory_guarded,
+    )
+
+    if _memory_guard_needed(path) or (
+        uncompressed >= _memory_guard_bytes() and not _in_memory_guard()
+    ):
+        try:
+            return _run_memory_guarded(
+                _load_mat_frames, (path, min_rows), what=os.path.basename(path)
+            )
+        except Exception:
+            return None
+    return _load_mat_frames(path, min_rows)
 
 
 # -----------------------------------------------------------------------------

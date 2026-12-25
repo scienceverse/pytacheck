@@ -569,6 +569,30 @@ def test_the_names_of_the_columns_below_a_title(tmp_path):
     assert (t["participants"], t["trials"]["median"]) == (8, 40)
 
 
+def test_empty_edataid_file_does_not_fail(tmp_path, monkeypatch):
+    from metacheck.datacheck import files as files_mod
+    from metacheck.datacheck._task_files import _task_without_version_lines
+
+    # Header-only E-DataAid exports (UTF-8 and UTF-16) return an empty table instead of crashing.
+    utf8 = tmp_path / "only_header.txt"
+    utf8.write_text("C:\\data\\Empty.edat2\n")
+    df_utf8 = _task_read_table(str(utf8))
+    assert df_utf8 is None or df_utf8.empty
+
+    utf16 = tmp_path / "only_header_u16.txt"
+    utf16.write_bytes("C:\\data\\Empty.emrg2\n".encode("utf-16"))
+    df_utf16 = _task_read_table(str(utf16))
+    assert df_utf16 is None or df_utf16.empty
+
+    # Even if the file is empty when opened after _read_head_lines detects an E-DataAid header,
+    # next(rows, None) avoids raising StopIteration / RuntimeError.
+    empty = tmp_path / "truncated.txt"
+    empty.write_bytes(b"")
+    monkeypatch.setattr(files_mod, "_read_head_lines", lambda *_a, **_k: ["C:\\data\\Empty.edat2"])
+    with _task_without_version_lines(str(empty)) as clean:
+        assert Path(clean).read_bytes() == b""
+
+
 def test_a_table_is_not_changed(tmp_path):
     d = pd.concat([one_file(p) for p in range(1, 4)], ignore_index=True)
     before = d.copy()
@@ -676,6 +700,42 @@ def test_the_matlab_files_of_participants_are_one_task(tmp_path, rng):
     assert (t["name"], t["participants"], t["trials"]["median"]) == ("search", 4, 40)
     assert t["response_time"]["recorded_unit"] == "s"
     assert t["accuracy"]["mean"] == 0.75
+
+
+def test_matlab_decompression_bomb_is_rejected_without_loading(tmp_path, rng, monkeypatch):
+    import struct
+    import zlib
+
+    import scipy.io
+
+    # A normal compressed MAT v5 file still loads cleanly.
+    normal = tmp_path / "normal.mat"
+    fields = {"RT": rng.uniform(0.3, 0.9, 20), "accuracy": np.tile([1, 0], 10)}
+    scipy.io.savemat(normal, {"results": fields}, do_compression=True)
+    loaded = _task_mat_frames(str(normal))
+    assert loaded is not None and list(loaded) == ["results"]
+    assert len(loaded["results"]) == 20
+
+    def _write_mat5(dest: Path, inner_bytes: bytes) -> None:
+        header = b"MATLAB 5.0 MAT-file" + b" " * (124 - 19) + b"\x00\x01IM"
+        payload = zlib.compress(inner_bytes)
+        dest.write_bytes(header + struct.pack("<II", 15, len(payload)) + payload)
+
+    # 1) Tiny on disk, declares a 500 MB miMATRIX in its compressed tag (caught before loading).
+    declared_bomb = tmp_path / "declared_bomb.mat"
+    _write_mat5(declared_bomb, struct.pack("<II", 14, 500 * 1024**2) + b"\x00" * 64)
+
+    # 2) Inner tag lies (claims 16 bytes) while actual zlib stream expands past max_uncompressed_bytes.
+    lying_bomb = tmp_path / "lying_bomb.mat"
+    _write_mat5(lying_bomb, struct.pack("<II", 14, 16) + b"\x00" * (2 * 1024**2))
+
+    monkeypatch.setattr(
+        scipy.io,
+        "loadmat",
+        lambda *_a, **_k: (_ for _ in ()).throw(AssertionError("loadmat must not be called")),
+    )
+    assert _task_mat_frames(str(declared_bomb)) is None
+    assert _task_mat_frames(str(lying_bomb), max_uncompressed_bytes=1024**2) is None
 
 
 # --- PsychoPy ------------------------------------------------------------------------------------

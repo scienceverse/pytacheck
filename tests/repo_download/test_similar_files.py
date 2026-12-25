@@ -521,6 +521,41 @@ def test_of_many_files_on_disk_with_the_same_columns_3_are_read_in_full(tmp_path
     assert like[is_trials].isna().sum() == 4
 
 
+def test_data_similar_on_disk_sums_only_filtered_group_sizes(tmp_path: Path) -> None:
+    """A single size outlier must not inflate the group's byte sum and force sampling on small CSVs."""
+    files = _participant_folders(tmp_path)
+    files = files[files["file_name"] == "trials.csv"].reset_index(drop=True)
+    # Add a 13th file with identical columns whose size far exceeds both the median and all_bytes.
+    outlier_dir = tmp_path / "p13"
+    outlier_dir.mkdir()
+    outlier_path = outlier_dir / "trials.csv"
+    pd.DataFrame({"id": 13, "rt": range(1, 7001), "acc": 1}).to_csv(outlier_path, index=False)
+    assert outlier_path.stat().st_size > 50_000
+    extra = pd.DataFrame(
+        {
+            "file_name": ["trials.csv"],
+            "file_path": ["p13/trials.csv"],
+            "file_location": [str(outlier_path)],
+            "file_url": pd.Series([None], dtype="string"),
+        }
+    )
+    all_files = pd.concat([files, extra], ignore_index=True)
+
+    # The 12 small files stay under all_bytes=50_000 once the outlier is excluded,
+    # so all 13 files must be read in full rather than sampling 3 of the 12.
+    small_total = sum(Path(p).stat().st_size for p in files["file_location"])
+    assert small_total < 50_000 < outlier_path.stat().st_size
+    like = sf._data_similar_on_disk(all_files, range(len(all_files)), all_of=30, all_bytes=50_000)
+    assert like == [None] * len(all_files)
+
+    # When the 12 small files themselves exceed all_bytes, they are sampled while the outlier is read.
+    sampled = sf._data_similar_on_disk(
+        all_files, range(len(all_files)), all_of=30, all_bytes=small_total - 1
+    )
+    assert sum(x is not None for x in sampled) == 9
+    assert sampled[-1] is None
+
+
 def test_files_on_disk_are_sampled_per_paper_and_repository(tmp_path: Path) -> None:
     files = _participant_folders(tmp_path)
     files = files[files["file_name"] == "trials.csv"].reset_index(drop=True)
