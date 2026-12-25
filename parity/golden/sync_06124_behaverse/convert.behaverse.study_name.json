@@ -1,0 +1,668 @@
+{
+  "id": "convert.behaverse.study_name",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "bfi2",
+      "psqi"
+    ],
+    "v": [
+      {
+        "t": "list",
+        "names": [
+          "Instrument",
+          "Response",
+          "metacheck:sourceFormat",
+          "metacheck:fidelity"
+        ],
+        "v": [
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "instrument_id",
+                  "timeline_id",
+                  "block_id",
+                  "name"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "bfi2"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "bfi2"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "bfi2"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "x_bfi2"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "response_id",
+                  "study_name",
+                  "agent_id",
+                  "session_id",
+                  "instrument_id",
+                  "multitask_type",
+                  "block_index",
+                  "block_type",
+                  "transformation_name",
+                  "trial_index",
+                  "trial_start_datetime",
+                  "stimulus_id",
+                  "stimulus_type",
+                  "stimulus_description",
+                  "response_option_index",
+                  "response_description",
+                  "response_numeric",
+                  "instrument_repetition"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "sleep"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "007"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "bfi2"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "single_task"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "questionnaire"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "identity"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1970-01-01T00:00:00Z"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "question"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "I am outgoing"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      4
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Agree"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      4
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "behaverse"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Native Behaverse tidy long form; Response channels mapped directly."
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "Instrument",
+          "Response",
+          "metacheck:sourceFormat",
+          "metacheck:fidelity"
+        ],
+        "v": [
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "instrument_id",
+                  "timeline_id",
+                  "block_id",
+                  "name"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "psqi"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "psqi"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "psqi"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "PSQI"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "response_id",
+                  "study_name",
+                  "agent_id",
+                  "session_id",
+                  "instrument_id",
+                  "multitask_type",
+                  "block_index",
+                  "block_type",
+                  "transformation_name",
+                  "trial_index",
+                  "trial_start_datetime",
+                  "stimulus_id",
+                  "stimulus_type",
+                  "stimulus_description",
+                  "response_option_index",
+                  "response_description",
+                  "response_numeric",
+                  "instrument_repetition"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "sleep"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "007"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "psqi"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "single_task"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "questionnaire"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "identity"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1970-01-01T00:00:00Z"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "question"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "How often did you wake up early?"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      3
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Once a week"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "response_id",
+                  "study_name",
+                  "agent_id",
+                  "session_id",
+                  "instrument_id",
+                  "multitask_type",
+                  "block_index",
+                  "block_type",
+                  "transformation_name",
+                  "trial_index",
+                  "trial_start_datetime",
+                  "stimulus_id",
+                  "stimulus_type",
+                  "stimulus_description",
+                  "response_option_index",
+                  "response_description",
+                  "response_numeric",
+                  "instrument_repetition"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "2"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "sleep"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "007"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "psqi"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "single_task"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "questionnaire"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "identity"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "2"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1970-01-01T00:00:00Z"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "question"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "How often did you feel cold?"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Not at all"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "response_id",
+                  "study_name",
+                  "agent_id",
+                  "session_id",
+                  "instrument_id",
+                  "multitask_type",
+                  "block_index",
+                  "block_type",
+                  "transformation_name",
+                  "trial_index",
+                  "trial_start_datetime",
+                  "stimulus_id",
+                  "stimulus_type",
+                  "stimulus_description",
+                  "instrument_repetition"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "3"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "sleep"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "008"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "psqi"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "single_task"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "questionnaire"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "identity"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1970-01-01T00:00:00Z"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      3
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "question"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "How often did you wake up early?"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "behaverse"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Native Behaverse tidy long form; Response channels mapped directly."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

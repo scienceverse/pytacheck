@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 1,
+        "nrow": 0,
         "names": [
           "paper_id",
           "bib_id",
@@ -49,33 +49,23 @@
         "v": [
           {
             "t": "chr",
-            "v": [
-              "demo"
-            ]
+            "v": []
           },
           {
             "t": "int",
-            "v": [
-              1
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              null
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              "[1]"
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              "It replicated prior work [1], t(28) = 3.42, see Table 1 and data."
-            ]
+            "v": []
           }
         ]
       },
@@ -83,19 +73,19 @@
         "t": "chr",
         "v": [
           "This module relies on Grobid correctly parsing the references. There are likely to be some false positives.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">bib_<wbr>id<\/th><th>type<\/th><th>contents<\/th><th>reference<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>missing<\/td><td>[1]<\/td><td>It replicated prior work [1], t(28) = 3.42, see Table 1 and data.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          ""
         ]
       },
       {
         "t": "chr",
         "v": [
-          "na"
+          "green"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "No bibliography entries were detected"
+          "All cross-references were in the bibliography and bibliography entries were cross-referenced in the text"
         ]
       },
       {
@@ -116,21 +106,21 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "int",
             "v": [
               0
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              1
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              1
             ]
           },
           {
@@ -155,6 +145,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

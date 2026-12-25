@@ -1,0 +1,244 @@
+{
+  "id": "all_p_values.printed",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "llm",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "all_p_values"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "List All P-Values"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "results"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 4,
+        "names": [
+          "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
+          "formatted",
+          "kind",
+          "paper_id",
+          "header",
+          "section_type",
+          "place",
+          "p_comp",
+          "p_value",
+          "p_name"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p < .001",
+              "p = .032",
+              "p = .150",
+              "p = .210"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2,
+              2,
+              2,
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "printed_12_6",
+              "printed_12_6",
+              "printed_12_6",
+              "printed_12_6"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "table_cell",
+              "table_cell",
+              "table_cell",
+              "table_cell"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<",
+              "=",
+              "=",
+              "="
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0.001,
+              0.032,
+              0.15,
+              0.21
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:5em\"/><col/><\/colgroup><thead><tr><th>Text<\/th><th>Sentence<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>p &lt; .001<\/td><td>p &lt; .001<\/td><\/tr><tr class=\"even\"><td>p = .032<\/td><td>p = .032<\/td><\/tr><tr class=\"odd\"><td>p = .150<\/td><td>p = .150<\/td><\/tr><tr class=\"even\"><td>p = .210<\/td><td>p = .210<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "This will catch most comparators like =<>~≈≠≤≥≪≫ and most versions of scientific notation like 5.0 x 10^-2, 5.0e-2, 5E-2 or 10^-15, and a p with a correction name such as pFWE or p adj. If you find any formats that are not correctly handled by this function, please contact debruine@gmail.com."
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "info"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We found 4 p-values"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "p_values"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "printed_12_6"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -138,6 +138,7 @@ from metacheck._logging import get_logger
 
 if TYPE_CHECKING:
     from metacheck.app.package import Limits
+    from metacheck.presets import Selection
     from metacheck.rengine import REngineInfo, RRun
 
 __all__ = [
@@ -166,6 +167,9 @@ MIN_API_KEY_LENGTH = 32
 _OPEN_PATH = "/health"
 #: Repository/package checks served by ``POST /package/check``, never exposed as paper modules.
 _PACKAGE_ONLY_MODULES = frozenset({"data_check", "code_check"})
+#: Default modules of ``report()`` that read data_check's results, and without it would download the
+#: data files themselves: ``/paper/check`` runs them when they are named.
+_DATA_FILE_MODULES = frozenset({"codebook_check", "scale_check"})
 _NDJSON_MEDIA_TYPES = frozenset({"application/x-ndjson", "application/ndjson"})
 
 
@@ -380,12 +384,13 @@ def parse_bool(x: str | None, default: bool = True) -> bool:
 
 def default_modules(available: Sequence[str] | None = None) -> list[str]:
     """Paper modules ``/paper/check`` runs when ``modules`` and ``preset`` are omitted:
-    ``report()``'s ``DEFAULT_MODULES`` minus package-only modules (and restricted to
-    *available* when provided)."""
+    ``report()``'s ``DEFAULT_MODULES`` minus the package-only modules and those that read the
+    data files (and restricted to *available* when provided)."""
     from metacheck.report.report import DEFAULT_MODULES
 
     allowed = set(available) if available is not None else set(available_modules())
-    return [m for m in DEFAULT_MODULES if m not in _PACKAGE_ONLY_MODULES and m in allowed]
+    left_out = _PACKAGE_ONLY_MODULES | _DATA_FILE_MODULES
+    return [m for m in DEFAULT_MODULES if m not in left_out and m in allowed]
 
 
 def parse_modules(value: str | None, *, available: Sequence[str] | None = None) -> list[str]:
@@ -982,8 +987,19 @@ def _r_modules() -> list[str]:
         raise _r_info_failure(exc) from exc
 
 
-def _is_package_only_ref(ref: Any) -> bool:
-    return str(ref).removeprefix("metacheck::") in _PACKAGE_ONLY_MODULES
+def _paper_entries(chosen: Selection) -> list[tuple[Any, dict[str, Any]]]:
+    """The modules of a preset that ``/paper/check`` runs: not the package-only ones and, of
+    metacheck's own presets, not those that would download the data files either."""
+    from metacheck.presets import lookup
+
+    left_out = _PACKAGE_ONLY_MODULES
+    if chosen.preset and lookup(chosen.preset).ref.startswith("metacheck::"):
+        left_out = left_out | _DATA_FILE_MODULES
+    return [
+        (ref, dict(args))
+        for ref, args in chosen
+        if str(ref).removeprefix("metacheck::") not in left_out
+    ]
 
 
 def _r_selection(mp: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
@@ -997,11 +1013,8 @@ def _r_selection(mp: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
     if mp.get("modules"):
         entries = [(m, {}) for m in parse_modules(mp["modules"], available=mods)]
     elif mp.get("preset"):
-        entries = [
-            (str(ref), dict(args))
-            for ref, args in select(preset=mp["preset"], use_config=True)
-            if not _is_package_only_ref(ref)
-        ]
+        chosen = _paper_entries(select(preset=mp["preset"], use_config=True))
+        entries = [(str(ref), args) for ref, args in chosen]
     else:
         return [(m, {}) for m in default_modules(mods)]
     names = [name.removeprefix("metacheck::") for name, _ in entries]
@@ -1041,16 +1054,10 @@ def _check_selection(mp: dict[str, Any]) -> list[tuple[Any, dict[str, Any]]]:
     if mp.get("modules"):
         return [(m, {}) for m in parse_modules(mp["modules"])]
     if mp.get("preset"):
-        return [
-            (ref, args)
-            for ref, args in select(preset=mp["preset"], use_config=True)
-            if not _is_package_only_ref(ref)
-        ]
+        return _paper_entries(select(preset=mp["preset"], use_config=True))
     _, source = default_preset(use_config=True)
     if source != "default":  # the server's configured preset
-        return [
-            (ref, args) for ref, args in select(use_config=True) if not _is_package_only_ref(ref)
-        ]
+        return _paper_entries(select(use_config=True))
     return [(m, {}) for m in default_modules()]
 
 

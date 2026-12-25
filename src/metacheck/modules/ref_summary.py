@@ -384,7 +384,8 @@ def ref_summary(
     tl = "info"
 
     ## summary_text ----
-    n = len(table)
+    # a reference with two matched DOIs has two rows
+    n = len(table.loc[:, _KEYS].drop_duplicates())
     summary_text = f"Summary information provided for {n:d} reference{plural(n)}"
 
     ## report ----

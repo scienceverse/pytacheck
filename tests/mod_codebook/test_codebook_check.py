@@ -58,6 +58,8 @@ SUMMARY_COLS = [
     "task_files_n",
     "task_named_n",
     "task_paper_only_n",
+    "trial_tasks_n",
+    "trial_tasks_unnamed_n",
 ]
 
 

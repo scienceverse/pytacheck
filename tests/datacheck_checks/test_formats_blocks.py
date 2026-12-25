@@ -380,9 +380,10 @@ def test_tasks_data() -> None:
     t = tasks()
     assert list(t.columns) == [
         "code", "name", "acronym", "atlas_id", "description", "citation", "pmid", "url",
-        "n_conditions", "n_contrasts", "n_computable", "indicators", "text_ok",
+        "n_conditions", "n_contrasts", "n_computable", "indicators", "text_ok", "source",
     ]  # fmt: skip
-    assert len(t) == 833
+    assert len(t) == 895
+    assert set(t["source"]) == {"cognitive_atlas", "metacheck"}
     assert str(t["n_conditions"].dtype) == "Int64"
     assert str(t["text_ok"].dtype) == "boolean"
     # the codebook_check task matcher relies on colliding Stroop variants

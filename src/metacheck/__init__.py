@@ -288,6 +288,7 @@ _EXPORTS: dict[str, str] = {
     "seq_archive_info": "metacheck.archives.seq",
     "seq_archive_links": "metacheck.archives.seq",
     "seq_archive_size": "metacheck.archives.seq",
+    "repo_files_to_store": "metacheck.archives.store",
     "figure_files": "metacheck.archives.supplements",
     "supplement_files": "metacheck.archives.supplements",
     "supplement_links": "metacheck.archives.supplements",
@@ -305,6 +306,8 @@ _EXPORTS: dict[str, str] = {
     "filetype": "metacheck.fileinfo.category",
     "check_file_naming": "metacheck.fileinfo.naming",
     # data files, codebooks and data checks
+    "convert_behaverse": "metacheck.datacheck.behaverse",
+    "behaverse_validate": "metacheck.datacheck.behaverse_validate",
     "data_check_case_issues": "metacheck.datacheck.checks",
     "data_check_colname": "metacheck.datacheck.checks",
     "data_check_colname_collisions": "metacheck.datacheck.checks",
@@ -345,6 +348,7 @@ _EXPORTS: dict[str, str] = {
     "manifest_merge": "metacheck.datacheck.files",
     "text_peek": "metacheck.datacheck.files",
     "txt_classify_content": "metacheck.datacheck.files",
+    "read_iqx": "metacheck.datacheck.iqx",
     # code checks
     "code_abs_path": "metacheck.codecheck.core",
     "code_extract_py": "metacheck.codecheck.core",
@@ -724,6 +728,7 @@ if TYPE_CHECKING:  # pragma: no cover
         reshare_links,
     )
     from metacheck.archives.seq import seq_archive_info, seq_archive_links, seq_archive_size
+    from metacheck.archives.store import repo_files_to_store
     from metacheck.archives.supplements import figure_files, supplement_files, supplement_links
     from metacheck.archives.zenodo import (
         invenio_links,
@@ -751,6 +756,8 @@ if TYPE_CHECKING:  # pragma: no cover
         code_remove_comments,
         code_setwd,
     )
+    from metacheck.datacheck.behaverse import convert_behaverse
+    from metacheck.datacheck.behaverse_validate import behaverse_validate
     from metacheck.datacheck.checks import (
         data_check_case_issues,
         data_check_colname,
@@ -797,6 +804,7 @@ if TYPE_CHECKING:  # pragma: no cover
         text_peek,
         txt_classify_content,
     )
+    from metacheck.datacheck.iqx import read_iqx
     from metacheck.db.crossref import (
         add_bib_match,
         crossref_doi,

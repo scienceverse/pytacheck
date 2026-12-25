@@ -1,0 +1,389 @@
+# Parity cases for the registry readers of metacheck 0.6.1.24 (upstream sync 163b0a4f -> d3f3679f):
+# PROSPERO's date of registration, snapshots on the user's computer that are read in part, and
+# PROSPERO's online snapshot. All records are made up (tests/prereg/mocks, tests/prereg/snapshots).
+"area": "sync_06124_registries"
+"cases":
+# --- PROSPERO: the date of registration ---------------------------------------
+- "id": "prospero.not_submitted"
+  "note": "Not submitted, published after the start"
+  "r": "prospero_info"
+  "py": "metacheck.prereg.prospero.prospero_info"
+  "mock_dir": "tests/prereg/mocks"
+  "args":
+    "id": "CRD42019990001"
+- "id": "prospero.submitted_1900"
+  "note": "Submitted in 1900, published after the start"
+  "r": "prospero_info"
+  "py": "metacheck.prereg.prospero.prospero_info"
+  "mock_dir": "tests/prereg/mocks"
+  "args":
+    "id": "CRD42019990002"
+- "id": "prospero.submitted_1900_before_start"
+  "note": "Submitted in 1900, published before the start"
+  "r": "prospero_info"
+  "py": "metacheck.prereg.prospero.prospero_info"
+  "mock_dir": "tests/prereg/mocks"
+  "args":
+    "id": "CRD42019990003"
+- "id": "prospero.submitted_after_published"
+  "note": "Submitted later than published"
+  "r": "prospero_info"
+  "py": "metacheck.prereg.prospero.prospero_info"
+  "mock_dir": "tests/prereg/mocks"
+  "args":
+    "id": "CRD42019990004"
+- "id": "prospero.submitted_before_start"
+  "note": "Submitted before the start, published after it"
+  "r": "prospero_info"
+  "py": "metacheck.prereg.prospero.prospero_info"
+  "mock_dir": "tests/prereg/mocks"
+  "args":
+    "id": "CRD42019990005"
+- "id": "prospero.no_dates"
+  "note": "Without any date"
+  "r": "prospero_info"
+  "py": "metacheck.prereg.prospero.prospero_info"
+  "mock_dir": "tests/prereg/mocks"
+  "args":
+    "id": "CRD42019990006"
+- "id": "prospero.published_1900"
+  "note": "Published in 1900, submitted after the start"
+  "r": "prospero_info"
+  "py": "metacheck.prereg.prospero.prospero_info"
+  "mock_dir": "tests/prereg/mocks"
+  "args":
+    "id": "CRD42019990007"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U353"
+    "reason": "PROSPERO opened in 2011, so a day of publication in 1900 is not used either: the review was submitted 11 days after it started (metacheck: registered on 1900-01-01, before it started)"
+- "id": "prospero.both_1900"
+  "note": "Submitted and published in 1900"
+  "r": "prospero_info"
+  "py": "metacheck.prereg.prospero.prospero_info"
+  "mock_dir": "tests/prereg/mocks"
+  "args":
+    "id": "CRD42019990008"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U353"
+    "reason": "neither date can be the day of registration, so it is not known (metacheck: registered on 1900-01-01, before it started)"
+- "id": "prospero.last_day_of_2010"
+  "note": "Submitted on the last day of 2010"
+  "r": "prospero_info"
+  "py": "metacheck.prereg.prospero.prospero_info"
+  "mock_dir": "tests/prereg/mocks"
+  "args":
+    "id": "CRD42019990009"
+- "id": "prospero.first_day_of_2011"
+  "note": "Submitted on the first day of 2011"
+  "r": "prospero_info"
+  "py": "metacheck.prereg.prospero.prospero_info"
+  "mock_dir": "tests/prereg/mocks"
+  "args":
+    "id": "CRD42019990010"
+- "id": "prospero.not_submitted_with_stage"
+  "note": "Not submitted, data extraction started later"
+  "r": "prospero_info"
+  "py": "metacheck.prereg.prospero.prospero_info"
+  "mock_dir": "tests/prereg/mocks"
+  "args":
+    "id": "CRD42019990011"
+- "id": "prospero.citation_outside_basic_plane"
+  "note": "An author with letters outside the basic plane"
+  "r": "prospero_info"
+  "py": "metacheck.prereg.prospero.prospero_info"
+  "mock_dir": "tests/prereg/mocks"
+  "args":
+    "id": "CRD42019990012"
+# the same reviews in the module: the traffic light, the tables and the report
+- "id": "prereg_check.prospero.not_submitted"
+  "module": "prereg_check"
+  "mock_dir": "tests/prereg/mocks"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "The protocol of this review was registered in PROSPERO (CRD42019990001)."
+- "id": "prereg_check.prospero.submitted_1900"
+  "module": "prereg_check"
+  "mock_dir": "tests/prereg/mocks"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "The protocol of this review was registered in PROSPERO (CRD42019990002)."
+- "id": "prereg_check.prospero.submitted_before_start"
+  "module": "prereg_check"
+  "mock_dir": "tests/prereg/mocks"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "The protocol of this review was registered in PROSPERO (CRD42019990005)."
+- "id": "prereg_check.prospero.not_submitted_with_stage"
+  "module": "prereg_check"
+  "mock_dir": "tests/prereg/mocks"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "The protocol of this review was registered in PROSPERO (CRD42019990011)."
+- "id": "prereg_check.prospero.no_dates"
+  "module": "prereg_check"
+  "mock_dir": "tests/prereg/mocks"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "The protocol of this review was registered in PROSPERO (CRD42019990006)."
+- "id": "prereg_check.prospero.published_1900"
+  "module": "prereg_check"
+  "mock_dir": "tests/prereg/mocks"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "The protocol of this review was registered in PROSPERO (CRD42019990007)."
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U353"
+    "reason": "the review was submitted 11 days after it started, so the light is yellow (metacheck: info, registered on 1900-01-01)"
+- "id": "prereg_check.prospero.two_reviews"
+  "module": "prereg_check"
+  "mock_dir": "tests/prereg/mocks"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "Both reviews were registered in PROSPERO (CRD42019990002 and CRD42019990003)."
+- "id": "registration_ids.link_without_address"
+  "note": "a link without an address in a paper with several numbers of one registry"
+  "r": "registration_ids"
+  "py": "metacheck.prereg.registries.registration_ids"
+  "args":
+    "paper":
+      "$expr":
+        "r": "(function() { p <- test_paper(\"The trials were registered (NCT99999901, NCT99999903).\", c(\"https://clinicaltrials.gov/study/NCT99999901\", \"https://example.org\")); p$url$href[2] <- NA; p })()"
+        "py": "__import__(\"tests.prereg.parity_support\", fromlist=[\"_\"]).link_without_address()"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U354"
+    "reason": "the numbers of the paper are found; the link without an address has none (metacheck: registration_ids() fails, and prereg_check with it)"
+# --- snapshots on the user's computer -----------------------------------------
+- "id": "ictrp.local.numbers"
+  "note": "own numbers, secondary numbers, a number of several trials, unknown and repeated ones"
+  "r": "identity"
+  "py": "tests.prereg.parity_support.read_local"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/prereg/replay.R\")); prereg_local(ictrp_info(c(\"ACTRN12699000000101\", \"jRCTs099240105\", \"NL-OMON99006\", \"NTR99003\", \"NTR99004\", \"NL99004\", \"CTRI/2099/01/000102\", \"KCT9900106\", \"ChiCTR2499000103\", \"ACTRN12699000000999\", \"XX-1\", \"nonsense\", \"ACTRN12699000000101\")))"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "registry": "ictrp"
+    "ids":
+    - "ACTRN12699000000101"
+    - "jRCTs099240105"
+    - "NL-OMON99006"
+    - "NTR99003"
+    - "NTR99004"
+    - "NL99004"
+    - "CTRI/2099/01/000102"
+    - "KCT9900106"
+    - "ChiCTR2499000103"
+    - "ACTRN12699000000999"
+    - "XX-1"
+    - "nonsense"
+    - "ACTRN12699000000101"
+- "id": "ictrp.local.missing_number"
+  "note": "a missing number beside two numbers of one registry"
+  "r": "identity"
+  "py": "tests.prereg.parity_support.read_local"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/prereg/replay.R\")); prereg_local(ictrp_info(c(\"NTR99003\", \"NTR99004\", NA)))"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "registry": "ictrp"
+    "ids":
+    - "NTR99003"
+    - "NTR99004"
+    - null
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U354"
+    "reason": "a missing number gives a row that says so, as in the other readers (metacheck: ictrp_info() fails)"
+- "id": "ictrp.local.table"
+  "note": "a table: only the rows read from ICTRP"
+  "r": "identity"
+  "py": "tests.prereg.parity_support.read_local"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/prereg/replay.R\")); prereg_local(ictrp_info(data.frame(paper_id = c(\"a\", \"a\", \"b\"), id = c(\"NTR99004\", \"NCT99999901\", \"KCT9900106\"), registry = c(\"ntr\", \"ctgov\", \"cris\"), read_via = c(\"ictrp\", \"ctgov\", \"ictrp\"))))"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "registry": "ictrp"
+    "ids":
+      "paper_id": ["a", "a", "b"]
+      "id": ["NTR99004", "NCT99999901", "KCT9900106"]
+      "registry": ["ntr", "ctgov", "cris"]
+      "read_via": ["ictrp", "ctgov", "ictrp"]
+- "id": "ctgov.local.numbers"
+  "note": "in another order than the file, repeated, not in it"
+  "r": "identity"
+  "py": "tests.prereg.parity_support.read_local"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/prereg/replay.R\")); prereg_local(ctgov_info(c(\"NCT99999905\", \"nct 99999901\", \"NCT99999902\", \"NCT99999903\", \"foo\", \"NCT99999905\")))"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "registry": "ctgov"
+    "ids":
+    - "NCT99999905"
+    - "nct 99999901"
+    - "NCT99999902"
+    - "NCT99999903"
+    - "foo"
+    - "NCT99999905"
+- "id": "prospero.local.numbers"
+  "note": "by CRD number and by record number"
+  "r": "identity"
+  "py": "tests.prereg.parity_support.read_local"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/prereg/replay.R\")); prereg_local(prospero_info(c(\"PROSPERO record 990102\", \"CRD42019990101\", \"crd 42019990102\", \"CRD42019990999\", \"12345\", NA, \"foo\")))"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "registry": "prospero"
+    "ids":
+    - "PROSPERO record 990102"
+    - "CRD42019990101"
+    - "crd 42019990102"
+    - "CRD42019990999"
+    - "12345"
+    - null
+    - "foo"
+- "id": "prereg_check.ictrp.before_start"
+  "note": "prereg_check with the snapshots"
+  "r": "identity"
+  "py": "tests.prereg.parity_support.check_local"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/prereg/replay.R\")); prereg_local(module_run(prereg_papers(c(p1 = \"The trial was registered in the ANZCTR (ACTRN12699000000101).\")), \"prereg_check\"), asked = FALSE)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "papers":
+      "p1": "The trial was registered in the ANZCTR (ACTRN12699000000101)."
+- "id": "prereg_check.ictrp.after_start"
+  "note": "prereg_check with the snapshots"
+  "r": "identity"
+  "py": "tests.prereg.parity_support.check_local"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/prereg/replay.R\")); prereg_local(module_run(prereg_papers(c(p1 = \"The trial was registered in the Netherlands Trial Register (NTR99004).\")), \"prereg_check\"), asked = FALSE)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "papers":
+      "p1": "The trial was registered in the Netherlands Trial Register (NTR99004)."
+- "id": "prereg_check.ictrp.no_date"
+  "note": "prereg_check with the snapshots"
+  "r": "identity"
+  "py": "tests.prereg.parity_support.check_local"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/prereg/replay.R\")); prereg_local(module_run(prereg_papers(c(p1 = \"This trial was registered with CRiS, Korea (KCT9900106).\")), \"prereg_check\"), asked = FALSE)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "papers":
+      "p1": "This trial was registered with CRiS, Korea (KCT9900106)."
+- "id": "prereg_check.ictrp.not_in_snapshot"
+  "note": "prereg_check with the snapshots"
+  "r": "identity"
+  "py": "tests.prereg.parity_support.check_local"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/prereg/replay.R\")); prereg_local(module_run(prereg_papers(c(p1 = \"The trial was registered in the ANZCTR (ACTRN12699000000999).\")), \"prereg_check\"), asked = FALSE)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "papers":
+      "p1": "The trial was registered in the ANZCTR (ACTRN12699000000999)."
+- "id": "prereg_check.ctgov.after_start"
+  "note": "prereg_check with the snapshots"
+  "r": "identity"
+  "py": "tests.prereg.parity_support.check_local"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/prereg/replay.R\")); prereg_local(module_run(prereg_papers(c(p1 = \"The trial was registered at ClinicalTrials.gov (NCT99999903).\")), \"prereg_check\"), asked = FALSE)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "papers":
+      "p1": "The trial was registered at ClinicalTrials.gov (NCT99999903)."
+- "id": "prereg_check.local.paperlist"
+  "note": "prereg_check with the snapshots"
+  "r": "identity"
+  "py": "tests.prereg.parity_support.check_local"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/prereg/replay.R\")); prereg_local(module_run(prereg_papers(c(early = \"The trial was registered at ClinicalTrials.gov (NCT99999901) and in Japan (jRCTs099240105).\", late = \"This trial was registered with the Clinical Trials Registry - India (CTRI/2099/01/000102). The protocol of the review was registered in PROSPERO (CRD42019990102).\", none = \"Nothing was registered.\")), \"prereg_check\"), asked = FALSE)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "papers":
+      "early": "The trial was registered at ClinicalTrials.gov (NCT99999901) and in Japan (jRCTs099240105)."
+      "late": "This trial was registered with the Clinical Trials Registry - India (CTRI/2099/01/000102). The protocol of the review was registered in PROSPERO (CRD42019990102)."
+      "none": "Nothing was registered."
+# --- PROSPERO's online snapshot, whose files are named by the CRD number ------
+- "id": "prospero.online.numbers"
+  "note": "only a review that is not in a file, or given without its CRD number, is asked for"
+  "r": "identity"
+  "py": "tests.prereg.parity_support.read_online"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/prereg/replay.R\")); prereg_online(prospero_info(c(\"crd 42019990201\", \"PROSPERO record 990202\", \"CRD42019990202\", \"CRD42019991203\", \"CRD42019990999\", \"CRD42019992204\", \"12345\", \"foo\")))"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "registry": "prospero"
+    "ids":
+    - "crd 42019990201"
+    - "PROSPERO record 990202"
+    - "CRD42019990202"
+    - "CRD42019991203"
+    - "CRD42019990999"
+    - "CRD42019992204"
+    - "12345"
+    - "foo"

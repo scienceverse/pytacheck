@@ -1,0 +1,9 @@
+{
+  "id": "ref_table.no_text_id_column",
+  "ok": false,
+  "error": "Join columns in `x` must be present in the data.\n✖ Problem with `text_id`.",
+  "warnings": [],
+  "value": null,
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

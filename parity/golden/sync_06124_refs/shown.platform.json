@@ -1,0 +1,64 @@
+{
+  "id": "shown.platform",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 10,
+    "names": [
+      "paper_id",
+      "bib_id",
+      "shown"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "08be289905897e61",
+          "08be289905897e61",
+          "08be289905897e61",
+          "08be289905897e61",
+          "08be289905897e61",
+          "08be289905897e61",
+          "08be289905897e61",
+          "08be289905897e61",
+          "08be289905897e61",
+          "08be289905897e61"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Barabási A-L, Albert (1999). Emergence of scaling in random networks. Science. https://doi.org/10.1126/science.286.5439.509",
+          "Blum C, Zuber CI (2016). Liquid democracy: Potentials, problems, and perspectives. Journal of Political Philosophy. https://doi.org/10.1111/jopp.12065",
+          "Brill M (2018). Interactive democracy. Proceedings of the 17th International Conference on Autonomous Agents and MultiAgent Systems. https://doi.org/10.5555/3237383.3237541",
+          "Evans J, Bright J, Kärjä (2023). Digital affordances and party organisation: Explaining the digital transformation of political parties. Party Politics. https://doi.org/10.1177/13540688221109398",
+          "Gauja (2019). Party reform: The causes, challenges and consequences of organizational change Exit, voice, and loyalty: Responses to decline in firms, organizations, and states. https://doi.org/10.4159/harvard.9780674281817",
+          "Kling CC, Kunegis J, Hartmann H, et al.: (2015). Voting behaviour and power in online democracy: A study of LiquidFeedback in Germany’s Pirate Party. Proceedings of the Ninth International AAAI Conference on Web and Social Media. https://doi.org/10.1609/icwsm.v9i1.14618",
+          "Michels (1911). Political parties: A sociological study of the oligarchical tendencies of modern democracy.",
+          "Mooers V, Campbell J, Casella A, et al.: (2024). Liquid democracy: Two experiments on delegation in voting. https://doi.org/10.3386/w30794",
+          "Paulin (2020). An overview of ten years of liquid democracy research. Proceedings of the 21st Annual International Conference on Digital Government Research. https://doi.org/10.1145/3396956.3396970",
+          "Sandri G, Lupato FG, Meloni M, et al.: (2024). Mapping the digitalisation of European political parties. Information, Communication & Society. https://doi.org/10.1080/1369118x.2024.2301234"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

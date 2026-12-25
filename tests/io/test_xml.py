@@ -71,6 +71,12 @@ def test_xml_read_grobid_fixes(tmp_path) -> None:
         ),
         ("in Study 2", "in Study 2"),
         ("t(168) = 1.11, p = .27.", "t(168) = 1.11, p = .27."),
+        # stray space before a full stop preceding either an opening or closing tag
+        (
+            'adsorption capacity exceeding 300 mg g -1 . <ref type="bibr">[53]</ref>',
+            "adsorption capacity exceeding 300 mg g -1. [53]",
+        ),
+        ("in Fig 1 .", "in Fig 1."),
         # a number before a text operator is still glued to it
         ("η G 2 = .20 and t 10 = 2.63", "ηG² = .20 and t10 = 2.63"),
         # omega and Hedges' g_z (metacheck: "\u03C" is "<", "\\g" matches a "g")
@@ -148,8 +154,9 @@ def test_xml_read_grobid_number_fixes(tmp_path, body: str, expected: str) -> Non
         # commas that are commas, and a heritability
         ("the value of p, .05 or lower", "the value of p, .05 or lower"),
         (
-            "p , .05. By <ref>Cohen (1988)</ref>, .20 is small. Miller F , 2010; F , 2nd; F , 50.5%",
-            "p < .05. By Cohen (1988), .20 is small. Miller F , 2010; F , 2nd; F , 50.5%",
+            "p , .05. By <ref>Cohen (1988)</ref>, .20 is small. Miller F , 2010; F , 2nd; "
+            "F , 50.5%, F , 50%",
+            "p < .05. By Cohen (1988), .20 is small. Miller F , 2010; F , 2nd; F , 50.5%, F , 50%",
         ),
         (
             "CaCl 2 , 0.5 mol, in 85% N 2 ,10% H 2 (P value , 0.05; 2015 , 2016), h 2 = .45",
@@ -168,6 +175,453 @@ def test_xml_read_grobid_signs_only_from_a_pdf(tmp_path) -> None:
     f = tmp_path / "x.xml"
     f.write_text("<TEI><text><body><p>p \u03fd .001</p></body></text></TEI>", encoding="utf-8")
     assert px._xml_find1_text(px._xml_read_grobid(f, pdf_repairs=False), "//p") == "p \u03fd .001"
+
+
+def _read_p(tmp_path, body: str, **kwargs) -> str:
+    f = tmp_path / "x.xml"
+    f.write_text(f"<TEI><text><body><p>{body}</p></body></text></TEI>", encoding="utf-8")
+    return px._xml_find1_text(px._xml_read_grobid(f, **kwargs), "//p")
+
+
+def test_xml_read_grobid_quarter_equals(tmp_path) -> None:
+    """Port of test-svutils-xml.R: '=' read as one quarter."""
+    from metacheck.text import extract_p_values
+
+    assert (
+        _read_p(
+            tmp_path,
+            "F(1,13) \u00bc 0.06, p \u00bc .811; t(8) \u00bc \u00c04.15, "
+            "b\u00bc0.2 (1 \u00bc never, SMG \u00bc gyrus)",
+        )
+        == "F(1,13) = 0.06, p = .811; t(8) = \u22124.15, b=0.2 (1 = never, SMG = gyrus)"
+    )
+    # the rules for eta squared see the "="
+    assert _read_p(tmp_path, "p \u00bc .02, h p 2 \u00bc .16") == "p = .02, \u03b7p\u00b2 = .16"
+    # "6 \u00bc" is an unequal sign
+    assert _read_p(tmp_path, "p \u00bc .02, where a 6 \u00bc b") == "p = .02, where a 6 \u00bc b"
+    # a real quarter
+    quarter = "within \u00bc of the diameter, \u00bc TR, p = .03"
+    assert _read_p(tmp_path, quarter) == quarter
+    # not in a publisher's XML
+    assert _read_p(tmp_path, "p \u00bc .05", pdf_repairs=False) == "p \u00bc .05"
+
+    p = extract_p_values(_read_p(tmp_path, "t(20) \u00bc 2.5, p \u00bc .02"))
+    assert p["p_value"].tolist() == [pytest.approx(0.02)]
+
+
+def test_xml_read_grobid_squared_eta_after_f(tmp_path) -> None:
+    """Port of test-svutils-xml.R: eta and omega of a squared effect size after an F-test."""
+    from metacheck.text import extract_p_values
+
+    def after_f(name: str) -> str:
+        return _read_p(tmp_path, f"F(1, 40) = 10.5, p = .002, {name} = .21, as expected")
+
+    partial = "F(1, 40) = 10.5, p = .002, \u03b7p\u00b2 = .21, as expected"
+    for name in (
+        "g 2 p",
+        "g p 2",
+        "Z 2 p",
+        "Z p 2",
+        "h 2 p",
+        "n 2 p",
+        "2 p",
+        "p 2",
+        "\U0001d702 2 p",
+        "\U0001d702p2",
+        "\u019e p 2",
+        "2 p \u03b7",
+    ):
+        assert after_f(name) == partial, name
+    assert after_f("g 2") == "F(1, 40) = 10.5, p = .002, \u03b7\u00b2 = .21, as expected"
+    assert after_f("Z 2 G") == "F(1, 40) = 10.5, p = .002, \u03b7G\u00b2 = .21, as expected"
+    assert after_f("v 2") == "F(1, 40) = 10.5, p = .002, \u03c92 = .21, as expected"
+    # before the p-value, and with the mean squared error
+    assert (
+        _read_p(tmp_path, "F(1, 40) = 10.5, MSE = 1.2, g 2 p = .21, p &lt; .001")
+        == "F(1, 40) = 10.5, MSE = 1.2, \u03b7p\u00b2 = .21, p < .001"
+    )
+    # the letter in the rest of the file
+    assert (
+        _read_p(
+            tmp_path,
+            "F(1, 40) = 10.5, p = .002, g 2 p = .21; the effect was small (g 2 p = .01)",
+        )
+        == "F(1, 40) = 10.5, p = .002, \u03b7p\u00b2 = .21; the effect was small (\u03b7p\u00b2 = .01)"
+    )
+    # one p-value, not two
+    p = extract_p_values(after_f("g 2 p"))
+    assert p["p_value"].tolist() == [pytest.approx(0.002)]
+
+    # a 2 alone, without and with an eta in the file
+    assert "\u03b7" not in after_f("2")
+    assert "\u03b7\u00b2 = .21" in _read_p(
+        tmp_path, "Eta squared: F(1, 40) = 10.5, p = .002, 2 = .21"
+    )
+    # other statistics, a second p-value, and a file with omega squared
+    for same in (
+        "F(1, 40) = 10.5, p = .002, R\u00b2 = .21",
+        "F(1, 40) = 10.5, p = .002, f\u00b2 = .21",
+        "F(1, 40) = 10.5, p = .002, d = .21",
+        "Study 2 p = .03",
+        "t(40) = 2.5, p = .02, g = .21",
+    ):
+        assert _read_p(tmp_path, same) == same
+    assert "\u03b7" not in _read_p(
+        tmp_path, "\u03c9\u00b2 is used. F(1, 40) = 10.5, p = .002, 2 p = .21"
+    )
+
+
+def test_xml_read_grobid_squared_chi(tmp_path) -> None:
+    """Port of test-svutils-xml.R: chi of a chi-squared test."""
+    from metacheck.text import extract_eq
+
+    for name in ("c 2", "v 2", "x 2", "\U0001d712 2"):
+        assert (
+            _read_p(tmp_path, f"differed, {name} (1, N = 90) = 4.1, p = .043")
+            == "differed, \u03c72 (1, N = 90) = 4.1, p = .043"
+        ), name
+        assert (
+            _read_p(tmp_path, f"differed, {name} = 9.33, p = .002")
+            == "differed, \u03c72 = 9.33, p = .002"
+        ), name
+    assert (
+        _read_p(tmp_path, "differed, 2 (1) = 4.1, p = .043")
+        == "differed, \u03c72 (1) = 4.1, p = .043"
+    )
+    for same in (
+        "Study 2 (1) = 4.1, p = .043",
+        "G 2 (1) = 4.1, p = .043",
+        "c2 = 9.33 mm",
+    ):
+        assert _read_p(tmp_path, same) == same
+    assert len(extract_eq(_read_p(tmp_path, "differed, v 2 (1) = 4.1, p = .043"))) == 2
+
+
+def test_xml_read_grobid_tab_eta(tmp_path) -> None:
+    """Port of test-svutils-xml.R: eta read as the symbol for a tab (U+2429)."""
+
+    def after_f(name: str) -> str:
+        return _read_p(tmp_path, f"F(1, 40) \u03ed 10.5, p \u03ed .002, {name} \u03ed .21")
+
+    start = "F(1, 40) = 10.5, p = .002, "
+    # one eta, not two
+    for name in (
+        "\u2429 p 2",
+        "\u2429 2 p",
+        "\u2429p2",
+        "\u2429 \u02c6 p 2",
+        "\u2429 \u00b4p 2",
+        "\u2429 partial 2",
+    ):
+        assert after_f(name) == f"{start}\u03b7p\u00b2 = .21", name
+    assert after_f("\u2429 2") == f"{start}\u03b7\u00b2 = .21"
+    assert after_f("\u2429 G 2") == f"{start}\u03b7G\u00b2 = .21"
+    assert after_f("\u2429 P 2") == f"{start}\u03b7P2 = .21"
+    # without the signs of the font, and not in a statistic
+    assert (
+        _read_p(tmp_path, "a small effect (\u2429 2 = .01)")
+        == "a small effect (\u03b7\u00b2 = .01)"
+    )
+    assert (
+        _read_p(tmp_path, "the learning rate \u2429 was fixed")
+        == "the learning rate \u03b7 was fixed"
+    )
+
+
+def test_xml_read_grobid_missing_chi_no_df_brackets(tmp_path) -> None:
+    """Port of test-svutils-xml.R: missing chi without degrees of freedom in brackets."""
+    assert (
+        _read_p(tmp_path, "differed ( 2 \u03ed 0.11, df \u03ed 1, p \u03ed .74)")
+        == "differed ( \u03c72 = 0.11, df = 1, p = .74)"
+    )
+    assert _read_p(tmp_path, "GLMM: 2 = 44, p &lt; .001") == "GLMM: \u03c72 = 44, p < .001"
+    # below 1 it can be eta or R squared; a number of something keeps its number
+    for same in (
+        "the fit, 2 = .50, p = .48",
+        "in Study 2 = 4.1, p = .04",
+        "G 2 = 3.82, df = 1, p = .05",
+        "coded 1 = low, 2 = 5 or more",
+    ):
+        assert "\u03c7" not in _read_p(tmp_path, same), same
+
+
+@pytest.mark.parametrize(
+    "name",
+    [*"pPtTFrRnNdMbBzZ", "SD", "SE", "df", "\u03b1", "\u03c9", "t(20)"],
+)
+def test_xml_read_grobid_quarter_after_every_statistic(tmp_path, name: str) -> None:
+    # the only "\u00bc" next to a number in the file, also before a minus and a decimal point
+    for value, read_as in (
+        ("0.5", "0.5"),
+        ("\u00c00.5", "\u22120.5"),
+        ("- .5", "- .5"),
+        (":05", ".05" if name in "pP" else ":05"),
+    ):
+        text = _read_p(tmp_path, f"with {name} \u00bc {value} (1 \u00bc never)")
+        assert text == f"with {name} = {read_as} (1 = never)"
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "a step \u00bc 5 mm higher",  # the p is the end of a word
+        "x\u00b2p \u00bc 5",
+        "e\u0301p \u00bc 5",
+    ],
+)
+def test_xml_read_grobid_quarter_after_a_word(tmp_path, body: str) -> None:
+    assert _read_p(tmp_path, body) == body
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        # a decimal point that is read as a colon is put back as well
+        (
+            "t(28) \u00bc 2:12, p \u00bc 0:042, d \u00bc \u00c00:80",
+            "t(28) = 2.12, p = 0.042, d = \u22120.80",
+        ),
+        ("p \u00bc :042, p &lt; :001 at 10:30", "p = .042, p < .001 at 10:30"),
+        ("d \u00bc 0:80 (M \u00bc 19:2)", "d = 0.80 (M = 19.2)"),
+        # a ratio or a time in a file without such numbers, and signs of a formula
+        (
+            "at \u00bc 2:1, p \u00bc .04, time \u00bc 12:30",
+            "at = 2:1, p = .04, time = 12:30",
+        ),
+        ("p \u00bc 0:04, 8 &lt; :9 \u00bc ;", "p = 0.04, 8 < :9 = ;"),
+        # after a number that ends in 6, but not where it can be an unequal sign
+        (
+            "F 1, 106 \u00bc 20.9, p \u00bc .01, t 26 \u00bc \u00c02.4",
+            "F 1,106 = 20.9, p = .01, t26 = \u22122.4",
+        ),
+        (
+            "p \u00bc .01, m16\u00bcm2, x i 6 \u00bc 0, a 6 \u00bc b",
+            "p = .01, m16\u00bcm2, x i 6 \u00bc 0, a 6 \u00bc b",
+        ),
+        # a real quarter
+        (
+            "within \u00bc of the disc, 16 \u00bc of 64, p \u00bc .03",
+            "within \u00bc of the disc, 16 \u00bc of 64, p = .03",
+        ),
+    ],
+)
+def test_xml_read_grobid_quarter_colon_and_six(tmp_path, body: str, expected: str) -> None:
+    assert _read_p(tmp_path, body) == expected
+
+
+def test_xml_read_grobid_colon_paper(fixtures_dir) -> None:
+    """debruine-sex.xml prints "p = 0.92", read as "p \u00bc 0:92"."""
+    from metacheck import read
+    from metacheck.text import extract_p_values
+
+    paper = read(fixtures_dir / "debruine" / "debruine-sex.xml")
+    assert extract_p_values(paper)["text"].tolist() == [
+        "p < 0.001",
+        "p = 0.92",
+        "p = 0.70",
+        "p = 0.002",
+        "p < 0.001",
+        "p = 0.48",
+        "p = 0.044",
+        "p = 0.0125",
+        "p < 0.01",
+        "p = 0.006",
+        "p < 0.001",
+        "p = 0.092",
+        "p > 0.15",
+        "p = 0.165",
+    ]
+
+
+def test_xml_read_grobid_unequal_without_a_space(tmp_path) -> None:
+    assert _read_p(tmp_path, "p \u00bc .02, a 6\u00bc b") == "p = .02, a 6\u00bc b"
+
+
+def test_xml_read_grobid_comma_at_the_start_of_a_cell(tmp_path) -> None:
+    f = tmp_path / "x.xml"
+    f.write_text(
+        "<TEI><text><body><p>p , .05, d , .2</p><figure><table><row><cell>, .05</cell>"
+        '<cell cols="2">,.01</cell><cell>a , .3</cell><cell>, 5</cell></row></table></figure>'
+        "<p>q , .4 and <ref>B</ref>, .5</p></body></text></TEI>",
+        encoding="utf-8",
+    )
+    doc = px._xml_read_grobid(f)
+    assert px._xml_find_text(doc, "//cell") == ["< .05", "<.01", "a < .3", ", 5"]
+    assert px._xml_find_text(doc, "//p") == ["p < .05, d < .2", "q < .4 and B, .5"]
+
+
+@pytest.mark.parametrize(
+    "eta",
+    [*"\U0001d6c8\U0001d702\U0001d73c\U0001d776\U0001d7b0\u019e\u0220\u0273\u014b"],
+)
+def test_xml_read_grobid_every_eta(tmp_path, eta: str) -> None:
+    for name in (f"{eta} 2 p", f"{eta} p 2", f"{eta} 2 \U0001d45d"):
+        assert _read_p(tmp_path, f"small ({name} = .21)") == "small (\u03b7p\u00b2 = .21)"
+
+
+@pytest.mark.parametrize("chi", [*"\U0001d6d8\U0001d712\U0001d74c\U0001d786\U0001d7c0"])
+def test_xml_read_grobid_every_chi(tmp_path, chi: str) -> None:
+    assert _read_p(tmp_path, f"{chi} 2 (1) = 4.1") == "\u03c72 (1) = 4.1"
+
+
+_F = "F(1, 40) = 10.5, p = .002, "
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        (_F + "\u1e90 2 p = .21", _F + "\u03b7p\u00b2 = .21"),
+        (_F + "h 2 = .21", _F + "\u03b7\u00b2 = .21"),
+        # Z, Z with a hat and v stand for the same letter in the rest of the file
+        (
+            _F + "Z 2 p = .21; small (Z 2 = .01)",
+            _F + "\u03b7p\u00b2 = .21; small (\u03b7\u00b2 = .01)",
+        ),
+        (
+            _F + "\u1e90 2 p = .21; small (\u1e90 2 = .01)",
+            _F + "\u03b7p\u00b2 = .21; small (\u03b7\u00b2 = .01)",
+        ),
+        (_F + "v 2 = .21; small (v 2 = .01)", _F + "\u03c92 = .21; small (\u03c92 = .01)"),
+        # n and h do not: the size of a second group, a heritability
+        (_F + "n 2 = .21; rest n 2 = .30", _F + "\u03b7\u00b2 = .21; rest n2 = .30"),
+        (_F + "h 2 = .21; rest h 2 = .30", _F + "\u03b7\u00b2 = .21; rest h2 = .30"),
+        # nor does a g in a word or after a hyphen
+        (_F + "g 2 = .21; mg 2 = .3, a-g 2 = .3", _F + "\u03b7\u00b2 = .21; mg2 = .3, a-g2 = .3"),
+        # omega squared in words
+        ("Omega squared. " + _F + "2 p = .21", "Omega squared. " + _F + "2 p = .21"),
+        # an eta in the file, and a beta that is none
+        ("\u03b7 is used. " + _F + "2 = .21", "\u03b7 is used. " + _F + "\u03b7\u00b2 = .21"),
+        ("Beta squared. " + _F + "2 = .21", "Beta squared. " + _F[:-1] + "2 = .21"),
+        # right after F, or without a comma, the 2 can belong to the number before it
+        ("F(1, 40) = 10.5, 2 p = .21", "F(1, 40) = 10.5, 2 p = .21"),
+        ("F(1, 40) = 10.5, p = .002 2 p = .21", "F(1, 40) = 10.5, p = .002 2 p = .21"),
+        # the letter after its marks, but not after another number
+        ("up to 1.2 p \u03b7 = .47", "up to 1.2 p \u03b7 = .47"),
+        # chi
+        ("v 2 (2; n = 1, 200) = 4.1", "\u03c72 (2; n = 1, 200) = 4.1"),
+        ("groups, 2 (1) = 4.1 each", "groups, 2 (1) = 4.1 each"),
+        ("vitamin-c 2 (1) = 4.1", "vitamin-c 2 (1) = 4.1"),
+        ("Index 2 = 4.1, p = .04", "Index2 = 4.1, p = .04"),
+    ],
+)
+def test_xml_read_grobid_squared_limits(tmp_path, body: str, expected: str) -> None:
+    assert _read_p(tmp_path, body) == expected
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        # an F below 1 without its zero
+        ("F(1, 134) = .48, p = .49, 2 p = .004", "F(1, 134) = .48, p = .49, \u03b7p\u00b2 = .004"),
+        ("F(1, 134) = .48, p = .49, g 2 = .004", "F(1, 134) = .48, p = .49, \u03b7\u00b2 = .004"),
+        # "partial", brackets and the mean squared error before the letter
+        (_F + "partial g 2 = .21", _F + "partial \u03b7\u00b2 = .21"),
+        (_F + "partial 2 p = .21", _F + "partial \u03b7p\u00b2 = .21"),
+        (_F[:-2] + " (g 2 p = .21)", _F[:-2] + " (\u03b7p\u00b2 = .21)"),
+        (_F[:-2] + " (2 p = .21)", _F[:-2] + " (\u03b7p\u00b2 = .21)"),
+        (_F + "MSE = 0.12, g 2 p = .21", _F + "MSE = 0.12, \u03b7p\u00b2 = .21"),
+        (_F + "MSE = 0.12, 2 p = .21", _F + "MSE = 0.12, \u03b7p\u00b2 = .21"),
+        # degrees of freedom without brackets, and tests by participants and items
+        ("F 1,40 = 10.5, p = .002, g 2 p = .21", "F 1,40 = 10.5, p = .002, \u03b7p\u00b2 = .21"),
+        (
+            "F 1 (1, 23) = 10.5, p = .002, 2 p = .31, F 2 (1, 40) = 5.5, p = .02, g 2 p = .12",
+            "F 1 (1, 23) = 10.5, p = .002, \u03b7p\u00b2 = .31, "
+            "F 2 (1, 40) = 5.5, p = .02, \u03b7p\u00b2 = .12",
+        ),
+        # without a letter before the p-value; "2p" alone can be a two-sided p-value
+        (
+            "F(1, 400) = 14.96, 2 p = .036, p &lt; .001",
+            "F(1, 400) = 14.96, \u03b7p\u00b2 = .036, p < .001",
+        ),
+        (
+            "F(1, 40) = 10.5, partial 2 p = .21, MSE = 1.2, p = .002",
+            "F(1, 40) = 10.5, partial \u03b7p\u00b2 = .21, MSE = 1.2, p = .002",
+        ),
+        ("F(1, 400) = 4.41, 2p = .036", "F(1, 400) = 4.41, 2p = .036"),
+        ("F(1, 40) = 10 2 p = .21, p = .002", "F(1, 40) = 10 2 p = .21, p = .002"),
+        # a mathematical p, also doubled
+        *(
+            (f"{_F}{name} = .21", _F + "\u03b7p\u00b2 = .21")
+            for name in (
+                "\U0001d702 \U0001d45d 2",
+                "\U0001d702\U0001d702 2 \U0001d45d\U0001d45d",
+                "\U0001d702\U0001d702 \U0001d45d\U0001d45d 2",
+                "\u03b7 \U0001d45d 2",
+            )
+        ),
+        # eta and chi as characters of the Symbol font
+        (
+            _F + "\uf068 2 p = .36; \uf063 2 (1) = 4.5, p = .03",
+            _F + "\u03b7p\u00b2 = .36; \u03c72 (1) = 4.5, p = .03",
+        ),
+        # a heritability
+        ("Heritability. " + _F + "h 2 = .35", "Heritability. " + _F + "h2 = .35"),
+        # the g of two groups
+        (
+            _F + "g 2 = .21. Hedges g 1 = 0.45 and g 2 = 0.38",
+            _F + "\u03b7\u00b2 = .21. Hedges g1 = 0.45 and g2 = 0.38",
+        ),
+        (
+            _F + "g 2 = .21. Hedges g 1 = 0.45, small (g 2 p = .01)",
+            _F + "\u03b7\u00b2 = .21. Hedges g1 = 0.45, small (\u03b7p\u00b2 = .01)",
+        ),
+        # after a t-test the letter can be a second effect size
+        ("t(40) = 2.5, p = .02, g 2 p = .21", "t(40) = 2.5, p = .02, g 2 p = .21"),
+    ],
+)
+def test_xml_read_grobid_squared_eta_forms(tmp_path, body: str, expected: str) -> None:
+    assert _read_p(tmp_path, body) == expected
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        # the degrees of freedom after the value
+        ("differed (x2 = 1.95, df = 3, p = .58)", "differed (\u03c72 = 1.95, df = 3, p = .58)"),
+        ("differed (v 2 = .18, df = 1)", "differed (\u03c72 = .18, df = 1)"),
+        ("differed ( 2 = .18, df = 1)", "differed ( \u03c72 = .18, df = 1)"),
+        # a value below 1 without its zero, only with degrees of freedom
+        ("differed, c 2 (1) = .18, p = .67", "differed, \u03c72 (1) = .18, p = .67"),
+        ("differed, 2 (1) = .18, p = .67", "differed, \u03c72 (1) = .18, p = .67"),
+        ("the path c 2 = .21, p = .04", "the path c2 = .21, p = .04"),
+        # the second of several variables
+        ("c1 = 0.35, p = .02, c2 = 0.21, p = .04", "c1 = 0.35, p = .02, c2 = 0.21, p = .04"),
+        ("v 2 = 45, p = .008, v 3 = 2", "v2 = 45, p = .008, v3 = 2"),
+        ("x 1 (0) = 1, x 2 (0) = 0", "x 1 (0) = 1, x 2 (0) = 0"),
+        ("x 1 (5) = 1, x 2 (5) = 3", "x 1 (5) = 1, x 2 (5) = 3"),
+        ("the start x 2 (0) = 3", "the start x 2 (0) = 3"),
+        # another letter with a number does not matter
+        ("c1 = 0.35, v 2 = 4.1, p = .04", "c1 = 0.35, \u03c72 = 4.1, p = .04"),
+        ("vitamin-c 1 = 3, c 2 = 4.1, p = .04", "vitamin-c1 = 3, \u03c72 = 4.1, p = .04"),
+        # nor does c1 before degrees of freedom
+        ("c1 = 0.35, c 2 (1) = 4.1", "c1 = 0.35, \u03c72 (1) = 4.1"),
+        # the second item of a list
+        ("groups (1 = 12, 2 = 18, p = .40)", "groups (1 = 12,2 = 18, p = .40)"),
+        ("stage: 2 = 1.8, p = .03; 3 = 2.4, p = .01", "stage:2 = 1.8, p = .03;3 = 2.4, p = .01"),
+        ("GLMM: 2 = 44, p = .03; F = 3", "GLMM: \u03c72 = 44, p = .03; F = 3"),
+    ],
+)
+def test_xml_read_grobid_squared_chi_forms(tmp_path, body: str, expected: str) -> None:
+    assert _read_p(tmp_path, body) == expected
+
+
+def test_xml_read_grobid_apa_starred_note_and_p_values(tmp_path, fixtures_dir) -> None:
+    """Port of test-svutils-xml.R: starred APA note and p-values of published.pdf.tei.xml."""
+    from metacheck import read
+    from metacheck.stats.helpers import _p_not_test
+    from metacheck.text import extract_p_values
+
+    note = _read_p(
+        tmp_path, "\u202b\u0621\u202c p \u03fd .05, \u202b\u0621\u0621\u202c p \u03fd .01."
+    )
+    p = extract_p_values(note)
+    p["expanded"] = note
+    assert _p_not_test(p) == ["marker", "marker"]
+
+    paper = read(fixtures_dir / "formats" / "published.pdf.tei.xml")
+    p_pub = extract_p_values(paper)
+    assert int((p_pub["p_comp"] == "<").sum()) == 81
+    assert int((p_pub["p_comp"] == "=").sum()) == 50
 
 
 def test_xml_read_grobid_unwraps_sentences(tmp_path) -> None:

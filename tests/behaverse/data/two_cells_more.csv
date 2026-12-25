@@ -1,0 +1,4 @@
+rt,trial_type,trial_index,subject,correct
+300,key,0,s1,true,x,y
+310,key,1,s2,false
+320,key,2,s2,true

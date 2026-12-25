@@ -1,0 +1,69 @@
+{
+  "id": "code_words.notebooks",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "words",
+      "groupings"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          ".agg",
+          "a",
+          "as",
+          "b",
+          "comment",
+          "cond",
+          "d",
+          "data",
+          "data/scores.csv",
+          "data/trials.csv",
+          "df",
+          "df.groupby",
+          "dplyr",
+          "from",
+          "ggplot2",
+          "import",
+          "inline",
+          "install",
+          "library",
+          "matplotlib",
+          "mean",
+          "never",
+          "np",
+          "numpy",
+          "pandas",
+          "pd",
+          "pd.read_csv",
+          "pip",
+          "plt.plot",
+          "print",
+          "read.csv",
+          "run",
+          "scipy",
+          "scores.csv",
+          "stats",
+          "stats.ttest_rel",
+          "t.test",
+          "trials.csv",
+          "x",
+          "y"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "cond",
+          "groupby"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -15,6 +15,8 @@
 "statcheck.synthetic.pZeroError": {"r": "75d6494eaa944482", "py": "a80d82220c633ffe", "diff": ["<root>"]},
 "statcheck.synthetic.stat.ZQ": {"r": "cde3da5611134533", "py": "0738334c873930d9", "diff": ["<root>"]},
 "statcheck.warning.zero_df": {"r": "ac5146cf65ca52a8", "py": "5b65c2aaab64172b", "diff": ["<R error, Python value>"]},
+"stats.paperlist": {"r": "7d1bdc7bd9fe034d", "py": "6c5abcacb1c802fb", "diff": ["<root>"]},
+"stats.psychsci": {"r": "044e7416a68df233", "py": "2ec83b667b7f72aa", "diff": ["<root>"]},
 "stats.synthetic": {"r": "28a549d25475e0df", "py": "9543ad2574d90b37", "diff": ["<root>"]},
 "stats.synthetic.AllPValues": {"r": "99c5c52134d61d66", "py": "80492ee8dfddc833", "diff": ["<root>"]},
 "stats.synthetic.OneTailedTests": {"r": "75213f9d123af8a5", "py": "fcda87eb9a1eb4d5", "diff": ["<root>"]},

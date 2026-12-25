@@ -1,0 +1,192 @@
+{
+  "id": "ref_replication.none_linked.preprint",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "llm",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "ref_replication"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Replication Check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "reference"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 2,
+        "names": [
+          "paper_id",
+          "bib_id",
+          "doi",
+          "text",
+          "replication_ref",
+          "replication_doi",
+          "replication_url",
+          "replication_title",
+          "replication_alt",
+          "replication_outcome",
+          "replication_type"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "preprint",
+              "preprint"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              6,
+              6
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "10.1126/science.1224313",
+              "10.1126/science.1224313"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Pillaud, N., Chassaing-Monjou, C., & Cottin, A. (2026). I react to bodies but not faces, a replication and extension of Aviezer et al. (2012). Emotion.",
+              "Camerer, C. F., Dreber, A., Holzmeister, F., Ho, T.-H., Huber, J., Johannesson, M., Kirchler, M., Nave, G., Nosek, B. A., Pfeiffer, T., Altmejd, A., Buttrick, N., Chan, T., Chen, Y., Forsell, E., Gampa, A., Heikensten, E., Hummer, L., Imai, T., … Wu, H. (2018). Evaluating the replicability of social science experiments in Nature and Science between 2010 and 2015. Nature Human Behaviour, 2(9), 637–644. https://doi.org/10.1038/s41562-018-0399-z Individual report available at https://osf.io/367yu"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "10.1037/emo0001621",
+              "10.1038/s41562-018-0399-z"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "https://osf.io/367yu"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "I react to bodies but not faces, a replication and extension of Aviezer et al. (2012).",
+              "Evaluating the replicability of social science experiments in Nature and Science between 2010 and 2015"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "10.31235/osf.io/4hmb6"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "mixed",
+              "successful"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "replication",
+              "replication"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We checked 69 of 78 references; 9 had no DOI. We found 2 replications for 1 original you cited.\n\nCheck if you are aware of the replication studies, and cite them where appropriate.",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:50%\"/><col style=\"width:50%\"/><\/colgroup><thead><tr><th>Reference<\/th><th>Replication<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Aviezer, H., Trope, Y., & Todorov, A (2012). Body cues, not facial expressions, discriminate between intense positive and negative emotions. Science. https://doi.org/10.1126/science.1224313<\/td><td>Pillaud, N., Chassaing-Monjou, C., & Cottin, A. (2026). I react to bodies but not faces, a replication and extension of Aviezer et al. (2012). Emotion. <a href='https://doi.org/10.1037/emo0001621' target='_blank'>doi:10.1037/emo0001621<\/a><\/td><\/tr><tr class=\"even\"><td>Aviezer, H., Trope, Y., & Todorov, A (2012). Body cues, not facial expressions, discriminate between intense positive and negative emotions. Science. https://doi.org/10.1126/science.1224313<\/td><td>Camerer, C. F., Dreber, A., Holzmeister, F., Ho, T.-H., Huber, J., Johannesson, M., Kirchler, M., Nave, G., Nosek, B. A., Pfeiffer, T., Altmejd, A., Buttrick, N., Chan, T., Chen, Y., Forsell, E., Gampa, A., Heikensten, E., Hummer, L., Imai, T., … Wu, H. (2018). Evaluating the replicability of social science experiments in Nature and Science between 2010 and 2015. Nature Human Behaviour, 2(9), 637–644. https://doi.org/10.1038/s41562-018-0399-z Individual report available at <a href='https://osf.io/367yu' target='_blank'>osf.io/367yu<\/a> <a href='https://doi.org/10.1038/s41562-018-0399-z' target='_blank'>doi:10.1038/s41562-018-0399-z<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "info"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We found 2 replications for 1 original you cited."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "replications"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "preprint"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -1150,7 +1150,7 @@ def test_datapackage_animal_filter_and_readme_paper_prefill(tmp_path: Path) -> N
 
 
 def test_flattened_bibr_header_keeps_first_result_in_every_module() -> None:
-    for version in ("12.6", "12.7", "13", 13, "13.0", "14.0"):
+    for version in ("12.7", "12.10", "13", 13, "13.0", "14.0"):
         p = _make_paper(
             ["Table 1. Regression models."],
             info_extra={"schema_version": version},
@@ -1207,7 +1207,7 @@ def test_the_columns_below_the_title_p_value_hold_p_values() -> None:
     assert len(_table_tests(p)) == 2
 
 
-def test_contents_header_rows_handles_int_ids_duplicate_ids_and_unflattened_jats() -> None:
+def test_header_depth_handles_int_ids_duplicate_ids_and_unflattened_jats() -> None:
     from metacheck.papers.model import PaperList
 
     # 1. Integer paper_id in PaperList still resolves flattened bibr headers.

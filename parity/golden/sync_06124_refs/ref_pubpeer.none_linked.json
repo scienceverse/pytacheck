@@ -1,0 +1,185 @@
+{
+  "id": "ref_pubpeer.none_linked",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "llm",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "ref_pubpeer"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "PubPeer Comments"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "reference"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 5,
+        "names": [
+          "paper_id",
+          "bib_id",
+          "doi",
+          "text",
+          "total_comments",
+          "url",
+          "users"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p1",
+              "p1",
+              "p2",
+              "p2",
+              "P0"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              4,
+              0,
+              2,
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "10.9999/PP.Upper",
+              "10.9999/pp.dup",
+              "10.9999/pp.nourl",
+              "10.9999/pp.many",
+              "10.9999/pp.dup"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              4,
+              1,
+              3,
+              12,
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://pubpeer.com/publications/PP.UPPER",
+              "https://pubpeer.com/publications/PP.DUP",
+              null,
+              "https://pubpeer.com/publications/PP.MANY",
+              "https://pubpeer.com/publications/PP.DUP"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "A. Person",
+              "Dup Checker",
+              "No Url",
+              "Alpha, Beta, Gamma",
+              "Dup Checker"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We checked 9 of 11 references; 2 had no DOI. You cited 5 references with comments in PubPeer.\n\nPubpeer is a platform for post-publication peer review. We have filtered out Pubpeer comments by 'Statcheck'. You can check out the comments by visiting the URLs below:",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Reference<\/th><th class=\"dt-right\">Comments<\/th><th>Commenters<\/th><th>PubPeer Link<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>https://doi.org/10.9999/PP.Upper<\/td><td class=\"dt-right\">4<\/td><td>A. Person<\/td><td><a href='https://pubpeer.com/publications/PP.UPPER' target='_blank'>link<\/a><\/td><\/tr><tr class=\"even\"><td>https://doi.org/10.9999/pp.dup<\/td><td class=\"dt-right\">1<\/td><td>Dup Checker<\/td><td><a href='https://pubpeer.com/publications/PP.DUP' target='_blank'>link<\/a><\/td><\/tr><tr class=\"odd\"><td>https://doi.org/10.9999/pp.nourl<\/td><td class=\"dt-right\">3<\/td><td>No Url<\/td><td><\/td><\/tr><tr class=\"even\"><td>https://doi.org/10.9999/pp.many<\/td><td class=\"dt-right\">12<\/td><td>Alpha, Beta, Gamma<\/td><td><a href='https://pubpeer.com/publications/PP.MANY' target='_blank'>link<\/a><\/td><\/tr><tr class=\"odd\"><td>https://doi.org/10.9999/pp.dup<\/td><td class=\"dt-right\">1<\/td><td>Dup Checker<\/td><td><a href='https://pubpeer.com/publications/PP.DUP' target='_blank'>link<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "info"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "You cited 5 references with comments in PubPeer."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 3,
+        "names": [
+          "paper_id",
+          "pubpeer_comments"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p1",
+              "p2",
+              "P0"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              5,
+              15,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

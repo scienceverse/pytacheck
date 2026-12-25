@@ -1,0 +1,40 @@
+{
+  "id": "shown.no_columns",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 2,
+    "names": [
+      "paper_id",
+      "bib_id",
+      "shown"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "listed",
+          "listed"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          2
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "https://doi.org/10.1/a",
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

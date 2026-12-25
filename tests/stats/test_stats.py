@@ -61,6 +61,26 @@ def test_defaults() -> None:
     assert stat_table.shape == (0, 0)
 
 
+def test_stats_keeps_chi2_when_formatted_has_superscript() -> None:
+    plain = (
+        "Groups did not differ in gender χ2(3) = 2.60, p = .458 "
+        "or age, F(3, 92) = 0.66, p = .580, η2 p = .02."
+    )
+    formatted = (
+        "Groups did not differ in gender χ<sup>2</sup>(3) = 2.60, <i>p</i> = .458 "
+        "or age, <i>F</i>(3, 92) = 0.66, <i>p</i> = .580, η<sup>2</sup> <i><sub>p</sub></i> = .02."
+    )
+    paper = pc.test_paper(plain)
+    paper["text"] = paper["text"].assign(formatted=pd.Series([formatted], dtype="string"))
+
+    st = stats(paper, OneTailedTxt=True)
+    assert st["test_type"].tolist() == ["Chi2", "F"]
+    assert st["apa_factor"].tolist() == [1.0, 1.0]
+
+    sc = module_run(paper, "stat_check")
+    assert sc.table["apa_factor"].tolist() == [1.0]
+
+
 TEST_TEXT = pd.DataFrame(
     {
         "text": [
@@ -133,8 +153,9 @@ def test_sentences_keep_the_results_that_can_be_checked() -> None:
 def test_error_psychsci(psychsci: pc.PaperList) -> None:
     # R: stats(psychsci[100]) used to error ("missing value where TRUE/FALSE needed")
     table = stats(psychsci)
-    assert len(table) == 45
-    assert set(table["test_type"]) == {"t", "F"}
+    # 45 in R; the 46th is the chi-squared test with a superscript 2 that R misses (U285)
+    assert len(table) == 46
+    assert set(table["test_type"]) == {"t", "F", "Chi2"}
     assert table["paper_id"].isin(psychsci.names).all()
 
 
@@ -289,3 +310,86 @@ def test_paper_says_one_sided_excludes_references_section() -> None:
     both = _paper_says_one_sided(pc.PaperList([ref_only, body_hit]))
     assert bool(both.loc["p_ref"]) is False
     assert bool(both.loc["p_body"]) is True
+
+
+def test_stats_preserves_original_sentence_text_with_formatted_markup() -> None:
+    s1 = "Symptom severity fell, t(779) = −9.42, p < .001; the effect size was small (dz = −0.34)."
+    f1 = (
+        "Symptom severity fell, t(779) = −9.42, <i>p</i> &lt; .001; "
+        "the effect size was small (<i>d<sub>z</sub></i> = −0.34)."
+    )
+    s2 = "Accuracy decreased with ratio, F(4, 192) = 693.76, p < .001, η2 p = .93."
+    f2 = (
+        "Accuracy decreased with ratio, <i>F</i>(4, 192) = 693.76, "
+        "<i>p</i> &lt; .001, <i>η<sup>2</sup> <sub>p</sub></i> = .93."
+    )
+    paper = pc.test_paper([s1, s2])
+    paper["text"] = paper["text"].assign(formatted=pd.Series([f1, f2], dtype="string"))
+
+    sc = module_run(paper, "stat_check")
+    assert sc.table["text"].tolist() == [s1, s2]
+    assert sc.table["apa_factor"].tolist() == [1.0, 1.0]
+
+
+def test_stats_chi_squared_with_the_sign_and_p_after_the_2_of_eta_squared() -> None:
+    # fixed in pytacheck (U285): statcheck knows the 2 only as a plain "2", and takes the end of
+    # "\u03b72 p = .11" for a second p-value
+    s = [
+        "It differed, \u03c7\u00b2(1) = 3.20, p = .07.",
+        "It differed, \u03c7 \u00b2(1, N = 90) = 3.20, p = .07.",
+        "It differed, X\u00b2(1) = 3.20, p = .07.",
+        "It differed, \u03c72(1) = 3.20, p = .07.",
+    ]
+    st = stats(s)
+    assert st["test_type"].tolist() == ["Chi2"] * 4
+    assert st["computed_p"].tolist() == pytest.approx([0.07363827] * 4, abs=1e-7)
+    # the test is shown as the paper prints it
+    assert st["raw"].tolist() == [t.removeprefix("It differed, ").rstrip(".") for t in s]
+    assert st["text"].tolist() == s
+
+    s = [
+        "F(1, 48) = 5.68, p = .021, \u03b72 p = .11.",
+        "F(1, 48) = 5.68, p = .021, \u03b7\u00b2p = .11.",
+        "F(1, 48) = 5.68, p = .021, \u03b7p2 = .11.",
+    ]
+    assert stats(s)["apa_factor"].tolist() == [1.0, 1.0, 1.0]
+    # a real second p-value still counts
+    assert stats("F(1, 48) = 5.68, p = .021, and later p = .11.")["apa_factor"].tolist() == [0.5]
+
+
+def test_stats_the_p_of_partial_omega_squared_is_no_second_p_value() -> None:
+    assert stats("F(1, 48) = 5.68, p = .021, \u03c92 p = .11.")["apa_factor"].tolist() == [1.0]
+
+
+def test_stats_raw_has_the_sign_of_chi_squared_after_a_space() -> None:
+    # statcheck's raw starts with the 2 when no space stands before the chi
+    st = stats(
+        ["They differed (\u03c7 \u00b2 (1) = 5.24, p = .022) and \u03c72(2) = 22.24, p = .52."]
+    )
+    assert st["raw"].tolist() == ["\u00b2 (1) = 5.24, p = .022", "\u03c72(2) = 22.24, p = .52"]
+
+
+@pytest.mark.parametrize("minus", ["\u2212 ", "\u2013 ", "- ", "\u2212", "-"])
+def test_stats_reads_a_minus_with_a_space_after_it(minus: str) -> None:
+    # U292: 10.1038/s44271-026-00549-x and metacheck's preprint.json
+    s = f"It fell, t(28) = {minus}2.20, p = .036, and z = {minus}1.48, p = .139."
+    st = stats([s])
+    assert st["test_type"].tolist() == ["t", "Z"]
+    assert st["test_value"].tolist() == [-2.2, -1.48]
+    assert st["error"].tolist() == [False, False]
+    assert st["raw"].tolist() == [f"t(28) = {minus}2.20, p = .036", f"z = {minus}1.48, p = .139"]
+    assert st["text"].tolist() == [s, s]
+
+
+def test_extract_eq_keeps_the_sign_of_chi_squared_in_papers_from_bibr() -> None:
+    p = pc.test_paper("They differed, \u03c72(1) = 5.24, p = .022, R2 = .17.")
+    p.text["formatted"] = pd.Series(
+        [
+            "They differed, \u03c7<sup>2</sup>(1) = 5.24, <i>p</i> = .022, <i>R</i><sup>2</sup> = .17."
+        ],
+        dtype="string",
+    )
+    assert pc.extract_eq(p)["lhs"].tolist() == ["\u03c7\u00b2", "p", "R\u00b2"]
+    st = stats(p)
+    assert st["test_type"].tolist() == ["Chi2"]
+    assert st["raw"].tolist() == ["\u03c72(1) = 5.24, p = .022"]

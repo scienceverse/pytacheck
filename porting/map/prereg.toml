@@ -36,6 +36,7 @@
 ".prereg_inline_history" = "metacheck.prereg.readers:_prereg_inline_history"
 ".prereg_html_value" = "metacheck.prereg.readers:_prereg_html_value"
 ".prereg_get_html" = "metacheck.prereg.readers:_prereg_get_html"
+".prereg_parquet_rows" = "metacheck.prereg.readers:_prereg_parquet_rows"
 ".prereg_snapshot" = "metacheck.prereg.readers:_prereg_snapshot"
 ".prereg_snapshot_url" = "metacheck.prereg.readers:_PREREG_SNAPSHOT_URL"
 ".prereg_snapshot_online" = "metacheck.prereg.readers:_prereg_snapshot_online"

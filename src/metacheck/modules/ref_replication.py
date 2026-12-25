@@ -321,13 +321,15 @@ def ref_replication(
     ## paper's references before 0.4.4.26, U116): by any of the replication's DOIs, or by a
     ## reference whose text holds both the replication's title and its first author's
     ## surname (a replication cited without a DOI, as another version, or with a title the
-    ## PDF reader ran into the journal name)
+    ## PDF reader ran into the journal name). A reference without text is searched by its
+    ## details in the reference list, as the report shows them
     cited: dict[Any, set[str]] = {}
     for pid, k in zip(bib["paper_id"].tolist(), bib_keys, strict=True):
         if k is not None:
             cited.setdefault(pid, set()).add(k)
     ref_words: dict[Any, list[str]] = {}
-    for pid, txt in zip(refs["paper_id"].tolist(), refs["text"].tolist(), strict=True):
+    ref_text = _ref_shown(refs["text"], refs, paper)
+    for pid, txt in zip(refs["paper_id"].tolist(), ref_text.tolist(), strict=True):
         ref_words.setdefault(pid, []).append(_words(txt))
     # Also include structured bib / bib_match title+authors so truncated reference lines still match.
     # Use paper_table() (not p.get()) so lazy paper tables stay unmaterialized and ref_table() cache hits.
@@ -479,7 +481,7 @@ def ref_replication(
     )
 
     # summary_text & report ----
-    n_doi = int(bib["doi"].notna().sum())
+    n_doi = len(bib.loc[:, ["paper_id", "bib_id"]].drop_duplicates())
     checked_text = _ref_checked_text(n_doi, n_refs)
     report: Any
     if len(table) == 0:

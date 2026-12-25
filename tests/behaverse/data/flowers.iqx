@@ -1,0 +1,12 @@
+********************
+Flowers and Insects
+********************
+A short test of
+implicit attitudes.
+------
+<item instructions>
+/ 1 = "Press E for flowers and I for insects."
+</item>
+<trial flowers>
+/ stimulustimes = [0 = flower]
+</trial>

@@ -40,6 +40,8 @@ _LICENSE_MAP = {
     "ccbyattributionnoncommercial40international": "cc-by-nc-4.0",
     "ccbyattributionnoderivatives40international": "cc-by-nd-4.0",
     "ccbyattributionnoncommercialsharealike40international": "cc-by-nc-sa-4.0",
+    "ccbyattributionsharealike40international": "cc-by-sa-4.0",
+    "ccbyattributionnoncommercialnoderivatives40international": "cc-by-nc-nd-4.0",
     "cc010universal": "cc0-1.0",
     "mitlicense": "mit",
     "bsd2clausesimplifiedlicense": "bsd-2-clause",

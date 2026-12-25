@@ -4,28 +4,31 @@ metacheck publishes ready-converted corpora (``collabra``, ``jdm``, ...) as
 ``.rds`` files attached to GitHub releases. ``papers_available()`` lists
 them, ``papers_load()`` downloads one and returns a :class:`PaperList`,
 ``papers_remove()`` deletes a cached copy and ``papers_metadata()`` fetches
-a corpus's Dublin Core ``metadata.json``.
+a corpus's Dublin Core ``metadata.json``. Many corpora come in two versions:
+one read from the publisher's XML (``joc_xml``) and one read from the PDFs by
+Grobid (``joc``).
 
 The corpora are R serialisations of paper lists, which no Python package in
 our dependency set reads (pyreadr only reads data frames), so this module
 reads them (``readRDS()``) with the unserializer of the data checks
 (``datacheck/_files_rdata.py``) and turns ``scivrs_paper`` objects into
-:class:`~metacheck.papers.Paper` objects. The cache directory is the one
-metacheck uses, so R and Python share downloaded corpora.
+:class:`~metacheck.papers.Paper` objects.
 """
 
 from __future__ import annotations
 
 import math
+import re
 import shutil
 import tempfile
+from collections.abc import Sized
 from os import PathLike
 from pathlib import Path
 from typing import Any, cast
 
 import pandas as pd
 
-from metacheck._r.base import r_round
+from metacheck._r.base import plural, r_round
 from metacheck._r.regex import sub
 from metacheck.datacheck._files_rdata import NA_INTEGER, RObject, read_rds
 from metacheck.io.read import _paper_repair_text
@@ -33,6 +36,8 @@ from metacheck.io.read import _paper_repair_text
 __all__ = ["papers_available", "papers_load", "papers_metadata", "papers_remove"]
 
 DEFAULT_REPO = "scienceverse/papers"
+# GitHub gives 30 releases at a time unless asked for more, and 100 at most
+_PAGE_SIZE = 100
 
 
 # ---------------------------------------------------------------------------
@@ -43,8 +48,8 @@ DEFAULT_REPO = "scienceverse/papers"
 def _papers_cache_dir() -> Path:
     """Port of ``R/import-papers.R::.papers_cache_dir()``.
 
-    ``rappdirs::user_data_dir("metacheck", "scienceverse")/papers``: shared
-    with metacheck, so a corpus cached by either package is reused.
+    ``rappdirs::user_data_dir("metacheck", "scienceverse")/papers``, the folder metacheck
+    used until it moved to ``tools::R_user_dir("metacheck", "data")``.
     """
     import platformdirs
 
@@ -68,20 +73,12 @@ def _release_assets_frame(rows: list[tuple[str, str, Any, str, str | None]]) -> 
     )
 
 
-def _papers_release_assets(repo: str = DEFAULT_REPO) -> pd.DataFrame:
-    """Port of ``R/import-papers.R::.papers_release_assets()``.
-
-    One row per ``.rds`` asset of the repository's releases (``name``,
-    ``tag``, ``size``, ``download_url`` and ``api_url``, the address a private
-    repository's file is downloaded from with a token). Release tags follow a
-    ``{corpus}-{date}`` convention; when a corpus family was re-released,
-    only its most recently published release is kept. A table without rows when
-    no release has an ``.rds`` asset (metacheck 0.3 returned ``NULL``; U18).
-    """
+def _papers_releases_page(repo: str, page: int) -> list[dict[str, Any]]:
+    """Port of ``R/import-papers.R::.papers_releases_page()``: at most 100 releases of a repository."""
     from metacheck import http
     from metacheck.archives.github import _github_config
 
-    url = f"https://api.github.com/repos/{repo}/releases"
+    url = f"https://api.github.com/repos/{repo}/releases?per_page={_PAGE_SIZE}&page={page}"
     try:
         # a private repository is read with the GitHub token (#369)
         resp = http.request(
@@ -100,34 +97,65 @@ def _papers_release_assets(repo: str = DEFAULT_REPO) -> pd.DataFrame:
             else ""
         )
         raise RuntimeError(f"GitHub API error (status {resp.status_code}): {url}{hint}")
+    return cast("list[dict[str, Any]]", resp.json())
 
-    releases = resp.json()
-    if not releases:
-        return _release_assets_frame([])
 
-    # keep the most recently published release per corpus family
-    tags = [r.get("tag_name") for r in releases]
-    family = [sub(r"-\d{4}-\d{2}-\d{2}$", "", t) for t in tags]
-    published = [str(r.get("published_at")) for r in releases]
-    # order(published, decreasing = TRUE): Python's reverse sort keeps ties stable
-    order = sorted(range(len(releases)), key=lambda i: published[i], reverse=True)
-    kept, seen = [], set()
-    for i in order:
-        if family[i] in seen:
-            continue
-        seen.add(family[i])
-        kept.append(releases[i])
+def _papers_release_assets(repo: str = DEFAULT_REPO) -> pd.DataFrame:
+    """Port of ``R/import-papers.R::.papers_release_assets()``.
 
-    rows: list[tuple[str, str, Any, str, str | None]] = []
-    for rel in kept:
-        rds = [
-            a for a in rel.get("assets") or [] if str(a.get("name", "")).lower().endswith(".rds")
-        ]
-        rows.extend(
+    One row per ``.rds`` asset of the repository's releases (``name``,
+    ``tag``, ``size``, ``download_url`` and ``api_url``, the address a private
+    repository's file is downloaded from with a token). Release tags follow a
+    ``{corpus}-{date}`` convention; when a corpus family was re-released,
+    only its most recently published release is kept. Drafts, which GitHub shows to people
+    who can change the repository, are left out: not everybody can download their files. A
+    table without rows when no release has an ``.rds`` asset (metacheck 0.3 returned
+    ``NULL``; U18).
+    """
+    releases: list[dict[str, Any]] = []
+    page = 1
+    while True:
+        new = _papers_releases_page(repo, page)
+        releases += [r for r in new if r.get("draft") is not True]
+        if len(new) < _PAGE_SIZE:
+            break
+        page += 1
+
+    # keep the most recently published release per corpus family (sorted() keeps ties in order)
+    kept: dict[str, dict[str, Any]] = {}
+    for rel in sorted(releases, key=lambda r: str(r.get("published_at")), reverse=True):
+        kept.setdefault(re.sub(r"-\d{4}-\d{2}-\d{2}\Z", "", rel["tag_name"]), rel)
+
+    return _release_assets_frame(
+        [
             (a["name"], rel["tag_name"], a["size"], a["browser_download_url"], a.get("url"))
-            for a in rds
-        )
-    return _release_assets_frame(rows)
+            for rel in kept.values()
+            for a in rel.get("assets") or []
+            if str(a.get("name", "")).lower().endswith(".rds")
+        ]
+    )
+
+
+# the end of the name of a version read from XML: joc_xml, joc_xml_publisher,
+# glasgow_spn_xml_europepmc
+_XML_VERSION = re.compile(r"_xml(?:_[a-z]+)?\Z")
+
+
+def _papers_is_xml(name: str) -> bool:
+    """Port of ``R/import-papers.R::.papers_is_xml()``: is this the full name of an XML version?"""
+    return _XML_VERSION.search(name) is not None
+
+
+def _papers_versions(name: str, version: str = "xml") -> list[str]:
+    """Port of ``R/import-papers.R::.papers_versions()``: a corpus's versions, the preferred first.
+
+    Only *name* itself when it is the full name of an XML version or the version from the
+    PDFs is asked for. ``_xml`` comes before ``_xml_publisher``, the publisher's own version
+    of the same XML, because in the open corpora it covers as many papers or more.
+    """
+    if version == "grobid" or _papers_is_xml(name):
+        return [name]
+    return [f"{name}_xml", f"{name}_xml_publisher", f"{name}_xml_europepmc", name]
 
 
 def papers_available(repo: str = DEFAULT_REPO) -> pd.DataFrame:
@@ -158,78 +186,149 @@ def papers_load(
     repo: str = DEFAULT_REPO,
     cache: bool = False,
     overwrite: bool = False,
+    version: str = "xml",
 ) -> Any:
     """Port of ``R/import-papers.R::papers_load()``: download and load a paper corpus.
 
-    The corpus ``.rds`` is downloaded to a temporary file and read; with
-    ``cache=True`` it is kept in the (metacheck-shared) user data directory
-    and reused by later calls unless ``overwrite=True``.
+    Many corpora come in two versions: one read from the publisher's full-text XML and one
+    read from the PDFs, converted by Grobid. The XML holds the text as the publisher wrote
+    it, so ``papers_load("joc")`` loads the XML version (``joc_xml``) when there is one, and
+    otherwise the version from the PDFs. The XML version can hold fewer papers, because not
+    every paper has XML; ``version="grobid"`` gives the version from the PDFs. A full name,
+    such as ``"joc_xml_publisher"``, always loads that version.
+
+    The corpus ``.rds`` is downloaded to a temporary file and read; with ``cache=True`` it
+    is kept in the user data directory and reused by later calls unless ``overwrite=True``.
+    A corpus of which only the version from the PDFs is cached is looked up online first, to
+    see whether there is an XML version; the cached one is used when there is none or GitHub
+    cannot be reached.
     """
+    if version not in ("xml", "grobid"):
+        raise ValueError('version must be "xml" or "grobid"')
+    if version == "grobid" and _papers_is_xml(name):
+        raise ValueError(
+            f"'{name}' is a version read from XML; use version=\"grobid\" with the name of the "
+            f"corpus, '{_XML_VERSION.sub('', name)}'."
+        )
+    wanted = _papers_versions(name, version)
+    cache_dir = _papers_cache_dir()
+    cached = (
+        [n for n in wanted if (cache_dir / f"{n}.rds").exists()] if cache and not overwrite else []
+    )
+    if wanted[0] in cached:
+        return _papers_load_cached(wanted[0], cache_dir)
+
+    try:
+        assets = _papers_release_assets(repo)
+    except Exception as exc:
+        if not cached:
+            raise
+        _message(f"Could not look for an XML version of {name}: {exc}")
+        return _papers_load_cached(cached[0], cache_dir)
+
+    names = [_file_path_sans_ext(n) for n in assets["name"]]
+    found = next((n for n in wanted if n in names), None)
+    if found is None:
+        if cached:  # a corpus that is cached but not (or no longer) in this repository
+            return _papers_load_cached(cached[0], cache_dir)
+        hint = (
+            f"'{name}' has no version from PDFs, only from XML. "
+            if any(n in names for n in _papers_versions(name))
+            else ""
+        )
+        available = ", ".join(names) or "none"
+        raise ValueError(f"'{name}' not found in releases of {repo}. {hint}Available: {available}")
+    if found in cached:
+        return _papers_load_cached(found, cache_dir)
+
+    entry = assets.iloc[names.index(found)]
+    size_mb = r_round(float(entry["size"]) / 1e6, 1)
+    _message(f"Downloading {found} ({_format_mb(size_mb)} MB) ...")
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir) / f"{found}.rds"
+        _download_asset(entry, tmp)
+        if cache:
+            cache_path = cache_dir / tmp.name
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(tmp, cache_path)
+            _message(f"Cached to {cache_path}")
+        _message(f"Loading {found} ...")
+        papers = _paper_repair_text(_read_rds(tmp))
+    other = None
+    if found != name and name in names:  # there is also a version from the PDFs
+        elsewhere = "" if repo == DEFAULT_REPO else f', repo="{repo}"'
+        other = f'papers_load("{name}"{elsewhere}, version="grobid")'
+    _papers_version_message(found, papers, other)
+    return papers
+
+
+def _download_asset(entry: pd.Series, path: Path) -> None:
+    """Download a release's file, a row of :func:`_papers_release_assets`, to *path*."""
     from metacheck import http
     from metacheck.archives.api_keys import key_use
     from metacheck.archives.github import _github_config, _github_key_check
 
-    cache_dir = _papers_cache_dir()
-    cache_path = cache_dir / f"{name}.rds"
-    if cache and cache_path.exists() and not overwrite:
-        _message(f"Loading cached {name} ...")
-        # a corpus saved before the repair of split links (see _repair_links())
-        return _paper_repair_text(_read_rds(cache_path))
+    # A private repository's file can only be downloaded through the API, with the
+    # token (#369); GitHub then sends the request on to where the file is stored,
+    # and the token is not sent there.
+    token = key_use("github", check=_github_key_check)
+    headers: dict[str, str] = {}
+    if token and not pd.isna(entry["api_url"]):
+        url = str(entry["api_url"])
+        headers = {**_github_config(), "Accept": "application/octet-stream"}
+    else:
+        url = str(entry["download_url"])
+    try:
+        with http.client().stream(
+            "GET", url, headers=headers, follow_redirects=True, timeout=None
+        ) as resp:
+            status = resp.status_code
+            if status == 200:
+                with path.open("wb") as fh:
+                    for chunk in resp.iter_bytes():
+                        fh.write(chunk)
+    except Exception as exc:
+        raise ConnectionError(f"Download failed: {exc}") from exc
+    if status != 200:
+        raise RuntimeError(f"Download failed (status {status}): {url}")
 
-    assets = _papers_release_assets(repo)
-    names = [_file_path_sans_ext(n) for n in assets["name"]]
-    hits = [i for i, n in enumerate(names) if n == name]
-    if not hits:
-        available = ", ".join(names) or "none"
-        raise ValueError(f"'{name}' not found in releases of {repo}. Available: {available}")
-    entry = assets.iloc[hits[0]]  # type: ignore[union-attr]
-    size_mb = r_round(float(entry["size"]) / 1e6, 1)
-    _message(f"Downloading {name} ({_format_mb(size_mb)} MB) ...")
 
-    with tempfile.TemporaryDirectory() as tmpdir:
-        tmp = Path(tmpdir) / f"{name}.rds"
-        # A private repository's file can only be downloaded through the API, with the
-        # token (#369); GitHub then sends the request on to where the file is stored,
-        # and the token is not sent there.
-        token = key_use("github", check=_github_key_check)
-        headers: dict[str, str] = {}
-        if token and not pd.isna(entry["api_url"]):
-            url = str(entry["api_url"])
-            headers = {**_github_config(), "Accept": "application/octet-stream"}
-        else:
-            url = str(entry["download_url"])
-        try:
-            with http.client().stream(
-                "GET", url, headers=headers, follow_redirects=True, timeout=None
-            ) as resp:
-                status = resp.status_code
-                if status == 200:
-                    with tmp.open("wb") as fh:
-                        for chunk in resp.iter_bytes():
-                            fh.write(chunk)
-        except Exception as exc:
-            raise ConnectionError(f"Download failed: {exc}") from exc
-        if status != 200:
-            raise RuntimeError(f"Download failed (status {status}): {url}")
-        if cache:
-            cache_dir.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(tmp, cache_path)
-            _message(f"Cached to {cache_path}")
-        _message(f"Loading {name} ...")
-        return _paper_repair_text(_read_rds(tmp))
+def _papers_load_cached(name: str, cache_dir: Path) -> Any:
+    """Port of ``R/import-papers.R::.papers_load_cached()``."""
+    _message(f"Loading cached {name} ...")
+    # a corpus saved before the repair of split links (see _repair_links())
+    papers = _paper_repair_text(_read_rds(cache_dir / f"{name}.rds"))
+    _papers_version_message(name, papers)
+    return papers
+
+
+def _papers_version_message(name: str, papers: Any, other: str | None = None) -> None:
+    """Port of ``R/import-papers.R::.papers_version_message()``: say which version was loaded.
+
+    *other* is the call that gives the version from the PDFs, when there is one and the XML
+    version was not asked for by its full name.
+    """
+    n = len(papers) if isinstance(papers, Sized) else 1  # a file can hold a single paper
+    source = ", read from the publisher's XML" if _papers_is_xml(name) else ""
+    hint = f" The version from the PDFs can hold more papers: {other}." if other else ""
+    _message(f"Loaded {name}: {n} paper{plural(n)}{source}.{hint}")
 
 
 def papers_remove(name: str) -> bool:
     """Port of ``R/import-papers.R::papers_remove()``: delete a cached corpus.
 
-    Returns ``True`` if it was deleted, ``False`` if it was not cached.
+    With the name of a corpus (``"joc"``) all its cached versions are deleted, also those
+    read from XML; with the full name of an XML version (``"joc_xml"``) only that version.
+    Returns ``True`` if something was deleted, ``False`` if nothing was cached.
     """
-    path = _papers_cache_dir() / f"{name}.rds"
-    if not path.exists():
+    cache_dir = _papers_cache_dir()
+    cached = [n for n in _papers_versions(name) if (cache_dir / f"{n}.rds").exists()]
+    if not cached:
         _message(f"'{name}' is not cached; nothing to remove.")
         return False
-    path.unlink()
-    _message(f"Removed cached corpus: {name}")
+    for n in cached:
+        (cache_dir / f"{n}.rds").unlink()
+    _message(f"Removed cached corpus: {', '.join(cached)}")
     return True
 
 

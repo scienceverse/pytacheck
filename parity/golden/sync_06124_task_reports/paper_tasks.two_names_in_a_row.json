@@ -1,0 +1,44 @@
+{
+  "id": "paper_tasks.two_names_in_a_row",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 1,
+    "names": [
+      "name",
+      "n",
+      "listed",
+      "i"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "lexicality task"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          2
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

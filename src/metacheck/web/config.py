@@ -53,6 +53,7 @@ ALLOWED_MODULES: tuple[str, ...] = (
     "code_check",
     "data_check",
     "codebook_check",
+    "scale_check",
     # last: ethics_check reads the results of power, stat_p_exact, stat_check, repo_check,
     # data_check and prereg_check when they ran first (metacheck 0.4.4.37, #695 point 18)
     "ethics_check",

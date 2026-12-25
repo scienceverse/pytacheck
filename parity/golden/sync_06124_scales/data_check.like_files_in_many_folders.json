@@ -1,0 +1,3389 @@
+{
+  "id": "data_check.like_files_in_many_folders",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "llm",
+      "download_failed",
+      "download_oversize",
+      "findings",
+      "careless",
+      "demographics",
+      "qualtrics",
+      "structure",
+      "previews",
+      "previews_partial",
+      "memory_stopped",
+      "gated_repos",
+      "count_refused",
+      "manifest_path",
+      "group_no_evidence",
+      "na_replace",
+      "keys",
+      "doc_sheets"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "data_check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Data Check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "results"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 24,
+        "names": [
+          "paper_id",
+          "repo_url",
+          "source_file",
+          "sheet",
+          "group",
+          "column_name",
+          "representation",
+          "measurement_level",
+          "concept",
+          "role",
+          "unit",
+          "quality",
+          "parse_note",
+          "is_qualtrics",
+          "qualtrics_display_order",
+          "sample_values",
+          "utf8_repaired",
+          "needs_package",
+          "n",
+          "n_missing",
+          "n_unique",
+          "mean",
+          "sd",
+          "se",
+          "median",
+          "min",
+          "max",
+          "range",
+          "p25",
+          "p75",
+          "iqr",
+          "skewness",
+          "kurtosis",
+          "whole",
+          "all_different",
+          "equal_counts",
+          "mode",
+          "mode_n",
+          "value_counts",
+          "ordered_text",
+          "labels_from",
+          "paired_labels",
+          "score_of",
+          "copy_of",
+          "copy_how",
+          "table_kind",
+          "unit_column",
+          "rows_per_unit",
+          "unit_evidence",
+          "answer_set",
+          "answer_order",
+          "shape",
+          "level_source"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "p01/ratings.csv",
+              "p01/ratings.csv",
+              "p01/ratings.csv",
+              "p01/simon.csv",
+              "p01/simon.csv",
+              "p01/simon.csv",
+              "p01/simon.csv",
+              "p01/simon.csv",
+              "p06/ratings.csv",
+              "p06/ratings.csv",
+              "p06/ratings.csv",
+              "p06/simon.csv",
+              "p06/simon.csv",
+              "p06/simon.csv",
+              "p06/simon.csv",
+              "p06/simon.csv",
+              "p12/ratings.csv",
+              "p12/ratings.csv",
+              "p12/ratings.csv",
+              "p12/simon.csv",
+              "p12/simon.csv",
+              "p12/simon.csv",
+              "p12/simon.csv",
+              "p12/simon.csv"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "id",
+              "item",
+              "answer",
+              "participant",
+              "trial",
+              "condition",
+              "rt",
+              "correct",
+              "id",
+              "item",
+              "answer",
+              "participant",
+              "trial",
+              "condition",
+              "rt",
+              "correct",
+              "id",
+              "item",
+              "answer",
+              "participant",
+              "trial",
+              "condition",
+              "rt",
+              "correct"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text",
+              "numeric",
+              "numeric",
+              "text",
+              "numeric",
+              "text",
+              "numeric",
+              "numeric",
+              "text",
+              "numeric",
+              "numeric",
+              "text",
+              "numeric",
+              "text",
+              "numeric",
+              "numeric",
+              "text",
+              "numeric",
+              "numeric",
+              "text",
+              "numeric",
+              "text",
+              "numeric",
+              "numeric"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "constant",
+              "unknown",
+              "unknown",
+              "constant",
+              "unknown",
+              "nominal",
+              "ratio",
+              "nominal",
+              "constant",
+              "unknown",
+              "unknown",
+              "constant",
+              "unknown",
+              "nominal",
+              "ratio",
+              "nominal",
+              "constant",
+              "unknown",
+              "unknown",
+              "constant",
+              "unknown",
+              "nominal",
+              "ratio",
+              "nominal"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "id",
+              null,
+              null,
+              "id",
+              null,
+              "condition",
+              "reaction_time",
+              "accuracy",
+              "id",
+              null,
+              null,
+              "id",
+              null,
+              "condition",
+              "reaction_time",
+              "accuracy",
+              "id",
+              null,
+              null,
+              "id",
+              null,
+              "condition",
+              "reaction_time",
+              "accuracy"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "identifier",
+              "measure",
+              "measure",
+              "identifier",
+              "measure",
+              "condition",
+              "measure",
+              "measure",
+              "identifier",
+              "measure",
+              "measure",
+              "identifier",
+              "measure",
+              "condition",
+              "measure",
+              "measure",
+              "identifier",
+              "measure",
+              "measure",
+              "identifier",
+              "measure",
+              "condition",
+              "measure",
+              "measure"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "milliseconds",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "milliseconds",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "milliseconds",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "constant",
+              "ok",
+              "ok",
+              "constant",
+              "ok",
+              "ok",
+              "ok",
+              "ok",
+              "constant",
+              "ok",
+              "ok",
+              "constant",
+              "ok",
+              "ok",
+              "ok",
+              "ok",
+              "constant",
+              "ok",
+              "ok",
+              "constant",
+              "ok",
+              "ok",
+              "ok",
+              "ok"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "1 | 1 | 1 | 1 | 1",
+              "1 | 2 | 3 | 4 | 5",
+              "5 | 2 | 5 | 3 | 4",
+              "1 | 1 | 1 | 1 | 1",
+              "1 | 2 | 3 | 4 | 5",
+              "incongruent | congruent | incongruent | congruent | incongruent",
+              "537 | 414 | 907 | 833 | 614",
+              "1 | 1 | 1 | 1 | 1",
+              "6 | 6 | 6 | 6 | 6",
+              "1 | 2 | 3 | 4 | 5",
+              "4 | 1 | 5 | 5 | 4",
+              "6 | 6 | 6 | 6 | 6",
+              "1 | 2 | 3 | 4 | 5",
+              "incongruent | congruent | incongruent | congruent | incongruent",
+              "482 | 617 | 549 | 831 | 782",
+              "1 | 1 | 1 | 0 | 1",
+              "12 | 12 | 12 | 12 | 12",
+              "1 | 2 | 3 | 4 | 5",
+              "4 | 5 | 5 | 3 | 4",
+              "12 | 12 | 12 | 12 | 12",
+              "1 | 2 | 3 | 4 | 5",
+              "incongruent | congruent | incongruent | congruent | incongruent",
+              "885 | 891 | 546 | 733 | 871",
+              "1 | 1 | 1 | 1 | 1"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              8,
+              8,
+              8,
+              20,
+              20,
+              20,
+              20,
+              20,
+              8,
+              8,
+              8,
+              20,
+              20,
+              20,
+              20,
+              20,
+              8,
+              8,
+              8,
+              20,
+              20,
+              20,
+              20,
+              20
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              8,
+              5,
+              1,
+              20,
+              2,
+              20,
+              2,
+              1,
+              8,
+              4,
+              1,
+              20,
+              2,
+              19,
+              2,
+              1,
+              8,
+              4,
+              1,
+              20,
+              2,
+              19,
+              2
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              4.5,
+              3.375,
+              null,
+              10.5,
+              null,
+              627.65,
+              0.8,
+              null,
+              4.5,
+              3,
+              null,
+              10.5,
+              null,
+              607.3,
+              0.85,
+              null,
+              4.5,
+              3.75,
+              null,
+              10.5,
+              null,
+              657.15,
+              0.85
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              2.44948974278318,
+              1.59798980865694,
+              null,
+              5.91607978309962,
+              null,
+              183.950300782289,
+              0.410391340834062,
+              null,
+              2.44948974278318,
+              1.77281052085584,
+              null,
+              5.91607978309962,
+              null,
+              128.803849239638,
+              0.366347548532523,
+              null,
+              2.44948974278318,
+              1.03509833901353,
+              null,
+              5.91607978309962,
+              null,
+              167.455029312664,
+              0.366347548532523
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              0.866025403784438,
+              0.564974714984156,
+              null,
+              1.3228756555323,
+              null,
+              41.1325377030732,
+              0.0917662935482247,
+              null,
+              0.866025403784438,
+              0.626783170528009,
+              null,
+              1.3228756555323,
+              null,
+              28.8014162663465,
+              0.0819178021909125,
+              null,
+              0.866025403784438,
+              0.3659625273557,
+              null,
+              1.3228756555323,
+              null,
+              37.4440828717337,
+              0.0819178021909125
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              4.5,
+              3.5,
+              null,
+              10.5,
+              null,
+              619,
+              1,
+              null,
+              4.5,
+              3.5,
+              null,
+              10.5,
+              null,
+              604,
+              1,
+              null,
+              4.5,
+              4,
+              null,
+              10.5,
+              null,
+              599,
+              1
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              1,
+              1,
+              null,
+              1,
+              null,
+              352,
+              0,
+              null,
+              1,
+              1,
+              null,
+              1,
+              null,
+              372,
+              0,
+              null,
+              1,
+              2,
+              null,
+              1,
+              null,
+              439,
+              0
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              8,
+              5,
+              null,
+              20,
+              null,
+              907,
+              1,
+              null,
+              8,
+              5,
+              null,
+              20,
+              null,
+              831,
+              1,
+              null,
+              8,
+              5,
+              null,
+              20,
+              null,
+              891,
+              1
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              7,
+              4,
+              null,
+              19,
+              null,
+              555,
+              1,
+              null,
+              7,
+              4,
+              null,
+              19,
+              null,
+              459,
+              1,
+              null,
+              7,
+              3,
+              null,
+              19,
+              null,
+              452,
+              1
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              2.75,
+              2,
+              null,
+              5.75,
+              null,
+              481.5,
+              1,
+              null,
+              2.75,
+              1,
+              null,
+              5.75,
+              null,
+              496,
+              1,
+              null,
+              2.75,
+              3,
+              null,
+              5.75,
+              null,
+              532.75,
+              1
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              6.25,
+              5,
+              null,
+              15.25,
+              null,
+              807.25,
+              1,
+              null,
+              6.25,
+              4.25,
+              null,
+              15.25,
+              null,
+              712,
+              1,
+              null,
+              6.25,
+              4.25,
+              null,
+              15.25,
+              null,
+              842,
+              1
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              3.5,
+              3,
+              null,
+              9.5,
+              null,
+              325.75,
+              0,
+              null,
+              3.5,
+              3.25,
+              null,
+              9.5,
+              null,
+              216,
+              0,
+              null,
+              3.5,
+              1.25,
+              null,
+              9.5,
+              null,
+              309.25,
+              0
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              0,
+              -0.169438182924368,
+              null,
+              0,
+              null,
+              -0.000174021309922078,
+              -1.38891819413528,
+              null,
+              0,
+              -0.134609063308785,
+              null,
+              0,
+              null,
+              0.145022693524496,
+              -1.81521618655233,
+              null,
+              0,
+              -0.253599093058315,
+              null,
+              0,
+              null,
+              0.195107413556367,
+              -1.81521618655233
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              -1.65104166666667,
+              -1.8487357266859,
+              null,
+              -1.38092857142857,
+              null,
+              -1.44080019579691,
+              -0.066875,
+              null,
+              -1.65104166666667,
+              -1.96229338842975,
+              null,
+              -1.38092857142857,
+              null,
+              -1.15670317329564,
+              1.37093137254902,
+              null,
+              -1.65104166666667,
+              -1.376875,
+              null,
+              -1.38092857142857,
+              null,
+              -1.67530902837417,
+              1.37093137254902
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              null,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              null,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              null,
+              true,
+              true
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              "5",
+              null,
+              null,
+              "incongruent",
+              null,
+              "1",
+              null,
+              null,
+              "1",
+              null,
+              null,
+              "incongruent",
+              "496",
+              "1",
+              null,
+              null,
+              "4",
+              null,
+              null,
+              "incongruent",
+              "871",
+              "1"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              3,
+              null,
+              null,
+              10,
+              null,
+              16,
+              null,
+              null,
+              3,
+              null,
+              null,
+              10,
+              2,
+              17,
+              null,
+              null,
+              3,
+              null,
+              null,
+              10,
+              2,
+              17
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              "{\"1\":1,\"2\":2,\"3\":1,\"4\":1,\"5\":3}",
+              null,
+              null,
+              "{\"incongruent\":10,\"congruent\":10}",
+              null,
+              "{\"0\":4,\"1\":16}",
+              null,
+              null,
+              "{\"1\":3,\"3\":1,\"4\":2,\"5\":2}",
+              null,
+              null,
+              "{\"incongruent\":10,\"congruent\":10}",
+              "{\"372\":1,\"446\":1,\"482\":1,\"490\":1,\"496\":2,\"548\":1,\"549\":1,\"555\":1,\"602\":1,\"606\":1,\"617\":1,\"621\":1,\"648\":1,\"693\":1,\"769\":1,\"770\":1,\"773\":1,\"782\":1,\"831\":1}",
+              "{\"0\":3,\"1\":17}",
+              null,
+              null,
+              "{\"2\":1,\"3\":2,\"4\":3,\"5\":2}",
+              null,
+              null,
+              "{\"incongruent\":10,\"congruent\":10}",
+              "{\"439\":1,\"452\":1,\"462\":1,\"465\":1,\"517\":1,\"538\":1,\"546\":1,\"548\":1,\"554\":1,\"583\":1,\"615\":1,\"726\":1,\"733\":1,\"745\":1,\"833\":1,\"869\":1,\"871\":2,\"885\":1,\"891\":1}",
+              "{\"0\":3,\"1\":17}"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "constant",
+              "too few values",
+              "too few values",
+              "constant",
+              "too few values",
+              "too few values",
+              "too few values",
+              "too few values",
+              "constant",
+              "too few values",
+              "too few values",
+              "constant",
+              "too few values",
+              "too few values",
+              "too few values",
+              "too few values",
+              "constant",
+              "too few values",
+              "too few values",
+              "constant",
+              "too few values",
+              "too few values",
+              "too few values",
+              "too few values"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "none",
+              "none",
+              "none",
+              "none",
+              "none",
+              "concept",
+              "concept",
+              "concept",
+              "none",
+              "none",
+              "none",
+              "none",
+              "none",
+              "concept",
+              "concept",
+              "concept",
+              "none",
+              "none",
+              "none",
+              "none",
+              "none",
+              "concept",
+              "concept",
+              "concept"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "This module classifies repository files and, for tabular data files available locally, extracts each column's type and summary statistics.",
+          "#### Data Tree",
+          "Where the files sit within each repository. Each file is followed by how it was classified, which study it belongs to; junk files, hidden files and empty folders are marked.",
+          "**Repository: many**",
+          "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n├── p01/\n│   ├── ratings.csv  📊 data ex1\n│   └── simon.csv    📊 data ex1\n├── p02/\n│   ├── ratings.csv  📊 data ex1\n│   └── simon.csv    📊 data ex1\n├── p03/\n│   ├── ratings.csv  📊 data ex1\n│   └── simon.csv    📊 data ex1\n├── p04/\n│   ├── ratings.csv  📊 data ex1\n│   └── simon.csv    📊 data ex1\n├── p05/\n│   ├── ratings.csv  📊 data ex1\n│   └── simon.csv    📊 data ex1\n├── p06/\n│   ├── ratings.csv  📊 data ex1\n│   └── simon.csv    📊 data ex1\n├── p07/\n│   ├── ratings.csv  📊 data ex1\n│   └── simon.csv    📊 data ex1\n├── p08/\n│   ├── ratings.csv  📊 data ex1\n│   └── simon.csv    📊 data ex1\n├── p09/\n│   ├── ratings.csv  📊 data ex1\n│   └── simon.csv    📊 data ex1\n├── p10/\n│   ├── ratings.csv  📊 data ex1\n│   └── simon.csv    📊 data ex1\n├── p11/\n│   ├── ratings.csv  📊 data ex1\n│   └── simon.csv    📊 data ex1\n└── p12/\n    ├── ratings.csv  📊 data ex1\n    └── simon.csv    📊 data ex1\n```\n:::",
+          "#### Data Files",
+          "::: {.panel-tabset}\n\n## p01/ratings.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">id<\/th><th class=\"dt-right\">item<\/th><th class=\"dt-right\">answer<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">7<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">8<\/td><td class=\"dt-right\">2<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## p01/simon.csv\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">participant<\/th><th class=\"dt-right\">trial<\/th><th>condition<\/th><th class=\"dt-right\">rt<\/th><th class=\"dt-right\">correct<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><td>incongruent<\/td><td class=\"dt-right\">537<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><td>congruent<\/td><td class=\"dt-right\">414<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">3<\/td><td>incongruent<\/td><td class=\"dt-right\">907<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><td>congruent<\/td><td class=\"dt-right\">833<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><td>incongruent<\/td><td class=\"dt-right\">614<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">6<\/td><td>congruent<\/td><td class=\"dt-right\">379<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">7<\/td><td>incongruent<\/td><td class=\"dt-right\">799<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">8<\/td><td>congruent<\/td><td class=\"dt-right\">352<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">9<\/td><td>incongruent<\/td><td class=\"dt-right\">672<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">10<\/td><td>congruent<\/td><td class=\"dt-right\">584<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">11<\/td><td>incongruent<\/td><td class=\"dt-right\">504<\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">12<\/td><td>congruent<\/td><td class=\"dt-right\">381<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">13<\/td><td>incongruent<\/td><td class=\"dt-right\">409<\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">14<\/td><td>congruent<\/td><td class=\"dt-right\">740<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">15<\/td><td>incongruent<\/td><td class=\"dt-right\">832<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">16<\/td><td>congruent<\/td><td class=\"dt-right\">890<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">17<\/td><td>incongruent<\/td><td class=\"dt-right\">848<\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">18<\/td><td>congruent<\/td><td class=\"dt-right\">588<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">19<\/td><td>incongruent<\/td><td class=\"dt-right\">624<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">20<\/td><td>congruent<\/td><td class=\"dt-right\">646<\/td><td class=\"dt-right\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## p06/ratings.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">id<\/th><th class=\"dt-right\">item<\/th><th class=\"dt-right\">answer<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">7<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">8<\/td><td class=\"dt-right\">1<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## p06/simon.csv\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">participant<\/th><th class=\"dt-right\">trial<\/th><th>condition<\/th><th class=\"dt-right\">rt<\/th><th class=\"dt-right\">correct<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">1<\/td><td>incongruent<\/td><td class=\"dt-right\">482<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">2<\/td><td>congruent<\/td><td class=\"dt-right\">617<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">3<\/td><td>incongruent<\/td><td class=\"dt-right\">549<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">4<\/td><td>congruent<\/td><td class=\"dt-right\">831<\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">5<\/td><td>incongruent<\/td><td class=\"dt-right\">782<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">6<\/td><td>congruent<\/td><td class=\"dt-right\">372<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">7<\/td><td>incongruent<\/td><td class=\"dt-right\">602<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">8<\/td><td>congruent<\/td><td class=\"dt-right\">773<\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">9<\/td><td>incongruent<\/td><td class=\"dt-right\">496<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">10<\/td><td>congruent<\/td><td class=\"dt-right\">621<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">11<\/td><td>incongruent<\/td><td class=\"dt-right\">490<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">12<\/td><td>congruent<\/td><td class=\"dt-right\">693<\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">13<\/td><td>incongruent<\/td><td class=\"dt-right\">770<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">14<\/td><td>congruent<\/td><td class=\"dt-right\">606<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">15<\/td><td>incongruent<\/td><td class=\"dt-right\">496<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">16<\/td><td>congruent<\/td><td class=\"dt-right\">648<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">17<\/td><td>incongruent<\/td><td class=\"dt-right\">446<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">18<\/td><td>congruent<\/td><td class=\"dt-right\">555<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">19<\/td><td>incongruent<\/td><td class=\"dt-right\">769<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">20<\/td><td>congruent<\/td><td class=\"dt-right\">548<\/td><td class=\"dt-right\">1<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## p12/ratings.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">id<\/th><th class=\"dt-right\">item<\/th><th class=\"dt-right\">answer<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">7<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">8<\/td><td class=\"dt-right\">3<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## p12/simon.csv\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">participant<\/th><th class=\"dt-right\">trial<\/th><th>condition<\/th><th class=\"dt-right\">rt<\/th><th class=\"dt-right\">correct<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">1<\/td><td>incongruent<\/td><td class=\"dt-right\">885<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">2<\/td><td>congruent<\/td><td class=\"dt-right\">891<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">3<\/td><td>incongruent<\/td><td class=\"dt-right\">546<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">4<\/td><td>congruent<\/td><td class=\"dt-right\">733<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">5<\/td><td>incongruent<\/td><td class=\"dt-right\">871<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">6<\/td><td>congruent<\/td><td class=\"dt-right\">583<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">7<\/td><td>incongruent<\/td><td class=\"dt-right\">548<\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">8<\/td><td>congruent<\/td><td class=\"dt-right\">726<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">9<\/td><td>incongruent<\/td><td class=\"dt-right\">615<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">10<\/td><td>congruent<\/td><td class=\"dt-right\">554<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">11<\/td><td>incongruent<\/td><td class=\"dt-right\">745<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">12<\/td><td>congruent<\/td><td class=\"dt-right\">439<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">13<\/td><td>incongruent<\/td><td class=\"dt-right\">462<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">14<\/td><td>congruent<\/td><td class=\"dt-right\">871<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">15<\/td><td>incongruent<\/td><td class=\"dt-right\">833<\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">16<\/td><td>congruent<\/td><td class=\"dt-right\">465<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">17<\/td><td>incongruent<\/td><td class=\"dt-right\">538<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">18<\/td><td>congruent<\/td><td class=\"dt-right\">517<\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">19<\/td><td>incongruent<\/td><td class=\"dt-right\">452<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">20<\/td><td>congruent<\/td><td class=\"dt-right\">869<\/td><td class=\"dt-right\">1<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
+          "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
+          "::: {.panel-tabset}\n\n## p01/ratings.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>answer<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">8<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">3.375<\/td><td class=\"dt-right\">1.598<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"even\"><td>id<\/td><td>text<\/td><td>constant<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">8<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>item<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">8<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">8<\/td><td class=\"dt-right\">4.5<\/td><td class=\"dt-right\">2.449<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">8<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## p06/ratings.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>answer<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">8<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1.773<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"even\"><td>id<\/td><td>text<\/td><td>constant<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">8<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>item<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">8<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">8<\/td><td class=\"dt-right\">4.5<\/td><td class=\"dt-right\">2.449<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">8<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## p12/ratings.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>answer<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">8<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">3.75<\/td><td class=\"dt-right\">1.035<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"even\"><td>id<\/td><td>text<\/td><td>constant<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">8<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>item<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">8<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">8<\/td><td class=\"dt-right\">4.5<\/td><td class=\"dt-right\">2.449<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">8<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## p01/simon.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>condition<\/td><td>text<\/td><td>nominal<\/td><td>condition<\/td><td>condition<\/td><td><\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>correct<\/td><td>numeric<\/td><td>nominal<\/td><td>accuracy<\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">0.8<\/td><td class=\"dt-right\">0.41<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td>participant<\/td><td>text<\/td><td>constant<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>rt<\/td><td>numeric<\/td><td>ratio<\/td><td>reaction_time<\/td><td>measure<\/td><td>milliseconds<\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">627.65<\/td><td class=\"dt-right\">183.95<\/td><td class=\"dt-right\">352<\/td><td class=\"dt-right\">907<\/td><\/tr><tr class=\"odd\"><td>trial<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">10.5<\/td><td class=\"dt-right\">5.916<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">20<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## p06/simon.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>condition<\/td><td>text<\/td><td>nominal<\/td><td>condition<\/td><td>condition<\/td><td><\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>correct<\/td><td>numeric<\/td><td>nominal<\/td><td>accuracy<\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">0.85<\/td><td class=\"dt-right\">0.366<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td>participant<\/td><td>text<\/td><td>constant<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>rt<\/td><td>numeric<\/td><td>ratio<\/td><td>reaction_time<\/td><td>measure<\/td><td>milliseconds<\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">19<\/td><td class=\"dt-right\">607.3<\/td><td class=\"dt-right\">128.804<\/td><td class=\"dt-right\">372<\/td><td class=\"dt-right\">831<\/td><\/tr><tr class=\"odd\"><td>trial<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">10.5<\/td><td class=\"dt-right\">5.916<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">20<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## p12/simon.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>condition<\/td><td>text<\/td><td>nominal<\/td><td>condition<\/td><td>condition<\/td><td><\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>correct<\/td><td>numeric<\/td><td>nominal<\/td><td>accuracy<\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">0.85<\/td><td class=\"dt-right\">0.366<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td>participant<\/td><td>text<\/td><td>constant<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>rt<\/td><td>numeric<\/td><td>ratio<\/td><td>reaction_time<\/td><td>measure<\/td><td>milliseconds<\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">19<\/td><td class=\"dt-right\">657.15<\/td><td class=\"dt-right\">167.455<\/td><td class=\"dt-right\">439<\/td><td class=\"dt-right\">891<\/td><\/tr><tr class=\"odd\"><td>trial<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">10.5<\/td><td class=\"dt-right\">5.916<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">20<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
+          "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, and spreadsheet formatting) on the extracted data files.",
+          "We examined 24 columns across 6 data files.",
+          "Not every file was opened: 18 files belong to groups of many similar files in one folder, and opening all of them would take too long. We opened a sample of each group; the column counts and the traffic light are based on the files opened."
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "green"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "\n-  We classified 24 files: 24 data.\n-  We found 24 tabular data files and extracted 24 columns from 6 of them.\n-  18 data files were not read. They belong to 2 groups of many data files of the same kind and similar size in one folder; we read 3 of each group, and as these had the same columns, we took the others to have the same.\n-  We grouped the files into 1 study group (ex1). We ran automated data-quality checks on 24 columns and found no issues."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "data_file_n",
+          "column_n",
+          "empty_col_n",
+          "col_numeric",
+          "col_text",
+          "key_n",
+          "files_failed",
+          "llm_cols_unanswered",
+          "llm_files_unanswered",
+          "flagged_n",
+          "spreadsheet_file_n",
+          "spreadsheet_flagged_file_n"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              24
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              24
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              15
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              9
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "null"
+      },
+      {
+        "t": "null"
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "source_file",
+          "column",
+          "label",
+          "check",
+          "detail"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "respondent",
+          "source_file",
+          "n_blocks_flagged",
+          "scales",
+          "reasons",
+          "max_longstring",
+          "irv",
+          "short_scale_only",
+          "threshold"
+        ],
+        "v": [
+          {
+            "t": "lgl",
+            "v": []
+          },
+          {
+            "t": "lgl",
+            "v": []
+          },
+          {
+            "t": "lgl",
+            "v": []
+          },
+          {
+            "t": "lgl",
+            "v": []
+          },
+          {
+            "t": "lgl",
+            "v": []
+          },
+          {
+            "t": "lgl",
+            "v": []
+          },
+          {
+            "t": "lgl",
+            "v": []
+          },
+          {
+            "t": "lgl",
+            "v": []
+          },
+          {
+            "t": "lgl",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "source_file",
+          "column",
+          "demographic"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [],
+        "v": []
+      },
+      {
+        "t": "df",
+        "nrow": 24,
+        "names": [
+          "repo_name",
+          "repo_url",
+          "file_name",
+          "file_url",
+          "file_location",
+          "file_size",
+          "file_type",
+          "file_path",
+          "data_type",
+          "doc_role",
+          "file_kind",
+          "group",
+          "group_by_repo",
+          "paper_id",
+          "data_format",
+          "referenced_by",
+          "source_file",
+          "similar_to",
+          "tabular_usable",
+          "non_tabular_reason",
+          "not_read_reason"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "many",
+              "many",
+              "many",
+              "many",
+              "many",
+              "many",
+              "many",
+              "many",
+              "many",
+              "many",
+              "many",
+              "many",
+              "many",
+              "many",
+              "many",
+              "many",
+              "many",
+              "many",
+              "many",
+              "many",
+              "many",
+              "many",
+              "many",
+              "many"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ratings.csv",
+              "simon.csv",
+              "ratings.csv",
+              "simon.csv",
+              "ratings.csv",
+              "simon.csv",
+              "ratings.csv",
+              "simon.csv",
+              "ratings.csv",
+              "simon.csv",
+              "ratings.csv",
+              "simon.csv",
+              "ratings.csv",
+              "simon.csv",
+              "ratings.csv",
+              "simon.csv",
+              "ratings.csv",
+              "simon.csv",
+              "ratings.csv",
+              "simon.csv",
+              "ratings.csv",
+              "simon.csv",
+              "ratings.csv",
+              "simon.csv"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p01/ratings.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p01/simon.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p02/ratings.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p02/simon.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p03/ratings.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p03/simon.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p04/ratings.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p04/simon.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p05/ratings.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p05/simon.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p06/ratings.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p06/simon.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p07/ratings.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p07/simon.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p08/ratings.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p08/simon.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p09/ratings.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p09/simon.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p10/ratings.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p10/simon.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p11/ratings.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p11/simon.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p12/ratings.csv",
+              "<repo>/tests/mod_codebook/fixtures/repos_scales/many/p12/simon.csv"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              63,
+              470,
+              63,
+              470,
+              63,
+              470,
+              63,
+              470,
+              63,
+              470,
+              63,
+              470,
+              63,
+              470,
+              63,
+              470,
+              63,
+              470,
+              71,
+              490,
+              71,
+              490,
+              71,
+              490
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "p01/ratings.csv",
+              "p01/simon.csv",
+              "p02/ratings.csv",
+              "p02/simon.csv",
+              "p03/ratings.csv",
+              "p03/simon.csv",
+              "p04/ratings.csv",
+              "p04/simon.csv",
+              "p05/ratings.csv",
+              "p05/simon.csv",
+              "p06/ratings.csv",
+              "p06/simon.csv",
+              "p07/ratings.csv",
+              "p07/simon.csv",
+              "p08/ratings.csv",
+              "p08/simon.csv",
+              "p09/ratings.csv",
+              "p09/simon.csv",
+              "p10/ratings.csv",
+              "p10/simon.csv",
+              "p11/ratings.csv",
+              "p11/simon.csv",
+              "p12/ratings.csv",
+              "p12/simon.csv"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "tabular",
+              "tabular",
+              "tabular",
+              "tabular",
+              "tabular",
+              "tabular",
+              "tabular",
+              "tabular",
+              "tabular",
+              "tabular",
+              "tabular",
+              "tabular",
+              "tabular",
+              "tabular",
+              "tabular",
+              "tabular",
+              "tabular",
+              "tabular",
+              "tabular",
+              "tabular",
+              "tabular",
+              "tabular",
+              "tabular",
+              "tabular"
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "p01/ratings.csv",
+              "p01/simon.csv",
+              "p02/ratings.csv",
+              "p02/simon.csv",
+              "p03/ratings.csv",
+              "p03/simon.csv",
+              "p04/ratings.csv",
+              "p04/simon.csv",
+              "p05/ratings.csv",
+              "p05/simon.csv",
+              "p06/ratings.csv",
+              "p06/simon.csv",
+              "p07/ratings.csv",
+              "p07/simon.csv",
+              "p08/ratings.csv",
+              "p08/simon.csv",
+              "p09/ratings.csv",
+              "p09/simon.csv",
+              "p10/ratings.csv",
+              "p10/simon.csv",
+              "p11/ratings.csv",
+              "p11/simon.csv",
+              "p12/ratings.csv",
+              "p12/simon.csv"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              "p01/ratings.csv",
+              "p01/simon.csv",
+              "p01/ratings.csv",
+              "p01/simon.csv",
+              "p01/ratings.csv",
+              "p01/simon.csv",
+              "p01/ratings.csv",
+              "p01/simon.csv",
+              null,
+              null,
+              "p01/ratings.csv",
+              "p01/simon.csv",
+              "p01/ratings.csv",
+              "p01/simon.csv",
+              "p01/ratings.csv",
+              "p01/simon.csv",
+              "p01/ratings.csv",
+              "p01/simon.csv",
+              "p01/ratings.csv",
+              "p01/simon.csv",
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "p01/ratings.csv",
+          "p01/simon.csv",
+          "p06/ratings.csv",
+          "p06/simon.csv",
+          "p12/ratings.csv",
+          "p12/simon.csv"
+        ],
+        "v": [
+          {
+            "t": "df",
+            "nrow": 8,
+            "names": [
+              "id",
+              "item",
+              "answer"
+            ],
+            "v": [
+              {
+                "t": "int",
+                "v": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  5,
+                  2,
+                  5,
+                  3,
+                  4,
+                  1,
+                  5,
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 20,
+            "names": [
+              "participant",
+              "trial",
+              "condition",
+              "rt",
+              "correct"
+            ],
+            "v": [
+              {
+                "t": "int",
+                "v": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent"
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  537,
+                  414,
+                  907,
+                  833,
+                  614,
+                  379,
+                  799,
+                  352,
+                  672,
+                  584,
+                  504,
+                  381,
+                  409,
+                  740,
+                  832,
+                  890,
+                  848,
+                  588,
+                  624,
+                  646
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 8,
+            "names": [
+              "id",
+              "item",
+              "answer"
+            ],
+            "v": [
+              {
+                "t": "int",
+                "v": [
+                  6,
+                  6,
+                  6,
+                  6,
+                  6,
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  4,
+                  1,
+                  5,
+                  5,
+                  4,
+                  1,
+                  3,
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 20,
+            "names": [
+              "participant",
+              "trial",
+              "condition",
+              "rt",
+              "correct"
+            ],
+            "v": [
+              {
+                "t": "int",
+                "v": [
+                  6,
+                  6,
+                  6,
+                  6,
+                  6,
+                  6,
+                  6,
+                  6,
+                  6,
+                  6,
+                  6,
+                  6,
+                  6,
+                  6,
+                  6,
+                  6,
+                  6,
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent"
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  482,
+                  617,
+                  549,
+                  831,
+                  782,
+                  372,
+                  602,
+                  773,
+                  496,
+                  621,
+                  490,
+                  693,
+                  770,
+                  606,
+                  496,
+                  648,
+                  446,
+                  555,
+                  769,
+                  548
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 8,
+            "names": [
+              "id",
+              "item",
+              "answer"
+            ],
+            "v": [
+              {
+                "t": "int",
+                "v": [
+                  12,
+                  12,
+                  12,
+                  12,
+                  12,
+                  12,
+                  12,
+                  12
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  4,
+                  5,
+                  5,
+                  3,
+                  4,
+                  4,
+                  2,
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 20,
+            "names": [
+              "participant",
+              "trial",
+              "condition",
+              "rt",
+              "correct"
+            ],
+            "v": [
+              {
+                "t": "int",
+                "v": [
+                  12,
+                  12,
+                  12,
+                  12,
+                  12,
+                  12,
+                  12,
+                  12,
+                  12,
+                  12,
+                  12,
+                  12,
+                  12,
+                  12,
+                  12,
+                  12,
+                  12,
+                  12,
+                  12,
+                  12
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent",
+                  "incongruent",
+                  "congruent"
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  885,
+                  891,
+                  546,
+                  733,
+                  871,
+                  583,
+                  548,
+                  726,
+                  615,
+                  554,
+                  745,
+                  439,
+                  462,
+                  871,
+                  833,
+                  465,
+                  538,
+                  517,
+                  452,
+                  869
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1,
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "source_file",
+          "n_rows",
+          "kept_rows"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "source_file",
+          "reason"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "repo_url",
+          "repo_type",
+          "repo_error"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "repo_url",
+          "n_files",
+          "message"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "null"
+      },
+      {
+        "t": "lgl",
+        "v": [
+          true
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "names": [
+          "data_file_n",
+          "column_n",
+          "empty_col_n",
+          "flagged_n",
+          "spreadsheet_file_n",
+          "spreadsheet_flagged_file_n",
+          "key_n"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "repo_url",
+          "file",
+          "line",
+          "key",
+          "rule",
+          "shown",
+          "row"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "source_file",
+          "file_location",
+          "sheet",
+          "group"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

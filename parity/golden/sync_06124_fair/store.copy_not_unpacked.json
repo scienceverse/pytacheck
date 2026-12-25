@@ -1,0 +1,56 @@
+{
+  "id": "store.copy_not_unpacked",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 4,
+    "names": [
+      "path",
+      "size",
+      "store",
+      "reason"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "osf.io_abcde/.archive_members/damaged.zip",
+          "osf.io_abcde/.archive_members/good.zip",
+          "osf.io_abcde/.archive_members/good.zip.contents/a/b.csv",
+          "osf.io_abcde/data.csv"
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          2,
+          2,
+          4,
+          4
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "a copy of an archive whose unpacked files are stored",
+          "a copy of an archive whose unpacked files are stored",
+          null,
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

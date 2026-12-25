@@ -1,0 +1,108 @@
+{
+  "id": "store.every_kind",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 17,
+    "names": [
+      "path",
+      "size",
+      "store",
+      "reason"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "github.com_a_b/__MACOSX/._data.csv",
+          "github.com_a_b/images/banner.png",
+          "github.com_a_b/images/design.png",
+          "github.com_a_b/node_modules/pkg/index.js",
+          "osf.io_abcde/.archive_members/osf.io_download_x_",
+          "osf.io_abcde/.archive_members/osf.io_download_x_.contents/logo.png",
+          "osf.io_abcde/.archive_members/osf.io_download_x_.contents/member.csv",
+          "osf.io_abcde/analysis.R",
+          "osf.io_abcde/codebook.pdf",
+          "osf.io_abcde/data.csv",
+          "osf.io_abcde/data.zip",
+          "osf.io_abcde/data.zip.contents/inner.csv",
+          "osf.io_abcde/figures/fig1.png",
+          "osf.io_abcde/paper.pdf",
+          "osf.io_abcde/stimuli/face1.jpg",
+          "osf.io_abcde/stimuli/face2.jpg",
+          "osf.io_abcde/talk.mp4"
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0,
+          0,
+          0,
+          19,
+          0,
+          0,
+          4,
+          149,
+          0,
+          8,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "not for a repository (operating system)",
+          "image, sound, video or document the code does not read",
+          null,
+          "installed software (a folder such as node_modules)",
+          "a copy of an archive whose unpacked files are stored",
+          "image, sound, video or document the code does not read",
+          null,
+          null,
+          null,
+          null,
+          null,
+          "unpacked from an archive that is stored",
+          "image, sound, video or document the code does not read",
+          "image, sound, video or document the code does not read",
+          null,
+          null,
+          "image, sound, video or document the code does not read"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

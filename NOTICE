@@ -35,6 +35,13 @@ the rules of high and medium confidence of the secret scanner betterleaks
 the MIT License, copyright (c) 2026 Zachary Rice; the licence is in
 src/metacheck/resources/databases/key_patterns.COPYRIGHT.
 
+src/metacheck/resources/schema/behaverse-trial-v26.0608.json is an unchanged copy of the
+`trial` schema, version 26.0608, of the Behaverse Data Model
+(https://github.com/behaverse/schemas), as metacheck ships it. It is licensed under the
+Creative Commons Attribution 4.0 International licence
+(https://creativecommons.org/licenses/by/4.0/). behaverse-trial-PROVENANCE.md, in the same
+folder, says where it comes from and how it is used.
+
 src/metacheck/web/site/ (the pages of `pytacheck site`) is ported from the website of
 metacheck's demo site on SURF Research Cloud (the `site/` folder of
 https://github.com/scienceverse/surf-research-cloud), by Daniel Lakens: its pages, style,

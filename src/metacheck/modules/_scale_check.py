@@ -1,8 +1,9 @@
-"""Helper for the ``scale_check`` built-in module (port of ``R/scale-check.R``)."""
+"""Helpers for the ``scale_check`` built-in module (port of ``R/scale-check.R``)."""
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections import Counter
+from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
 from metacheck._values import as_int, as_str, is_missing
@@ -10,14 +11,90 @@ from metacheck._values import as_int, as_str, is_missing
 if TYPE_CHECKING:
     import pandas as pd
 
-__all__ = ["_scale_check_result"]
+__all__ = ["_scale_check_args", "_scale_check_result", "_scale_task_advice"]
 
 _NA_REPLACE = {
     "scales_n": 0,
     "scales_recognised_n": 0,
     "scales_not_recognised_n": 0,
     "rating_files_no_scale_n": 0,
+    "tasks_n": 0,
+    "task_naming_findings_n": 0,
 }
+
+_NO_ITEMS = "We found no columns in the shared data that could be the items of a scale."
+
+#: What makes the items of a scale and the trials of a task findable, for data files in which
+#: neither was found (:func:`_scale_task_advice`).
+_SCALE_TASK_ADVICE = (
+    "#### Making scales and tasks findable",
+    "We found no questionnaire scales and no experimental tasks in the shared data files. "
+    "If the data do hold them, they are stored or named in a way that we do not recognise. "
+    "The following lets metacheck (and anyone reusing the data) find them.",
+    "**Scales:**\n"
+    "- **Number the items, with one shared start**, and keep a scale's columns next to each other: "
+    "`DASS_1`, `DASS_2`, ... `DASS_21`.\n"
+    "- **Define the instrument in the paper with its abbreviation, and begin the column names with "
+    "it.**\n"
+    "- **Give the wording of each item**, as variable labels or in a codebook, or share the script "
+    "that scores the scales.",
+    "**Experimental tasks:**\n"
+    "- **Share the data of the single trials**, one row per trial, and not only the averages per "
+    "participant. The file that the experiment program wrote (PsychoPy, jsPsych, Inquisit, E-Prime, "
+    "OpenSesame, Gorilla, lab.js) is read as it is.\n"
+    "- **Store them as a table with one header row of column names**, in a csv, tsv or Excel file. "
+    "A file without column names, a table with one column per participant, or data stored only as a "
+    "list in an R or MATLAB file are often not read as trials.\n"
+    "- **Name the response time column `rt`**, or `response_time` or `reaction_time`, and use it "
+    "for the time of one answer. Do not use these names for averages, totals or transformed times "
+    "(`mean_rt`, `log_rt`).\n"
+    "- **Name the column that says whether the answer was right `correct` or `accuracy`**, with 1 "
+    "for right and 0 for wrong. A column of points, a score or a share of right answers is not read "
+    "as right and wrong.\n"
+    "- **Add a column that names the participant** (`participant`, `subject`), or store one file "
+    "per participant, all in one folder and with the same columns.\n"
+    "- **Give each condition a column of its own, with words as values**: a column `condition` or "
+    "`congruency` with `congruent` and `incongruent`, not 1 and 2.\n"
+    "- **Name the task** in the file name or in a column `task` (`stroop_sub01.csv`), with the "
+    "name the paper uses, and mark the practice trials in a column (`practice`).\n"
+    "- **Share the experiment program and the analysis script.** The variables the program "
+    "declares, and the columns the script groups by, tell metacheck which columns are the "
+    "conditions.",
+)
+
+
+def _scale_task_advice() -> list[str]:
+    """The lines of the report with the general advice (port of ``.scale_task_advice()``)."""
+    return list(_SCALE_TASK_ADVICE)
+
+
+def _scale_check_args(
+    modules: Sequence[Any],
+    args: Mapping[str, Mapping[str, Any]] | None = None,
+    labels: Sequence[str] | None = None,
+) -> dict[str, dict[str, Any]]:
+    """The module arguments of a run in which ``codebook_check`` comes before ``scale_check``.
+
+    Port of ``R/scale-check.R::.scale_check_args()``. ``codebook_check`` then finds the scales in its
+    own run (``extract_scales``) and leaves their report to ``scale_check``, so the data files are read
+    once: without this, ``scale_check`` finds no scale results and runs ``codebook_check`` a second
+    time. An ``extract_scales`` that the caller gave is kept, and so are the other arguments. *args*
+    maps the *labels* of the modules (by default the names they were given by) to their arguments.
+    """
+    from metacheck.report.report import _builtin_name, _label
+
+    out = {label: dict(given or {}) for label, given in (args or {}).items()}
+    names = [_builtin_name(m) for m in modules]
+    if "codebook_check" not in names or "scale_check" not in names:
+        return out
+    at = names.index("codebook_check")
+    if at > names.index("scale_check"):
+        return out
+    label = labels[at] if labels is not None else _label(modules[at])
+    given = out.get(label) or {}
+    if given.get("extract_scales") is None:
+        out[label] = {"extract_scales": True, "scale_report": False, **given}
+    return out
 
 
 def _first_paper_id(paper: Any, *dfs: Any) -> str | None:
@@ -46,12 +123,31 @@ def _col_chr(df: pd.DataFrame, col: str, n: int) -> list[str | None]:
     return [as_str(v) for v in df[col].tolist()]
 
 
+def _task_problem_papers(feedback: Any, of_tasks: Sequence[str | None]) -> list[str | None]:
+    """The paper of each finding on naming that the authors can act on (see ``_task_check_report()``)."""
+    if feedback is None:
+        return []
+    return [
+        of_tasks[int(k) - 1]
+        for kind, k in zip(feedback["kind"], feedback["task"], strict=True)
+        if kind in ("no name", "split by name")
+    ]
+
+
 def _scale_check_result(paper: Any, found: Mapping[str, Any]) -> dict[str, Any]:
     """Assemble the output dict of the ``scale_check`` module.
 
     Port of ``R/scale-check.R::.scale_check_result()``. *found* holds
     ``codebook_check``'s scale results (``scale_groups``, ``scale_report``,
-    ``scales_osd``, ``scale_unassigned``, ``scale_groups_dropped``).
+    ``scales_osd``, ``scale_unassigned``, ``scale_groups_dropped``), its
+    ``table`` (one row per column of the data files) and ``task_files_n`` (how
+    many files have the columns of a task), and the tasks of the trial-level
+    files (``tasks``, ``task_feedback``, ``task_report``, ``task_problems_n``).
+
+    Data with neither a scale nor a task get general advice ("info"). Tasks
+    whose files do not name them, or that only the names of their files keep
+    apart, make the result yellow; tasks without such findings make a result
+    without scales green.
     """
     import pandas as pd
 
@@ -75,6 +171,14 @@ def _scale_check_result(paper: Any, found: Mapping[str, Any]) -> dict[str, Any]:
 
     n_groups = len(groups) if isinstance(groups, pd.DataFrame) else 0
     n_left = len(unassigned) if isinstance(unassigned, pd.DataFrame) else 0
+
+    # the tasks in the trial-level files, and the findings on their file names
+    tasks = found.get("tasks")
+    n_tasks = len(tasks) if isinstance(tasks, pd.DataFrame) else 0
+    n_task_problems = as_int(found.get("task_problems_n")) or 0
+    task_lines: list[Any] = list(found.get("task_report") or [])
+    columns = found.get("table")
+    n_columns = len(columns) if isinstance(columns, pd.DataFrame) else 0
 
     table = pd.DataFrame(
         {
@@ -179,8 +283,18 @@ def _scale_check_result(paper: Any, found: Mapping[str, Any]) -> dict[str, Any]:
         return "" if n == 1 else "s"
 
     if n_groups == 0 and n_left == 0:
+        # data in which no scale and no task was recognised: how to make them findable
+        # (the paper may also describe instruments whose items are not in the data)
+        advise = n_columns > 0 and n_tasks == 0 and not as_int(found.get("task_files_n"))
+        if advise:
+            lines += _scale_task_advice()
         tl = "info" if lines else "na"
-        summary_text = "We found no columns in the shared data that could be the items of a scale."
+        summary_text = (
+            "We found no scales and no experimental tasks in the shared data. If the data hold "
+            "them, the report says how to make them findable."
+            if advise
+            else _NO_ITEMS
+        )
     elif could_be == 0:
         tl = "green"
         summary_text = (
@@ -210,56 +324,61 @@ def _scale_check_result(paper: Any, found: Mapping[str, Any]) -> dict[str, Any]:
             f"could be a scale but were not recognised as one: {', '.join(what)}."
         )
 
-    ids: list[str | None] = []
-    seen_ids: set[str | None] = set()
-    for v in table["paper_id"].tolist():
-        key = None if is_missing(v) else str(v)
-        if key not in seen_ids:
-            seen_ids.add(key)
-            ids.append(key)
-    has_unassigned_pids = (
-        isinstance(unassigned, pd.DataFrame)
-        and len(unassigned) > 0
-        and "paper_id" in unassigned.columns
+    # the tasks, under the scales
+    lines += task_lines
+    if n_tasks > 0:
+        summary_text += (
+            f" We found {n_tasks:d} experimental task{s_pl(n_tasks)} in the trial-level data files"
+        )
+        if n_task_problems > 0:
+            tl = "yellow"
+            summary_text += (
+                ", and the names of some of their files do not say which task they hold or keep "
+                "the files of one task apart"
+            )
+        elif tl in ("na", "info"):
+            tl = "green"
+        summary_text += "."
+    elif task_lines and tl == "na":
+        tl = "info"
+
+    # per paper, also for one with rating columns in no scale or with tasks only
+    def paper_ids(df: Any) -> list[str | None]:
+        return _col_chr(df, "paper_id", len(df)) if isinstance(df, pd.DataFrame) else []
+
+    of_scales = paper_ids(table)
+    has_paper = isinstance(unassigned, pd.DataFrame) and "paper_id" in unassigned.columns
+    of_left = paper_ids(unassigned) if has_paper else []
+    of_tasks = [p or _first_paper_id(paper, groups) for p in paper_ids(tasks)]
+    of_problems = _task_problem_papers(found.get("task_feedback"), of_tasks)
+    ids = list(dict.fromkeys([*of_scales, *of_left, *of_tasks]))
+    ids = ids or [_first_paper_id(paper, groups)]
+
+    def per_paper(of: Sequence[str | None]) -> list[int]:
+        n = Counter(of)
+        return [n[p] for p in ids]
+
+    scales_n = pd.Series(per_paper(of_scales), dtype="float64")
+    scales_rec = pd.Series(
+        per_paper(
+            [p for p, r in zip(of_scales, table["recognised"].tolist(), strict=True) if r is True]
+        ),
+        dtype="float64",
     )
-    if has_unassigned_pids:
-        assert isinstance(unassigned, pd.DataFrame)
-        for v in unassigned["paper_id"].tolist():
-            key = None if is_missing(v) else str(v)
-            if key not in seen_ids:
-                seen_ids.add(key)
-                ids.append(key)
-    if not ids:
-        ids = [_first_paper_id(paper, groups)]
-
-    tbl_pids = [None if is_missing(v) else str(v) for v in table["paper_id"].tolist()]
-    tbl_rec = [bool(v) if not is_missing(v) else False for v in table["recognised"].tolist()]
-
-    if n_groups > 0:
-        scales_n = [float(sum(1 for p in tbl_pids if p == pid)) for pid in ids]
-        scales_rec = [
-            float(sum(1 for p, r in zip(tbl_pids, tbl_rec, strict=True) if p == pid and r))
-            for pid in ids
-        ]
-    else:
-        scales_n = [0.0] * len(ids)
-        scales_rec = [0.0] * len(ids)
-    scales_not_rec = [a - b for a, b in zip(scales_n, scales_rec, strict=True)]
-
-    if has_unassigned_pids:
-        assert isinstance(unassigned, pd.DataFrame)
-        u_pids = [None if is_missing(v) else str(v) for v in unassigned["paper_id"].tolist()]
-        rating_no_scale = [sum(1 for p in u_pids if p == pid) for pid in ids]
-    else:
-        rating_no_scale = [n_left] * len(ids)
-
+    one = len(ids) == 1
     summary_table = pd.DataFrame(
         {
             "paper_id": pd.Series([pd.NA if v is None else v for v in ids], dtype="string"),
-            "scales_n": pd.Series(scales_n, dtype="float64"),
-            "scales_recognised_n": pd.Series(scales_rec, dtype="float64"),
-            "scales_not_recognised_n": pd.Series(scales_not_rec, dtype="float64"),
-            "rating_files_no_scale_n": pd.Series(rating_no_scale, dtype="Int64"),
+            "scales_n": scales_n,
+            "scales_recognised_n": scales_rec,
+            "scales_not_recognised_n": scales_n - scales_rec,
+            "rating_files_no_scale_n": pd.Series(
+                per_paper(of_left) if has_paper else [n_left] * len(ids), dtype="Int64"
+            ),
+            "tasks_n": pd.Series(per_paper(of_tasks), dtype="Int64"),
+            "task_naming_findings_n": pd.Series(
+                [n_task_problems] if one else per_paper(of_problems), dtype="Int64"
+            ),
         }
     )
 
@@ -268,6 +387,8 @@ def _scale_check_result(paper: Any, found: Mapping[str, Any]) -> dict[str, Any]:
         "scales_osd": found.get("scales_osd"),
         "scale_unassigned": unassigned,
         "scale_groups_dropped": found.get("scale_groups_dropped"),
+        "tasks": tasks,
+        "task_feedback": found.get("task_feedback"),
         "summary_table": summary_table,
         "na_replace": dict(_NA_REPLACE),
         "traffic_light": tl,

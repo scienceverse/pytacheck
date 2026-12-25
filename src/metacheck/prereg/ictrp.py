@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import datetime as dt
 from collections.abc import Mapping, Sequence
-from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -15,19 +14,18 @@ from metacheck._values import is_missing
 from metacheck.prereg.prospero import _MONTH_ABB, _prospero_text
 from metacheck.prereg.readers import (
     _coerce_column,
+    _local_snapshot,
+    _LocalSnapshot,
     _prereg_fields_row,
     _prereg_read,
     _prereg_registry_fields,
-    _prereg_session_env,
     _prereg_snapshot_crosswalk,
     _prereg_snapshot_manifest,
     _prereg_snapshot_online,
     _prereg_timing,
-    _read_rds_frame,
 )
 from metacheck.prereg.registries import _prereg_numbers_in, _prereg_registries
 from metacheck.report import link, scroll_table
-from metacheck.utils import get_option
 
 __all__ = [
     "_ictrp_date",
@@ -95,38 +93,33 @@ def _ictrp_key(x: Any) -> Any:
     return out[0] if scalar else out
 
 
-def _ictrp_snapshot() -> dict[str, Any] | None:
+def _ictrp_index(table: pd.DataFrame) -> dict[str, int]:
+    """The row of each registration number a trial has: its own and its secondary ids.
+
+    A number that several trials have leads to the trial whose own id it is, else to the first
+    of them (one whose own id is not a number read from ICTRP comes last).
+    """
+    index: dict[str, int] = {}
+    shared: dict[str, list[int]] = {}  # the numbers that several trials have
+    for row, ids in enumerate(table["ids"].tolist()):
+        if not isinstance(ids, str):
+            continue
+        for number in filter(None, ids.split("; ")):
+            first = index.setdefault(number, row)
+            if first != row:
+                shared.setdefault(number, [first]).append(row)
+    if shared:
+        trials = table["TrialID"].tolist()
+        rows = sorted({row for at in shared.values() for row in at})
+        own = dict(zip(rows, _ictrp_key([trials[row] for row in rows]), strict=True))
+        for number, at in shared.items():
+            index[number] = min(at, key=lambda row: (own[row] != number, own[row] is None))
+    return index
+
+
+def _ictrp_snapshot() -> _LocalSnapshot | None:
     """Port of ``R/prereg-ictrp.R::.ictrp_snapshot()``."""
-    snap_dir = get_option("metacheck.snapshot.dir")
-    if snap_dir is None or not isinstance(snap_dir, str | Path) or not str(snap_dir):
-        return None
-    path = Path(snap_dir).expanduser() / "ictrp" / "ictrp.rds"
-    if not path.is_file():
-        return None
-    env = _prereg_session_env("snapshots")
-    path_str = str(path)
-    if env.get("ictrp_path") != path_str:
-        snap = _read_rds_frame(path)
-        if snap is None or not {"TrialID", "ids"} <= set(snap.columns):
-            return None
-        own = _ictrp_key(snap["TrialID"].tolist())
-        entries: list[tuple[bool, str, int]] = []
-        for row_idx, ids_v in enumerate(snap["ids"].tolist()):
-            if is_missing(ids_v) or ids_v is None:
-                continue
-            for part in str(ids_v).split("; "):
-                if not part:
-                    continue
-                is_own = part == own[row_idx]
-                entries.append((not is_own, part, row_idx))
-        entries.sort(key=lambda t: t[0])
-        index_map: dict[str, int] = {}
-        for _, k, r_idx in entries:
-            if k not in index_map:
-                index_map[k] = r_idx
-        env["ictrp"] = {"table": snap, "index": index_map}
-        env["ictrp_path"] = path_str
-    return env.get("ictrp")
+    return _local_snapshot("ictrp", ["TrialID", "ids"], _ictrp_index)
 
 
 def _ictrp_online(keys: Sequence[str], empty: pd.DataFrame) -> dict[str, pd.DataFrame] | str:
@@ -314,26 +307,24 @@ def _ictrp_record_row(record: Any, fields: pd.DataFrame) -> pd.DataFrame:
 def ictrp_info(id: Any, id_col: int | str = "id", cache: bool = False) -> pd.DataFrame:  # noqa: ARG001
     """Retrieve registrations from a WHO ICTRP snapshot (local or online).
 
-    Port of ``R/prereg-ictrp.R::ictrp_info()``.
+    Port of ``R/prereg-ictrp.R::ictrp_info()``. The snapshot on this computer is
+    ``ictrp/ictrp.parquet`` (only the trials asked for are read; pyarrow is needed) or
+    ``ictrp/ictrp.rds`` in the folder of the option ``metacheck.snapshot.dir``.
     """
     fields = _prereg_registry_fields("ictrp")
     empty = _ictrp_record_row({}, fields)
 
     def _fetch(keys: list[str], _given: list[list[str]]) -> dict[str, Any] | str:
         snap = _ictrp_snapshot()
-        if snap is None:
+        got = None if snap is None else snap.read(keys)
+        if got is None:
             return _ictrp_online(keys, empty)
-        tbl: pd.DataFrame = snap["table"]
-        index: dict[str, int] = snap["index"]
+        found, trials = got
         out: dict[str, Any] = {}
-        for k in keys:
-            r_idx = index.get(k)
-            if r_idx is None:
-                out[k] = None
-            else:
-                row = _ictrp_record_row(tbl.iloc[[r_idx]], fields)
-                row["id"] = pd.Series([k], dtype="string")
-                out[k] = row
+        for i, k in enumerate(found):
+            row = _ictrp_record_row(trials.iloc[[i]], fields)
+            row["id"] = pd.Series([k], dtype="string")
+            out[k] = row
         return out
 
     info = _prereg_read(
@@ -350,6 +341,7 @@ def ictrp_info(id: Any, id_col: int | str = "id", cache: bool = False) -> pd.Dat
         ],
         batch=10000,
         cache=False,
+        own_snapshots=True,
     )
     if "registry_url" in info.columns and len(info) > 0:
         urls = [

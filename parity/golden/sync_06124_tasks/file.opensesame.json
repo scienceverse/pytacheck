@@ -1,0 +1,146 @@
+{
+  "id": "file.opensesame",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "software",
+      "label_source",
+      "phases",
+      "error",
+      "roles",
+      "tables"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "OpenSesame"
+        ]
+      },
+      {
+        "t": "null"
+      },
+      {
+        "t": "chr",
+        "v": []
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          ".participant",
+          ".block",
+          ".trial",
+          ".rt",
+          ".correct",
+          ".response",
+          ".stimulus",
+          ".kind"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "subject_nr"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "count_trial"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "response_time_keyboard_response"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "correct_keyboard_response"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "response"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Target"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          ""
+        ],
+        "v": [
+          {
+            "t": "list",
+            "names": [
+              "rows",
+              "participants",
+              "rt",
+              "correct"
+            ],
+            "v": [
+              {
+                "t": "int",
+                "v": [
+                  35
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  1
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  20250
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  31
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

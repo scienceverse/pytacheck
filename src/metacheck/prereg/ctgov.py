@@ -94,9 +94,12 @@ def _ctgov_fetch(ids: Sequence[str]) -> dict[str, Any] | str:
 def ctgov_info(nct: Any, id_col: int | str = "id", cache: bool = False) -> pd.DataFrame:
     """Retrieve registrations from ClinicalTrials.gov.
 
-    Port of ``R/prereg-ctgov.R::ctgov_info()``: reads registrations on
-    ClinicalTrials.gov via its v2 API (up to 100 in one request), local
-    ``.rds`` snapshots, or online Parquet snapshots.
+    Port of ``R/prereg-ctgov.R::ctgov_info()``: reads registrations from a
+    snapshot on this computer (``ctgov/ctgov.parquet``, of which only the
+    studies asked for are read when pyarrow is installed, or
+    ``ctgov/ctgov.rds``, in the folder of the option
+    ``metacheck.snapshot.dir``), else from the online snapshot, else from
+    ClinicalTrials.gov's API (up to 100 in one request).
     """
     fields = _prereg_registry_fields("ctgov")
     empty = _prereg_timing(_prereg_record_row({}, fields))

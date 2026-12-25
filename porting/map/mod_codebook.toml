@@ -30,6 +30,8 @@
 "module:codebook_check" = "metacheck.modules.codebook_check:codebook_check"
 "module:scale_check" = "metacheck.modules.scale_check:scale_check"
 ".scale_check_result" = "metacheck.modules._scale_check:_scale_check_result"
+".scale_check_args" = "metacheck.modules._scale_check:_scale_check_args"
+".scale_task_advice" = "metacheck.modules._scale_check:_scale_task_advice"
 # closures inside codebook_check()
 ".pid" = "metacheck.modules.codebook_check:_pid"
 "empty_summary" = "metacheck.modules.codebook_check:_empty_summary"
@@ -119,6 +121,7 @@
 ".formula_names" = "metacheck.datacheck.scale_candidates:_formula_names"
 ".scale_candidate_properties" = "metacheck.datacheck.scale_candidates:_scale_candidate_properties"
 ".code_name_index" = "metacheck.datacheck.scale_candidates:_code_name_index"
+".code_name_max" = "metacheck.datacheck.scale_candidates:_CODE_NAME_MAX"
 ".code_uses_name" = "metacheck.datacheck.scale_candidates:_code_uses_name"
 ".scale_file_features" = "metacheck.datacheck.scale_candidates:_scale_file_features"
 ".scale_doc_re" = "metacheck.datacheck.scale_candidates:_SCALE_DOC_RE"

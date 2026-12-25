@@ -2,7 +2,8 @@
 
 metacheck ships ``tasks``, a dictionary of behavioural and cognitive tasks
 (Stroop, Implicit Association Task, n-back, Raven's Progressive Matrices)
-harvested from the Cognitive Atlas task ontology -- the task counterpart of
+harvested from the Cognitive Atlas task ontology, with tasks the Atlas does not
+list (dot-probe task, dictator game) added by hand -- the task counterpart of
 :func:`metacheck.datacheck.scales.scales`. Entries that OpenScales already
 defines are dropped.
 
@@ -30,7 +31,8 @@ def tasks() -> pd.DataFrame:
     ``code`` (OSD slug), ``name``, ``acronym``, ``atlas_id`` (Cognitive Atlas
     id), ``description``, ``citation``, ``pmid``, ``url``, ``n_conditions``,
     ``n_contrasts``, ``n_computable`` (integers), ``indicators``
-    (comma-separated normalised indicators) and ``text_ok`` (logical).
-    Returns a fresh copy.
+    (comma-separated normalised indicators), ``text_ok`` (logical) and
+    ``source`` (``"cognitive_atlas"``, or ``"metacheck"`` for a task added by
+    hand, whose ``atlas_id`` and ``url`` are empty). Returns a fresh copy.
     """
     return _bundled("tasks").copy()

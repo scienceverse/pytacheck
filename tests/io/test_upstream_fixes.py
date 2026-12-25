@@ -15,6 +15,7 @@ import pytest
 
 import metacheck as pc
 from metacheck.io.grobid import _grobid_to_bibr, _join_doi, _print_hrefs, _prints_url
+from metacheck.text import extract_p_values
 from tests.io.conftest import IO_FIXTURES
 
 UPSTREAM = IO_FIXTURES.parents[2] / "upstream" / "metacheck"
@@ -156,6 +157,144 @@ def test_back_matter_outside_an_inner_div(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("schema_version", [None, "12.0"])
+def test_only_a_heading_that_names_the_reference_list_makes_a_section_one(
+    tmp_path: Path, schema_version: str | None
+) -> None:
+    # U289, metacheck#939: "Leadership style preferences" ends with "references", so its text, and
+    # that of the sections after it without a type of their own, was left out of text_search()
+    def types(*headings: str) -> list[str]:
+        divs = "".join(
+            f"<div><head>{h}</head><p>The groups differed, t(20) = 2.50, p = .021.</p></div>"
+            for h in headings
+        )
+        section = convert(tei(tmp_path, divs), schema_version).section
+        found = dict(zip(section["header"].tolist(), section["section_type"].tolist(), strict=True))
+        return [found[h] for h in headings]
+
+    for h in (
+        "Leadership style preferences.",
+        "Reference group",
+        "Reference genome",
+        "Frames of reference",
+        "Traffic references.",
+        "Number of studies References",
+    ):
+        assert types("Results", h, "Time perspective") == ["results"] * 3, h
+    assert types("Method", "Reference standard method") == ["method"] * 2
+    for h in (
+        "References",
+        "7. REFERENCES",
+        "R E FE R E N C E S",
+        "Reference list",
+        "Bibliography",
+        "References and Notes",
+        "Reference and notes",
+        "Notes and references",
+        "Literature cited",
+        # these are in metacheck's list for publishers' XML, and not in the one for Grobid (U351)
+        "References Cited",
+        "Cited references",
+        "List of references",
+        "References:",
+        "REFERENCES.",
+        # and these are in neither
+        "6 | REFERENCES",
+        "Selected references",
+        "Bibliographic references",
+    ):
+        assert types("Results", h) == ["results", "references"], h
+
+
+@pytest.mark.parametrize("schema_version", [None, "12.0"])
+@pytest.mark.parametrize("name", ["References", "References Cited"])
+@pytest.mark.parametrize(
+    "after", ["Appendix A", "Supplementary analyses", "Study 2", "Figure captions", "Funding"]
+)
+def test_an_appendix_after_the_reference_list_is_text(
+    tmp_path: Path, schema_version: str | None, name: str, after: str
+) -> None:
+    sections = {
+        "Results": "There was an effect, p = .017.",
+        name: "Smith, A. (2010). Why p = .04 is weak evidence. Journal of Tests, 3, 1-9.",
+        "Smith, B. (2011). Journal of Faces": "Faces with p = .03. 4, 2-8.",  # a part of the list
+        after: "The effect was smaller, p = .040.",
+        "Stimuli": "They did not differ, p = .55.",
+    }
+    divs = "".join(f"<div><head>{h}</head><p>{p}</p></div>" for h, p in sections.items())
+    paper = convert(tei(tmp_path, divs), schema_version)
+    assert extract_p_values(paper)["text"].tolist() == ["p = .017", "p = .040", "p = .55"]
+
+
+@pytest.mark.parametrize("schema_version", [None, "12.0"])
+def test_the_reference_list_keeps_its_type_in_a_back_section_of_another_type(
+    tmp_path: Path, schema_version: str | None
+) -> None:
+    # Grobid found no reference list and put its lines in the availability section (U289)
+    body = "<div><head>Introduction</head><p>We study faces. They matter a lot.</p></div>"
+    back = (
+        '<div type="availability"><div><head>Data availability statement</head>'
+        "<p>The scripts are on Zenodo.</p></div>"
+        "<div><head>References</head><p>Honnibal, M. (2020). spaCy. Zenodo. "
+        "https://doi.org/10.5281/zenodo.1212303</p></div>"
+        "<div><head>Preferences of readers</head><p>Readers prefer short texts.</p></div></div>"
+    )
+    section = convert(tei(tmp_path, body, back), schema_version).section
+    found = dict(zip(section["header"].tolist(), section["section_type"].tolist(), strict=True))
+    assert found["Data availability statement"] == "data_availability"
+    assert found["References"] == "references"
+    assert found["Preferences of readers"] == "data_availability"
+
+
+@pytest.mark.parametrize("schema_version", [None, "12.0"])
+def test_the_heading_of_the_reference_list_keeps_its_type_in_a_back_section(
+    tmp_path: Path, schema_version: str | None
+) -> None:
+    # U289: Grobid found no reference list and put its lines in a back section of another type
+    body = "<div><head>Results</head><p>They differed, t(20) = 2.50, p = .021.</p></div>"
+    back = (
+        '<div type="annex"><div><head>References</head>'
+        "<p>Smith, A. (1999). They differed, t(20) = 2.70, p = .014.</p></div></div>"
+    )
+    p = convert(tei(tmp_path, body, back), schema_version)
+    assert p.section["section_type"].tolist() == ["results", "references"]
+    assert pc.extract_p_values(p)["text"].tolist() == ["p = .021"]
+
+
+@pytest.mark.parametrize("schema_version", [None, "12.0"])
+def test_a_legend_stored_as_a_footnote_is_no_imprecise_p_value(
+    tmp_path: Path, schema_version: str | None
+) -> None:
+    # U283: metacheck gives this note the place "body" and reports its p-value as imprecise
+    body = (
+        "<div><head>Results</head><p>We compared the estimates.</p></div>"
+        '<note place="foot" xml:id="foot_0">Estimates with no superscript letter in common '
+        "differ significantly at p &lt; .05.</note>"
+    )
+    p = convert(tei(tmp_path, body), schema_version)
+    assert pc.extract_p_values(p)["place"].tolist() == ["footnote"]
+    assert pc.module_run(p, "stat_p_exact").traffic_light == "green"
+
+
+@pytest.mark.parametrize("schema_version", [None, "12.0"])
+def test_percent_encoded_doi_of_a_reference_is_joined(
+    tmp_path: Path, schema_version: str | None
+) -> None:
+    # U284: metacheck looks for the decoded DOI ("<" for %3C), which the text does not print
+    doi = "10.1002/(sici)1097-0215(19990531)81:5%3C829::aid-ijc26%3E3.0.co;2-3"
+    split = doi.replace("1097-", "1097- ").replace("aid-", "aid- ")
+    back = (
+        '<div type="references"><listBibl><biblStruct xml:id="b0"><analytic>'
+        f'<title level="a" type="main">A study</title><idno type="DOI">{doi}</idno></analytic>'
+        '<monogr><title level="j">A journal</title><imprint><date type="published" when="1999"/>'
+        '</imprint></monogr><note type="raw_reference">Smith A. A study. A journal 1999. doi: '
+        f"{split}</note></biblStruct></listBibl></div>"
+    )
+    body = "<div><head>Results</head><p>Text.</p></div>"
+    p = convert(tei(tmp_path, body, back), schema_version)
+    assert texts(p)[-1] == f"Smith A. A study. A journal 1999. doi: {doi}"
+
+
+@pytest.mark.parametrize("schema_version", [None, "12.0"])
 def test_typed_div_inside_a_typed_div_is_read_once(
     tmp_path: Path, schema_version: str | None
 ) -> None:
@@ -279,6 +418,45 @@ def test_print_hrefs_does_not_print_a_url_twice() -> None:
         ["At osf.io/abcdef now."], [1], ["osf.io/abcdef now"], ["https://osf.io/abc"], [1]
     )
     assert out == ["At osf.io/abcdef now https://osf.io/abc."]
+
+
+def test_printed_url_whose_link_encodes_a_sign_is_not_duplicated() -> None:
+    # 10.1186/s12913-026-16192-5: the link has "%26" for the printed "&"
+    printed = "h t t p s : / / w w w . d r k s . d e / n . d o ? i d = 1 & T R I A L = D R K S 1"
+    href = "https://www.drks.de/n.do?id=1%26TRIAL=DRKS1"
+    out = _print_hrefs([f"It is registered, {printed} ."], [1], [printed], [href], [1])
+    assert out == [f"It is registered, {href} ."]
+
+
+def test_printed_url_with_a_soft_hyphen_and_its_full_stop() -> None:
+    out = _print_hrefs(
+        ["At https://3bil\u00adlion.io/a. Then"],
+        [1],
+        ["https://3bil\u00adlion.io/a."],
+        ["https://3billion.io/a."],
+        [1],
+    )
+    # the address has the full stop itself, so it is not printed twice
+    assert out == ["At https://3billion.io/a. Then"]
+
+
+def test_printed_url_with_linebreak_hyphen_is_not_duplicated(tmp_path: Path) -> None:
+    # A PDF line wrap inside a printed URL can leave a discretionary hyphen ("Sup- plementary")
+    # alongside a real hyphen at another break; the link text prints the href and is replaced
+    # by it once rather than duplicated.
+    body = (
+        "<div><head>Methods</head><p>Material is available at ("
+        '<ref type="url" target="https://example.org/files/2026-Supplementary-Material.docx">'
+        "https://example. org/files/2026- Sup- plementary-Material.docx</ref>), and tools at "
+        '<ref type="url" target="https://3billion.io/">https://3bil- lion.io/</ref>.</p></div>'
+    )
+    p = convert(tei(tmp_path, body), "12.0")
+    assert texts(p) == [
+        "Material is available at (https://example.org/files/2026-Supplementary-Material.docx), "
+        "and tools at https://3billion.io/."
+    ]
+    assert p.url["start"].tolist() == [26, 100]
+    assert p.url["end"].tolist() == [84, 120]
 
 
 @pytest.mark.parametrize("schema_version", [None, "12.0"])

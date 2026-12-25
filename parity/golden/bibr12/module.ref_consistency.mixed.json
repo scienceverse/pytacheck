@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 5,
+        "nrow": 4,
         "names": [
           "paper_id",
           "bib_id",
@@ -53,8 +53,7 @@
               "to_err_is_human",
               "to_err_is_human",
               "to_err_is_human",
-              "to_err_is_human",
-              "demo"
+              "to_err_is_human"
             ]
           },
           {
@@ -63,8 +62,7 @@
               1,
               2,
               4,
-              5,
-              1
+              5
             ]
           },
           {
@@ -73,7 +71,15 @@
               "DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.",
               "Eagly, Alice H., and Wendy Wood. 1999. \"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.",
               "Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.",
-              "Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.",
+              "Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
               null
             ]
           },
@@ -83,18 +89,7 @@
               null,
               null,
               null,
-              null,
-              "[1]"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null,
-              null,
-              null,
-              null,
-              "It replicated prior work [1], t(28) = 3.42, see Table 1 and data."
+              null
             ]
           }
         ]
@@ -103,7 +98,7 @@
         "t": "chr",
         "v": [
           "This module relies on Grobid correctly parsing the references. There are likely to be some false positives.",
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">bib_<wbr>id<\/th><th>type<\/th><th>contents<\/th><th>reference<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Eagly, Alice H., and Wendy Wood. 1999. \"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">4<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">5<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>missing<\/td><td>[1]<\/td><td>It replicated prior work [1], t(28) = 3.42, see Table 1 and data.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">bib_<wbr>id<\/th><th>type<\/th><th>contents<\/th><th>reference<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Eagly, Alice H., and Wendy Wood. 1999. \"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">4<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">5<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -138,10 +133,10 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
               5,
-              0,
+              1,
               78
             ]
           },
@@ -157,7 +152,7 @@
             "t": "int",
             "v": [
               0,
-              1,
+              0,
               0
             ]
           },
@@ -185,6 +180,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -2368,10 +2368,13 @@ def text_peek(path: str | os.PathLike[str] | None, n: float = 20) -> list[str]:
                 txt = t
                 break
     if txt is None:
-        # rawToChar() drops trailing nuls and fails (NA) on an embedded one
+        # rawToChar() drops trailing nuls and fails (NA) on an embedded one. A file that starts as
+        # text is text, also when a program that broke off left a nul further down.
         raw = raw.rstrip(b"\0")
         if b"\0" in raw:
-            return []
+            if nul:
+                return []
+            raw = raw.replace(b"\0", b"")
         # Only part of the file was read, so it can end inside a character of more than
         # one byte, which made the whole text invalid UTF-8: that character is left out.
         if size > len(raw) and not _valid_utf8(raw):

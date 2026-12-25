@@ -136,7 +136,7 @@ def run_prereg(
     paths), or test papers (``{"url": [...], "id": ..., "text": [...]}``);
     several papers, or *paperlist*, make a paper list. *mock* is ``"apis"``
     (metacheck's recordings) or ``"local"`` (:data:`LOCAL_MOCKS`). The DNS
-    check of ``aspredicted_info()`` is skipped (the goldens were made online).
+    check of ``aspredicted_info()`` finds its host, as on the R side of these cases.
     With *report*, returns ``module_report()`` of the output with its tables
     masked (R chunks in R, raw HTML blocks here; the report area checks tables).
     """

@@ -108,6 +108,48 @@ def test_a_p_that_is_the_subscript_of_another_symbol_is_not_a_p_value() -> None:
     ]
 
 
+def test_p_value_after_squared_statistic_is_not_dropped_as_lost_eta() -> None:
+    import pandas as pd
+
+    x = [
+        "Between-study heterogeneity was substantial (I² = 74.3%, τ² = 0.1145; χ² P = 0.0037).",
+        "Model fit was high (R² p = .04), with lost-eta partial ²p = 0.02 and η² p = .06.",
+    ]
+    pv = extract_p_values(x)
+    assert pv["text"].tolist() == ["P = 0.0037", "p = .04"]
+    assert pv["p_value"].tolist() == [0.0037, 0.04]
+
+    # bibr text.formatted turns χ<sup>2</sup> into χ² before p-value extraction
+    paper = pc.test_paper(
+        "Between-study heterogeneity was substantial (I2 = 74.3%, τ2 = 0.1145; χ2 P = 0.0037)."
+    )
+    paper["text"]["formatted"] = pd.Series(
+        [
+            "Between-study heterogeneity was substantial "
+            "(I<sup>2</sup> = 74.3%, τ<sup>2</sup> = 0.1145; χ<sup>2</sup> P = 0.0037)."
+        ],
+        dtype="string",
+    )
+    out_all = module_run(paper, "all_p_values")
+    out_exact = module_run(paper, "stat_p_exact")
+    assert out_all["table"]["text"].tolist() == ["P = 0.0037"]
+    assert out_all["table"]["p_value"].tolist() == [0.0037]
+    assert out_exact["traffic_light"] == "green"
+    assert out_exact["summary_text"] == (
+        "We found no imprecise *p* values, *p*-values of exactly zero or impossible *p* values "
+        "out of 1 detected."
+    )
+
+
+def test_the_p_of_a_squared_effect_size_is_not_a_p_value() -> None:
+    for es in ("ω²p", "ω² p", "ε²p", "ε² p", "η²p", "R²p", "r²p", "n²p", "σ²p"):
+        pv = extract_p_values([f"It differed, F(1, 48) = 5.68, p = .021, {es} = .11."])
+        assert pv["text"].tolist() == ["p = .021"], es
+    # a statistic with a p-value of its own (U291)
+    for stat in ("χ²", "I²", "τ²", "G²", "R²"):
+        assert extract_p_values([f"It differed ({stat} p = .021)."])["p_value"].tolist() == [0.021]
+
+
 def test_a_value_above_1_with_a_unit_a_logarithm_or_in_a_ratio_is_not_a_p_value() -> None:
     x = [
         "The depth was constant for P = 2.9 μm.",

@@ -9,6 +9,6 @@
       "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>TRUE<\/td><\/tr><tr class=\"even\"><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>FALSE<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

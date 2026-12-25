@@ -1,0 +1,5 @@
+agent_id,instrument_id,trial_index,iteration,stimulus_type,stimulus_description,response_option_index,response_description,response_numeric,response_time
+007,PSQI,1,1,question,How often did you wake up early?,3,Once a week,2,5.21
+007,PSQI,2,1,question,How often did you feel cold?,1,Not at all,0,3.4
+007,x_bfi2,1,2,question,I am outgoing,4,Agree,4,2.05
+008,PSQI,1,1,question,How often did you wake up early?,,NA,NA,

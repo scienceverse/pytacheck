@@ -99,6 +99,9 @@ DEFAULT_MODULES: tuple[str, ...] = (
     "power",
     "repo_check",
     "code_check",
+    "data_check",
+    "codebook_check",
+    "scale_check",
     "stat_check",
     "stat_p_exact",
     "stat_p_nonsig",
@@ -1009,6 +1012,10 @@ def report_module_run(
     an ``llm`` argument (``True`` or ``False``) controlling whether that module
     may use the language model; its default copies :func:`~metacheck.llm.llm_use`.
     A later module that reads an earlier module's result uses it as it was made.
+    When ``codebook_check`` comes before ``scale_check`` it runs with
+    ``extract_scales=True`` and ``scale_report=False``, so that the data files are read
+    once and ``scale_check`` reports the scales; a value for ``extract_scales`` in
+    ``args`` decides this instead.
 
     By default (``parallel="auto"``, configurable via option ``metacheck.parallel``),
     independent modules run concurrently across a thread pool whenever the selected
@@ -1025,14 +1032,15 @@ def report_module_run(
     :class:`~metacheck.core.errors.StaleDocumentError` before the next module.
     """
     from metacheck import http
+    from metacheck.modules._scale_check import _scale_check_args
     from metacheck.utils import local_options, pb
 
     modules = [modules] if isinstance(modules, str | os.PathLike) else list(modules)
     if not modules:
         # R fails here too (its progress bar, or `module_output[[op$module]]`)
         raise ValueError("No modules to run: `modules` is empty")
-    args = args or {}
     labels = [_label(m) for m in modules]
+    args = _scale_check_args(modules, args, labels)
     workers = _resolve_workers(parallel, modules, labels, args)
     bar = pb(len(modules), ":what [:bar] :current/:total :elapsedfull")
     # When the code will run, the first module that downloads fetches what the run needs
@@ -1791,7 +1799,8 @@ def report(
         Extra module arguments by module name, e.g.
         ``{"power": {"seed": 8675309}}``. Every module accepts ``llm``
         (``True`` or ``False``) to override :func:`~metacheck.llm.llm_use` for
-        that module only.
+        that module only. ``codebook_check`` before ``scale_check`` finds the
+        scales for it (see :func:`report_module_run`).
     renderer:
         For HTML: ``"pytacheck"`` (built in, the default) or ``"quarto"``
         (render the ``.qmd`` with an installed Quarto).

@@ -1,14 +1,13 @@
 {
-".grobid_to_bibr.debruine.debruine-fret": {"r": "2e77043a7fbb0893", "py": "c7ae7ec0218d27d5", "diff": ["eq", "figure.caption[]", "text.text[]"]},
-".grobid_to_bibr.formats.published.pdf.tei": {"r": "ec01a948b94177d9", "py": "62a149d9bc24128b", "diff": ["eq", "figure.caption[]", "text.text[]"]},
-".grobid_to_bibr.grobid.pfd-1181af": {"r": "43527c841d226145", "py": "c0bba34739ef1d07", "diff": ["eq", "figure.caption[]", "text.text[]"]},
-".grobid_to_bibr.grobidorg.pfd-1181af": {"r": "dd7dd0dfe10a33b6", "py": "8d1890885ddcc640", "diff": ["eq", "figure.caption[]", "text.text[]"]},
-".grobid_to_bibr.problems.0956797615569889": {"r": "e393ff7c27962893", "py": "1ed9b27c2ae4ef49", "diff": ["text.text[]", "url.end[]", "url.start[]", "xref.end[]", "xref.start[]"]},
-".grobid_to_bibr.problems.0956797617737129": {"r": "798ebc8f4c8e0a6a", "py": "1731c92c5cace428", "diff": ["eq", "text.text[]", "url.end[]", "url.start[]", "xref.end[]", "xref.start[]"]},
-".grobid_to_bibr.synthetic.edge_body": {"r": "01ed242076d078a3", "py": "d7a1dd8d97ca0a05", "diff": ["bib.text_id[]", "eq", "extraction.warnings.message[]", "figure.text_id[]", "footnote.text_id[]", "table.text_id[]", "text", "url.end[]", "url.start[]", "url.text_id[]", "xref"]},
-".grobid_to_bibr.synthetic.figure_twice": {"r": "4c19d0f39d925af1", "py": "ab63681652e09295", "diff": ["section.section_type[]"]},
+".grobid_to_bibr.debruine.debruine-sex": {"r": "0a5e008712de7ed8", "py": "ccc8b5c7411bc87c", "diff": ["eq", "text.text[]", "xref.end[]", "xref.start[]"]},
+".grobid_to_bibr.grobid.pfd-9c61e4": {"r": "c4b4f2e90b019198", "py": "c69fc45b7dc516e9", "diff": ["eq", "text.text[]", "xref.end[]", "xref.start[]"]},
+".grobid_to_bibr.grobidorg.pfd-9c61e4": {"r": "9a5ba12b2ba7cf3b", "py": "510389e4d91124e1", "diff": ["eq", "text.text[]", "xref.end[]", "xref.start[]"]},
+".grobid_to_bibr.problems.0956797615569889": {"r": "f3c8977a61848e4a", "py": "1ed9b27c2ae4ef49", "diff": ["text.text[]", "url.end[]", "url.start[]", "xref.end[]", "xref.start[]"]},
+".grobid_to_bibr.problems.0956797617737129": {"r": "41639d67a1bfcd41", "py": "1731c92c5cace428", "diff": ["eq", "text.text[]", "url.end[]", "url.start[]", "xref.end[]", "xref.start[]"]},
+".grobid_to_bibr.synthetic.edge_body": {"r": "77bfda8f322ad197", "py": "d7a1dd8d97ca0a05", "diff": ["bib.text_id[]", "eq", "extraction.warnings.message[]", "figure.text_id[]", "footnote.text_id[]", "table.text_id[]", "text", "url.end[]", "url.start[]", "url.text_id[]", "xref"]},
+".grobid_to_bibr.synthetic.figure_twice": {"r": "0c7639ff1ff17f4a", "py": "ab63681652e09295", "diff": ["section.section_type[]"]},
 ".tei_bib.biblstruct_monogr": {"r": "9951b784e84731a7", "py": "da64e6d1daeeb4c0", "diff": ["bib_text[]"]},
 ".tei_text.edge_body": {"r": "2ae69c0af85defc9", "py": "2616e0444763ff12", "diff": ["<root>"]},
-"convert.xml.null_save": {"r": "e393ff7c27962893", "py": "1ed9b27c2ae4ef49", "diff": ["text.text[]", "url.end[]", "url.start[]", "xref.end[]", "xref.start[]"]},
-"grobid_to_bibr.null_save.multiple_with_failure": {"r": "244e7fac5e1dc4d7", "py": "0fbe74e2f29ab11b", "diff": ["edge_body.tei.bib.text_id[]", "edge_body.tei.eq", "edge_body.tei.extraction.warnings.message[]", "edge_body.tei.figure.text_id[]", "edge_body.tei.footnote.text_id[]", "edge_body.tei.table.text_id[]", "edge_body.tei.text", "edge_body.tei.url.end[]", "edge_body.tei.url.start[]", "edge_body.tei.url.text_id[]", "edge_body.tei.xref"]}
+"convert.xml.null_save": {"r": "f3c8977a61848e4a", "py": "1ed9b27c2ae4ef49", "diff": ["text.text[]", "url.end[]", "url.start[]", "xref.end[]", "xref.start[]"]},
+"grobid_to_bibr.null_save.multiple_with_failure": {"r": "4d71af653c208c91", "py": "0fbe74e2f29ab11b", "diff": ["edge_body.tei.bib.text_id[]", "edge_body.tei.eq", "edge_body.tei.extraction.warnings.message[]", "edge_body.tei.figure.text_id[]", "edge_body.tei.footnote.text_id[]", "edge_body.tei.table.text_id[]", "edge_body.tei.text", "edge_body.tei.url.end[]", "edge_body.tei.url.start[]", "edge_body.tei.url.text_id[]", "edge_body.tei.xref"]}
 }

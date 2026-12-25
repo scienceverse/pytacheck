@@ -1,0 +1,310 @@
+{
+  "id": "convert.behaverse.all_fields",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "nback"
+    ],
+    "v": [
+      {
+        "t": "list",
+        "names": [
+          "Instrument",
+          "Response",
+          "metacheck:sourceFormat",
+          "metacheck:fidelity"
+        ],
+        "v": [
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "instrument_id",
+                  "timeline_id",
+                  "block_id",
+                  "name"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "nback"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "nback"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "nback"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "nback"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "response_id",
+                  "study_name",
+                  "agent_id",
+                  "session_id",
+                  "instrument_id",
+                  "multitask_type",
+                  "block_index",
+                  "block_type",
+                  "transformation_name",
+                  "trial_index",
+                  "trial_start_datetime",
+                  "stimulus_id",
+                  "stimulus_type",
+                  "response_numeric",
+                  "response_time"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "007"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "nback"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "single_task"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "questionnaire"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "identity"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1970-01-01T00:00:00Z"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "letter"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0.612
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "response_id",
+                  "study_name",
+                  "agent_id",
+                  "session_id",
+                  "instrument_id",
+                  "multitask_type",
+                  "block_index",
+                  "block_type",
+                  "transformation_name",
+                  "trial_index",
+                  "trial_start_datetime",
+                  "stimulus_id",
+                  "stimulus_type",
+                  "response_numeric",
+                  "response_time"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "2"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "007"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "nback"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "single_task"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "questionnaire"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "identity"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "2"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1970-01-01T00:00:00Z"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "letter"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0.733
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "behaverse"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Native Behaverse tidy long form; Response channels mapped directly."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

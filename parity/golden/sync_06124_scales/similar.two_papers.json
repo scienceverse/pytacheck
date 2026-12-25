@@ -1,0 +1,106 @@
+{
+  "id": "similar.two_papers",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 24,
+    "names": [
+      "paper_id",
+      "file_path",
+      "similar_to"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p2",
+          "p2",
+          "p2",
+          "p2",
+          "p2",
+          "p2",
+          "p2",
+          "p2",
+          "p2",
+          "p2",
+          "p2",
+          "p2"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "data/wave_01.csv",
+          "data/wave_02.csv",
+          "data/wave_03.csv",
+          "data/wave_04.csv",
+          "data/wave_05.csv",
+          "data/wave_06.csv",
+          "data/wave_07.csv",
+          "data/wave_08.csv",
+          "data/wave_09.csv",
+          "data/wave_10.csv",
+          "data/wave_11.csv",
+          "data/wave_12.csv",
+          "data/wave_01.csv",
+          "data/wave_02.csv",
+          "data/wave_03.csv",
+          "data/wave_04.csv",
+          "data/wave_05.csv",
+          "data/wave_06.csv",
+          "data/wave_07.csv",
+          "data/wave_08.csv",
+          "data/wave_09.csv",
+          "data/wave_10.csv",
+          "data/wave_11.csv",
+          "data/wave_12.csv"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          "data/wave_01.csv",
+          "data/wave_01.csv",
+          "data/wave_01.csv",
+          "data/wave_01.csv",
+          "data/wave_01.csv",
+          "data/wave_01.csv",
+          "data/wave_01.csv",
+          "data/wave_01.csv",
+          "data/wave_01.csv",
+          "data/wave_01.csv",
+          "data/wave_01.csv",
+          "data/wave_01.csv",
+          "data/wave_01.csv",
+          "data/wave_01.csv",
+          "data/wave_01.csv",
+          "data/wave_01.csv",
+          null,
+          "data/wave_01.csv",
+          "data/wave_01.csv",
+          "data/wave_01.csv",
+          "data/wave_01.csv",
+          "data/wave_01.csv",
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

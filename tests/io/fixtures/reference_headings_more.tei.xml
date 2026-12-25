@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xml:space="preserve" xmlns="http://www.tei-c.org/ns/1.0">
+	<teiHeader xml:lang="en"><fileDesc><titleStmt><title level="a" type="main">Further names of the reference list</title></titleStmt></fileDesc></teiHeader>
+	<text xml:lang="en">
+		<body>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Results</head><p>The groups differed, t(20) = 2.50, p = .021.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>References Cited</head><p>Doe, J. (2001). The effect, p = .04, of a title. Journal of Titles, 1, 1-2.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Discussion</head><p>The groups differed, t(20) = 2.50, p = .021.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>List of references:</head><p>Doe, J. (2001). The effect, p = .04, of a title. Journal of Titles, 1, 1-2.</p></div>
+		</body>
+	</text>
+</TEI>

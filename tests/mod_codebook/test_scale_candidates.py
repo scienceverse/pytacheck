@@ -654,10 +654,29 @@ def test_analysis_signals_max_r_scores_and_code_name_index() -> None:
         "notthere",
         "x(y",
         ".",
+        "dat[, c(",
+        "notthere[1]",
+        "item1.mean()",
+        "df.item1.mean()",
+        'act1_1", "act1_2',
+        "h1 to h3",
+        "h2 to h3",
+        " hz",
+        "[, c(",
     ]
     for nm in names:
         expected = bool(grepl(f"(?<![a-z0-9_.]){_regex_escape(nm)}(?![a-z0-9_])", text, perl=True))
         assert _code_uses_name(nm, index, text) == expected, f"mismatch for {nm!r}"
+    # a run of characters too long to be a name (compressed JavaScript) does not stop the index
+    long = [*lines, "a" * 20_000]
+    index_long, text_long = _code_name_index(long), "\n".join(long)
+    assert _code_uses_name("act1_1", index_long, text_long) is True
+    assert _code_uses_name("a" * 20_000, index_long, text_long) is True
+    assert _code_uses_name("a" * 1500, index_long, text_long) is False
+    # (nor does one with many full stops, whose starts would fill the memory)
+    dots = _code_name_index([".".join(["ab"] * 50_000)])
+    assert sum(map(len, dots["runs"])) < 1_000_000
+    # a name that is part of a longer name is not used; one before a full stop is
     assert _code_uses_name("item1", index, text) is False
     assert _code_uses_name("item_1", index, text) is True
     assert _code_uses_name("act1_1", None, text) is True

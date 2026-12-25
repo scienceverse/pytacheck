@@ -37,7 +37,7 @@
       },
       {
         "t": "df",
-        "nrow": 0,
+        "nrow": 1,
         "names": [
           "paper_id",
           "bib_id",
@@ -49,59 +49,79 @@
         "v": [
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "demo"
+            ]
           },
           {
             "t": "int",
-            "v": []
+            "v": [
+              1
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "10.1234/prior"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "It replicated prior work [1], t(28) = 3.42, see Table 1 and data."
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "A prior study"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "Often miscited"
+            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "We checked 0 references with DOIs. We detected no miscited papers"
+          "We checked 1 reference with DOIs.",
+          "**10.1234/prior**\n\nA prior study\n\nOften miscited\n\n*1 Instance:*\n\n> It replicated prior work [1], t(28) = 3.42, see Table 1 and data."
         ]
       },
       {
         "t": "chr",
         "v": [
-          "na"
+          "yellow"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "We detected no miscited papers"
+          "We found 1 citation to papers that are commonly miscited."
         ]
       },
       {
         "t": "df",
         "nrow": 1,
         "names": [
-          "paper_id"
+          "paper_id",
+          "miscite_10.1234/prior"
         ],
         "v": [
           {
             "t": "chr",
             "v": [
               "demo"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
             ]
           }
         ]
@@ -114,6 +134,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

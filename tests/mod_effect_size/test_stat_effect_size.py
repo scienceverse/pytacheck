@@ -895,6 +895,30 @@ def test_dash_variants_df_and_repeated_tests_in_structured_merge() -> None:
     assert len(res_single) == 1
 
 
+def test_structured_merge_deduplicates_truncated_rhs_extensions() -> None:
+    """Structured rows whose RHS extends extract_eq()'s truncated prefix are not duplicated."""
+    p = pc.test_paper(
+        [
+            "The perturbation occurred between t = 1.0 × 107 and 1.5 × 107 generations.",
+            "Across regions, t(40) = 2.50, p = .017, d = 0.55–1.13.",
+            "Comparison A yielded t(20) = 1.0, p = .33.",
+        ]
+    )
+    p["stat"] = pd.DataFrame(
+        [
+            {"text_id": 1, "lhs": "t", "df": None, "comp": "=", "rhs": "1.0 × 107"},
+            {"text_id": 2, "lhs": "t", "df": "(40)", "comp": "=", "rhs": "2.50"},
+            {"text_id": 2, "lhs": "d", "df": None, "comp": "=", "rhs": "0.55–1.13"},
+            # Distinct numeric value sharing prefix digits ("1.05" vs "1.0") is not a duplicate.
+            {"text_id": 3, "lhs": "t", "df": "(20)", "comp": "=", "rhs": "1.05"},
+        ]
+    )
+    res = module_run(p, MODULE).table
+    assert res[res["text_id"] == 1]["test_text"].tolist() == ["t = 1.0"]
+    assert res[res["text_id"] == 2]["es"].tolist() == ["d = 0.55"]
+    assert res[res["text_id"] == 3]["test_text"].tolist() == ["t(20) = 1.0", "t(20) = 1.05"]
+
+
 def test_structured_merge_rejects_pseudocode_df_and_deduplicates_formatted_superscripts() -> None:
     # 1. Modular arithmetic / pseudocode stat[] row (e.g. t (mod 10) == 0) is rejected.
     p_mod = pc.test_paper("16: if t (mod 10) == 0 then update centroids.")
@@ -930,6 +954,69 @@ def test_structured_merge_rejects_pseudocode_df_and_deduplicates_formatted_super
     assert res_sup["es"].tolist() == ["ηp² = 0.10", "ηp² = .240", "ηp² = .23"]
 
 
+def test_structured_merge_keeps_the_order_of_the_sentence() -> None:
+    """ "-0.01" and ".08" stand twice: each test keeps the effect size that follows it."""
+    p = pc.test_paper(
+        [
+            "Boundary extension was reliable, CI = [-0.15, -0.01], t(34) = -2.23, p = .03, "
+            "d = -0.38, but not later, t(34) = -0.06, p = .96, d = -0.01, BF01 ) = 5.51.",
+            "Load mattered, F(2, 70) = 4.08, p = .021, ηp2 = .10, and so did age, "
+            "F(2, 70) = 3.10, p = .051, ηp2 = .08, but not both, BF01 ) = 3.",
+        ]
+    )
+    p["stat"] = pd.DataFrame(
+        [
+            {"text_id": 1, "lhs": "BF01 )", "df": None, "comp": "=", "rhs": "5.51"},
+            {"text_id": 2, "lhs": "BF01 )", "df": None, "comp": "=", "rhs": "3"},
+        ]
+    )
+    res = module_run(p, MODULE).table
+    assert res["test_text"].tolist() == [
+        "t(34) = -2.23", "t(34) = -0.06", "F(2, 70) = 4.08", "F(2, 70) = 3.10",
+    ]  # fmt: skip
+    assert res["es"].tolist() == ["d = -0.38", "d = -0.01", "ηp2 = .10", "ηp2 = .08"]
+
+
+def test_structured_merge_leaves_out_intervals() -> None:
+    p = pc.test_paper("Load mattered, t(37) = 9.63, p < .001, dz = 1.56, 95% CId [1.08, 2.03].")
+    p["stat"] = pd.DataFrame(
+        [
+            {"text_id": 1, "lhs": "dz", "df": None, "comp": "=", "rhs": "1.56"},
+            {"text_id": 1, "lhs": "d", "df": None, "comp": "=", "rhs": "[1.08, 2.03]"},
+        ]
+    )
+    assert module_run(p, MODULE).table["es"].tolist() == ["dz = 1.56"]
+
+
+def test_structured_merge_deduplicates_eta_sup2_sub_p() -> None:
+    """Formatted ``η<sup>2</sup> <sub>p</sub>`` (``ηp²``) deduplicates against plain ``stat[]`` ``η2 p``."""
+    p = pc.test_paper(
+        [
+            "Accuracy decreased, F(4, 192) = 693.76, p < .001, η2 p = .93.",
+            "Speed differed, F(1, 48) = 43.08, p < .001, η2 p = .47, "
+            "and duration differed, F(2, 96) = 19.21, p < .001, η2 p = .29.",
+        ]
+    )
+    p.text["formatted"] = [
+        "Accuracy decreased, <i>F</i>(4, 192) = 693.76, <i>p</i> &lt; .001, "
+        "<i>η<sup>2</sup> <sub>p</sub></i> = .93.",
+        "Speed differed, <i>F</i>(1, 48) = 43.08, <i>p</i> &lt; .001, "
+        "<i>η<sup>2</sup> <sub>p</sub></i> = .47, "
+        "and duration differed, <i>F</i>(2, 96) = 19.21, <i>p</i> &lt; .001, "
+        "<i>η<sup>2</sup> <sub>p</sub></i> = .29.",
+    ]
+    p["stat"] = pd.DataFrame(
+        [
+            {"text_id": 1, "lhs": "η2 p", "df": None, "comp": "=", "rhs": ".93"},
+            {"text_id": 2, "lhs": "η2 p", "df": None, "comp": "=", "rhs": ".47"},
+            {"text_id": 2, "lhs": "η2 p", "df": None, "comp": "=", "rhs": ".29"},
+        ]
+    )
+    res = module_run(p, MODULE).table
+    assert len(res) == 3
+    assert res["es"].tolist() == ["ηp² = .93", "ηp² = .47", "ηp² = .29"]
+
+
 def test_captionless_table_in_results_section_does_not_relabel_prose_as_table_note() -> None:
     from metacheck.text.extract import extract_p_values
 
@@ -952,3 +1039,34 @@ def test_captionless_table_in_results_section_does_not_relabel_prose_as_table_no
     ev = extract_p_values(p)
     assert len(ev) == 1
     assert ev["place"].tolist() == ["body"]
+
+
+def _merged(text: str, stat: list[dict[str, object]]) -> pd.DataFrame:
+    p = pc.test_paper([text])
+    p["stat"] = pd.DataFrame(stat)
+    return module_run(p, MODULE).table
+
+
+def test_structured_merge_partly_read_value_stands_for_one_result_only() -> None:
+    # two tests start with the same digits: only one of them is the one in the text
+    stat = [
+        {"text_id": 1, "lhs": "t", "df": "(20)", "comp": "=", "rhs": "1.0 × 107"},
+        {"text_id": 1, "lhs": "t", "df": "(20)", "comp": "=", "rhs": "1.0 × 108"},
+    ]
+    res = _merged("It took t(20) = 1.0 × 107 and then more, p = .33.", stat)
+    assert res["test_text"].tolist() == ["t(20) = 1.0", "t(20) = 1.0 × 108"]
+
+
+def test_structured_merge_name_with_a_caret_is_the_same_name() -> None:
+    stat = [{"text_id": 1, "lhs": "η^2", "df": None, "comp": "=", "rhs": ".11"}]
+    res = _merged("They differed, F(1, 48) = 5.68, p = .021, η2 = .11.", stat)
+    assert len(res) == 1
+    assert ";" not in res["es"].iloc[0]
+
+
+def test_structured_merge_value_that_the_structured_result_has_in_part() -> None:
+    # the text gives "2.5e-1", the structured result only "2.5"
+    stat = [{"text_id": 1, "lhs": "d", "df": None, "comp": "=", "rhs": "2.5"}]
+    res = _merged("They differed, t(20) = 2.50, p = .021, d = 2.5e-1.", stat)
+    assert len(res) == 1
+    assert ";" not in res["es"].iloc[0]

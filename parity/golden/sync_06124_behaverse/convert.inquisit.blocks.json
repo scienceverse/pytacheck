@@ -1,0 +1,752 @@
+{
+  "id": "convert.inquisit.blocks",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "practice",
+      "stroop_test"
+    ],
+    "v": [
+      {
+        "t": "list",
+        "names": [
+          "Instrument",
+          "Response",
+          "metacheck:sourceFormat",
+          "metacheck:fidelity"
+        ],
+        "v": [
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "instrument_id",
+                  "timeline_id",
+                  "block_id",
+                  "name"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "practice"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "practice"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "practice"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "practice"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "response_id",
+                  "study_name",
+                  "agent_id",
+                  "session_id",
+                  "instrument_id",
+                  "multitask_type",
+                  "block_index",
+                  "block_type",
+                  "transformation_name",
+                  "trial_index",
+                  "trial_start_datetime",
+                  "stimulus_id",
+                  "stimulus_type",
+                  "stimulus_description",
+                  "response_description",
+                  "correct"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "07"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "practice"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "single_task"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "practice"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "congruent"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1970-01-01T00:00:00Z"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "red in red"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "19"
+                    ]
+                  },
+                  {
+                    "t": "lgl",
+                    "v": [
+                      true
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "response_id",
+                  "study_name",
+                  "agent_id",
+                  "session_id",
+                  "instrument_id",
+                  "multitask_type",
+                  "block_index",
+                  "block_type",
+                  "transformation_name",
+                  "trial_index",
+                  "trial_start_datetime",
+                  "stimulus_id",
+                  "stimulus_type",
+                  "stimulus_description",
+                  "response_description",
+                  "correct"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "2"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "07"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "practice"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "single_task"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "practice"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "incongruent"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "2"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1970-01-01T00:00:00Z"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "red in blue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "48"
+                    ]
+                  },
+                  {
+                    "t": "lgl",
+                    "v": [
+                      false
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "inquisit"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Inquisit .iqdat; latency mapped to response_time."
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "Instrument",
+          "Response",
+          "metacheck:sourceFormat",
+          "metacheck:fidelity"
+        ],
+        "v": [
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "instrument_id",
+                  "timeline_id",
+                  "block_id",
+                  "name"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stroop_test"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stroop_test"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stroop_test"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Stroop_Test"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "response_id",
+                  "study_name",
+                  "agent_id",
+                  "session_id",
+                  "instrument_id",
+                  "multitask_type",
+                  "block_index",
+                  "block_type",
+                  "transformation_name",
+                  "trial_index",
+                  "trial_start_datetime",
+                  "stimulus_id",
+                  "stimulus_type",
+                  "stimulus_description",
+                  "response_description",
+                  "correct"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "07"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stroop_test"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "single_task"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Stroop_Test"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "incongruent"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1970-01-01T00:00:00Z"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "green in red"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "19"
+                    ]
+                  },
+                  {
+                    "t": "lgl",
+                    "v": [
+                      true
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "response_id",
+                  "study_name",
+                  "agent_id",
+                  "session_id",
+                  "instrument_id",
+                  "multitask_type",
+                  "block_index",
+                  "block_type",
+                  "transformation_name",
+                  "trial_index",
+                  "trial_start_datetime",
+                  "stimulus_id",
+                  "stimulus_type",
+                  "stimulus_description",
+                  "response_description",
+                  "correct"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "2"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "07"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stroop_test"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "single_task"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Stroop_Test"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "congruent"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "2"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1970-01-01T00:00:00Z"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "blue in blue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "48"
+                    ]
+                  },
+                  {
+                    "t": "lgl",
+                    "v": [
+                      true
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "response_id",
+                  "study_name",
+                  "agent_id",
+                  "session_id",
+                  "instrument_id",
+                  "multitask_type",
+                  "block_index",
+                  "block_type",
+                  "transformation_name",
+                  "trial_index",
+                  "trial_start_datetime",
+                  "stimulus_id",
+                  "stimulus_type",
+                  "stimulus_description",
+                  "response_description",
+                  "correct"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "3"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "07"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stroop_test"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "single_task"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Stroop_Test"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "control"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "3"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1970-01-01T00:00:00Z"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      3
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stimulus"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "xxxx in blue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "0"
+                    ]
+                  },
+                  {
+                    "t": "lgl",
+                    "v": [
+                      false
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "inquisit"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Inquisit .iqdat; latency mapped to response_time."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -1,0 +1,56 @@
+*** Header Start ***
+VersionPersist: 1
+LevelName: Session
+LevelName: Block
+LevelName: Trial
+Experiment: Picture Naming
+SessionDate: 03-12-2019
+SessionTime: 10:02:11
+Subject: 7
+Session: 2
+*** Header End ***
+		Level: 3
+		*** LogFrame Start ***
+		Procedure: TrialProc
+		image: cat.png
+		Running: PictureList
+		Fixation.OnsetTime: 10000
+		Fixation.RTTime: 0
+		Fixation.RESP: 
+		Fixation.RT: 0
+		Picture.OnsetTime: 10500
+		Picture.RTTime: 11032
+		Picture.RT: 532
+		Picture.RESP: 1
+		Picture.CRESP: 1
+		Picture.ACC: 1
+		*** LogFrame End ***
+		Level: 3
+		*** LogFrame Start ***
+		Procedure: TrialProc
+		image: house.png
+		Running: PictureList
+		Fixation.OnsetTime: 13000
+		Fixation.RTTime: 0
+		Fixation.RESP: 
+		Fixation.RT: 0
+		Picture.OnsetTime: 13500
+		Picture.RTTime: 0
+		Picture.RT: 0
+		Picture.RESP: 
+		Picture.CRESP: 2
+		Picture.ACC: 0
+		*** LogFrame End ***
+	Level: 2
+	*** LogFrame Start ***
+	Procedure: BlockProc
+	Running: BlockList
+	BlockList: 1
+	*** LogFrame End ***
+Level: 1
+*** LogFrame Start ***
+Experiment: Picture Naming
+Subject: 7
+Session: 2
+Clock.StartTimeOfDay: 03-12-2019 10:02:11
+*** LogFrame End ***

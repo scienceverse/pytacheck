@@ -1,0 +1,77 @@
+{
+  "id": "standard.tasks_and_paper",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": null,
+    "v": [
+      {
+        "t": "list",
+        "names": [
+          "name",
+          "files",
+          "standard_name",
+          "standard_name_url",
+          "standard_name_confidence"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "stroop"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "d/s.csv"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Stroop task"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://www.cognitiveatlas.org/task/id/tsk_4a57abb949e27/"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "high"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "name",
+          "files"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "other"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "d/o.csv"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

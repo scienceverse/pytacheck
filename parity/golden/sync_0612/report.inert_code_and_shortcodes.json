@@ -9,6 +9,6 @@
       "```​{r}\n1+1\n```\n`​r Sys.Date()`\n{{{< env SECRET >}}}\n{{< meta metacheck.version >}}"
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

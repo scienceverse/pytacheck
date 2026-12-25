@@ -1129,5 +1129,62 @@
         ]
       }
     ]
+  },
+  "installed": {
+    "repos": [
+      {
+        "repo_url": "https://osf.io/installed",
+        "dir": "tests/mod_code/fixtures/installed",
+        "files": [
+          "analysis.py",
+          "data.csv",
+          "README.md",
+          "report.html",
+          "lib/site-packages/rpy2/README.md",
+          "node_modules/seedrandom/README.md",
+          "node_modules/seedrandom/coverage/lcov-report/index.html"
+        ],
+        "local": false,
+        "file_url": "local"
+      }
+    ]
+  },
+  "installed_lists": {
+    "repos": [
+      {
+        "repo_url": "https://osf.io/installed",
+        "dir": "tests/mod_code/fixtures/installed",
+        "files": [
+          "analysis.py",
+          "data.csv",
+          "node_modules/node-gyp/gyp/gyp_main.py",
+          "node_modules/node-gyp/gyp/pyproject.toml"
+        ]
+      }
+    ]
+  },
+  "nonchar": {
+    "repos": [
+      {
+        "repo_url": "https://osf.io/nonchar",
+        "dir": "tests/codecheck/fixtures/nonchar",
+        "files": [
+          "analysis.py",
+          "data.csv"
+        ]
+      }
+    ]
+  },
+  "nonchar_notebook": {
+    "repos": [
+      {
+        "repo_url": "https://osf.io/nonchar",
+        "dir": "tests/codecheck/fixtures/nonchar",
+        "files": [
+          "data.csv",
+          "escape.ipynb"
+        ]
+      }
+    ]
   }
 }

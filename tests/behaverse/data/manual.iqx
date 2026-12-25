@@ -1,0 +1,15 @@
+<usermanual>
+Go/No-Go Task
+
+Press the space bar for green circles only.
+</usermanual>
+<summarydata >
+/ file = "gonogo_summary.iqdat"
+</summarydata>
+<data >
+/ file = "gonogo_raw.iqdat"
+</data>
+<item circles>
+/ 1 = "green.png"
+/ 2 = "red.png"
+</item>

@@ -426,7 +426,7 @@ def test_data_check_downloads_and_reads_3_of_12_similar_csvs(
     assert "could not be read because" not in str(mo.summary_text)
     assert set(mo.table["source_file"].tolist()) == {"p01.csv", "p06.csv", "p12.csv"}
 
-    # Disagreeing sample: every file is downloaded and read
+    # Disagreeing sample: every file is downloaded, and read, as they are small
     downloaded.clear()
     loc_dir = tmp_path / "disagree"
     _write_similar_csvs(loc_dir, lambda i: ["id", "rt"] if i == 6 else ["id", "rt", "acc"])
@@ -435,7 +435,21 @@ def test_data_check_downloads_and_reads_3_of_12_similar_csvs(
 
     assert len(set(downloaded)) == 12
     st2 = mo2.get("structure")
-    assert "similar_to" not in st2.columns or st2["similar_to"].isna().all()
+    assert mo2.table["source_file"].nunique() == 12
+    assert "not read in full" not in str(mo2.summary_text)
+    assert "were not downloaded" not in str(mo2.summary_text)
+
+    # of a larger group of files on disk, here 11 of the 12, 3 are read in full
+    # (_data_similar_on_disk()), and so is the one that differs
+    monkeypatch.setattr("metacheck.modules.data_check._FEW_FILES", 10)
+    with local_options({"metacheck.llm.use": False}):
+        mo2 = module_run(paper, "data_check")
+    st2 = mo2.get("structure")
+    assert int(st2["similar_to"].notna().sum()) == 8
+    assert set(mo2.table["source_file"]) == {"p01.csv", "p06.csv", "p07.csv", "p12.csv"}
+    assert "8 data files were not read in full. They belong to a group of" in str(mo2.summary_text)
+    assert "Not every file was read in full: 8 files belong" in report_text(mo2)
+    assert "were not downloaded" not in str(mo2.summary_text)
 
 
 def test_data_check_downloads_3_of_17_similar_zips_from_repo_check(
@@ -512,8 +526,8 @@ def test_data_check_downloads_3_of_17_similar_zips_from_repo_check(
 
     assert len({nm for nm in downloaded if nm.endswith(".zip")}) == 17
     assert "not downloaded" not in str(mo2.summary_text)
-    assert "Not every file was opened" not in report_text(mo2)
-    assert len(set(mo2.table["source_file"].tolist())) == 20
+    assert "Not every file was" not in report_text(mo2)
+    assert mo2.table["source_file"].nunique() == 20
 
 
 def test_data_check_downloads_3_of_12_similar_gz_files(
@@ -578,7 +592,24 @@ def test_data_check_downloads_3_of_12_similar_gz_files(
         mo2 = module_run(paper, "data_check")
 
     assert len(set(downloaded)) == 12
-    assert len(set(mo2.table["source_file"].tolist())) == 12
+    assert mo2.table["source_file"].nunique() == 12
+
+
+def test_data_check_reads_every_one_of_a_few_small_files(tmp_path: Path) -> None:
+    """The fifth of twelve waves has e-mail addresses and an age of 430."""
+    for i in range(1, 13):
+        d = pd.DataFrame({"id": range(1, 31), "age": [20 + k for k in range(30)], "mood": 3})
+        d["mood"] += d["id"] % 4
+        d["note"] = "none"
+        if i == 5:
+            d.loc[3, "age"] = 430
+            d["note"] = [f"person{k}@example.org" for k in range(30)]
+        d.to_csv(tmp_path / f"wave_{i:02d}.csv", index=False)
+    with local_options({"metacheck.llm.use": False}):
+        mo = module_run(mc.test_paper("x"), "data_check", local_path=str(tmp_path), local_only=True)
+    assert mo.table["source_file"].nunique() == 12
+    assert mo.traffic_light != "green"
+    assert "wave_05.csv" in report_text(mo)
 
 
 def test_data_check_skips_similar_zips_holding_no_wanted_files(

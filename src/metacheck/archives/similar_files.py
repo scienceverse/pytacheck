@@ -19,6 +19,9 @@ that sample disagrees, the group is split by the folder each file is in, and
 each folder of at least ``min_n`` such files is sampled on its own. What
 "agrees" means depends on what is read: :func:`_zip_sample_similar` for zips
 (``repo_check``), :func:`_data_sample_similar` for data files (``data_check``).
+
+Of the data files that are on disk the first rows of each are read, and those with
+the same columns are sampled wherever they lie (:func:`_data_similar_on_disk`).
 """
 
 from __future__ import annotations
@@ -529,3 +532,74 @@ def _data_sample_similar(
     addr = [p if is_missing(u) else str(u) for u, p in zip(urls, paths, strict=True)]
     similar_to = [None if lk is None else addr[lk] for lk in like]
     return {"similar_to": similar_to, "location": location}
+
+
+def _data_similar_on_disk(
+    files: pd.DataFrame,
+    rows: Sequence[int],
+    min_n: int = 10,
+    k: int = 3,
+    size_factor: float = 3,
+    all_of: int = 0,
+    all_bytes: float = 0,
+) -> list[str | None]:
+    """Port of ``R/similar-files.R::.data_similar_on_disk()``: which files on disk need not be read
+    in full and described.
+
+    *rows* are 0-based rows of data files that are on disk (a folder of the user's own, the files
+    unpacked from a downloaded zip). Opening them costs no request, so the first rows of every file
+    are read (:func:`_data_file_signature`), and files are alike when they are in the same
+    repository of the same paper, have the same extension, the same columns, sheets and format, and
+    a size within a factor *size_factor* of the median of such files, wherever in the deposit they
+    lie. Of *min_n* or more files that are alike, *k* are read (the first, middle and last by path).
+    ``data_check`` reads every file of a group of at most *all_of* files that have at most
+    *all_bytes* bytes together: that takes seconds, and an e-mail address or an impossible age in a
+    file that is not read is missed (metacheck reads 3 of 10 small files).
+
+    Returns one entry per row of *files*: for a file that is not read, the address of the first file
+    of its group that is (``file_url``, or ``file_path``), ``None`` otherwise.
+    """
+    n = len(files)
+    similar_to: list[str | None] = [None] * n
+    if len(rows) < min_n:
+        return similar_to
+
+    def column(name: str) -> list[Any]:
+        return files[name].tolist() if name in files.columns else [None] * n
+
+    # (only files of which there are `min_n` with one extension are opened: an .rds or .RData file
+    # is read whole for its first rows)
+    location, repo, paper = map(column, ("file_location", "repo_url", "paper_id"))
+    kinds: dict[tuple[str, ...], list[int]] = {}
+    for i in rows:
+        of = ("" if is_missing(v) else str(v) for v in (repo[i], paper[i]))
+        kinds.setdefault((*of, file_ext1(str(location[i])).lower()), []).append(i)
+    alike: dict[tuple[tuple[str, ...], str], list[int]] = {}
+    for kind, members in kinds.items():
+        if len(members) < min_n:
+            continue
+        for i in members:
+            signature = _data_file_signature(location[i])
+            if signature is not None:
+                alike.setdefault((kind, signature), []).append(i)
+
+    paths = _coalesce_paths(files)
+    for group in alike.values():
+        if len(group) < min_n:
+            continue
+        sizes = [os.path.getsize(location[i]) for i in group]
+        middle = statistics.median(sizes)
+        kept = [
+            (i, s)
+            for i, s in zip(group, sizes, strict=True)
+            if middle / size_factor <= s <= middle * size_factor
+        ]
+        if len(kept) < min_n or (len(kept) <= all_of and sum(s for _, s in kept) <= all_bytes):
+            continue
+        group = sorted((i for i, _ in kept), key=lambda i: r_sort_key(paths[i]))
+        read = [group[at] for at in _spread_positions(len(group), k)]
+        url = files["file_url"].iloc[read[0]] if "file_url" in files.columns else None
+        like = paths[read[0]] if is_missing(url) else str(url)
+        for i in set(group).difference(read):
+            similar_to[i] = like
+    return similar_to

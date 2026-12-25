@@ -1,0 +1,1662 @@
+{
+  "id": "tasks.sessions_in_folders",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": null,
+    "v": [
+      {
+        "t": "list",
+        "names": [
+          "name",
+          "name_source",
+          "files",
+          "participants",
+          "trials",
+          "response_time_column",
+          "accuracy_column",
+          "condition_column",
+          "conditions",
+          "response_time",
+          "accuracy",
+          "reliability",
+          "quality"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "simon"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "the names of the files"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "S1/session1/simon.csv",
+              "S1/session2/simon.csv",
+              "S1/session3/simon.csv"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "median",
+              "min",
+              "max"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "rt"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "correct"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "condition"
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "name",
+                  "trials_per_participant",
+                  "response_time",
+                  "accuracy"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "congruent"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      6
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          522.53
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          33.99
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.8889
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.0962
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "name",
+                  "trials_per_participant",
+                  "response_time",
+                  "accuracy"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "incongruent"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      6
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          570.75
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          27.28
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.8333
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.1667
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "mean",
+              "sd",
+              "n",
+              "unit",
+              "recorded_unit",
+              "trials"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  545.83
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  32.14
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  3
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "ms"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "ms"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "answered correctly"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "mean",
+              "sd",
+              "n"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  0.8611
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  0.0481
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "method",
+              "condition_difference"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "split-half (odd and even trials), Spearman-Brown corrected"
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "contrast",
+                  "response_time"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "incongruent minus congruent"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          48.21
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          8.34
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "no_response",
+              "faster_than_200_ms"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "name",
+          "name_source",
+          "files",
+          "participants",
+          "trials",
+          "response_time_column",
+          "accuracy_column",
+          "condition_column",
+          "conditions",
+          "response_time",
+          "accuracy",
+          "reliability",
+          "quality"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "simon"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "the names of the files"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "S2/session1/simon.csv",
+              "S2/session2/simon.csv",
+              "S2/session3/simon.csv"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "median",
+              "min",
+              "max"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "rt"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "correct"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "condition"
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "name",
+                  "trials_per_participant",
+                  "response_time",
+                  "accuracy"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "congruent"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      6
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          492.78
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          74.87
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.8333
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.1667
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "name",
+                  "trials_per_participant",
+                  "response_time",
+                  "accuracy"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "incongruent"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      6
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          579.72
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          88.63
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.8333
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.1667
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "mean",
+              "sd",
+              "n",
+              "unit",
+              "recorded_unit",
+              "trials"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  535.05
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  74.53
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  3
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "ms"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "ms"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "answered correctly"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "mean",
+              "sd",
+              "n"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  0.8333
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "method",
+              "condition_difference"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "split-half (odd and even trials), Spearman-Brown corrected"
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "contrast",
+                  "response_time"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "incongruent minus congruent"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          86.94
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          18.31
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "no_response",
+              "faster_than_200_ms"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "name",
+          "name_source",
+          "files",
+          "participants",
+          "trials",
+          "response_time_column",
+          "accuracy_column",
+          "condition_column",
+          "conditions",
+          "response_time",
+          "accuracy",
+          "reliability",
+          "quality"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "simon"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "the names of the files"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "S3/session1/simon.csv",
+              "S3/session2/simon.csv",
+              "S3/session3/simon.csv"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "median",
+              "min",
+              "max"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "rt"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "correct"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "condition"
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "name",
+                  "trials_per_participant",
+                  "response_time",
+                  "accuracy"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "congruent"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      6
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          570.06
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          50.59
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.8889
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.0962
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "name",
+                  "trials_per_participant",
+                  "response_time",
+                  "accuracy"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "incongruent"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      6
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          635.08
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          60.17
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.7778
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.0962
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "mean",
+              "sd",
+              "n",
+              "unit",
+              "recorded_unit",
+              "trials"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  600.59
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  56.53
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  3
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "ms"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "ms"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "answered correctly"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "mean",
+              "sd",
+              "n"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  0.8333
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  0.0833
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "method",
+              "condition_difference"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "split-half (odd and even trials), Spearman-Brown corrected"
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "contrast",
+                  "response_time"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "incongruent minus congruent"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          65.03
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          11.11
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "no_response",
+              "faster_than_200_ms"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "name",
+          "name_source",
+          "files",
+          "participants",
+          "trials",
+          "response_time_column",
+          "accuracy_column",
+          "condition_column",
+          "conditions",
+          "response_time",
+          "accuracy",
+          "reliability",
+          "quality"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "simon"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "the names of the files"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "S4/session1/simon.csv",
+              "S4/session2/simon.csv",
+              "S4/session3/simon.csv"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "median",
+              "min",
+              "max"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "rt"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "correct"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "condition"
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "name",
+                  "trials_per_participant",
+                  "response_time",
+                  "accuracy"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "congruent"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      6
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          551.15
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          72.91
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.6667
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.1667
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "name",
+                  "trials_per_participant",
+                  "response_time",
+                  "accuracy"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "incongruent"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      6
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          614.07
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          55.01
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.7778
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.0962
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "mean",
+              "sd",
+              "n",
+              "unit",
+              "recorded_unit",
+              "trials"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  584.96
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  64.83
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  3
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "ms"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "ms"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "answered correctly"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "mean",
+              "sd",
+              "n"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  0.7222
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  0.1273
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "method",
+              "condition_difference"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "split-half (odd and even trials), Spearman-Brown corrected"
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "contrast",
+                  "response_time"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "incongruent minus congruent"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "mean",
+                      "sd",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          62.93
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          23.6
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "no_response",
+              "faster_than_200_ms"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

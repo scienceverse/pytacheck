@@ -410,7 +410,6 @@
     "x": {"$call": {"r": ".xml_read_grobid", "py": "metacheck.io.xml._xml_read_grobid", "args": {"path": {"$file": "tests/io/fixtures/url_repairs.tei.xml"}, "pdf_repairs": false}}}
 # signs of the symbol font of APA's journals, which Grobid reads as other characters
 - "id": ".xml_read_grobid.apa_signs"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U281", "reason": "the signs of the symbol font are put back ('p \u03fd .001' -> 'p < .001', 'p , .001' -> 'p < .001', 'partial 2 =' -> 'partial \u03b7\u00b2 =')"}
   "r": "as.character"
   "py": "metacheck.io.xml.as_character"
   "args":

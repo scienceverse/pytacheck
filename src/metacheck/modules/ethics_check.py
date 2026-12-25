@@ -8,6 +8,7 @@ a search for live data collection, ``.detect_live_data()``).
 
 from __future__ import annotations
 
+import re
 import warnings
 from collections.abc import Mapping, Sequence
 from typing import Any
@@ -17,6 +18,7 @@ import pandas as pd
 from metacheck._r import grepl
 from metacheck._r.base import plural
 from metacheck._r.frames import bind_rows
+from metacheck._values import is_missing
 from metacheck.core.doc import Doc
 from metacheck.core.errors import PytacheckWarning
 from metacheck.module import module
@@ -125,6 +127,19 @@ _ETHICS_WORDS = (
 # details here.]"), searched with perl = TRUE
 _PLACEHOLDER = r"\[\s*(add|insert)\b[^]]*(ethic|approv|irb|committee|board)"
 
+# An answer that starts with "Not applicable" ("Not required by the journal.") under an ethics
+# heading (U288); "N/A" and "None" only as the whole sentence, not "None of the participants ..."
+_NOT_APPLICABLE = r"^\W*((not (applicable|required|needed|necessary))\b|(n\s*/\s*a|none)\W*$)"
+# the heading must be about the approval; "Consent for publication" and "Ethical considerations
+# in AI" are not
+_ETHICS_HEADING = re.compile(
+    r"\b(?:ethics|ethical)\s+(?:(?:committee|board)\s+)?"
+    r"(?:approvals?|clearance|statements?|declarations?|review|permissions?)\b"
+    r"|\bstatement\s+of\s+ethics\b|\bethics\s*(?:,|and\b|&)\s*consent\b|^[\W\d]*ethics\W*$"
+    r"|\binstitutional\s+review\s+board\b|\birb\s+(?:approval|statement)\b",
+    re.IGNORECASE,
+)
+
 
 def _search_doc(paper: Any) -> Doc:
     """The Doc both searches of the module (ethics statements and live data) run on.
@@ -145,6 +160,37 @@ def _search_doc(paper: Any) -> Doc:
         # (metacheck searches its first column instead and fails, U102)
         doc = Doc.from_frame(doc.base_frame().iloc[0:0])
     return doc
+
+
+def _not_applicable(doc: Doc, found: pd.DataFrame) -> pd.DataFrame:
+    """Answers of "Not applicable." under an ethics heading, one row per paper (U288).
+
+    The search finds it when the heading stands in the same sentence ("Ethics approval: Not
+    applicable."). It has to be the first sentence of its section: a later one can answer another
+    part that was read as one section with it ("Consent for publication"). Papers that already
+    have a statement in *found* are left out, and the text of a row starts with its heading.
+    """
+    rows: pd.DataFrame = text_search(doc, _NOT_APPLICABLE)
+    if not len(rows) or "header" not in rows.columns or "text" not in rows.columns:
+        return rows.iloc[0:0]
+    have = set(found["paper_id"].tolist()) if len(found) and "paper_id" in found.columns else set()
+    starts = doc.frame().drop_duplicates(["paper_id", "section_id"])
+    first = set(zip(starts["paper_id"].tolist(), starts["text_id"].tolist(), strict=True))
+    keep: list[int] = []
+    texts: list[str] = []
+    for i, (pid, tid, header, text) in enumerate(
+        zip(*(rows[c].tolist() for c in ("paper_id", "text_id", "header", "text")), strict=True)
+    ):
+        if is_missing(header) or pid in have or not _ETHICS_HEADING.search(str(header)):
+            continue
+        if (pid, tid) not in first:
+            continue
+        have.add(pid)
+        keep.append(i)
+        texts.append(re.sub(r"\W+$", "", str(header)) + ": " + str(text))
+    out = rows.iloc[keep].reset_index(drop=True)
+    out["text"] = pd.Series(texts, index=out.index, dtype="string")
+    return out
 
 
 def _paper_ids(paper: Any) -> list[str]:
@@ -299,6 +345,10 @@ def _summarise(
         - Ethics review that was not needed: `Ethics review was not required`,
           `did not require further ethical review`, `exempt from formal human
           research ethics review`, `no new institutional ethics review`
+        - Under a heading that names the approval ("Ethics approval and consent to
+          participate", "Institutional Review Board Statement"), a first sentence that
+          starts with `Not applicable`, `Not required`, `Not needed` or `Not necessary`,
+          or that is only `N/A` or `None`
 
         A template line the authors have not filled in ("[Add ethics approval ...
         here.]") is not a statement.
@@ -387,6 +437,9 @@ def ethics_check(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa
     if len(table) > 0:
         placeholder = grepl(_PLACEHOLDER, table["text"].tolist(), ignore_case=True, perl=True)
         table = table.loc[[not x for x in placeholder]].reset_index(drop=True)
+    answers = _not_applicable(doc, table)
+    if len(answers):
+        table = bind_rows([table, answers]).reset_index(drop=True)
     table["ethics"] = pd.Series([True] * len(table), index=table.index, dtype="boolean")
     if "text" not in table.columns:
         table["text"] = pd.Series([], dtype="string")

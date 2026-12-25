@@ -1,0 +1,118 @@
+{
+  "id": "summaries.bounds",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": null,
+    "v": [
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "list",
+            "names": [
+              "file",
+              "column",
+              "participant_column",
+              "measure",
+              "statistic",
+              "trials",
+              "condition",
+              "form",
+              "exclusion",
+              "code",
+              "agreement",
+              "participants",
+              "correlation"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "means.csv"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "valid"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "participant"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "response time"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "mean"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "all"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "validity == 'valid'"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "as computed"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "response times 200 to 2000 ms"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "analysis.R:2"
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  1
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  10
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

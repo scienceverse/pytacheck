@@ -1,0 +1,783 @@
+{
+ "two": [
+  {
+   "name": "stroop",
+   "name_source": "the names of the files",
+   "standard_name": "Stroop task",
+   "standard_name_confidence": "high",
+   "files": [
+    "stroop/sub-01.csv",
+    "stroop/sub-02.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r",
+   "phases": [
+    "practice",
+    "test"
+   ]
+  },
+  {
+   "files": [
+    "data/trials.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r",
+   "paper_id": "p1"
+  }
+ ],
+ "named": [
+  {
+   "name": "nback_2",
+   "name_source": "the name of the folder",
+   "standard_name": "n-back task",
+   "standard_name_confidence": "medium",
+   "software": "PsychoPy",
+   "files": [
+    "nback/a.csv",
+    "nback/b.csv",
+    "nback/c.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r",
+   "paper_id": "p1"
+  }
+ ],
+ "own_name": [
+  {
+   "name": "episodic_choice",
+   "name_source": "the names of the files",
+   "files": [
+    "data/episodic_choice.csv"
+   ],
+   "accuracy_column": "acc",
+   "repo_url": "r"
+  }
+ ],
+ "data_only": [
+  {
+   "name": "data",
+   "name_source": "the names of the files",
+   "files": [
+    "data/data_01.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  }
+ ],
+ "split": [
+  {
+   "name": "nback-L1",
+   "files": [
+    "raw/03/03_nback-L1.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  },
+  {
+   "name": "nback-R1",
+   "files": [
+    "raw/03/03_nback-R1.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  }
+ ],
+ "split_by_program": [
+  {
+   "name": "nback-L1",
+   "name_source": "the column expName",
+   "standard_name": "n-back task",
+   "standard_name_confidence": "high",
+   "files": [
+    "raw/03/03_nback-L1.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  },
+  {
+   "name": "nback-R1",
+   "name_source": "the column expName",
+   "standard_name": "n-back task",
+   "standard_name_confidence": "high",
+   "files": [
+    "raw/03/03_nback-R1.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  }
+ ],
+ "two_standard": [
+  {
+   "name": "nback",
+   "name_source": "the names of the files",
+   "standard_name": "n-back task",
+   "standard_name_confidence": "high",
+   "files": [
+    "raw/03_nback.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  },
+  {
+   "name": "stroop",
+   "name_source": "the names of the files",
+   "standard_name": "Stroop task",
+   "standard_name_confidence": "high",
+   "files": [
+    "raw/03_stroop.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  }
+ ],
+ "split_ten": [
+  {
+   "name": "version-ax",
+   "files": [
+    "raw/version-ax.csv"
+   ],
+   "response_time_column": "rt_1",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  },
+  {
+   "name": "version-bx",
+   "files": [
+    "raw/version-bx.csv"
+   ],
+   "response_time_column": "rt_2",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  },
+  {
+   "name": "version-cx",
+   "files": [
+    "raw/version-cx.csv"
+   ],
+   "response_time_column": "rt_3",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  },
+  {
+   "name": "version-dx",
+   "files": [
+    "raw/version-dx.csv"
+   ],
+   "response_time_column": "rt_4",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  },
+  {
+   "name": "version-ex",
+   "files": [
+    "raw/version-ex.csv"
+   ],
+   "response_time_column": "rt_5",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  },
+  {
+   "name": "version-fx",
+   "files": [
+    "raw/version-fx.csv"
+   ],
+   "response_time_column": "rt_6",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  },
+  {
+   "name": "version-gx",
+   "files": [
+    "raw/version-gx.csv"
+   ],
+   "response_time_column": "rt_7",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  },
+  {
+   "name": "version-hx",
+   "files": [
+    "raw/version-hx.csv"
+   ],
+   "response_time_column": "rt_8",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  },
+  {
+   "name": "version-ix",
+   "files": [
+    "raw/version-ix.csv"
+   ],
+   "response_time_column": "rt_9",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  },
+  {
+   "name": "version-jx",
+   "files": [
+    "raw/version-jx.csv"
+   ],
+   "response_time_column": "rt_10",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  }
+ ],
+ "other_columns": [
+  {
+   "name": "choice",
+   "files": [
+    "raw/choice.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  },
+  {
+   "name": "memory",
+   "files": [
+    "raw/memory.csv"
+   ],
+   "response_time_column": "latency",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  }
+ ],
+ "again": [
+  {
+   "name": "pgng",
+   "files": [
+    "s1/pgng.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  },
+  {
+   "name": "pgng",
+   "files": [
+    "s2/pgng.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  }
+ ],
+ "versions": [
+  {
+   "name": "stroop",
+   "name_source": "the names of the files",
+   "files": [
+    "raw/stroop.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r",
+   "versions": [
+    "processed/a.csv",
+    "processed/b.csv",
+    "v/c.csv",
+    "v/d.csv",
+    "v/e.csv",
+    "v/f.csv",
+    "v/g.csv"
+   ]
+  }
+ ],
+ "by_column": [
+  {
+   "name": "flanker",
+   "name_source": "the column task",
+   "files": [
+    "all.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  },
+  {
+   "name": "stroop",
+   "name_source": "the column task",
+   "files": [
+    "all.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  }
+ ],
+ "by_column_two_repositories": [
+  {
+   "name": "flanker",
+   "name_source": "the column task",
+   "files": [
+    "data/all.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "https://osf.io/aaaaa"
+  },
+  {
+   "name": "stroop",
+   "name_source": "the column task",
+   "files": [
+    "data/all.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "https://osf.io/bbbbb"
+  }
+ ],
+ "only_paper": [
+  {
+   "name": "exp1",
+   "name_source": "the names of the files",
+   "standard_name": "Stroop task",
+   "standard_name_confidence": "low",
+   "name_in_paper": "Stroop task",
+   "files": [
+    "data/exp1_s1.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  }
+ ],
+ "only_paper_own_words": [
+  {
+   "name": "exp1",
+   "name_source": "the names of the files",
+   "name_in_paper": "metabites task",
+   "files": [
+    "data/exp1_s1.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  }
+ ],
+ "paper_and_file": [
+  {
+   "name": "mbrt_testblock",
+   "name_source": "the names of the files",
+   "name_in_paper": "mental body rotation task",
+   "files": [
+    "data/mbrt_testblock.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  }
+ ],
+ "paper_and_folder": [
+  {
+   "name": "data",
+   "name_source": "the names of the files",
+   "name_in_paper": "metabites task",
+   "files": [
+    "metabites/data_01.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  }
+ ],
+ "paper_and_folder_no_name": [
+  {
+   "name_in_paper": "digit span task",
+   "standard_name": "digit span task",
+   "standard_name_confidence": "medium",
+   "files": [
+    "digit_span/s1.csv",
+    "digit_span/s2.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  }
+ ],
+ "no_name_only_paper": [
+  {
+   "standard_name": "Stroop task",
+   "standard_name_confidence": "low",
+   "name_in_paper": "Stroop task",
+   "files": [
+    "data/s1.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  }
+ ],
+ "sixteen": [
+  {
+   "files": [
+    "study1/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r1"
+  },
+  {
+   "files": [
+    "study2/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r2"
+  },
+  {
+   "files": [
+    "study3/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r3"
+  },
+  {
+   "files": [
+    "study4/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r4"
+  },
+  {
+   "files": [
+    "study5/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r5"
+  },
+  {
+   "files": [
+    "study6/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r6"
+  },
+  {
+   "files": [
+    "study7/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r7"
+  },
+  {
+   "files": [
+    "study8/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r8"
+  },
+  {
+   "files": [
+    "study9/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r9"
+  },
+  {
+   "files": [
+    "study10/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r10"
+  },
+  {
+   "files": [
+    "study11/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r11"
+  },
+  {
+   "files": [
+    "study12/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r12"
+  },
+  {
+   "files": [
+    "study13/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r13"
+  },
+  {
+   "files": [
+    "study14/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r14"
+  },
+  {
+   "files": [
+    "study15/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r15"
+  },
+  {
+   "files": [
+    "study16/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r16"
+  }
+ ],
+ "eighteen": [
+  {
+   "name": "stroop",
+   "files": [
+    "study1/data/stroop.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r1"
+  },
+  {
+   "name": "stroop",
+   "files": [
+    "study2/data/stroop.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r2"
+  },
+  {
+   "name": "stroop",
+   "files": [
+    "study3/data/stroop.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r3"
+  },
+  {
+   "name": "stroop",
+   "files": [
+    "study4/data/stroop.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r4"
+  },
+  {
+   "name": "stroop",
+   "files": [
+    "study5/data/stroop.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r5"
+  },
+  {
+   "name": "stroop",
+   "files": [
+    "study6/data/stroop.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r6"
+  },
+  {
+   "name": "stroop",
+   "files": [
+    "study7/data/stroop.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r7"
+  },
+  {
+   "name": "stroop",
+   "files": [
+    "study8/data/stroop.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r8"
+  },
+  {
+   "name": "stroop",
+   "files": [
+    "study9/data/stroop.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r9"
+  },
+  {
+   "name": "stroop",
+   "files": [
+    "study10/data/stroop.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r10"
+  },
+  {
+   "name": "stroop",
+   "files": [
+    "study11/data/stroop.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r11"
+  },
+  {
+   "name": "stroop",
+   "files": [
+    "study12/data/stroop.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r12"
+  },
+  {
+   "name": "stroop",
+   "files": [
+    "study13/data/stroop.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r13"
+  },
+  {
+   "name": "stroop",
+   "files": [
+    "study14/data/stroop.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r14"
+  },
+  {
+   "name": "stroop",
+   "files": [
+    "study15/data/stroop.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r15"
+  },
+  {
+   "name": "stroop",
+   "files": [
+    "study16/data/stroop.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r16"
+  },
+  {
+   "name": "stroop",
+   "files": [
+    "study17/data/stroop.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r17"
+  },
+  {
+   "name": "stroop",
+   "files": [
+    "study18/data/stroop.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r18"
+  }
+ ],
+ "eleven_unnamed": [
+  {
+   "files": [
+    "study1/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r1"
+  },
+  {
+   "files": [
+    "study2/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r2"
+  },
+  {
+   "files": [
+    "study3/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r3"
+  },
+  {
+   "files": [
+    "study4/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r4"
+  },
+  {
+   "files": [
+    "study5/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r5"
+  },
+  {
+   "files": [
+    "study6/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r6"
+  },
+  {
+   "files": [
+    "study7/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r7"
+  },
+  {
+   "files": [
+    "study8/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r8"
+  },
+  {
+   "files": [
+    "study9/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r9"
+  },
+  {
+   "files": [
+    "study10/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r10"
+  },
+  {
+   "files": [
+    "study11/data/t.csv"
+   ],
+   "response_time_column": "rt",
+   "repo_url": "r11"
+  }
+ ],
+ "split_only_paper": [
+  {
+   "name_in_paper": "Stroop task",
+   "standard_name": "Stroop task",
+   "standard_name_confidence": "low",
+   "files": [
+    "raw/aaa.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  },
+  {
+   "name_in_paper": "Stroop task",
+   "standard_name": "Stroop task",
+   "standard_name_confidence": "low",
+   "files": [
+    "raw/bbb.csv"
+   ],
+   "response_time_column": "rt",
+   "accuracy_column": "correct",
+   "repo_url": "r"
+  }
+ ]
+}

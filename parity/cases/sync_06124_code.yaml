@@ -1,0 +1,1210 @@
+# Parity cases for metacheck 0.6.1.24 (upstream sync 163b0a4f88 -> d3f3679f), part "code":
+# R/code_check.R, R/repro-paths.R, R/repo-ownership.R and R/utils.R.
+"area": "sync_06124_code"
+"cases":
+# --- the two code points that no text may hold (code_read, 0.6.1.24) ---------
+- "id": "code_read.nonchar"
+  "r": "code_read"
+  "py": "metacheck.codecheck.core.code_read"
+  "args":
+    "file_path":
+      "$file": "tests/codecheck/fixtures/nonchar/analysis.py"
+- "id": "code_check.nonchar"
+  "module": "code_check"
+  "args":
+    "paper":
+      "$expr":
+        "r": "local({source('tests/mod_code/cc_helpers.R', local = TRUE); cc_prev('nonchar')})"
+        "py": "__import__('tests.mod_code.helpers', fromlist=['_']).cc_prev('nonchar')"
+- "id": "code_extract_py.nonchar_escape"
+  "r": "code_extract_py"
+  "py": "metacheck.codecheck.core.code_extract_py"
+  "args":
+    "file_path":
+      "$file": "tests/codecheck/fixtures/nonchar/escape.ipynb"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U356"
+    "reason": "a notebook can hold U+FFFE and U+FFFF as JSON escapes, which code_read() does not see: they are replaced here as well; metacheck keeps them, and tolower() stops on them"
+- "id": "code_check.nonchar_notebook"
+  "module": "code_check"
+  "args":
+    "paper":
+      "$expr":
+        "r": "local({source('tests/mod_code/cc_helpers.R', local = TRUE); cc_prev('nonchar_notebook')})"
+        "py": "__import__('tests.mod_code.helpers', fromlist=['_']).cc_prev('nonchar_notebook')"
+# --- files in folders of installed software (#920) ---------------------------
+- "id": "in_installed_software_rows.paths"
+  "r": "metacheck:::.in_installed_software_rows"
+  "py": "metacheck.codecheck.core._in_installed_software_rows"
+  "args":
+    "files":
+      "$df":
+        "file_path":
+        - "node_modules/x/README.md"
+        - "web\\node_modules\\x\\index.html"
+        - "env/lib/python3.11/site-packages/numpy/setup.py"
+        - "code/node_modules.R"
+        - !!null "null"
+        - ""
+        - !!null "null"
+        "file_name":
+        - "README.md"
+        - "index.html"
+        - "setup.py"
+        - "node_modules.R"
+        - "node_modules/x/a.js"
+        - "site-packages/b.py"
+        - !!null "null"
+- "id": "in_installed_software_rows.names_only"
+  "r": "metacheck:::.in_installed_software_rows"
+  "py": "metacheck.codecheck.core._in_installed_software_rows"
+  "args":
+    "files":
+      "$df":
+        "file_name":
+        - "README.md"
+        - "index.html"
+        - "setup.py"
+        - "node_modules.R"
+        - "node_modules/x/a.js"
+        - "site-packages/b.py"
+        - !!null "null"
+- "id": "code_check.installed"
+  "r": "identity"
+  "py": "tests.mod_code.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/mod_code/cc_helpers.R', local = TRUE); cc_norm(cc_run('installed'))})"
+        "py": "__import__('tests.mod_code.helpers', fromlist=['_']).cc_norm(__import__('tests.mod_code.helpers', fromlist=['_']).cc_run('installed'))"
+  "compare":
+    "ignore":
+    - "table.error"
+- "id": "report_tables.installed"
+  "r": "identity"
+  "py": "tests.mod_code.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/mod_code/cc_helpers.R', local = TRUE); cc_report_tables('installed')})"
+        "py": "__import__('tests.mod_code.helpers', fromlist=['_']).cc_report_tables('installed')"
+- "id": "code_check.installed_lists"
+  "module": "code_check"
+  "args":
+    "paper":
+      "$expr":
+        "r": "local({source('tests/mod_code/cc_helpers.R', local = TRUE); cc_prev('installed_lists')})"
+        "py": "__import__('tests.mod_code.helpers', fromlist=['_']).cc_prev('installed_lists')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U357"
+    "reason": "the pyproject.toml of node-gyp in node_modules is a package list of installed software, not one of the authors; metacheck counts it, so python_pinned is TRUE and the report says that the repository lists the Python packages the code needs"
+- "id": "code_version_pin_check.installed"
+  "r": "metacheck:::.code_version_pin_check"
+  "py": "metacheck.codecheck.core._code_version_pin_check"
+  "args":
+    "all_files":
+      "$expr":
+        "r": "local({source('tests/mod_code/cc_helpers.R', local = TRUE); cc_table('installed_lists')})"
+        "py": "__import__('tests.mod_code.helpers', fromlist=['_']).cc_table('installed_lists')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U357"
+    "reason": "the pyproject.toml of node-gyp in node_modules is a package list of installed software, not one of the authors"
+# --- a link only under the heading of the reference list; Zenodo's copy of a release (R/repo-ownership.R) ---
+- "id": "own_in_ref_list.headings"
+  "r": "metacheck:::.own_in_ref_list"
+  "py": "metacheck.archives.ownership._own_in_ref_list"
+  "args":
+    "sections":
+      "$chr":
+      - "references:References"
+      - "intro:Preferences of readers"
+      - "method:Method | references:Bibliography"
+      - !!null "null"
+      - "data_availability:7. References"
+      - "data_availability:VII. References"
+      - "other:References and Notes"
+      - "other:Reference list"
+      - "other:Literature Cited"
+      - "other:Reference group"
+      - "data_availability:References | references:Bibliography"
+      - "method:"
+      - "References"
+- "id": "own_in_ref_list.more_headings"
+  "r": "metacheck:::.own_in_ref_list"
+  "py": "metacheck.archives.ownership._own_in_ref_list"
+  "args":
+    "sections":
+      "$chr":
+      - "data_availability:References cited"
+      - "data_availability:REFERENCES:"
+      - "data_availability:References."
+      - "data_availability:Cited references"
+      - "data_availability:List of references"
+      - "data_availability:Literaturverzeichnis"
+      - "method:Frame of reference"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U351"
+    "reason": "the headings \"References cited\", \"Cited references\", \"List of references\", those of other languages and a heading that ends in a colon or a full stop name the reference list as well"
+- "id": "repo_ownership.ref_list_others"
+  "r": "metacheck:::.repo_ownership"
+  "py": "metacheck.archives.ownership._repo_ownership"
+  "args":
+    "x":
+      "$df":
+        "source":
+        - "text"
+        - "text"
+        - "text"
+        - "text"
+        "repo_url":
+        - "https://doi.org/10.5281/zenodo.1212303"
+        - "https://doi.org/10.5281/zenodo.1212303"
+        - "https://doi.org/10.5281/zenodo.1212303"
+        - "https://github.com/explosion/spaCy"
+        "repo_type":
+        - "zenodo"
+        - "zenodo"
+        - "zenodo"
+        - "github"
+        "context":
+        - "Zenodo. https://doi.org/10.5281/zenodo.1212303"
+        - "Zenodo. https://doi.org/10.5281/zenodo.1212303"
+        - "Zenodo. https://doi.org/10.5281/zenodo.1212303"
+        - "https://github.com/explosion/spaCy"
+        "sections":
+        - "data_availability:References"
+        - "data_availability:References"
+        - "data_availability:Data availability statement | data_availability:References"
+        - "data_availability:References"
+        "dep_title":
+        - "explosion/spaCy: v3.7.2"
+        - "explosion/spaCy: v3.7.2"
+        - "explosion/spaCy: v3.7.2"
+        - "explosion/spaCy: v3.7.2"
+        "dep_creators":
+        - "Ines Montani; Matthew Honnibal"
+        - "Ines Montani; Matthew Honnibal"
+        - "Ines Montani; Matthew Honnibal"
+        - "Ines Montani; Matthew Honnibal"
+        "dep_type":
+        - "Software"
+        - "Software"
+        - "Software"
+        - "Software"
+        "dep_related":
+        - "isSupplementTo:https://github.com/explosion/spaCy/tree/v3.7.2"
+        - "isSupplementTo:https://github.com/explosion/spaCy/tree/v3.7.2"
+        - "isSupplementTo:https://github.com/explosion/spaCy/tree/v3.7.2"
+        - !!null "null"
+        "dep_date":
+        - "2022-10-16"
+        - "2022-10-16"
+        - "2022-10-16"
+        - "2022-10-16"
+        "listed":
+        - !!bool "true"
+        - !!bool "true"
+        - !!bool "true"
+        - !!bool "true"
+        "n_files":
+        - 1722
+        - 1722
+        - 1722
+        - 1722
+        "has_code":
+        - !!bool "true"
+        - !!bool "true"
+        - !!bool "true"
+        - !!bool "true"
+        "file_paper_words":
+        - 11
+        - 11
+        - 11
+        - 11
+        "pkg_layout":
+        - !!bool "false"
+        - !!bool "true"
+        - !!bool "false"
+        - !!bool "false"
+    "pf":
+      "$expr":
+        "r": "list(title = 'Memory for faces in older adults and their caregivers', doi = '10.1234/abcd.5678', family = c('Smith', 'Wonder', 'Okafor'), full = c('Anna Smith', 'Ben Wonder', 'Chidi Okafor'), orcids = '0000-0002-1825-0097', affiliations = c('Allen Institute for Neural Dynamics', 'University of Glasgow'), year = 2023, date = as.Date('2023-07-01'), abstract = '')"
+        "py": "{'title': 'Memory for faces in older adults and their caregivers', 'doi': '10.1234/abcd.5678', 'family': ['Smith', 'Wonder', 'Okafor'], 'full': ['Anna Smith', 'Ben Wonder', 'Chidi Okafor'], 'orcids': ['0000-0002-1825-0097'], 'affiliations': ['Allen Institute for Neural Dynamics', 'University of Glasgow'], 'year': 2023, 'date': __import__('datetime').date(2023, 7, 1), 'abstract': ''}"
+- "id": "repo_ownership.ref_list_authors"
+  "r": "metacheck:::.repo_ownership"
+  "py": "metacheck.archives.ownership._repo_ownership"
+  "args":
+    "x":
+      "$df":
+        "source":
+        - "text"
+        - "text"
+        - "text"
+        "repo_url":
+        - "https://doi.org/10.5281/zenodo.2"
+        - "https://doi.org/10.5281/zenodo.2"
+        - "https://doi.org/10.5281/zenodo.2"
+        "repo_type":
+        - "zenodo"
+        - "zenodo"
+        - "zenodo"
+        "context":
+        - "Zenodo. https://doi.org/10.5281/zenodo.2"
+        - "Zenodo. https://doi.org/10.5281/zenodo.2"
+        - "Zenodo. https://doi.org/10.5281/zenodo.2"
+        "sections":
+        - "data_availability:7. References"
+        - "data_availability:7. References"
+        - "data_availability:7. References"
+        "dep_title":
+        - "Analysis code"
+        - "Analysis code"
+        - "Analysis code"
+        "dep_creators":
+        - "Smith, Anna"
+        - "Smith, Anna"
+        - "Smith, Anna"
+        "dep_type":
+        - "Software"
+        - "Software"
+        - "Software"
+        "dep_related":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        "dep_date":
+        - "2023-05-01"
+        - "2016-05-01"
+        - !!null "null"
+        "listed":
+        - !!bool "true"
+        - !!bool "true"
+        - !!bool "true"
+        "n_files":
+        - 12
+        - 12
+        - 12
+        "has_code":
+        - !!bool "true"
+        - !!bool "true"
+        - !!bool "true"
+        "file_paper_words":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        "pkg_layout":
+        - !!bool "false"
+        - !!bool "false"
+        - !!bool "false"
+    "pf":
+      "$expr":
+        "r": "list(title = 'Memory for faces in older adults and their caregivers', doi = '10.1234/abcd.5678', family = c('Smith', 'Wonder', 'Okafor'), full = c('Anna Smith', 'Ben Wonder', 'Chidi Okafor'), orcids = '0000-0002-1825-0097', affiliations = c('Allen Institute for Neural Dynamics', 'University of Glasgow'), year = 2023, date = as.Date('2023-07-01'), abstract = '')"
+        "py": "{'title': 'Memory for faces in older adults and their caregivers', 'doi': '10.1234/abcd.5678', 'family': ['Smith', 'Wonder', 'Okafor'], 'full': ['Anna Smith', 'Ben Wonder', 'Chidi Okafor'], 'orcids': ['0000-0002-1825-0097'], 'affiliations': ['Allen Institute for Neural Dynamics', 'University of Glasgow'], 'year': 2023, 'date': __import__('datetime').date(2023, 7, 1), 'abstract': ''}"
+- "id": "repo_ownership.ref_list_more_headings"
+  "r": "metacheck:::.repo_ownership"
+  "py": "metacheck.archives.ownership._repo_ownership"
+  "args":
+    "x":
+      "$df":
+        "source":
+        - "text"
+        "repo_url":
+        - "https://doi.org/10.5281/zenodo.1212303"
+        "repo_type":
+        - "zenodo"
+        "context":
+        - "Zenodo. https://doi.org/10.5281/zenodo.1212303"
+        "sections":
+        - "data_availability:References cited"
+        "dep_title":
+        - "explosion/spaCy: v3.7.2"
+        "dep_creators":
+        - "Ines Montani; Matthew Honnibal"
+        "dep_type":
+        - "Software"
+        "dep_related":
+        - "isSupplementTo:https://github.com/explosion/spaCy/tree/v3.7.2"
+        "dep_date":
+        - "2022-10-16"
+        "listed":
+        - !!bool "true"
+        "n_files":
+        - 1722
+        "has_code":
+        - !!bool "true"
+        "file_paper_words":
+        - 11
+        "pkg_layout":
+        - !!bool "false"
+    "pf":
+      "$expr":
+        "r": "list(title = 'Memory for faces in older adults and their caregivers', doi = '10.1234/abcd.5678', family = c('Smith', 'Wonder', 'Okafor'), full = c('Anna Smith', 'Ben Wonder', 'Chidi Okafor'), orcids = '0000-0002-1825-0097', affiliations = c('Allen Institute for Neural Dynamics', 'University of Glasgow'), year = 2023, date = as.Date('2023-07-01'), abstract = '')"
+        "py": "{'title': 'Memory for faces in older adults and their caregivers', 'doi': '10.1234/abcd.5678', 'family': ['Smith', 'Wonder', 'Okafor'], 'full': ['Anna Smith', 'Ben Wonder', 'Chidi Okafor'], 'orcids': ['0000-0002-1825-0097'], 'affiliations': ['Allen Institute for Neural Dynamics', 'University of Glasgow'], 'year': 2023, 'date': __import__('datetime').date(2023, 7, 1), 'abstract': ''}"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U351"
+    "reason": "the headings \"References cited\", \"Cited references\", \"List of references\", those of other languages and a heading that ends in a colon or a full stop name the reference list as well, so spaCy's record is others' code; metacheck calls it the paper's own"
+- "id": "repo_ownership.github_release"
+  "r": "metacheck:::.repo_ownership"
+  "py": "metacheck.archives.ownership._repo_ownership"
+  "args":
+    "x":
+      "$df":
+        "source":
+        - "text"
+        - "text"
+        - "text"
+        - "text"
+        "repo_url":
+        - "https://doi.org/10.5281/zenodo.7199437"
+        - "https://doi.org/10.5281/zenodo.7199437"
+        - "https://doi.org/10.5281/zenodo.7199437"
+        - "https://doi.org/10.5281/zenodo.7199437"
+        "repo_type":
+        - "zenodo"
+        - "zenodo"
+        - "zenodo"
+        - "zenodo"
+        "context":
+        - "Word frequencies came with wordfreq (https://doi.org/10.5281/zenodo.7199437)."
+        - "Our code is available at https://doi.org/10.5281/zenodo.7199437."
+        - "Word frequencies came with wordfreq (https://doi.org/10.5281/zenodo.7199437)."
+        - "Word frequencies came with wordfreq (https://doi.org/10.5281/zenodo.7199437)."
+        "sections":
+        - "method:Method"
+        - "data_availability:Data availability"
+        - "method:Method"
+        - "method:Method"
+        "dep_title":
+        - "rspeer/wordfreq: v3.0"
+        - "rspeer/wordfreq: v3.0"
+        - "rspeer/wordfreq: v3.0"
+        - "rspeer/wordfreq: v3.0"
+        "dep_creators":
+        - "Robyn Speer"
+        - "Robyn Speer"
+        - "Smith, Anna"
+        - "Robyn Speer"
+        "dep_type":
+        - "Software"
+        - "Software"
+        - "Software"
+        - "Software"
+        "dep_related":
+        - "isSupplementTo:https://github.com/rspeer/wordfreq/tree/v3.0.2"
+        - "isSupplementTo:https://github.com/rspeer/wordfreq/tree/v3.0.2"
+        - "isSupplementTo:https://github.com/rspeer/wordfreq/tree/v3.0.2"
+        - !!null "null"
+        "dep_date":
+        - "2022-09-26"
+        - "2022-09-26"
+        - "2022-09-26"
+        - "2022-09-26"
+        "listed":
+        - !!bool "true"
+        - !!bool "true"
+        - !!bool "true"
+        - !!bool "true"
+        "n_files":
+        - 98
+        - 98
+        - 98
+        - 98
+        "has_code":
+        - !!bool "true"
+        - !!bool "true"
+        - !!bool "true"
+        - !!bool "true"
+        "file_paper_words":
+        - 4
+        - 4
+        - 4
+        - 4
+        "pkg_layout":
+        - !!bool "false"
+        - !!bool "false"
+        - !!bool "false"
+        - !!bool "false"
+    "pf":
+      "$expr":
+        "r": "list(title = 'Memory for faces in older adults and their caregivers', doi = '10.1234/abcd.5678', family = c('Smith', 'Wonder', 'Okafor'), full = c('Anna Smith', 'Ben Wonder', 'Chidi Okafor'), orcids = '0000-0002-1825-0097', affiliations = c('Allen Institute for Neural Dynamics', 'University of Glasgow'), year = 2023, date = as.Date('2023-07-01'), abstract = '')"
+        "py": "{'title': 'Memory for faces in older adults and their caregivers', 'doi': '10.1234/abcd.5678', 'family': ['Smith', 'Wonder', 'Okafor'], 'full': ['Anna Smith', 'Ben Wonder', 'Chidi Okafor'], 'orcids': ['0000-0002-1825-0097'], 'affiliations': ['Allen Institute for Neural Dynamics', 'University of Glasgow'], 'year': 2023, 'date': __import__('datetime').date(2023, 7, 1), 'abstract': ''}"
+# --- files that the code only saves are not fetched (R/repro-paths.R, 0.6.1.13) ---
+- "id": "repro_named_files.ggsave"
+  "r": "metacheck:::.repro_named_files"
+  "py": "metacheck.repro.layout._repro_named_files"
+  "args":
+    "structure_df":
+      "$df":
+        "file_name":
+        - "Figure6.png"
+        - "photo_01.png"
+        - "MhN.mp3"
+        - "x.svg"
+        - "fig_a.png"
+        "file_url":
+        - "u1"
+        - "u2"
+        - "u3"
+        - "u4"
+        - "u5"
+        "file_location":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+    "code_text":
+      "$chr":
+      - "ggsave(\"Figures/Figure6.png\", fig6, width = 5)"
+- "id": "repro_named_files.savefig"
+  "r": "metacheck:::.repro_named_files"
+  "py": "metacheck.repro.layout._repro_named_files"
+  "args":
+    "structure_df":
+      "$df":
+        "file_name":
+        - "Figure6.png"
+        - "photo_01.png"
+        - "MhN.mp3"
+        - "x.svg"
+        - "fig_a.png"
+        "file_url":
+        - "u1"
+        - "u2"
+        - "u3"
+        - "u4"
+        - "u5"
+        "file_location":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+    "code_text":
+      "$chr":
+      - "plt.savefig(FIG + \"Figure6.png\", dpi=300)"
+- "id": "repro_named_files.call_over_lines"
+  "r": "metacheck:::.repro_named_files"
+  "py": "metacheck.repro.layout._repro_named_files"
+  "args":
+    "structure_df":
+      "$df":
+        "file_name":
+        - "Figure6.png"
+        - "photo_01.png"
+        - "MhN.mp3"
+        - "x.svg"
+        - "fig_a.png"
+        "file_url":
+        - "u1"
+        - "u2"
+        - "u3"
+        - "u4"
+        - "u5"
+        "file_location":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+    "code_text":
+      "$chr":
+      - "ggsave("
+      - "  filename = file.path(\"plots\", \"x.svg\"),"
+      - "  p)"
+- "id": "repro_named_files.path_variable"
+  "r": "metacheck:::.repro_named_files"
+  "py": "metacheck.repro.layout._repro_named_files"
+  "args":
+    "structure_df":
+      "$df":
+        "file_name":
+        - "Figure6.png"
+        - "photo_01.png"
+        - "MhN.mp3"
+        - "x.svg"
+        - "fig_a.png"
+        "file_url":
+        - "u1"
+        - "u2"
+        - "u3"
+        - "u4"
+        - "u5"
+        "file_location":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+    "code_text":
+      "$chr":
+      - "fig_path <- paste0(\"Figure_\", nm, \".png\")"
+      - "ggsave(fig_path, p)"
+- "id": "repro_named_files.matlab_audiowrite"
+  "r": "metacheck:::.repro_named_files"
+  "py": "metacheck.repro.layout._repro_named_files"
+  "args":
+    "structure_df":
+      "$df":
+        "file_name":
+        - "Figure6.png"
+        - "photo_01.png"
+        - "MhN.mp3"
+        - "x.svg"
+        - "fig_a.png"
+        "file_url":
+        - "u1"
+        - "u2"
+        - "u3"
+        - "u4"
+        - "u5"
+        "file_location":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+    "code_text":
+      "$chr":
+      - "f = strcat(outdir, base, num2str(i), '.wav');"
+      - "audiowrite(f, y, fs)"
+- "id": "repro_named_files.matlab_dir"
+  "r": "metacheck:::.repro_named_files"
+  "py": "metacheck.repro.layout._repro_named_files"
+  "args":
+    "structure_df":
+      "$df":
+        "file_name":
+        - "Figure6.png"
+        - "photo_01.png"
+        - "MhN.mp3"
+        - "x.svg"
+        - "fig_a.png"
+        "file_url":
+        - "u1"
+        - "u2"
+        - "u3"
+        - "u4"
+        - "u5"
+        "file_location":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+    "code_text":
+      "$chr":
+      - "files = dir([image_location '*.png']);"
+- "id": "repro_named_files.matlab_dir_fullfile"
+  "r": "metacheck:::.repro_named_files"
+  "py": "metacheck.repro.layout._repro_named_files"
+  "args":
+    "structure_df":
+      "$df":
+        "file_name":
+        - "Figure6.png"
+        - "photo_01.png"
+        - "MhN.mp3"
+        - "x.svg"
+        - "fig_a.png"
+        "file_url":
+        - "u1"
+        - "u2"
+        - "u3"
+        - "u4"
+        - "u5"
+        "file_location":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+    "code_text":
+      "$chr":
+      - "audioFiles = dir(fullfile(audioFolderPath, '*.mp3'));"
+- "id": "repro_named_files.path_variable_read_too"
+  "r": "metacheck:::.repro_named_files"
+  "py": "metacheck.repro.layout._repro_named_files"
+  "args":
+    "structure_df":
+      "$df":
+        "file_name":
+        - "Figure6.png"
+        - "photo_01.png"
+        - "MhN.mp3"
+        - "x.svg"
+        - "fig_a.png"
+        "file_url":
+        - "u1"
+        - "u2"
+        - "u3"
+        - "u4"
+        - "u5"
+        "file_location":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+    "code_text":
+      "$chr":
+      - "fig_path <- paste0(\"Figure_\", nm, \".png\")"
+      - "ggsave(fig_path, p)"
+      - "knitr::include_graphics(fig_path)"
+- "id": "repro_named_files.saved_and_read"
+  "r": "metacheck:::.repro_named_files"
+  "py": "metacheck.repro.layout._repro_named_files"
+  "args":
+    "structure_df":
+      "$df":
+        "file_name":
+        - "Figure6.png"
+        - "photo_01.png"
+        - "MhN.mp3"
+        - "x.svg"
+        - "fig_a.png"
+        "file_url":
+        - "u1"
+        - "u2"
+        - "u3"
+        - "u4"
+        - "u5"
+        "file_location":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+    "code_text":
+      "$chr":
+      - "ggsave(\"Figure6.png\")"
+      - "knitr::include_graphics(\"Figure6.png\")"
+- "id": "repro_named_files.comment"
+  "r": "metacheck:::.repro_named_files"
+  "py": "metacheck.repro.layout._repro_named_files"
+  "args":
+    "structure_df":
+      "$df":
+        "file_name":
+        - "Figure6.png"
+        - "photo_01.png"
+        - "MhN.mp3"
+        - "x.svg"
+        - "fig_a.png"
+        "file_url":
+        - "u1"
+        - "u2"
+        - "u3"
+        - "u4"
+        - "u5"
+        "file_location":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+    "code_text":
+      "$chr":
+      - "# the photos: photo_01.png"
+- "id": "repro_named_files.device"
+  "r": "metacheck:::.repro_named_files"
+  "py": "metacheck.repro.layout._repro_named_files"
+  "args":
+    "structure_df":
+      "$df":
+        "file_name":
+        - "Figure6.png"
+        - "photo_01.png"
+        - "MhN.mp3"
+        - "x.svg"
+        - "fig_a.png"
+        "file_url":
+        - "u1"
+        - "u2"
+        - "u3"
+        - "u4"
+        - "u5"
+        "file_location":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+    "code_text":
+      "$chr":
+      - "png(\"Figure6.png\")"
+      - "plot(1:10)"
+      - "dev.off()"
+- "id": "repro_named_files.download_file"
+  "r": "metacheck:::.repro_named_files"
+  "py": "metacheck.repro.layout._repro_named_files"
+  "args":
+    "structure_df":
+      "$df":
+        "file_name":
+        - "Figure6.png"
+        - "photo_01.png"
+        - "MhN.mp3"
+        - "x.svg"
+        - "fig_a.png"
+        "file_url":
+        - "u1"
+        - "u2"
+        - "u3"
+        - "u4"
+        - "u5"
+        "file_location":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+    "code_text":
+      "$chr":
+      - "download.file(\"https://example.org/photo_01.png\", \"photo_01.png\", mode = \"wb\")"
+- "id": "repro_named_files.names_only"
+  "r": "metacheck:::.repro_named_files"
+  "py": "metacheck.repro.layout._repro_named_files"
+  "args":
+    "structure_df":
+      "$df":
+        "file_name":
+        - "Figure6.png"
+        - "photo_01.png"
+        - "MhN.mp3"
+        - "x.svg"
+        - "fig_a.png"
+        "file_url":
+        - "u1"
+        - "u2"
+        - "u3"
+        - "u4"
+        - "u5"
+        "file_location":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+    "code_text":
+      "$chr":
+      - "fig_path <- paste0(\"Figure_\", nm, \".png\")"
+      - "include_graphics(\"x.svg\")"
+    "by_extension": !!bool "false"
+- "id": "repro_named_files.value_read_matlab"
+  "r": "metacheck:::.repro_named_files"
+  "py": "metacheck.repro.layout._repro_named_files"
+  "args":
+    "structure_df":
+      "$df":
+        "file_name":
+        - "Figure6.png"
+        - "photo_01.png"
+        - "MhN.mp3"
+        - "x.svg"
+        - "fig_a.png"
+        "file_url":
+        - "u1"
+        - "u2"
+        - "u3"
+        - "u4"
+        - "u5"
+        "file_location":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+    "code_text":
+      "$chr":
+      - "img = cv2.imread(\"photo_01.png\")"
+      - "cv2.imwrite(\"grey.png\", cv2.cvtColor(img, cv2.COLOR_BGR2GRAY))"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U358"
+    "reason": "a variable that holds what was read from a file (\"img = imread(...)\") is no path, so the photo the code reads is fetched; metacheck leaves the line out when the variable is used only in a call that saves a file"
+- "id": "repro_named_files.value_read_r"
+  "r": "metacheck:::.repro_named_files"
+  "py": "metacheck.repro.layout._repro_named_files"
+  "args":
+    "structure_df":
+      "$df":
+        "file_name":
+        - "Figure6.png"
+        - "photo_01.png"
+        - "MhN.mp3"
+        - "x.svg"
+        - "fig_a.png"
+        "file_url":
+        - "u1"
+        - "u2"
+        - "u3"
+        - "u4"
+        - "u5"
+        "file_location":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+    "code_text":
+      "$chr":
+      - "img <- readPNG(\"photo_01.png\")"
+      - "ggsave(\"poster.pdf\", rasterGrob(img))"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U358"
+    "reason": "a variable that holds what was read from a file (\"img = imread(...)\") is no path, so the photo the code reads is fetched; metacheck leaves the line out when the variable is used only in a call that saves a file"
+- "id": "repro_named_files.argument_on_its_line"
+  "r": "metacheck:::.repro_named_files"
+  "py": "metacheck.repro.layout._repro_named_files"
+  "args":
+    "structure_df":
+      "$df":
+        "file_name":
+        - "Figure6.png"
+        - "photo_01.png"
+        - "MhN.mp3"
+        - "x.svg"
+        - "fig_a.png"
+        "file_url":
+        - "u1"
+        - "u2"
+        - "u3"
+        - "u4"
+        - "u5"
+        "file_location":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+    "code_text":
+      "$chr":
+      - "img <- magick::image_read("
+      - "  path = \"photos/photo_01.png\""
+      - ")"
+      - "ggsave(filename = \"fig.pdf\", path = \"figures\", plot = p)"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U358"
+    "reason": "\"path = ...\" on a line of its own inside a call is an argument, not a variable, so the photo is fetched; metacheck leaves the line out because another call that saves a file has an argument of the same name"
+- "id": "repro_named_files.path_read_and_saved"
+  "r": "metacheck:::.repro_named_files"
+  "py": "metacheck.repro.layout._repro_named_files"
+  "args":
+    "structure_df":
+      "$df":
+        "file_name":
+        - "Figure6.png"
+        - "photo_01.png"
+        - "MhN.mp3"
+        - "x.svg"
+        - "fig_a.png"
+        "file_url":
+        - "u1"
+        - "u2"
+        - "u3"
+        - "u4"
+        - "u5"
+        "file_location":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+    "code_text":
+      "$chr":
+      - "infile = \"photo_01.png\""
+      - "img = load_image(infile, \"mask.npy\")"
+      - "np.save(infile + \".npy\", img)"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U358"
+    "reason": "the photo is read by a function of the script, so it is fetched; metacheck takes \"img = load_image(infile, ...)\" for a line that keeps a path, and does not count the use of infile in such a line"
+- "id": "repro_named_files.read_inside_a_save"
+  "r": "metacheck:::.repro_named_files"
+  "py": "metacheck.repro.layout._repro_named_files"
+  "args":
+    "structure_df":
+      "$df":
+        "file_name":
+        - "Figure6.png"
+        - "photo_01.png"
+        - "MhN.mp3"
+        - "x.svg"
+        - "fig_a.png"
+        "file_url":
+        - "u1"
+        - "u2"
+        - "u3"
+        - "u4"
+        - "u5"
+        "file_location":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+    "code_text":
+      "$chr":
+      - "imwrite(rgb2gray(imread('photo_01.png')), 'grey.png');"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U359"
+    "reason": "the file that is read inside a call that saves another file is fetched; metacheck leaves out the whole call"
+- "id": "repro_named_files.call_inside_a_save"
+  "r": "metacheck:::.repro_named_files"
+  "py": "metacheck.repro.layout._repro_named_files"
+  "args":
+    "structure_df":
+      "$df":
+        "file_name":
+        - "Figure6.png"
+        - "photo_01.png"
+        - "MhN.mp3"
+        - "x.svg"
+        - "fig_a.png"
+        "file_url":
+        - "u1"
+        - "u2"
+        - "u3"
+        - "u4"
+        - "u5"
+        "file_location":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+    "code_text":
+      "$chr":
+      - "write.csv(ocr_data('photo_01.png'), 'words.csv')"
+      - "logo <- 'x.svg'"
+      - "ggsave('Figure6.png', add_logo(p, logo))"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U359"
+    "reason": "the scan and the logo are named inside calls that save another file, and are fetched; metacheck leaves out the whole call"
+- "id": "repro_named_files.list_files_inside_a_save"
+  "r": "metacheck:::.repro_named_files"
+  "py": "metacheck.repro.layout._repro_named_files"
+  "args":
+    "structure_df":
+      "$df":
+        "file_name":
+        - "Figure6.png"
+        - "photo_01.png"
+        - "MhN.mp3"
+        - "x.svg"
+        - "fig_a.png"
+        "file_url":
+        - "u1"
+        - "u2"
+        - "u3"
+        - "u4"
+        - "u5"
+        "file_location":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+    "code_text":
+      "$chr":
+      - "saveRDS("
+      - "  lapply(list.files(\"stimuli\", pattern = \"\\\\.png$\", full.names = TRUE), readPNG),"
+      - "  \"stimuli.rds\""
+      - ")"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U359"
+    "reason": "the file that is read inside a call that saves another file is fetched; metacheck leaves out the whole call"
+- "id": "repro_named_files.to_tensor"
+  "r": "metacheck:::.repro_named_files"
+  "py": "metacheck.repro.layout._repro_named_files"
+  "args":
+    "structure_df":
+      "$df":
+        "file_name":
+        - "Figure6.png"
+        - "photo_01.png"
+        - "MhN.mp3"
+        - "x.svg"
+        - "fig_a.png"
+        "file_url":
+        - "u1"
+        - "u2"
+        - "u3"
+        - "u4"
+        - "u5"
+        "file_location":
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+        - !!null "null"
+    "code_text":
+      "$chr":
+      - "x = to_tensor(Image.open(\"photo_01.png\"))"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U359"
+    "reason": "to_tensor() saves nothing, so the photo it is given is fetched; metacheck takes every to_*() for a call that saves a file"
+- "id": "repro_unsaved_code.writes_then_reads"
+  "r": "metacheck:::.repro_unsaved_code"
+  "py": "metacheck.repro.layout._repro_unsaved_code"
+  "args":
+    "lines":
+      "$call":
+        "r": "code_read"
+        "py": "metacheck.codecheck.core.code_read"
+        "args":
+          "file_path":
+            "$file": "upstream/metacheck/tests/testthat/fixtures/repro/writes_then_reads.R"
+- "id": "repro_unsaved_code.project_prep"
+  "r": "metacheck:::.repro_unsaved_code"
+  "py": "metacheck.repro.layout._repro_unsaved_code"
+  "args":
+    "lines":
+      "$call":
+        "r": "code_read"
+        "py": "metacheck.codecheck.core.code_read"
+        "args":
+          "file_path":
+            "$file": "tests/mod_repro/fixtures/project/code/01_prep.R"
+- "id": "repro_unsaved_code.demo_code"
+  "r": "metacheck:::.repro_unsaved_code"
+  "py": "metacheck.repro.layout._repro_unsaved_code"
+  "args":
+    "lines":
+      "$call":
+        "r": "code_read"
+        "py": "metacheck.codecheck.core.code_read"
+        "args":
+          "file_path":
+            "$file": "upstream/metacheck/tests/testthat/fixtures/demo/code/01.R"
+- "id": "repro_unsaved_code.none"
+  "r": "metacheck:::.repro_unsaved_code"
+  "py": "metacheck.repro.layout._repro_unsaved_code"
+  "args":
+    "lines":
+      "$chr": []
+# --- long texts in lower case (R/utils.R .tolower_long(), used by .key_find()): the number of keys found ---
+- "id": "key_find.turkish_text"
+  "r": "identity"
+  "py": "tests.mod_code.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "nrow(metacheck:::.key_find(paste0(strrep('\\u0130zmir ', 400), 'OPENROUTER_API_KEY=sk-or-v1-', strrep('0123456789abcdef', 4), ' end')))"
+        "py": "len(__import__('metacheck.keys', fromlist=['_'])._key_find('\\u0130zmir ' * 400 + 'OPENROUTER_API_KEY=sk-or-v1-' + '0123456789abcdef' * 4 + ' end'))"
+- "id": "key_find.long_turkish_text"
+  "r": "identity"
+  "py": "tests.mod_code.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "nrow(metacheck:::.key_find(paste0(strrep('\\u0130zmir ', 6000), 'OPENROUTER_API_KEY=sk-or-v1-', strrep('0123456789abcdef', 4), ' end')))"
+        "py": "len(__import__('metacheck.keys', fromlist=['_'])._key_find('\\u0130zmir ' * 6000 + 'OPENROUTER_API_KEY=sk-or-v1-' + '0123456789abcdef' * 4 + ' end'))"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U360"
+    "reason": "every character keeps its place in the text in lower case, so the part of the text that is searched holds the key; the second .tolower_long() of metacheck makes two characters of each \"\u0130\", and after more than 5,000 of them the key lies outside that part"
+# --- names with "\u0130" and Greek names in the code (.tolower_long() beside tolower()) ---
+- "id": "repro_named_in_code.names"
+  "r": "metacheck:::.repro_named_in_code"
+  "py": "metacheck.modules._reproducibility._repro_named_in_code"
+  "args":
+    "fnames":
+      "$chr":
+      - "Data1.sav"
+      - "data/izmir.sav"
+      - "other.sav"
+      - "\u03a0\u039f\u039b\u0399\u03a3.sav"
+    "code_text":
+      "$chr":
+      - "d <- haven::read_sav(\"../data/DATA1.SAV\")"
+      - "e <- haven::read_sav('izmir.sav')"
+      - "f <- haven::read_sav(\"\u03a0\u039f\u039b\u0399\u03a3.sav\")"
+- "id": "repro_named_in_code.turkish_name"
+  "r": "metacheck:::.repro_named_in_code"
+  "py": "metacheck.modules._reproducibility._repro_named_in_code"
+  "args":
+    "fnames":
+      "$chr":
+      - "\u0130zmir.sav"
+    "code_text":
+      "$chr":
+      - "d <- haven::read_sav(\"data/\u0130zmir.sav\")"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U361"
+    "reason": "a file name in small letters is compared with the code in small letters made in the same way, so \"\u0130zmir\" finds \"\u0130zmir\"; metacheck lowers the code with stringi and the name with tolower(), which give two characters and one for \"\u0130\"; there the file counts as unread, and the paper gets a red light for SPSS data without syntax"
+- "id": "repro_archive_text.folder"
+  "r": "metacheck:::.repro_archive_text"
+  "py": "metacheck.repro.layout._repro_archive_text"
+  "args":
+    "structure_df":
+      "$df":
+        "file_path_deposit":
+        - "data.zip/Izmir/a.csv"
+        - "data.zip/Izmir/b.csv"
+        - "run.R"
+        "file_path":
+        - "Izmir/a.csv"
+        - "Izmir/b.csv"
+        - "run.R"
+    "code_text":
+      "$list":
+      - "$chr":
+        - "files <- list.files(\"Izmir\")"
+- "id": "repro_archive_text.turkish_folder"
+  "r": "metacheck:::.repro_archive_text"
+  "py": "metacheck.repro.layout._repro_archive_text"
+  "args":
+    "structure_df":
+      "$df":
+        "file_path_deposit":
+        - "data.zip/\u0130zmir/a.csv"
+        - "data.zip/\u0130zmir/b.csv"
+        - "run.R"
+        "file_path":
+        - "\u0130zmir/a.csv"
+        - "\u0130zmir/b.csv"
+        - "run.R"
+    "code_text":
+      "$list":
+      - "$chr":
+        - "files <- list.files(\"\u0130zmir\")"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U361"
+    "reason": "a file name in small letters is compared with the code in small letters made in the same way, so \"\u0130zmir\" finds \"\u0130zmir\"; metacheck lowers the code with stringi and the name with tolower(), which give two characters and one for \"\u0130\"; there the sentence on the archive the run unpacked is missing"
+- "id": "repro_archive_text.greek_folder"
+  "r": "metacheck:::.repro_archive_text"
+  "py": "metacheck.repro.layout._repro_archive_text"
+  "args":
+    "structure_df":
+      "$df":
+        "file_path_deposit":
+        - "data.zip/\u03a0\u039f\u039b\u0399\u03a3/a.csv"
+        - "data.zip/\u03a0\u039f\u039b\u0399\u03a3/b.csv"
+        - "run.R"
+        "file_path":
+        - "\u03a0\u039f\u039b\u0399\u03a3/a.csv"
+        - "\u03a0\u039f\u039b\u0399\u03a3/b.csv"
+        - "run.R"
+    "code_text":
+      "$list":
+      - "$chr":
+        - "files <- list.files(\"\u03a0\u039f\u039b\u0399\u03a3\")"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U361"
+    "reason": "a Greek folder name in small letters is compared with the code in small letters made in the same way; stringi writes the last sigma of a word in its other form and tolower() does not, so metacheck does not find the folder in the code and leaves the sentence out"

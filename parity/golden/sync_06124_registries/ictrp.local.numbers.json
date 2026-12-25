@@ -1,0 +1,694 @@
+{
+  "id": "ictrp.local.numbers",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "info",
+      "asked"
+    ],
+    "v": [
+      {
+        "t": "df",
+        "nrow": 13,
+        "names": [
+          "id",
+          "url",
+          "source_register",
+          "registry_url",
+          "title",
+          "scientific_title",
+          "acronym",
+          "date_registered",
+          "date_start",
+          "prospective_who",
+          "status",
+          "sponsor",
+          "funding",
+          "secondary_ids",
+          "sample_size",
+          "sample_size_text",
+          "study_type",
+          "design",
+          "phase",
+          "countries",
+          "conditions",
+          "interventions",
+          "eligibility_criteria",
+          "exclusion_criteria",
+          "primary_outcomes",
+          "secondary_outcomes",
+          "contact",
+          "ethics_approval",
+          "ethics_approval_date",
+          "date_last_update",
+          "date_processed",
+          "ictrp_id",
+          "registered_prospectively",
+          "days_registered_after_start",
+          "error"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "ACTRN12699000000101",
+              "jRCTs099240105",
+              "NL-OMON99006",
+              "NTR99003",
+              "NTR99004",
+              "NL99004",
+              "CTRI/2099/01/000102",
+              "KCT9900106",
+              "ChiCTR2499000103",
+              "ACTRN12699000000999",
+              "XX-1",
+              "nonsense",
+              "ACTRN12699000000101"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://anzctr.org.au/ACTRN12699000000101.aspx",
+              "https://trialsearch.who.int/Trial2.aspx?TrialID=jRCTs099240105",
+              "https://trialsearch.who.int/Trial2.aspx?TrialID=NL-OMON99006",
+              "https://trialsearch.who.int/Trial2.aspx?TrialID=NTR99003",
+              "https://trialsearch.who.int/Trial2.aspx?TrialID=NTR99004",
+              "https://trialsearch.who.int/Trial2.aspx?TrialID=NL99004",
+              "https://trialsearch.who.int/Trial2.aspx?TrialID=CTRI/2099/01/000102",
+              "https://trialsearch.who.int/Trial2.aspx?TrialID=KCT9900106",
+              "https://trialsearch.who.int/Trial2.aspx?TrialID=ChiCTR2499000103",
+              "https://trialsearch.who.int/Trial2.aspx?TrialID=ACTRN12699000000999",
+              null,
+              null,
+              "https://anzctr.org.au/ACTRN12699000000101.aspx"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ANZCTR",
+              "JPRN",
+              "NL-OMON",
+              "NL-OMON",
+              "NL-OMON",
+              "NL-OMON",
+              "CTRI",
+              "CRiS",
+              "ChiCTR",
+              null,
+              null,
+              null,
+              "ANZCTR"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://anzctr.org.au/ACTRN12699000000101.aspx",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "https://anzctr.org.au/ACTRN12699000000101.aspx"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Short walks and sleep",
+              "Ginseng and fatigue, names a Dutch trial",
+              "Is named by a Japanese trial",
+              "Has the Dutch number",
+              "Standing desks at school",
+              "Standing desks at school",
+              "Yoga and back pain",
+              "No date of registration",
+              "Tea and attention",
+              null,
+              null,
+              null,
+              "Short walks and sleep"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2024-03-01",
+              "2024-03-01",
+              "2024-03-01",
+              "2014-02-03",
+              "2015-06-15",
+              "2015-06-15",
+              "2023-06-15",
+              null,
+              "2024-03-01",
+              null,
+              null,
+              null,
+              "2024-03-01"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2024-03-09",
+              "2024-05-09",
+              "2024-03-19",
+              "2014-03-01",
+              "2015-03-01",
+              "2015-03-01",
+              "2023-06-01",
+              "2020-05-01",
+              "2024-03-01",
+              null,
+              null,
+              null,
+              "2024-03-09"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Yes",
+              "Yes",
+              "Yes",
+              null,
+              "No",
+              "No",
+              "No",
+              "No",
+              "Yes",
+              null,
+              null,
+              null,
+              "Yes"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Nil known",
+              "NL-OMON99006",
+              null,
+              "NTR99003",
+              "NTR99004; NL99004",
+              "NTR99004; NL99004",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "Nil known"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              72,
+              8,
+              80,
+              null,
+              1500,
+              1500,
+              120,
+              null,
+              50,
+              null,
+              null,
+              null,
+              72
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "72",
+              "8",
+              "80",
+              null,
+              "1,500",
+              "1,500",
+              "120",
+              null,
+              "Control:50;Tea:50;",
+              null,
+              null,
+              null,
+              "72"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Total sleep time (minutes)",
+              null,
+              null,
+              null,
+              "Strength:\no Before\no After",
+              "Strength:\no Before\no After",
+              "Pain on a scale from 0 to 10",
+              null,
+              null,
+              null,
+              null,
+              null,
+              "Total sleep time (minutes)"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Ann Example, ann@example.org",
+              "Bo Example, Example Hospital",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "Ann Example, ann@example.org"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2026-12-17 05:01:48",
+              "2026-12-17 05:01:48",
+              "2026-12-17 05:01:48",
+              "2026-12-17 05:01:48",
+              "2026-12-17 05:01:48",
+              "2026-12-17 05:01:48",
+              "2026-12-17 05:01:48",
+              "2026-12-17 05:01:48",
+              "2026-12-17 05:01:48",
+              null,
+              null,
+              null,
+              "2026-12-17 05:01:48"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ACTRN12699000000101",
+              "JPRN-jRCTs099240105",
+              "NL-OMON99006",
+              "NL-OMON99003",
+              "NL-OMON99004",
+              "NL-OMON99004",
+              "CTRI/2099/01/000102",
+              "KCT9900106",
+              "ChiCTR2499000103",
+              null,
+              null,
+              null,
+              "ACTRN12699000000101"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false,
+              true,
+              null,
+              null,
+              null,
+              true
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              -8,
+              -69,
+              -18,
+              -26,
+              106,
+              106,
+              14,
+              null,
+              0,
+              null,
+              null,
+              null,
+              -8
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "not found on WHO ICTRP",
+              "not a WHO ICTRP number",
+              "not a WHO ICTRP number",
+              null
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": []
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

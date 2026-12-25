@@ -4,6 +4,6 @@
   "error": "other.json was saved in an older form of bibr output that metacheck no longer reads (bibr ?); convert the paper again with convert()",
   "warnings": [],
   "value": null,
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

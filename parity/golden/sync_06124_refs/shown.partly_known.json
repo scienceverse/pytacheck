@@ -1,0 +1,52 @@
+{
+  "id": "shown.partly_known",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 6,
+    "names": [
+      "paper_id",
+      "bib_id",
+      "shown"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "partly",
+          "partly",
+          "partly",
+          "partly",
+          "partly",
+          "partly"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Smith, J. (2016). A title? Journal. https://doi.org/10.1/a",
+          "Smith, J. Another title. https://doi.org/10.1/b",
+          "The Archive (2015).",
+          "(2014). Book.",
+          "https://doi.org/10.1/e",
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -9,6 +9,7 @@
     "text":
       "$paper": "demo"
 - "id": "stats.psychsci"
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U285", "reason": "one more row: the chi-squared test of 0956797614527830, printed as χ² (1, N = 32) = 5.24, p = .022; R's statcheck knows the sign only with a plain 2"}
   "r": "stats"
   "py": "metacheck.stats.stats"
   "args":
@@ -262,6 +263,7 @@
   "args":
     "text": "t(28) = 2.20, p = .03"
 - "id": "stats.paperlist"
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U285", "reason": "one more row: the chi-squared test of 0956797614527830, printed as χ² (1, N = 32) = 5.24, p = .022; R's statcheck knows the sign only with a plain 2"}
   "r": "stats"
   "py": "metacheck.stats.stats"
   "args":

@@ -61,9 +61,6 @@ def stats(
             {"text": pd.Series(list(text), dtype="object"), "text_id": range(1, len(text) + 1)}
         )
 
-    # repair statistical superscripts/subscripts from bibr's text.formatted when present
-    text = _stat_formatted_text(text)
-
     # lines with stats must have at least one number
     table: pd.DataFrame = text_search(text, "[0-9]")
 
@@ -75,12 +72,24 @@ def stats(
 
             table = bind_rows([table, cell_rows]).reset_index(drop=True)
 
-    texts = [None if pd.isna(t) else str(t) for t in table["text"].tolist()]
+    # Repair statistical superscripts/subscripts from bibr's text.formatted for
+    # statcheck scanning only, leaving table["text"] as the paper's original text.
+    scan_table = _stat_formatted_text(table)
+    texts = [None if pd.isna(t) else _statcheck_text(str(t)) for t in scan_table["text"].tolist()]
     sources, columns = _statcheck_quiet(
         texts, stat, OneTailedTests, alpha, pEqualAlphaSig, pZeroError, OneTailedTxt, AllPValues
     )
     if not sources:
         return pd.DataFrame()
+    if "raw" in columns:
+        # the test as the paper prints it
+        printed = table["text"].tolist()
+        raw = columns["raw"]
+        columns["raw"] = pd.Series(
+            [_statcheck_raw(r, printed[i]) for r, i in zip(raw.tolist(), sources, strict=True)],
+            index=raw.index,
+            dtype=raw.dtype,
+        )
 
     # dplyr::left_join(checks, text, by = "source"), then drop `source`
     right = table.drop(columns=["source"], errors="ignore")
@@ -93,6 +102,41 @@ def stats(
     return pd.concat([left, right], axis=1)
 
 
+_CHI_LETTER = "([\u03c7\u03a7Xx\uab53\U0001d712\U0001d6d8\U0001d74c])"
+_CHI_SQUARED_SIGN = re.compile(_CHI_LETTER + r"(\s?)\u00b2")
+_CHI_SQUARED_RAW = re.compile("(^|" + _CHI_LETTER + r"(?:\\\s)?)2")
+_SPACED_MINUS = re.compile("(?<=[=<>])(\\s?)[-\u2212\u2013]\\s+(?=\\.?[0-9])")
+_ETA_SQUARED_P = re.compile(r"([\u03b7\u03c9])\s?([2\u00b2])\s?_?[pP](?=\s?[<>=\u2264\u2265])")
+
+
+def _statcheck_text(text: str) -> str:
+    """A sentence in the form statcheck reads (U285).
+
+    * The 2 of a chi-squared as a plain "2": statcheck does not know the sign for it, so
+      "\u03c7\u00b2(1) = 3.20, p = .07" was no test.
+    * The p of a partial eta (or omega) squared before its 2: statcheck takes every "p = .11"
+      for a p-value, also the end of "\u03b72 p = .11", so a sentence with one test and its effect
+      size had two p-values and an ``apa_factor`` of 0.5.
+    * A minus without the space that some papers print after it ("t(28) = \u2212 2.20"): statcheck
+      does not read such a test (U292).
+    """
+    if "\u00b2" in text:
+        text = _CHI_SQUARED_SIGN.sub(r"\1\g<2>2", text)
+    if "\u03b7" in text or "\u03c9" in text:
+        text = _ETA_SQUARED_P.sub(r"\1p\2", text)
+    return _SPACED_MINUS.sub(r"\1-", text)
+
+
+def _statcheck_raw(raw: Any, printed: Any) -> Any:
+    """statcheck's ``raw`` as the paper prints it: with its sign for the 2 of chi-squared (``raw``
+    can start with that 2, as in "(\u03c7 \u00b2 (1) = ...") and with its minus."""
+    if not isinstance(raw, str) or not isinstance(printed, str) or raw in printed:
+        return raw
+    pattern = _CHI_SQUARED_RAW.sub("\\1[2\u00b2]", re.escape(raw))
+    m = re.search(pattern.replace("\\-", "[-\u2212\u2013]\\s*"), printed)
+    return raw if m is None else m.group()
+
+
 _INLINE_STAT_CELL = re.compile(r"[=<>\u2264\u2265]")
 
 
@@ -100,7 +144,7 @@ def _table_cell_stat_rows(paper: Any) -> pd.DataFrame | None:
     """Extract table cells that contain digits and a comparator for statcheck scanning."""
     from metacheck._values import is_missing
     from metacheck.papers.tables import paper_table
-    from metacheck.statout.match_table import _contents_header_rows, _split_table_header
+    from metacheck.statout.match_table import _table_contents_depths, _table_split_header
     from metacheck.text.extract import _cells
 
     tb = paper_table(paper, "table")
@@ -109,16 +153,13 @@ def _table_cell_stat_rows(paper: Any) -> pd.DataFrame | None:
     pids = tb["paper_id"].tolist()
     sids = tb["section_id"].tolist() if "section_id" in tb.columns else [None] * len(tb)
     tids = tb["text_id"].tolist() if "text_id" in tb.columns else [None] * len(tb)
-    hdrs = _contents_header_rows(paper, tb)
-    htmls = tb["html"].tolist() if "html" in tb.columns else [None] * len(tb)
     rows: list[tuple[Any, Any, Any, str]] = []
-    for pid, sid, tid, ct, hdr_n, tbl_html in zip(
-        pids, sids, tids, tb["contents"].tolist(), hdrs, htmls, strict=True
+    for pid, sid, tid, ct, depth in zip(
+        pids, sids, tids, tb["contents"].tolist(), _table_contents_depths(paper), strict=True
     ):
         if not isinstance(ct, list | tuple) or len(ct) < 2:
             continue
-        raw_rows = [_cells(r) for r in ct]
-        _, data_rows = _split_table_header(raw_rows, header_rows=hdr_n, html=tbl_html)
+        _, data_rows = _table_split_header([_cells(r) for r in ct], depth)
         for row in data_rows:
             for val in row:
                 if is_missing(val):

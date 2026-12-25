@@ -1,0 +1,128 @@
+{
+  "id": ".tei_text.reference_headings_more",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 8,
+    "names": [
+      "text",
+      "text_id",
+      "paragraph_id",
+      "section_id",
+      "page_number",
+      "header",
+      "section_type",
+      "formatted"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "The groups differed, t(20) = 2.50, p = .021.",
+          "Doe, J. (2001).",
+          "The effect, p = .04, of a title.",
+          "Journal of Titles, 1, 1-2.",
+          "The groups differed, t(20) = 2.50, p = .021.",
+          "Doe, J. (2001).",
+          "The effect, p = .04, of a title.",
+          "Journal of Titles, 1, 1-2."
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          2,
+          2,
+          2,
+          3,
+          4,
+          4,
+          4
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          1,
+          2,
+          2,
+          2,
+          3,
+          4,
+          4,
+          4
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "<head>Results<\/head>",
+          "<head>References Cited<\/head>",
+          "<head>References Cited<\/head>",
+          "<head>References Cited<\/head>",
+          "<head>Discussion<\/head>",
+          "<head>List of references:<\/head>",
+          "<head>List of references:<\/head>",
+          "<head>List of references:<\/head>"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "results",
+          "results",
+          "results",
+          "results",
+          "discussion",
+          "discussion",
+          "discussion",
+          "discussion"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

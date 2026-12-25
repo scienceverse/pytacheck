@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from typing import Any, cast
 
@@ -68,8 +69,31 @@ _REPO_WORDS = (
 )
 _DATA_WORDS = ("data",)
 # a capital R only (searched separately): ignoring case, the statistic "r(68) = .58" counted
-# as code (U107)
-_CODE_WORDS = (r"\bcode\b", r"\bsoftware\b", r"\bscript", r"\banaly", r"\bpython\b")
+# as code (U107). Of "analy..." only the nouns ("the analysis files"), not the verb: "The
+# datasets generated and/or analysed during the current study are available ..." is the sentence
+# many publishers give their authors for the data, and says nothing about code (U286). So other
+# names of code are words of their own ("the syntax used to analyse the data"); "codes" alone can
+# be the codes of interviews
+_CODE_WORDS = (
+    r"\bcode\b",
+    r"\bcodes (?:used|needed|for|to)\b",
+    r"\bsyntax\b",
+    r"\bdo-?files?\b",
+    r"\bnotebooks?\b",
+    r"\bsoftware\b",
+    r"\bscript",
+    r"\banaly(?:sis|ses|tics?)\b",
+    r"\bpython\b",
+)
+# a code that names an entry of a database ("in the Protein Data Bank under accession code
+# 9X0E") or of a classification ("ICD-10 code") is no analysis code (U286). "Open access code"
+# is, and so is a "diagnostic code" or "procedure code" in the singular
+_OTHER_CODE = re.compile(
+    r"\b(?:accession|(?<!open[ -])access|entry|PDB|identification|ICD(?:-?[0-9]+)?|diagnosis|"
+    r"billing|CPT|postal|zip|QR)\s+codes?\b|\b(?:diagnostic|procedure)\s+codes\b",
+    re.IGNORECASE,
+)
+_NAMES_CODE = re.compile("|".join(_CODE_WORDS), re.IGNORECASE)
 _MATERIALS_WORDS = (
     r"\bmaterials?\b",
     r"\bquestionnaires?\b",
@@ -641,12 +665,26 @@ def _indicators(paper: Any) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def _names_code(text: Any) -> bool:
+    """Whether a sentence is about analysis code, once the codes of databases are left out."""
+    from metacheck._values import is_missing
+
+    if is_missing(text):
+        return False
+    rest = _OTHER_CODE.sub(" ", str(text))
+    return bool(_NAMES_CODE.search(rest) or re.search(r"\bR\b", rest))
+
+
 def _code_rows(frame: Any) -> Any:
     """``bind_rows(text_search(paper, code_words), text_search(paper, "\\bR\\b", ignore.case =
-    FALSE)) |> distinct()``."""
+    FALSE)) |> distinct()``, without the sentences whose only code is an accession code."""
     worded = text_search(frame, list(_CODE_WORDS))
     capital_r = text_search(frame, r"\bR\b", ignore_case=False)
-    return _distinct(bind_rows([worded, capital_r]))
+    rows = _distinct(bind_rows([worded, capital_r]))
+    if not len(rows) or "text" not in rows.columns:
+        return rows
+    keep = [_names_code(t) for t in rows["text"].tolist()]
+    return rows if all(keep) else rows.loc[keep].reset_index(drop=True)
 
 
 def _chain(frame: Any, *steps: tuple[str | Sequence[str], bool]) -> pd.DataFrame:

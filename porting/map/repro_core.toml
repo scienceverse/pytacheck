@@ -9,7 +9,7 @@
 "R/repro-graph.R" = ["src/metacheck/repro/core.py"]
 "R/repro-layout.R" = ["src/metacheck/repro/layout.py", "src/metacheck/repro/core.py"]
 "R/repro-outcomes.R" = ["src/metacheck/repro/outcomes.py", "src/metacheck/repro/core.py"]
-"R/repro-paths.R" = ["src/metacheck/repro/core.py"]
+"R/repro-paths.R" = ["src/metacheck/repro/core.py", "src/metacheck/repro/layout.py"]
 "R/reproducibility_check_docker.R" = ["src/metacheck/repro/docker.py"]
 # metacheck d3b8594 (after the f1062b4 pin): Python support
 "R/reproducibility_check_python.R" = ["src/metacheck/repro/python.py"]
@@ -82,6 +82,10 @@ repro_run_scripts_py_docker = "metacheck.repro.docker:repro_run_scripts_py_docke
 ".repro_name_report" = "metacheck.repro.layout:_repro_name_report"
 ".repro_fetchable" = "metacheck.repro.layout:_repro_fetchable"
 ".repro_named_files" = "metacheck.repro.layout:_repro_named_files"
+# metacheck 0.6.1.13
+".repro_code_names" = "metacheck.repro.layout:_repro_code_names"
+".repro_save_calls" = "metacheck.repro.layout:_SAVE_CALL"
+".repro_unsaved_code" = "metacheck.repro.layout:_repro_unsaved_code"
 ".repro_sandbox_names" = "metacheck.repro.layout:_repro_sandbox_names"
 ".repro_place_written" = "metacheck.repro.layout:_repro_place_written"
 ".repro_place_from_deposit" = "metacheck.repro.layout:_repro_place_from_deposit"

@@ -1,0 +1,57 @@
+{
+  "id": "code_bounds.python",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "bounds",
+      "sd",
+      "where"
+    ],
+    "v": [
+      {
+        "t": "dbl",
+        "v": []
+      },
+      {
+        "t": "dbl",
+        "v": [
+          3
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "number",
+          "file",
+          "line"
+        ],
+        "v": [
+          {
+            "t": "dbl",
+            "v": [
+              3
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "limits.py"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              7
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

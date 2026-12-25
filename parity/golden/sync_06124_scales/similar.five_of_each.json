@@ -1,0 +1,106 @@
+{
+  "id": "similar.five_of_each",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 24,
+    "names": [
+      "paper_id",
+      "file_path",
+      "similar_to"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "p01/ratings.csv",
+          "p01/simon.csv",
+          "p02/ratings.csv",
+          "p02/simon.csv",
+          "p03/ratings.csv",
+          "p03/simon.csv",
+          "p04/ratings.csv",
+          "p04/simon.csv",
+          "p05/ratings.csv",
+          "p05/simon.csv",
+          "p06/ratings.csv",
+          "p06/simon.csv",
+          "p07/ratings.csv",
+          "p07/simon.csv",
+          "p08/ratings.csv",
+          "p08/simon.csv",
+          "p09/ratings.csv",
+          "p09/simon.csv",
+          "p10/ratings.csv",
+          "p10/simon.csv",
+          "p11/ratings.csv",
+          "p11/simon.csv",
+          "p12/ratings.csv",
+          "p12/simon.csv"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          "p01/ratings.csv",
+          "p01/simon.csv",
+          "p01/ratings.csv",
+          "p01/simon.csv",
+          null,
+          null,
+          "p01/ratings.csv",
+          "p01/simon.csv",
+          null,
+          null,
+          "p01/ratings.csv",
+          "p01/simon.csv",
+          "p01/ratings.csv",
+          "p01/simon.csv",
+          null,
+          null,
+          "p01/ratings.csv",
+          "p01/simon.csv",
+          "p01/ratings.csv",
+          "p01/simon.csv",
+          null,
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

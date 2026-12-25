@@ -1,0 +1,552 @@
+{
+  "id": "prereg_check.ictrp.after_start",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "llm",
+      "registrations",
+      "registration_info"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "prereg_check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Preregistration Check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "method"
+        ]
+      },
+      {
+        "t": "null"
+      },
+      {
+        "t": "chr",
+        "v": [
+          "No OSF or AsPredicted preregistration links were found. We found 1 registration in other registries (Netherlands Trial Register (NTR)). 1 was registered after the study started.",
+          "The study's registration was read from the WHO International Clinical Trials Registry Platform (ICTRP) (data processed by WHO ICTRP on 2026-12-17), which gives the current version of a registration in the items of the WHO Trial Registration Data Set. Compare it with the article:",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>registration<\/th><th>registry<\/th><th>registered<\/th><th>study_<wbr>start<\/th><th>registered_<wbr>when<\/th><th class=\"dt-right\">sample_<wbr>size<\/th><th>primary_<wbr>outcomes<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://trialsearch.who.int/Trial2.aspx?TrialID=NTR99004' target='_blank'>NTR99004<\/a><\/td><td>NL-OMON<\/td><td>2015-06-15<\/td><td>2015-03-01<\/td><td>106 days after it started<\/td><td class=\"dt-right\">1500<\/td><td>Strength:; o Before; o After<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "yellow"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "No OSF or AsPredicted preregistration links were found. We found 1 registration in other registries (Netherlands Trial Register (NTR)). 1 was registered after the study started."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "preregistration",
+          "project_without_registration",
+          "open_ended_not_counted",
+          "not_preregistered",
+          "not_preregistered_statement",
+          "registered_report",
+          "registrations_other",
+          "registration_ids",
+          "registered_after_start"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p1"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "NTR99004"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "id",
+          "registry",
+          "registry_name",
+          "url",
+          "read_via",
+          "field",
+          "role",
+          "source",
+          "text_id",
+          "text"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "NTR99004"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ntr"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Netherlands Trial Register (NTR)"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://trialsearch.who.int/Trial2.aspx?TrialID=NTR99004"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ictrp"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "clinical"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "registration"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "The trial was registered in the Netherlands Trial Register (NTR99004)."
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "id",
+          "registry",
+          "registry_name",
+          "read_via",
+          "field",
+          "role",
+          "source",
+          "text_id",
+          "text",
+          "url",
+          "source_register",
+          "registry_url",
+          "title",
+          "scientific_title",
+          "acronym",
+          "date_registered",
+          "date_start",
+          "prospective_who",
+          "status",
+          "sponsor",
+          "funding",
+          "secondary_ids",
+          "sample_size",
+          "sample_size_text",
+          "study_type",
+          "design",
+          "phase",
+          "countries",
+          "conditions",
+          "interventions",
+          "eligibility_criteria",
+          "exclusion_criteria",
+          "primary_outcomes",
+          "secondary_outcomes",
+          "contact",
+          "ethics_approval",
+          "ethics_approval_date",
+          "date_last_update",
+          "date_processed",
+          "ictrp_id",
+          "registered_prospectively",
+          "days_registered_after_start",
+          "error"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "NTR99004"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ntr"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Netherlands Trial Register (NTR)"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ictrp"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "clinical"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "registration"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "The trial was registered in the Netherlands Trial Register (NTR99004)."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://trialsearch.who.int/Trial2.aspx?TrialID=NTR99004"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "NL-OMON"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Standing desks at school"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2015-06-15"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2015-03-01"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "No"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "NTR99004; NL99004"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1500
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "1,500"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Strength:\no Before\no After"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2026-12-17 05:01:48"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "NL-OMON99004"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              106
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

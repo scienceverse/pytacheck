@@ -14,7 +14,7 @@
     "v": [
       {
         "t": "df",
-        "nrow": 1,
+        "nrow": 2,
         "names": [
           "Reference",
           "Replication"
@@ -23,12 +23,14 @@
           {
             "t": "chr",
             "v": [
+              "Eagly, Alice H; Wood, Wendy (1999). The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles. American Psychologist. https://doi.org/10.1037/0003-066x.54.6.408",
               "Eagly, Alice H., and Wendy Wood. 1999. \"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408."
             ]
           },
           {
             "t": "chr",
             "v": [
+              "Zhang, L., Lee, A. J., DeBruine, L. M., & Jones, B. C. (2019). Are Sex Differences in Preferences for Physical Attractiveness and Good Earning Capacity in Potential Mates Smaller in Countries With Greater Gender Equality? Evolutionary Psychology, 17(2). <a href='https://doi.org/10.1177/1474704919852921' target='_blank'>doi:10.1177/1474704919852921<\/a>",
               "Zhang, L., Lee, A. J., DeBruine, L. M., & Jones, B. C. (2019). Are Sex Differences in Preferences for Physical Attractiveness and Good Earning Capacity in Potential Mates Smaller in Countries With Greater Gender Equality? Evolutionary Psychology, 17(2). <a href='https://doi.org/10.1177/1474704919852921' target='_blank'>doi:10.1177/1474704919852921<\/a>"
             ]
           }
@@ -55,6 +57,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

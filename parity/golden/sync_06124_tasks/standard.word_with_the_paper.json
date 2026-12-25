@@ -1,0 +1,43 @@
+{
+  "id": "standard.word_with_the_paper",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "standard_name",
+      "atlas_id",
+      "url",
+      "confidence"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "recall test"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "trm_4f2411c91ae5e"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "https://www.cognitiveatlas.org/task/id/trm_4f2411c91ae5e/"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "high"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -1,0 +1,39 @@
+{
+  "id": "crate.like_files",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "int",
+    "v": [
+      5,
+      0,
+      5,
+      0,
+      0,
+      0,
+      6,
+      5,
+      0,
+      0,
+      0,
+      5
+    ],
+    "names": [
+      "data/nback_01.csv",
+      "data/nback_02.csv",
+      "data/nback_03.csv",
+      "data/nback_04.csv",
+      "data/nback_05.csv",
+      "data/nback_06.csv",
+      "data/nback_07.csv",
+      "data/nback_08.csv",
+      "data/nback_09.csv",
+      "data/nback_10.csv",
+      "data/nback_11.csv",
+      "data/nback_12.csv"
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

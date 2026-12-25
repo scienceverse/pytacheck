@@ -24,6 +24,7 @@ the step that decided it. repo_check() adds a seventh, ``preregistration``
 from __future__ import annotations
 
 import datetime as dt
+import functools
 import math
 import re
 import unicodedata
@@ -1973,6 +1974,42 @@ def _own_title_names_repo(href: Sequence[Any], repo_type: Sequence[Any], title: 
 
 # ---- the classification ------------------------------------------------------------------------
 
+
+@functools.lru_cache(maxsize=1024)
+def _is_ref_list_heading(heading: str) -> bool:
+    """Whether *heading* names the reference list ("7. References", "REFERENCES:", "References
+    cited", "Literaturverzeichnis"); not one that only holds the word ("Preferences", "Reference
+    group").
+
+    metacheck's rule, or the rule of papers read as blocks, which knows more forms and languages.
+    """
+    from metacheck.io.grobid import _REF_LIST_HEADING
+    from metacheck.io.xml_blocks import _blk_heading_kind
+
+    bare = re.sub(r"\s", "", heading)
+    return (
+        re.search(_REF_LIST_HEADING, bare, re.IGNORECASE) is not None
+        or _blk_heading_kind(heading) == "references"
+    )
+
+
+def _own_in_ref_list(sections: Sequence[Any]) -> list[bool]:
+    """Port of ``.own_in_ref_list()``: whether each link stands only under the heading of a
+    reference list.
+
+    *sections*: per link, the sections of its sentences as "type:header", joined by " | "
+    (:func:`_own_text_context`).
+    """
+    # a heading can hold the bar itself ("6 | References"): split only before the next "type:"
+    return [
+        all(
+            _is_ref_list_heading(x.split(":", 1)[-1])
+            for x in re.split(r" \| (?=(?:[a-z_]*|NA):)", _chr(s) or "")
+        )
+        for s in sections
+    ]
+
+
 #: Columns :func:`_repo_ownership` reads; any it is not given are NA
 _own_columns = (
     "source",
@@ -2032,6 +2069,7 @@ _REUSE = (
     r"|implemented in|(provided|developed|written) by|as described (in|by)|(package|toolbox|software"
     r"|pipeline|library) \("
 )
+_GITHUB_RELEASE = r"isSupplementTo:https?://github\.com/[^/ ]+/[^/ ]+/tree/"
 _DEPOSIT_MARK = (
     r"\[(data ?set|computer software|software|code)\]|\bversion\b|\bv[0-9]+\.[0-9]|\b(zenodo|"
     r"figshare|dryad|dataverse|github|gitlab|software heritage|swh:|osf\b|open science framework"
@@ -2278,6 +2316,14 @@ def _repo_ownership(x: pd.DataFrame, pf: Mapping[str, Any]) -> pd.DataFrame:
             _chr(g["citing_sections"]),
             ic=True,
         )
+        # A link that stands only under the heading of the reference list is a reference, also
+        # when the conversion found no reference list and gave its lines to the section before it:
+        # spaCy's Zenodo record, cited as software, stood under "References" with the section type
+        # of the data availability statement above it, and was called the paper's own
+        ref_list = source == "text" and _own_in_ref_list([g["sections"]])[0]
+        avail_section = avail_section and not ref_list
+        # Zenodo's copy of a release of a GitHub repository
+        gh_release = rtype == "zenodo" and _g(_GITHUB_RELEASE, _chr(g["dep_related"]), ic=True)
         reuse_wording = _g(_REUSE, said, ic=True, perl=True)
 
         # 1. not a deposit: an OSF preprint, a publication type with a few files at most, or a
@@ -2661,6 +2707,13 @@ def _repo_ownership(x: pd.DataFrame, pf: Mapping[str, Any]) -> pd.DataFrame:
             (ref and author, e, "an older reference by the authors"),
             (ref, o, "a reference by others"),
             (
+                ref_list and author and recent,
+                "own_this",
+                "a link in the reference list by the authors, from about the paper's time",
+            ),
+            (ref_list and author, e, "an older link in the reference list by the authors"),
+            (ref_list, o, "a link in the reference list, by others"),
+            (
                 known_not_author and not presented and not shares_words,
                 o,
                 "made by others, and not presented as the paper's own",
@@ -2674,6 +2727,11 @@ def _repo_ownership(x: pd.DataFrame, pf: Mapping[str, Any]) -> pd.DataFrame:
                 org_only and reuse_wording,
                 o,
                 "the sentence says it is taken from elsewhere, and only the institute is shared",
+            ),
+            (
+                gh_release and known_not_author and not presented,
+                "others_code",
+                "Zenodo's copy of a GitHub release made by others, and not presented as the paper's own",
             ),
             (True, "own_this", "a link in the main text, not shown to be anyone else's"),
         ]

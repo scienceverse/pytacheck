@@ -8,22 +8,19 @@ five typing tiers. Exhaustive agreement with R is in the parity cases.
 from __future__ import annotations
 
 import pandas as pd
-import pytest
 
 import metacheck as pc
 from metacheck.statout.match_reported import match_reported_output
 from metacheck.statout.match_table import (
-    _row_effective_header_depth,
-    _split_table_header,
     _table_caption,
     _table_caption_family,
     _table_header_ambiguous,
     _table_header_family,
     _table_matrix_cols,
+    _table_split_header,
     _table_tests,
     _table_tests_one,
     _table_typed_cells,
-    _thead_rows,
 )
 
 CORR = [
@@ -164,26 +161,27 @@ def test_include_tables_matches_table_rows() -> None:
     assert on["n_matched"].iloc[0] == 1
 
 
-@pytest.mark.parametrize(
-    ("html", "rows"),
-    [
-        ("<table><THEAD class='a'><tr><th>p</th></tr><TR></TR></THEAD><tr></tr></table>", 2),
-        ("<table><thead><tr></tr></thead><thead><tr></tr><tr></tr></thead></table>", 1),
-        ("<table><thead></thead><tr></tr></table>", 0),
-        ("<table><thead><tr></tr></table>", 0),
-        ("<table><thead", 0),
-        ("<table><theader><tr></tr></theader></table>", 0),
-        ("</thead><table><tr></tr></table>", 0),
-    ],
-)
-def test_header_rows_are_the_rows_of_the_first_closed_thead(html: str, rows: int) -> None:
-    assert _thead_rows(html) == rows
+def test_split_header() -> None:
+    rows = [
+        ["Item", "Model 1", "Model 1", None],
+        ["Item", " b ", "p", ""],
+        ["A", "0.6", ".03", "x"],
+    ]
+    # the title above a column is joined to its name; a repeat and a blank label are left out
+    assert _table_split_header(rows, 2) == (["Item", "Model 1 / b", "Model 1 / p", ""], [rows[2]])
+    # one header row, also when the count is missing or is not less than the number of rows
+    for n in (1, None, pd.NA, 0, 3, 9):
+        assert _table_split_header(rows, n) == (rows[0], rows[1:])
+    # header rows of different length
+    short = [["", "Model"], ["Item", "b", "p"], ["A", "0.6", ".03"]]
+    assert _table_split_header(short, 2)[0] == ["Item", "Model / b", "p"]
 
 
-@pytest.mark.parametrize("tag", ["<thead>", "<thead", "<thead><tr>"])
-def test_unclosed_thead_tags_are_read_once(tag: str) -> None:
-    # looking for the closing tag again from each of them would take hours
-    html = "<table><tr>" + tag * 200_000 + "</table>"
-    rows = [["b", "p"], ["1", ".02"], ["2", ".03"]]
-    assert _row_effective_header_depth(rows, None, html, True) is None
-    assert _split_table_header(rows, html=html) == (rows[0], rows[1:])
+def test_a_blank_joined_header_is_typed_by_the_caption() -> None:
+    # as a blank header of one row is
+    rows = [["Predictor", ""], ["", ""], ["Age", "0.05"], ["Sex", "0.12"]]
+    typed = _table_typed_cells(rows, "Regression coefficients", 2)
+    assert [[(c["family"], c["value"]) for c in row] for row in typed] == [
+        [("b", 0.05)],
+        [("b", 0.12)],
+    ]

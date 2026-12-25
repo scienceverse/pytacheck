@@ -18,6 +18,8 @@
       "scales_osd",
       "scale_unassigned",
       "scale_groups_dropped",
+      "tasks",
+      "task_feedback",
       "na_replace"
     ],
     "v": [
@@ -111,7 +113,9 @@
           "scales_n",
           "scales_recognised_n",
           "scales_not_recognised_n",
-          "rating_files_no_scale_n"
+          "rating_files_no_scale_n",
+          "tasks_n",
+          "task_naming_findings_n"
         ],
         "v": [
           {
@@ -143,6 +147,18 @@
             "v": [
               0
             ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
           }
         ]
       },
@@ -162,8 +178,16 @@
         "t": "null"
       },
       {
+        "t": "null"
+      },
+      {
+        "t": "null"
+      },
+      {
         "t": "dbl",
         "v": [
+          0,
+          0,
           0,
           0,
           0,
@@ -173,11 +197,13 @@
           "scales_n",
           "scales_recognised_n",
           "scales_not_recognised_n",
-          "rating_files_no_scale_n"
+          "rating_files_no_scale_n",
+          "tasks_n",
+          "task_naming_findings_n"
         ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

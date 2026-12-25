@@ -10,7 +10,8 @@ extract_urls = "metacheck.text.extract:extract_urls"
 extract_p_values = "metacheck.text.extract:extract_p_values"
 ".p_place" = "metacheck.text.extract:_p_place"
 ".p_table_cells" = "metacheck.text.extract:_p_table_cells"
-".table_split_header" = "metacheck.text.extract:_table_split_header"
+".table_contents_depths" = "metacheck.statout.match_table:_table_contents_depths"
+".table_split_header" = "metacheck.statout.match_table:_table_split_header"
 extract_eq = "metacheck.text.extract:extract_eq"
 # .detect_live_data() and .detect_no_participants() were removed in metacheck 0.4.4.37; pytacheck keeps
 # metacheck.text.extract:_detect_live_data as a private helper of the data package (D162)

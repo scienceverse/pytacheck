@@ -1,0 +1,897 @@
+# Parity cases for metacheck 0.6.1.24 (upstream sync 163b0a4f88 -> d3f3679f5a): the tasks a paper
+# names (R/task-paper.R), the tasks in the report (R/task-check.R) and the summary columns of a task
+# with what the authors' scripts say (R/task-summaries.R).
+"area": "sync_06124_task_reports"
+"cases":
+# --- the tasks a paper names, in real papers -----------------------------------
+- "id": "paper_tasks.demo"
+  "r": ".task_paper_tasks"
+  "py": "metacheck.datacheck.task_paper._task_paper_tasks"
+  "args":
+    "paper":
+      "$paper": "demo"
+- "id": "paper_tasks.published_tei"
+  "r": ".task_paper_tasks"
+  "py": "metacheck.datacheck.task_paper._task_paper_tasks"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/formats/published.pdf.tei.xml"
+- "id": "paper_tasks.preprint_tei"
+  "r": ".task_paper_tasks"
+  "py": "metacheck.datacheck.task_paper._task_paper_tasks"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/formats/preprint.pdf.tei.xml"
+- "id": "paper_tasks.psychsci_527830"
+  "r": ".task_paper_tasks"
+  "py": "metacheck.datacheck.task_paper._task_paper_tasks"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797614527830.json"
+- "id": "paper_tasks.psychsci_522816"
+  "r": ".task_paper_tasks"
+  "py": "metacheck.datacheck.task_paper._task_paper_tasks"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797614522816.json"
+- "id": "paper_tasks.psychsci_520608"
+  "r": ".task_paper_tasks"
+  "py": "metacheck.datacheck.task_paper._task_paper_tasks"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797613520608.json"
+- "id": "paper_tasks.bibr12_pmc"
+  "r": ".task_paper_tasks"
+  "py": "metacheck.datacheck.task_paper._task_paper_tasks"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/PMC4383902.json"
+- "id": "paper_tasks.debruine_child"
+  "r": ".task_paper_tasks"
+  "py": "metacheck.datacheck.task_paper._task_paper_tasks"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-child.xml"
+- "id": "paper_tasks.problems_737129"
+  "r": ".task_paper_tasks"
+  "py": "metacheck.datacheck.task_paper._task_paper_tasks"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/problems/0956797617737129.xml"
+
+# --- the tasks a paper names, branch by branch ---------------------------------
+- "id": "paper_tasks.names_and_own_words"
+  "r": ".task_paper_tasks"
+  "py": "metacheck.datacheck.task_paper._task_paper_tasks"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "Participants completed a visual search task."
+        - "In the visual search task, the target was a red circle."
+        - "Accuracy in the Visual Search Task was high."
+        - "They also did the heart rate discrimination task."
+        - "The heart-rate discrimination task had 40 trials."
+        - "Vigilance was high throughout the task."
+        - "The same task was used in each block."
+        - "Each participant's task was to respond quickly."
+        - "Task load was rated on the NASA Task Load Index."
+        - "They filled in the Edinburgh Handedness Inventory."
+- "id": "paper_tasks.abbreviation"
+  "r": ".task_paper_tasks"
+  "py": "metacheck.datacheck.task_paper._task_paper_tasks"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "We used an inattentional blindness task."
+        - "The IB task had one critical trial."
+        - "In the IB task, a cross appeared."
+        - "Performance in the IB task was scored."
+- "id": "paper_tasks.abbreviation_in_the_same_sentence"
+  "r": ".task_paper_tasks"
+  "py": "metacheck.datacheck.task_paper._task_paper_tasks"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "We used an inattentional blindness task (the IB task)."
+        - "The IB task had one critical trial."
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U312"
+    "reason": "metacheck adds the sentences of the abbreviation to those of the name, so the sentence that has both counts twice (n = 3 in a paper of two sentences)."
+- "id": "paper_tasks.longer_name_in_the_sentence"
+  "r": ".task_paper_tasks"
+  "py": "metacheck.datacheck.task_paper._task_paper_tasks"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "The emotional Stroop task came first."
+        - "The Stroop task and a color–word Stroop task followed."
+        - "The Stroop task had 40 trials."
+- "id": "paper_tasks.name_without_a_task_word"
+  "r": ".task_paper_tasks"
+  "py": "metacheck.datacheck.task_paper._task_paper_tasks"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "We measured sustained attention to response."
+        - "The sustained attention to response task took 5 min."
+        - "A go/no-go task and an N-back task followed the simon-task."
+- "id": "paper_tasks.same_words_twice_in_the_dictionary"
+  "r": ".task_paper_tasks"
+  "py": "metacheck.datacheck.task_paper._task_paper_tasks"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "A picture naming task came first."
+        - "The naming task took 10 min."
+        - "The reading task followed."
+        - "A false belief task was last."
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U316"
+    "reason": "Dictionary names with the same words are listed side by side for one phrase: both spellings of the false belief task, all three naming tasks, and \"reading (covert)\" with \"reading (overt)\"."
+- "id": "paper_tasks.words_between_name_and_task"
+  "r": ".task_paper_tasks"
+  "py": "metacheck.datacheck.task_paper._task_paper_tasks"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "Between encoding and test, participants rested."
+        - "The time between encoding and test was 10 min."
+        - "The Stroop color task had 40 trials."
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U317"
+    "reason": "\"Between encoding and test\" is no \"encoding task\": metacheck lets any word stand between the name and the task word."
+- "id": "paper_tasks.two_names_in_a_row"
+  "r": ".task_paper_tasks"
+  "py": "metacheck.datacheck.task_paper._task_paper_tasks"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "Metabites task and lexicality task were done online."
+        - "The lexicality task was hard."
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U314"
+    "reason": "The words before the first \"task\" of a sentence are lost when a second \"task\" follows: metacheck does not list the metabites task."
+- "id": "paper_tasks.task_paradigm"
+  "r": ".task_paper_tasks"
+  "py": "metacheck.datacheck.task_paper._task_paper_tasks"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "The metabites task paradigm was new."
+        - "The metabites paradigm had 40 trials."
+        - "A relational processing fMRI task paradigm followed."
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U314"
+    "reason": "In \"the metabites task paradigm\" metacheck takes the words before \"paradigm\", of which \"task\" is the last, and loses the name."
+- "id": "paper_tasks.letters_beyond_ascii"
+  "r": ".task_paper_tasks"
+  "py": "metacheck.datacheck.task_paper._task_paper_tasks"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "The Müller-Lyer task had 40 trials."
+        - "In the Müller-Lyer task, lines were compared."
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U313"
+    "reason": "metacheck starts a name after a letter that is not in a-z, so the task is called \"ller-lyer task\"."
+- "id": "paper_tasks.no_words_of_its_own"
+  "r": ".task_paper_tasks"
+  "py": "metacheck.datacheck.task_paper._task_paper_tasks"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "The first game paradigm was hard."
+        - "This game paradigm was new."
+        - "Every game paradigm was scored."
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U315"
+    "reason": "\"Game paradigm\" says no more than that there is a task; metacheck lists \"game task\" as one the paper names."
+- "id": "paper_tasks.no_task"
+  "r": ".task_paper_tasks"
+  "py": "metacheck.datacheck.task_paper._task_paper_tasks"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "We asked people about their day."
+        - "They answered."
+- "id": "paper_tasks.no_paper"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); metacheck:::.task_paper_tasks(NULL)}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).task_paper._task_paper_tasks(None)"
+- "id": "paper_tasks.reference_list"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); p <- test_paper(rep('Smith (2020). The Stroop task. Journal of Tasks.', 4)); p$section$header <- 'References'; metacheck:::.task_paper_tasks(p)}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).reference_paper_tasks()"
+
+# --- the one task of a paper ---------------------------------------------------
+- "id": "paper_main.too_few"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); metacheck:::.task_paper_main(data.frame(name = c('Stroop task', 'color-word stroop task', 'digit span task'), n = c(2L, 1L, 1L), listed = TRUE, i = 1:3))$name}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).main_name([2,1,1])"
+- "id": "paper_main.leads"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); metacheck:::.task_paper_main(data.frame(name = c('Stroop task', 'color-word stroop task', 'digit span task'), n = c(6L, 5L, 3L), listed = TRUE, i = 1:3))$name}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).main_name([6,5,3])"
+- "id": "paper_main.two_tasks"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); metacheck:::.task_paper_main(data.frame(name = c('Stroop task', 'color-word stroop task', 'digit span task'), n = c(6L, 5L, 4L), listed = TRUE, i = 1:3))$name}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).main_name([6,5,4])"
+- "id": "paper_main.ratio"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); metacheck:::.task_paper_main(data.frame(name = c('Stroop task', 'color-word stroop task', 'digit span task'), n = c(6L, 5L, 4L), listed = TRUE, i = 1:3), ratio = 1.5)$name}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).main_name([6,5,4], ratio=1.5)"
+- "id": "paper_main.min_n"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); metacheck:::.task_paper_main(data.frame(name = c('Stroop task', 'color-word stroop task', 'digit span task'), n = c(6L, 5L, 3L), listed = TRUE, i = 1:3), min_n = 7)$name}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).main_name([6,5,3], min_n=7)"
+
+# --- the task of the paper that files are named after --------------------------
+- "id": "paper_match.names"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_match(c('corsi_task', '', 'visualsearch_p1', 'VisualSearch', 'ds_testblock', 'MBRT_testblock_sequence', 'exp1', 'exp1', 'searching', 'oddity', 'opSpanLong', 'DFOddity'), c('data/all.csv', 'data/Corsi01.csv', 'data/all.csv', 'data/all.csv', 'data/all.csv', 'data/all.csv', 'raw/digit_span/s1.csv', 'data/s1.csv', 'data/s1.csv', 'data/s1.csv', 'data/s1.csv', 'data/s1.csv'))}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).match(['corsi_task', '', 'visualsearch_p1', 'VisualSearch', 'ds_testblock', 'MBRT_testblock_sequence', 'exp1', 'exp1', 'searching', 'oddity', 'opSpanLong', 'DFOddity'], ['data/all.csv', 'data/Corsi01.csv', 'data/all.csv', 'data/all.csv', 'data/all.csv', 'data/all.csv', 'raw/digit_span/s1.csv', 'data/s1.csv', 'data/s1.csv', 'data/s1.csv', 'data/s1.csv', 'data/s1.csv'])"
+- "id": "paper_match.min_n"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_match('oddity', 'data/s1.csv', min_n = 1)}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).match(['oddity'], ['data/s1.csv'], min_n=1)"
+- "id": "paper_match.initials_of_other_words"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_match(c('data_RT', 'vp'), c('data/data_RT.csv', 'raw/vp01.csv'))}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).match(['data_RT', 'vp'], ['data/data_RT.csv', 'raw/vp01.csv'])"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U318"
+    "reason": "RT in a file's name is a response time and vp a participant (Versuchsperson), not the initials of the risk taking task and the visual probe task."
+
+# --- what the names of the files do not say, and the lines of the report -------
+- "id": "report.none"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); metacheck:::.task_check_report(list())}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report_of([])"
+- "id": "report.paper_only"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); metacheck:::.task_check_report(list(), 'n-back task')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report_of([], ['n-back task'])"
+- "id": "report.two"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('two', c('n-back task', 'Simon task'))}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('two', ['n-back task', 'Simon task'])"
+- "id": "report.named"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('named')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('named')"
+- "id": "report.own_name"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('own_name')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('own_name')"
+- "id": "report.data_only"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('data_only')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('data_only')"
+- "id": "report.split"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('split')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('split')"
+- "id": "report.split_by_program"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('split_by_program')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('split_by_program')"
+- "id": "report.two_standard"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('two_standard')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('two_standard')"
+- "id": "report.split_only_paper"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('split_only_paper')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('split_only_paper')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U319"
+    "reason": "Two unnamed tasks whose files aaa.csv and bbb.csv lie in one folder; `t$name` in R matches name_in_paper, so both seem to have the same name and metacheck does not ask whether they are one task."
+- "id": "report.split_ten"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('split_ten')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('split_ten')"
+- "id": "report.other_columns"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('other_columns')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('other_columns')"
+- "id": "report.again"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('again')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('again')"
+- "id": "report.versions"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('versions')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('versions')"
+- "id": "report.by_column"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('by_column')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('by_column')"
+- "id": "report.by_column_two_repositories"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('by_column_two_repositories')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('by_column_two_repositories')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U321"
+    "reason": "Two files with the same path in two repositories are not one file with several tasks."
+- "id": "report.only_paper"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('only_paper')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('only_paper')"
+- "id": "report.only_paper_own_words"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('only_paper_own_words')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('only_paper_own_words')"
+- "id": "report.paper_and_file"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('paper_and_file')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('paper_and_file')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U320"
+    "reason": "The file is named with the initials of the paper's task, which is how it was found, but metacheck reports that the files do not name it."
+- "id": "report.paper_and_folder"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('paper_and_folder')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('paper_and_folder')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U320"
+    "reason": "The folder has the name of the task as the paper calls it, which is what the advice asks for, but metacheck still counts a problem of naming."
+- "id": "report.paper_and_folder_no_name"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('paper_and_folder_no_name')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('paper_and_folder_no_name')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U319"
+    "reason": "The files give the task no name of their own; `t$name` in R matches the field name_in_paper, so the report and the table show the paper's name as one from the files."
+- "id": "report.no_name_only_paper"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('no_name_only_paper')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('no_name_only_paper')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U319"
+    "reason": "The files give the task no name; `t$name` in R matches the field name_in_paper, so metacheck's table has the paper's name as theirs."
+- "id": "report.sixteen"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('sixteen')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('sixteen')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U322"
+    "reason": "\"1 more task\", not \"1 more tasks\"."
+    "r_text":
+      - ["- and 1 more tasks", "- and 1 more task"]
+- "id": "report.eighteen"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('eighteen')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('eighteen')"
+- "id": "report.eleven_unnamed"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_report('eleven_unnamed')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).report('eleven_unnamed')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U322"
+    "reason": "\"1 more set of files\", not \"1 more sets of files\"."
+    "r_text":
+      - ["- and 1 more sets of files", "- and 1 more set of files"]
+- "id": "tables"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); s <- tr_structure(c('stroop/sub-01.csv', 'stroop/sub-02.csv', 'survey.xlsx', 'data/trials.csv'), repo_url = 'r'); s$source_file[4] <- 'trials.csv'; keys <- c('stroop/sub-01.csv', 'survey.xlsx [items]', 'trials.csv [a]', 'trials.csv [b]'); list(metacheck:::.task_check_tables(tr_tasks('two'), s, keys), metacheck:::.task_check_tables(list(), s, keys))}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).tables()"
+
+# --- what the authors' scripts say ---------------------------------------------
+- "id": "code_words.scripts"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_words(c('analysis/analysis.R', 'analysis/frequencies.sps'))}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).words(['analysis/analysis.R', 'analysis/frequencies.sps'])"
+- "id": "code_words.notebook"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_words('analysis/notebook.ipynb')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).words(['analysis/notebook.ipynb'])"
+- "id": "code_words.columns"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_named(c('Cue Type', 'set size', 'colour', 'Cue-Type]', 'cond'), 'analysis/analysis.R')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).named(['Cue Type', 'set size', 'colour', 'Cue-Type]', 'cond'], ['analysis/analysis.R'])"
+- "id": "code_bounds.r"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_bounds('analysis/analysis.R', 'RT_sec')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).bounds(['analysis/analysis.R'], ['RT_sec'])"
+- "id": "code_bounds.spss_and_notebook"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_bounds(c('analysis/frequencies.sps', 'analysis/notebook.ipynb'))}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).bounds(['analysis/frequencies.sps', 'analysis/notebook.ipynb'])"
+- "id": "code_bounds.numbers_in_names"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_bounds('analysis/limits.R', 'key_resp_2.rt')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).bounds(['analysis/limits.R'], ['key_resp_2.rt'])"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U324"
+    "reason": "The 2 of key_resp_2.rt is part of a name, 1e4 is 10000, d[[\"rt\"]] is a response time, and the sd of a plot of sorted ages is none of a response time."
+- "id": "code_bounds.python"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_bounds('analysis/limits.py')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).bounds(['analysis/limits.py'])"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U325"
+    "reason": "df.rt and df[\"response_time\"] are how a Python script names a column; metacheck finds no bound in it."
+- "id": "code_bounds.none"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_bounds(character(0))}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).bounds([])"
+- "id": "code_files.deposit"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_code_files()}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).code_files()"
+- "id": "code_files.max_bytes"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_code_files(max_bytes = 300)}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).code_files(max_bytes=300)"
+- "id": "code_files.experiment"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_experiment(c('experiment/task_lastrun.py', 'experiment/run_experiment.py', 'experiment/run_block.m', 'experiment/means.m', 'analysis/limits.py', 'analysis/analysis.R'))}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).experiment(['experiment/task_lastrun.py', 'experiment/run_experiment.py', 'experiment/run_block.m', 'experiment/means.m', 'analysis/limits.py', 'analysis/analysis.R'])"
+- "id": "code_words.real"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_words('upstream/metacheck/tests/testthat/fixtures/code_files')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).words('upstream/metacheck/tests/testthat/fixtures/code_files')"
+- "id": "code_bounds.real"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_bounds('upstream/metacheck/tests/testthat/fixtures/code_files')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).bounds('upstream/metacheck/tests/testthat/fixtures/code_files')"
+- "id": "code_files.real"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_code_files('upstream/metacheck/tests/testthat/fixtures/code_files')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).code_files('upstream/metacheck/tests/testthat/fixtures/code_files')"
+- "id": "code_words.notebooks"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_words('upstream/metacheck/tests/testthat/fixtures/notebooks')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).words('upstream/metacheck/tests/testthat/fixtures/notebooks')"
+- "id": "code_bounds.repro"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_bounds('upstream/metacheck/tests/testthat/fixtures/repro')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).bounds('upstream/metacheck/tests/testthat/fixtures/repro')"
+- "id": "code_bounds.stata"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_bounds('upstream/metacheck/tests/testthat/fixtures/study_1_script.do')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).bounds('upstream/metacheck/tests/testthat/fixtures/study_1_script.do')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U324"
+    "reason": "A survival analysis (stpm2 with df(3) and scale(hazard)): metacheck takes the letters rt in birthyear for a response time and scale( for a z score, and reads 2 and 3 as numbers of SDs."
+- "id": "code_files.repro"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_code_files('upstream/metacheck/tests/testthat/fixtures/repro')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).code_files('upstream/metacheck/tests/testthat/fixtures/repro')"
+- "id": "id_key"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); x <- c('Sub-01', 's002.csv', ' 7 ', 'P01_2020-01-05.csv', 'data/P01_x.csv', '', NA, 'anna', '000'); lapply(c('plain', 'digits', 'number'), function(how) metacheck:::.task_id_key(x, how))}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).id_keys(['Sub-01', 's002.csv', ' 7 ', 'P01_2020-01-05.csv', 'data/P01_x.csv', '', None, 'anna', '000'])"
+
+# --- the summary columns of a task ---------------------------------------------
+- "id": "summaries.stroop"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_summaries('stroop')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).summaries('stroop')"
+- "id": "summaries.correct_trials"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_summaries('correct_trials')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).summaries('correct_trials')"
+- "id": "summaries.effects"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_summaries('effects')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).summaries('effects')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U331"
+    "reason": "Effects of the participants, incongruent minus congruent. metacheck tries a difference the other way round only in milliseconds and as a proportion, so it does not find the effect in percent. The case also shows U332 (the effect in seconds and the share of errors are lost to a count that is 0 for everyone)."
+- "id": "summaries.cueing"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_summaries('cueing')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).summaries('cueing')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U328"
+    "reason": "metacheck leaves out the averages of the cells of two conditions (cell_means.csv) when the task has no further factor. The case also shows U329 (a bound on response times for a percentage correct over all trials) and U330 (rows chosen by the value of a measure)."
+- "id": "summaries.bounds"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_summaries('bounds')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).summaries('bounds')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U328"
+    "reason": "The script leaves out times below 200 and above 2000 ms. metacheck describes no average of a cell of two conditions (valid_100), and gives 'response times 150 to 2000 ms' for that of a condition (U329)."
+- "id": "summaries.blocks"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_summaries('blocks')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).summaries('blocks')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U333"
+    "reason": "Averages per block: metacheck leaves the block out of the columns that divide the trials, because it is one of its standard columns, and finds none of the six columns."
+- "id": "summaries.flanker"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_summaries('flanker')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).summaries('flanker')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U326"
+    "reason": "The script removes trials beyond 2.5 SD; metacheck takes the 2.5 for a bound of 2.5 seconds, prefers the rule \"0 to 2500 ms\" and cites the line for it."
+- "id": "summaries.long_break"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_summaries('long_break')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).summaries('long_break')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U327"
+    "reason": "R writes the bound 100000 as 1e+05, which is not found again in the scripts, so metacheck gives another bound (2000 ms) and no line of code."
+
+# --- the tasks in the files that data_check has on disk ------------------------
+- "id": "find.elsewhere_on_disk"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_find(c('flanker/sub-01.csv', 'flanker/sub-02.csv', 'flanker/sub-03.csv'), c('flanker/raw/flanker_sub-01.csv', 'flanker/raw/flanker_sub-02.csv', NA))}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).find(['flanker/sub-01.csv', 'flanker/sub-02.csv', 'flanker/sub-03.csv'], ['flanker/raw/flanker_sub-01.csv', 'flanker/raw/flanker_sub-02.csv', None])"
+- "id": "find.two_repositories_and_a_paper"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_find(c('data/exp1.csv', 'data/simon.csv'), c('stroop/stroop_trials.csv', 'correct_trials/simon_trials.csv'), repo_url = c('r1', 'r2'), paper = test_paper(rep('They did the Stroop task.', 3)))}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).find(['data/exp1.csv', 'data/simon.csv'], ['stroop/stroop_trials.csv', 'correct_trials/simon_trials.csv'], ['r1', 'r2'], paper=pc.test_paper(['They did the Stroop task.'] * 3))"
+- "id": "find.nothing_on_disk"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_find('data/trials.csv', NA)}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).find(['data/trials.csv'], [None])"
+- "id": "find.file_listed_twice"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_find(c('data/simon.csv', 'data/simon.csv'), c(NA, 'correct_trials/simon_trials.csv'))}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).find(['data/simon.csv', 'data/simon.csv'], [None, 'correct_trials/simon_trials.csv'])"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U323"
+    "reason": "The file is on disk in the second of its two rows; metacheck looks at the first only and finds no task."
+
+# --- the tasks of real repositories --------------------------------------------
+- "id": "repository.trial"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_repository('tests/mod_data_check/fixtures/repos/trial')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).repository('tests/mod_data_check/fixtures/repos/trial')"
+- "id": "repository.relations"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_repository('tests/mod_data_check/fixtures/repos/relations')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).repository('tests/mod_data_check/fixtures/repos/relations')"
+  "known_divergence":
+    "kind": "r_bug_fixed"
+    "ref": "U300"
+    "reason": "The files share the name trials; metacheck takes the s at its end for the s of a subject (.task_name_from_files())."
+- "id": "repository.schema"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_repository('tests/mod_data_check/fixtures/repos/schema')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).repository('tests/mod_data_check/fixtures/repos/schema')"
+- "id": "repository.txt"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_repository('tests/mod_data_check/fixtures/repos/txt')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).repository('tests/mod_data_check/fixtures/repos/txt')"
+- "id": "repository.careless"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_repository('tests/mod_data_check/fixtures/repos/careless')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).repository('tests/mod_data_check/fixtures/repos/careless')"
+- "id": "repository.spreadsheets"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "{source('tests/datacheck_task_reports/parity_helpers.R'); tr_repository('tests/mod_data_check/fixtures/repos/spreadsheets')}"
+        "py": "__import__('tests.datacheck_task_reports.parity_helpers', fromlist=['x']).repository('tests/mod_data_check/fixtures/repos/spreadsheets')"

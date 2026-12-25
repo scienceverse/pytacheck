@@ -1,0 +1,197 @@
+{
+ "joined_13": {
+  "version": "13.0",
+  "header_rows": 2,
+  "html": "<table><thead><tr><th>Item</th><th colspan=\"2\">Unadjusted</th><th colspan=\"2\">Adjusted</th></tr><tr><th>Item</th><th>b</th><th>p</th><th>b</th><th>p</th></tr></thead><tbody><tr><td>A</td><td>0.64</td><td>&lt;.001</td><td>0.52</td><td>.032</td></tr><tr><td>B</td><td>0.22</td><td>.150</td><td>0.18</td><td>.210</td></tr></tbody></table>",
+  "contents": [
+   ["Item", "Unadjusted / b", "Unadjusted / p", "Adjusted / b", "Adjusted / p"],
+   ["A", "0.64", "<.001", "0.52", ".032"],
+   ["B", "0.22", ".150", "0.18", ".210"]
+  ]
+ },
+ "joined_12_7": {
+  "version": "12.7",
+  "header_rows": 2,
+  "html": null,
+  "contents": [
+   ["Item", "Unadjusted / b", "Unadjusted / p", "Adjusted / b", "Adjusted / p"],
+   ["A", "0.64", "<.001", "0.52", ".032"],
+   ["B", "0.22", ".150", "0.18", ".210"]
+  ]
+ },
+ "joined_12_10": {
+  "version": "12.10",
+  "header_rows": 2,
+  "html": null,
+  "contents": [
+   ["Item", "Unadjusted / b", "Unadjusted / p", "Adjusted / b", "Adjusted / p"],
+   ["A", "0.64", "<.001", "0.52", ".032"],
+   ["B", "0.22", ".150", "0.18", ".210"]
+  ]
+ },
+ "printed_12_6": {
+  "version": "12.6",
+  "header_rows": 2,
+  "html": "<table><thead><tr><th>Item</th><th colspan=\"2\">Unadjusted</th><th colspan=\"2\">Adjusted</th></tr><tr><th>Item</th><th>b</th><th>p</th><th>b</th><th>p</th></tr></thead><tbody><tr><td>A</td><td>0.64</td><td>&lt;.001</td><td>0.52</td><td>.032</td></tr><tr><td>B</td><td>0.22</td><td>.150</td><td>0.18</td><td>.210</td></tr></tbody></table>",
+  "contents": [
+   ["Item", "Unadjusted", "Unadjusted", "Adjusted", "Adjusted"],
+   ["Item", "b", "p", "b", "p"],
+   ["A", "0.64", "<.001", "0.52", ".032"],
+   ["B", "0.22", ".150", "0.18", ".210"]
+  ]
+ },
+ "printed_12_0": {
+  "version": "12.0",
+  "header_rows": 2,
+  "html": null,
+  "contents": [
+   ["Item", "Unadjusted", "Unadjusted", "Adjusted", "Adjusted"],
+   ["Item", "b", "p", "b", "p"],
+   ["A", "0.64", "<.001", "0.52", ".032"],
+   ["B", "0.22", ".150", "0.18", ".210"]
+  ]
+ },
+ "missing_tr": {
+  "version": "13.0",
+  "header_rows": 2,
+  "html": "<table><tr><td rowspan=\"2\">Item</td><td colspan=\"2\">Unadjusted</td><td colspan=\"2\">Adjusted</td></tr><tr><td>b</td><td>p</td><td>b</td><td>p</td></tr><tr><td>A</td><td>0.64</td><td>&lt;.001</td><td>0.52</td><td>.032</td></tr><td>B</td><td>0.22</td><td>.150</td><td>0.18</td><td>.210</td></tr></table>",
+  "contents": [
+   ["Item", "Unadjusted / b", "Unadjusted / p", "Adjusted / b", "Adjusted / p"],
+   ["A", "0.64", "<.001", "0.52", ".032"],
+   ["B", "0.22", ".150", "0.18", ".210"]
+  ]
+ },
+ "no_count": {
+  "version": "12.6",
+  "header_rows": null,
+  "html": null,
+  "contents": [
+   ["Item", "Unadjusted / b", "Unadjusted / p", "Adjusted / b", "Adjusted / p"],
+   ["A", "0.64", "<.001", "0.52", ".032"],
+   ["B", "0.22", ".150", "0.18", ".210"]
+  ]
+ },
+ "count_too_large": {
+  "version": "12.6",
+  "header_rows": 3,
+  "html": null,
+  "contents": [
+   ["Item", "Unadjusted / b", "Unadjusted / p", "Adjusted / b", "Adjusted / p"],
+   ["A", "0.64", "<.001", "0.52", ".032"],
+   ["B", "0.22", ".150", "0.18", ".210"]
+  ]
+ },
+ "no_version": {
+  "version": null,
+  "header_rows": 2,
+  "html": null,
+  "contents": [
+   ["Item", "Unadjusted / b", "Unadjusted / p", "Adjusted / b", "Adjusted / p"],
+   ["A", "0.64", "<.001", "0.52", ".032"],
+   ["B", "0.22", ".150", "0.18", ".210"]
+  ]
+ },
+ "ragged_header": {
+  "version": "12.6",
+  "header_rows": 3,
+  "html": null,
+  "contents": [
+   ["", "Model 1"],
+   ["Predictor", "b", " p ", "P-value"],
+   ["", "", "p", " ", "95% CI"],
+   [
+    "Age",
+    "0.05",
+    ".041",
+    "0.62",
+    "[0.01, 0.09]"
+   ],
+   [
+    "Sex",
+    "0.12",
+    "< .001",
+    ".75",
+    "[0.03, 0.21]"
+   ]
+  ]
+ },
+ "blank_header": {
+  "version": "12.6",
+  "header_rows": 2,
+  "html": null,
+  "caption": "Regression coefficients of the first model",
+  "contents": [
+   ["Predictor", ""],
+   ["Predictor", ""],
+   ["Age", "0.05"],
+   ["Sex", "0.12"]
+  ]
+ },
+ "p_title": {
+  "version": "13.0",
+  "header_rows": 2,
+  "html": null,
+  "contents": [
+   ["Item", "Cutting height / 1", "Cutting height / 2", "P-value / Cut", "P-value / Linear"],
+   ["Dry matter", "249.3", "238.4", "0.017", "<0.001"],
+   ["Protein", "89.6", "68.6", "0.405", "0.003"]
+  ]
+ },
+ "p_title_printed": {
+  "version": "12.6",
+  "header_rows": 2,
+  "html": null,
+  "contents": [
+   ["Item", "Cutting height", "Cutting height", "P-value", "P-value"],
+   ["Item", "1", "2", "Cut", "Linear"],
+   ["Dry matter", "249.3", "238.4", "0.017", "<0.001"],
+   ["Protein", "89.6", "68.6", "0.405", "0.003"]
+  ]
+ },
+ "correlations": {
+  "version": "13.0",
+  "header_rows": 2,
+  "html": null,
+  "caption": "Correlations among the scales",
+  "contents": [
+   ["Scale", "M", "Correlations / 1.", "Correlations / 2."],
+   ["1. Anxiety", "2.10", "—", ""],
+   ["2. Stress", "1.95", ".45**", "—"]
+  ]
+ },
+ "imprecise": {
+  "version": "13.0",
+  "header_rows": 2,
+  "html": null,
+  "contents": [
+   ["Outcome", "Model 1 / t", "Model 1 / p"],
+   ["Speed", "2.45", "< .05"],
+   ["Accuracy", "0.31", ".000"],
+   ["Recall", "1.02", "n.s."],
+   ["Span", "2.20", ".031"]
+  ]
+ },
+ "significant": {
+  "version": "13.0",
+  "header_rows": 2,
+  "html": null,
+  "contents": [
+   ["Outcome", "Model 1 / t", "Model 1 / p"],
+   ["Speed", "2.45", ".018"],
+   ["Accuracy", "4.10", "< .001"]
+  ]
+ },
+ "without_p": {
+  "version": "13.0",
+  "header_rows": 2,
+  "html": null,
+  "contents": [
+   ["Outcome", "Group 1 / M", "Group 1 / SD"],
+   ["Speed", "2.45", "0.18"],
+   ["Accuracy", "4.10", "0.91"]
+  ]
+ },
+ "no_table": {
+  "version": "13.0"
+ }
+}

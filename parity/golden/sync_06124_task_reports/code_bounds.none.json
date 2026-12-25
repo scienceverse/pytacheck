@@ -1,0 +1,49 @@
+{
+  "id": "code_bounds.none",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "bounds",
+      "sd",
+      "where"
+    ],
+    "v": [
+      {
+        "t": "dbl",
+        "v": []
+      },
+      {
+        "t": "dbl",
+        "v": []
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "number",
+          "file",
+          "line"
+        ],
+        "v": [
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -1,0 +1,207 @@
+{
+  "id": "tasks.endogenous",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": null,
+    "v": [
+      {
+        "t": "list",
+        "names": [
+          "name",
+          "name_source",
+          "software",
+          "files",
+          "participants",
+          "participant_column",
+          "trials",
+          "response_time_column",
+          "accuracy_column",
+          "response_time",
+          "accuracy",
+          "quality"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "cueing"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "the names of the files"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Inquisit"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "cueing.csv"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              8
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "subject"
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "median",
+              "min",
+              "max"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  12
+                ]
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "latency"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "correct"
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "mean",
+              "sd",
+              "n",
+              "unit",
+              "recorded_unit",
+              "trials"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  598.74
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  80.73
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  8
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "ms"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "ms"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "answered correctly"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "mean",
+              "sd",
+              "n"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  0.8854
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  0.0884
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  8
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "no_response",
+              "faster_than_200_ms"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -1,0 +1,149 @@
+{
+  "id": "file.data_frame",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "software",
+      "label_source",
+      "phases",
+      "error",
+      "roles",
+      "tables"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "the column task"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": []
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          ".participant",
+          ".block",
+          ".trial",
+          ".rt",
+          ".correct",
+          ".response",
+          ".stimulus",
+          ".kind"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "participant"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "rt"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "correct"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "gaze"
+        ],
+        "v": [
+          {
+            "t": "list",
+            "names": [
+              "rows",
+              "participants",
+              "rt",
+              "correct"
+            ],
+            "v": [
+              {
+                "t": "int",
+                "v": [
+                  24
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  1
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  12705
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  20
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

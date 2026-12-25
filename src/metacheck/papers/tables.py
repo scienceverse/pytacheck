@@ -473,8 +473,9 @@ def ref_table(paper: Any) -> pd.DataFrame:
 
     Every reference in the paper's bib table is kept. The ``text`` is missing for one
     without a row in the paper's text: a bibr export has no ``text_id`` for a reference
-    that bibr could not match to the text. A reference with several records in
-    ``bib_match``, or several rows in the text, has a row for each.
+    that bibr could not match to the text. A reference with several DOIs in ``bib_match``,
+    or several rows in the text, has a row for each, and one whose record in ``bib_match``
+    has no DOI keeps its own.
 
     Internal runners reuse the joined table within their trusted scope. Outside
     a run, tables may have been edited in place, so every call rebuilds it.
@@ -523,13 +524,12 @@ def _build_ref_table(paper: Any) -> pd.DataFrame:
     """Build the references in their original row order and column types.
 
     Every reference of the bib table is kept. One without a row in the text (its ``text_id``
-    is missing, or no text row has it) gets a missing text: metacheck's ``inner_join()``
-    drops it, so its DOI is never checked and its citations are reported as missing from the
-    bibliography (U282).
+    is missing, or no text row has it) gets a missing text: left out, its DOI was never checked
+    and its citations were reported as missing from the bibliography (U282, in metacheck until
+    0.6.1.16).
     """
     if len(as_paper_list(paper)) == 0:
-        # an empty paper list has no references; metacheck's inner_join() stops
-        # because its empty tables have no paper_id or text_id column (U79)
+        # an empty paper list has no references (U79)
         return _empty_ref_table()
     cols = ["paper_id", "bib_id", "doi"]
     bib_orig = paper_table(paper, "bib", cols)
@@ -538,6 +538,14 @@ def _build_ref_table(paper: Any) -> pd.DataFrame:
     if len(bib_orig) == 0:
         return _empty_ref_table()
     bib_match = paper_table(paper, "bib_match", cols)
+    if len(bib_match) and "doi" in bib_match.columns and "doi" in bib_orig.columns:
+        # a matched record without a DOI (of a book, say) leaves the reference its own DOI, and
+        # two services that give the same DOI are one match: metacheck lost the DOI in the
+        # first case, and counted and listed the reference twice in the second
+        match_doi = bib_match["doi"].astype("string").str.strip().str.lower()
+        known = match_doi.notna() & (match_doi != "").fillna(False)
+        again = bib_match.assign(doi=match_doi).duplicated()
+        bib_match = bib_match.loc[(known & ~again).to_numpy(dtype=bool)].reset_index(drop=True)
     if len(bib_match) == 0:
         bib = bib_orig
     else:

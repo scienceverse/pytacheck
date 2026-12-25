@@ -1,0 +1,191 @@
+{
+  "id": "extract_eq.later_signs",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 19,
+    "names": [
+      "text_id",
+      "grp_id",
+      "lhs",
+      "df",
+      "comp",
+      "rhs",
+      "paper_id"
+    ],
+    "v": [
+      {
+        "t": "int",
+        "v": [
+          2,
+          2,
+          2,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          7
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          1,
+          1,
+          1,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          6
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "F",
+          "p",
+          "ηp²",
+          "t",
+          "p",
+          "F",
+          "p",
+          "ηp²",
+          "t",
+          "p",
+          "χ2",
+          "p",
+          "χ2",
+          "p",
+          "F",
+          "p",
+          "ηp²",
+          "ηp²",
+          "h2"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "(1, 40)",
+          null,
+          null,
+          "(40)",
+          null,
+          "(2, 57)",
+          null,
+          null,
+          "(57)",
+          null,
+          "(12)",
+          null,
+          "(1, N = 120)",
+          null,
+          "(1, 88)",
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "=",
+          "<",
+          "=",
+          "=",
+          ">",
+          "=",
+          "=",
+          "=",
+          "<",
+          "≤",
+          "=",
+          "=",
+          "=",
+          "=",
+          "=",
+          "=",
+          "=",
+          "=",
+          "="
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "10.5",
+          ".001",
+          ".21",
+          "-0.5",
+          ".05",
+          "8.21",
+          ".003",
+          ".11",
+          "1",
+          ".40",
+          "14.2",
+          ".29",
+          "4.02",
+          ".045",
+          "5.10",
+          ".026",
+          ".06",
+          ".07",
+          ".43"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "later_signs.tei",
+          "later_signs.tei",
+          "later_signs.tei",
+          "later_signs.tei",
+          "later_signs.tei",
+          "later_signs.tei",
+          "later_signs.tei",
+          "later_signs.tei",
+          "later_signs.tei",
+          "later_signs.tei",
+          "later_signs.tei",
+          "later_signs.tei",
+          "later_signs.tei",
+          "later_signs.tei",
+          "later_signs.tei",
+          "later_signs.tei",
+          "later_signs.tei",
+          "later_signs.tei",
+          "later_signs.tei"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

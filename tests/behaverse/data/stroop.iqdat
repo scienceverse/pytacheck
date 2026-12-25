@@ -1,0 +1,6 @@
+date	time	subject	blockcode	blocknum	trialcode	trialnum	stimulusitem1	stimulusonset1	response	latency	correct
+031219	10:02	07	practice	1	congruent	1	red in red	512	19	845	1
+031219	10:02	07	practice	1	incongruent	2	red in blue	498	48	1033	0
+031219	10:03	07	Stroop_Test	2	incongruent	1	green in red	500	19	712	1
+031219	10:03	07	Stroop_Test	2	congruent	2	blue in blue	501	48	433.5	1
+031219	10:03	07	Stroop_Test	2	control	3	xxxx in blue	500	0	0	0

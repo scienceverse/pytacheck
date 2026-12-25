@@ -1,0 +1,72 @@
+{
+  "id": "paper_tasks.same_words_twice_in_the_dictionary",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 8,
+    "names": [
+      "name",
+      "n",
+      "listed",
+      "i"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "naming (covert)",
+          "naming (overt)",
+          "reading (covert)",
+          "reading (overt)",
+          "picture naming task",
+          "false belief task",
+          "Naming tasks",
+          "False Belief task"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          68,
+          69,
+          81,
+          82,
+          159,
+          380,
+          571,
+          704
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

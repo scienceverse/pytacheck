@@ -1,0 +1,3 @@
+subject	trialnum	trialcode	response	correct	latency
+4	1	go	57	1	402
+4	2	nogo	0	1	1000

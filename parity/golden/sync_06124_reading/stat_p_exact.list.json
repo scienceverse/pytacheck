@@ -1,0 +1,473 @@
+{
+  "id": "stat_p_exact.list",
+  "ok": true,
+  "error": null,
+  "warnings": [
+    "3 papers shared a paper_id with an earlier paper and were renamed: same~2, same~3, same~4"
+  ],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "llm",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "stat_p_exact"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Exact P-Values"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "results"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 12,
+        "names": [
+          "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
+          "formatted",
+          "kind",
+          "paper_id",
+          "header",
+          "section_type",
+          "place",
+          "p_comp",
+          "p_value",
+          "p_name",
+          "expanded",
+          "imprecise",
+          "not_a_test",
+          "zero",
+          "impossible"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p < .001",
+              "p = .032",
+              "p = .150",
+              "p = .210",
+              "p < .001",
+              "p = .032",
+              "p = .150",
+              "p = .210",
+              "p = 0.017",
+              "p < 0.001",
+              "p = 0.405",
+              "p = 0.003"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "same",
+              "same",
+              "same",
+              "same",
+              "same~3",
+              "same~3",
+              "same~3",
+              "same~3",
+              "same~4",
+              "same~4",
+              "same~4",
+              "same~4"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "table_cell",
+              "table_cell",
+              "table_cell",
+              "table_cell",
+              "table_cell",
+              "table_cell",
+              "table_cell",
+              "table_cell",
+              "table_cell",
+              "table_cell",
+              "table_cell",
+              "table_cell"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<",
+              "=",
+              "=",
+              "=",
+              "<",
+              "=",
+              "=",
+              "=",
+              "=",
+              "<",
+              "=",
+              "="
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0.001,
+              0.032,
+              0.15,
+              0.21,
+              0.001,
+              0.032,
+              0.15,
+              0.21,
+              0.017,
+              0.001,
+              0.405,
+              0.003
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "p < .001",
+              "p = .032",
+              "p = .150",
+              "p = .210",
+              "p < .001",
+              "p = .032",
+              "p = .150",
+              "p = .210",
+              "p = 0.017",
+              "p < 0.001",
+              "p = 0.405",
+              "p = 0.003"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We found no imprecise *p* values, *p*-values of exactly zero or impossible *p* values out of 12 detected."
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "green"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We found no imprecise *p* values, *p*-values of exactly zero or impossible *p* values out of 12 detected."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 4,
+        "names": [
+          "paper_id",
+          "n_imprecise",
+          "n_zero",
+          "n_impossible"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "same",
+              "same~2",
+              "same~3",
+              "same~4"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

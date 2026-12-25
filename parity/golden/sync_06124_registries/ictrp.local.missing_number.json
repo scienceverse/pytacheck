@@ -1,0 +1,9 @@
+{
+  "id": "ictrp.local.missing_number",
+  "ok": false,
+  "error": "arguments imply differing number of rows: 2, 3, 1",
+  "warnings": [],
+  "value": null,
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

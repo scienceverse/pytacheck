@@ -26,14 +26,15 @@
 "malformed.write.source_scalar": {"r": "ac5146cf65ca52a8", "py": "b0c9986c3546e1df", "diff": ["<R error, Python value>"]},
 "malformed.write.source_value_array": {"r": "ac5146cf65ca52a8", "py": "89d096ac0e1dca98", "diff": ["<R error, Python value>"]},
 "module.all_urls.edge_types": {"r": "c2d28593089ef69b", "py": "8d54fec5926edf52", "diff": ["summary_table.urls[]", "table"]},
+"module.ref_summary.edge_types": {"r": "472c11713d53f73b", "py": "ed07aac5d00ffa84", "diff": ["summary_text[]", "table"]},
 "paper_table.edge_types.eq": {"r": "c4d0d260bdab0f33", "py": "6dfcd24588cf8b34", "diff": ["df[]"]},
 "paper_validate.edge_numeric_id": {"r": "ac5146cf65ca52a8", "py": "f872dab317a4fbc4", "diff": ["<R error, Python value>"]},
 "paper_validate.warnings.edge_numeric_id": {"r": "ac5146cf65ca52a8", "py": "f872dab317a4fbc4", "diff": ["<R error, Python value>"]},
 "paper_write.legacy_roundtrip.edge_types": {"r": "7fea5b513dc6a9c6", "py": "c632dbe852bfe4bd", "diff": ["eq.df[]", "extraction.diagnostics.citation_linking[]", "extraction.timings.pi[]"]},
 "paper_write.roundtrip.edge_numeric_id": {"r": "12458833bad13a6a", "py": "3b4b5fd41154cfca", "diff": ["affiliation", "affiliation_match", "author", "bib", "bib_author", "bib_match", "contributor", "eq", "equation", "extraction", "figure", "footnote", "funding", "funding_match", "info", "info_match", "paper_id", "related", "review", "review_text", "section", "stat", "subject", "supplement", "table", "text", "url", "xref"]},
-"paper_write.roundtrip.edge_types": {"r": "9973f8c34e8a2e48", "py": "142f2cc58001ca34", "diff": ["eq.df[]"]},
-"paper_write.roundtrip.images": {"r": "9973f8c34e8a2e48", "py": "142f2cc58001ca34", "diff": ["eq.df[]"]},
-"paper_write.roundtrip.modified": {"r": "4ed66e66360bbd08", "py": "38a88d811b32c815", "diff": ["eq.df[]"]},
+"paper_write.roundtrip.edge_types": {"r": "3d43b41e8d9d3e3c", "py": "142f2cc58001ca34", "diff": ["eq.df[]"]},
+"paper_write.roundtrip.images": {"r": "3d43b41e8d9d3e3c", "py": "142f2cc58001ca34", "diff": ["eq.df[]"]},
+"paper_write.roundtrip.modified": {"r": "1dfd0daf43be2318", "py": "38a88d811b32c815", "diff": ["eq.df[]"]},
 "paper_write.text.add_bib_match.replay": {"r": "da14a0a3f49578b2", "py": "84a4457d5533bc58", "diff": ["<root>"]},
 "paper_write.text.edge_numeric_id": {"r": "ac5146cf65ca52a8", "py": "b501943a06b189dc", "diff": ["<R error, Python value>"]},
 "paper_write.text.edge_types": {"r": "37e3a291a71ae3aa", "py": "d335854d8b63aa52", "diff": ["<root>"]},
@@ -45,5 +46,6 @@
 "read.error_message.edge_df_long": {"r": "ac5146cf65ca52a8", "py": "555c984fcd2f8003", "diff": ["<R error, Python value>"]},
 "read.version.v12_0_1": {"r": "67e8488babef33a9", "py": "3d675fcec6073ddd", "diff": ["eq.df[]"]},
 "read.version.v12_5_number": {"r": "f06f3e30e5ad2dba", "py": "f5991610217e30a9", "diff": ["eq.df[]"]},
-"read.version.v12_array": {"r": "9b1946a576edc291", "py": "0ffa7f748b6a7438", "diff": ["eq.df[]"]}
+"read.version.v12_array": {"r": "9b1946a576edc291", "py": "0ffa7f748b6a7438", "diff": ["eq.df[]"]},
+"ref_table.edge_types": {"r": "b3ee6b8d99a29537", "py": "4f8851827317c01a", "diff": ["<root>"]}
 }

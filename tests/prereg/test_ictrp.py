@@ -7,16 +7,27 @@ from pathlib import Path
 from unittest import mock
 
 import pandas as pd
-import pyarrow as pa
-import pyarrow.parquet as pq
 import pytest
 
 import metacheck as pc
 from metacheck import utils
 from metacheck.prereg import readers
-from metacheck.prereg.ictrp import _ictrp_date, _ictrp_key, _prereg_ictrp_report, ictrp_info
-from metacheck.prereg.readers import _prereg_session_clear, _prereg_snapshot_file
+from metacheck.prereg.ictrp import (
+    _ictrp_date,
+    _ictrp_index,
+    _ictrp_key,
+    _prereg_ictrp_report,
+    ictrp_info,
+)
+from metacheck.prereg.readers import (
+    _prereg_session_clear,
+    _prereg_snapshot_file,
+    _read_rds_frame,
+)
 from tests.fair.rds_writer import write_table_rds
+
+pa = pytest.importorskip("pyarrow")
+pq = pytest.importorskip("pyarrow.parquet")
 
 
 def _ictrp_test_snapshot(root: Path) -> Path:
@@ -438,3 +449,53 @@ def test_ictrp_info_reads_trials_from_online_snapshots(tmp_path: Path) -> None:
             ictrp_info("PACTR202510891836729")["error"].iloc[0]
             == "no WHO ICTRP snapshot (see ?ictrp_info)"
         )
+
+
+def test_ictrp_info_reads_trials_from_a_snapshot_in_parquet(tmp_path: Path) -> None:
+    rds = _ictrp_test_snapshot(tmp_path) / "ictrp" / "ictrp.rds"
+    ids = [
+        "ACTRN12624000206527",
+        "jRCTs041230161",
+        "NL-OMON57607",
+        "NTR4321",
+        "ChiCTR2000099999",
+        "ACTRN12699999999999",
+    ]
+    with utils.local_options({"metacheck.snapshot.dir": str(tmp_path)}):
+        from_rds = ictrp_info(ids)
+        table = _read_rds_frame(rds)
+        assert table is not None
+        rds.unlink()
+        table.sort_values("TrialID").to_parquet(rds.with_suffix(".parquet"), index=False)
+        _prereg_session_clear()
+        with mock.patch.object(readers, "_read_rds_frame", side_effect=AssertionError("read")):
+            from_parquet = ictrp_info(ids)
+            # and again in the same session, for another paper
+            other = ictrp_info(["ChiCTR2400081437", "NTR4321"])
+    pd.testing.assert_frame_equal(from_parquet, from_rds)
+    assert from_parquet["ictrp_id"].iloc[3] == "NL-OMON99999"
+    assert other["ictrp_id"].tolist() == ["ChiCTR2400081437", "NL-OMON99999"]
+
+
+def test_a_number_of_several_trials_leads_to_the_trial_whose_own_it_is() -> None:
+    index = _ictrp_index(
+        pd.DataFrame(
+            {
+                "TrialID": ["JPRN-C1", "JPRN-jRCTs041230161", "NL-OMON123", "NL-OMON456", "XX-1"],
+                "ids": [
+                    "NTR1234",  # its own id is no number that is read from ICTRP
+                    "jRCTs041230161; NL-OMON456",
+                    "NL-OMON123; NTR1234; NTR9999",
+                    "NL-OMON456; NTR9999",
+                    None,
+                ],
+            }
+        )
+    )
+    assert index == {
+        "NTR1234": 2,
+        "jRCTs041230161": 1,
+        "NL-OMON456": 3,
+        "NL-OMON123": 2,
+        "NTR9999": 2,
+    }

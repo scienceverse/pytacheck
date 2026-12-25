@@ -467,7 +467,9 @@ def test_data_check_downloads_and_reads_3_of_12_similar_csvs(
     assert "could not be read because" not in mo["summary_text"]
     assert set(mo["table"]["source_file"].dropna().unique()) == {"p01.csv", "p06.csv", "p12.csv"}
 
-    # every file read when the sampled files differ
+    # every file is downloaded when the sampled files differ; of a larger group on disk with the
+    # same columns 3 are read in full, and so is the one that differs
+    monkeypatch.setattr("metacheck.modules.data_check._FEW_FILES", 10)
     downloaded.clear()
     d2 = tmp_path / "csv_diff"
     d2.mkdir()
@@ -475,7 +477,125 @@ def test_data_check_downloads_and_reads_3_of_12_similar_csvs(
     loc_dir[0] = d2
     mo2 = module_run(paper, "data_check")
     assert len(set(downloaded)) == 12
-    assert "similar_to" not in mo2["structure"].columns
+    assert mo2["structure"]["similar_to"].notna().sum() == 8
+    assert set(mo2["table"]["source_file"]) == {"p01.csv", "p06.csv", "p07.csv", "p12.csv"}
+
+
+def _participant_folders(directory: Path) -> pd.DataFrame:
+    """12 participants in a folder each, with a table of trials and a table of ratings."""
+    for i in range(1, 13):
+        folder = directory / f"p{i:02d}"
+        folder.mkdir(parents=True)
+        trials = pd.DataFrame({"id": i, "rt": range(1, 6), "acc": 1})
+        trials.to_csv(folder / "trials.csv", index=False)
+        ratings = pd.DataFrame({"id": i, "item": range(1, 6), "answer": 3})
+        ratings.to_csv(folder / ("ratings.csv" if i <= 9 else "other.csv"), index=False)
+    rel = sorted(p.relative_to(directory).as_posix() for p in directory.rglob("*.csv"))
+    return pd.DataFrame(
+        {
+            "file_name": [p.rsplit("/", 1)[-1] for p in rel],
+            "file_path": rel,
+            "file_location": [str(directory / p) for p in rel],
+            "file_url": pd.Series([None] * len(rel), dtype="string"),
+        }
+    )
+
+
+def test_of_many_files_on_disk_with_the_same_columns_3_are_read_in_full(tmp_path: Path) -> None:
+    files = _participant_folders(tmp_path)
+    is_trials = files["file_name"] == "trials.csv"
+    like = pd.Series(sf._data_similar_on_disk(files, range(len(files))), dtype="string")
+    # the tables of trials: the first, middle and last are read
+    read = files.loc[is_trials & like.isna(), "file_path"].tolist()
+    assert read == ["p01/trials.csv", "p06/trials.csv", "p12/trials.csv"]
+    assert set(like[is_trials].dropna()) == {"p01/trials.csv"}
+    # the 12 tables of ratings have the same columns too, whatever their names
+    assert like[~is_trials].isna().sum() == 3
+    # fewer than 10 alike: all are read
+    trial_rows = [i for i, t in enumerate(is_trials) if t]
+    assert sf._data_similar_on_disk(files, trial_rows[:9]) == [None] * len(files)
+    # a file of another size is read
+    big = pd.DataFrame({"id": 1, "rt": range(1, 5001), "acc": 1})
+    big.to_csv(tmp_path / "p01" / "trials.csv", index=False)
+    like = pd.Series(sf._data_similar_on_disk(files, trial_rows), dtype="string")
+    assert like[is_trials].isna().sum() == 4
+
+
+def test_data_similar_on_disk_sums_only_filtered_group_sizes(tmp_path: Path) -> None:
+    """A single size outlier must not inflate the group's byte sum and force sampling on small CSVs."""
+    files = _participant_folders(tmp_path)
+    files = files[files["file_name"] == "trials.csv"].reset_index(drop=True)
+    # Add a 13th file with identical columns whose size far exceeds both the median and all_bytes.
+    outlier_dir = tmp_path / "p13"
+    outlier_dir.mkdir()
+    outlier_path = outlier_dir / "trials.csv"
+    pd.DataFrame({"id": 13, "rt": range(1, 7001), "acc": 1}).to_csv(outlier_path, index=False)
+    assert outlier_path.stat().st_size > 50_000
+    extra = pd.DataFrame(
+        {
+            "file_name": ["trials.csv"],
+            "file_path": ["p13/trials.csv"],
+            "file_location": [str(outlier_path)],
+            "file_url": pd.Series([None], dtype="string"),
+        }
+    )
+    all_files = pd.concat([files, extra], ignore_index=True)
+
+    # The 12 small files stay under all_bytes=50_000 once the outlier is excluded,
+    # so all 13 files must be read in full rather than sampling 3 of the 12.
+    small_total = sum(Path(p).stat().st_size for p in files["file_location"])
+    assert small_total < 50_000 < outlier_path.stat().st_size
+    like = sf._data_similar_on_disk(all_files, range(len(all_files)), all_of=30, all_bytes=50_000)
+    assert like == [None] * len(all_files)
+
+    # When the 12 small files themselves exceed all_bytes, they are sampled while the outlier is read.
+    sampled = sf._data_similar_on_disk(
+        all_files, range(len(all_files)), all_of=30, all_bytes=small_total - 1
+    )
+    assert sum(x is not None for x in sampled) == 9
+    assert sampled[-1] is None
+
+
+def test_files_on_disk_are_sampled_per_paper_and_repository(tmp_path: Path) -> None:
+    files = _participant_folders(tmp_path)
+    files = files[files["file_name"] == "trials.csv"].reset_index(drop=True)
+    files["repo_url"] = "https://osf.io/abcde"
+    # two papers that share a repository: each keeps the files that are read for it
+    both = pd.concat([files.assign(paper_id="a"), files.assign(paper_id="b")], ignore_index=True)
+    like = sf._data_similar_on_disk(both, range(len(both)))
+    assert [sum(x is None for x in like[:12]), sum(x is None for x in like[12:])] == [3, 3]
+    # and 6 files in each of two repositories are not 12 that are alike
+    files["repo_url"] = ["https://osf.io/abcde"] * 6 + ["https://osf.io/fghij"] * 6
+    assert sf._data_similar_on_disk(files, range(len(files))) == [None] * len(files)
+    # the address of the file read is its URL when it has one
+    files["repo_url"] = "https://osf.io/abcde"
+    files["file_url"] = [f"https://osf.io/download/{i}" for i in range(12)]
+    like = sf._data_similar_on_disk(files, range(len(files)))
+    assert {x for x in like if x is not None} == {"https://osf.io/download/0"}
+
+
+def test_data_check_reads_3_of_many_like_files_of_a_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _participant_folders(tmp_path)
+    paper = mc.test_paper(["x"])
+    # a few small files are all read
+    mo = module_run(paper, "data_check", local_path=str(tmp_path), local_only=True)
+    assert "similar_to" not in mo["structure"].columns
+    assert "not read in full" not in mo["summary_text"]
+    monkeypatch.setattr("metacheck.modules.data_check._FEW_FILES", 10)
+    mo = module_run(paper, "data_check", local_path=str(tmp_path), local_only=True)
+    assert mo["structure"]["similar_to"].notna().sum() == 18
+    assert "18 data files were not read in full. They belong to 2 groups of" in mo["summary_text"]
+    assert "could not be read" not in mo["summary_text"]
+    report = [str(x) for x in mo["report"]]
+    assert any("Not every file was read in full: 18 files belong" in x for x in report)
+    # every file is read with the option off
+    with local_options({"metacheck.sample_similar": False}):
+        mo = module_run(paper, "data_check", local_path=str(tmp_path), local_only=True)
+    assert "similar_to" not in mo["structure"].columns
+    assert len(mo["table"].drop_duplicates(["source_file", "column_name"])) >= 6
+    assert "not read in full" not in mo["summary_text"]
 
 
 def test_data_check_downloads_3_of_similar_zips_and_gz(

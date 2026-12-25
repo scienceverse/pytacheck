@@ -1,0 +1,49 @@
+{
+  "id": "shown.odd_details",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 5,
+    "names": [
+      "paper_id",
+      "bib_id",
+      "shown"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "listed",
+          "listed",
+          "listed",
+          "listed",
+          "listed"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Müller, K. (2019a). What works? J. Test. https://doi.org/10.1000/ABC",
+          "O’Brien, T.; Lee, S et al (in press). Is it “real”?”. Proc. of Tests. https://doi.org/10.1000/xy",
+          "李, 明 (n.d.). Wait! https://doi.org/n/a",
+          "Anonymous,. <i>E. coli<\/i> at p < .05. NA.",
+          "WHO (1998). Part 1:. Bulletin (WHO). https://doi.org/10.1000/(a)b"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

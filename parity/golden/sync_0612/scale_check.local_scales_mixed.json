@@ -18,6 +18,8 @@
       "scales_osd",
       "scale_unassigned",
       "scale_groups_dropped",
+      "tasks",
+      "task_feedback",
       "na_replace"
     ],
     "v": [
@@ -156,7 +158,9 @@
           "scales_n",
           "scales_recognised_n",
           "scales_not_recognised_n",
-          "rating_files_no_scale_n"
+          "rating_files_no_scale_n",
+          "tasks_n",
+          "task_naming_findings_n"
         ],
         "v": [
           {
@@ -181,6 +185,18 @@
             "t": "dbl",
             "v": [
               4
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
             ]
           },
           {
@@ -3182,8 +3198,116 @@
         ]
       },
       {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "repo_url",
+          "name",
+          "name_source",
+          "standard_name",
+          "confidence",
+          "name_in_paper",
+          "software",
+          "first_file",
+          "n_files",
+          "n_version_files",
+          "response_time_column",
+          "accuracy_column",
+          "phases",
+          "named"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "lgl",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "kind",
+          "task",
+          "files"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
         "t": "dbl",
         "v": [
+          0,
+          0,
           0,
           0,
           0,
@@ -3193,11 +3317,13 @@
           "scales_n",
           "scales_recognised_n",
           "scales_not_recognised_n",
-          "rating_files_no_scale_n"
+          "rating_files_no_scale_n",
+          "tasks_n",
+          "task_naming_findings_n"
         ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

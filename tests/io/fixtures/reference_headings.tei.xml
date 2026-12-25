@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xml:space="preserve" xmlns="http://www.tei-c.org/ns/1.0">
+	<teiHeader xml:lang="en"><fileDesc><titleStmt><title level="a" type="main">Headings with the word references</title></titleStmt></fileDesc></teiHeader>
+	<text xml:lang="en">
+		<body>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Results</head><p>The groups differed, t(20) = 2.50, p = .021.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Leadership style preferences.</head><p>The groups differed, t(20) = 2.50, p = .021.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Reference group</head><p>The groups differed, t(20) = 2.50, p = .021.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Traffic references.</head><p>The groups differed, t(20) = 2.50, p = .021.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Number of studies References</head><p>The groups differed, t(20) = 2.50, p = .021.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Method</head><p>The groups differed, t(20) = 2.50, p = .021.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Reference standard method</head><p>The groups differed, t(20) = 2.50, p = .021.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>IV. References and Notes</head><p>The groups differed, t(20) = 2.50, p = .021.</p></div>
+		</body>
+		<back>
+			<div type="availability"><div xmlns="http://www.tei-c.org/ns/1.0"><head>Data availability statement</head><p>The scripts are on Zenodo.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>References</head><p>Honnibal, M. (2020). spaCy. Zenodo. https://doi.org/10.5281/zenodo.1212303</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Preferences of readers</head><p>Readers prefer short texts, p = .30.</p></div></div>
+		</back>
+	</text>
+</TEI>

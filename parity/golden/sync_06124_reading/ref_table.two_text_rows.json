@@ -1,0 +1,56 @@
+{
+  "id": "ref_table.two_text_rows",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 4,
+    "names": [
+      "paper_id",
+      "bib_id",
+      "doi",
+      "text"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "synthetic",
+          "synthetic",
+          "synthetic",
+          "synthetic"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          0,
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "10.1/a",
+          "10.1/a",
+          "10.1/b",
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Reference 0. https://doi.org/10.1/a",
+          "Reference 1. https://doi.org/10.1/b",
+          null,
+          "Reference 2. https://doi.org/NA"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

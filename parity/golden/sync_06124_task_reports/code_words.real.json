@@ -1,0 +1,81 @@
+{
+  "id": "code_words.real",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "words",
+      "groupings"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "add_one",
+          "analysis",
+          "author",
+          "code",
+          "compute",
+          "dat",
+          "data",
+          "data.csv",
+          "data.dta",
+          "describe",
+          "do",
+          "dplyr",
+          "encoding",
+          "file",
+          "files",
+          "for",
+          "function",
+          "functions",
+          "ggplot2",
+          "h",
+          "helper",
+          "häufigkeit",
+          "label",
+          "le",
+          "library",
+          "ller",
+          "lm",
+          "load",
+          "m",
+          "mean",
+          "mean_x",
+          "missing_file.csv",
+          "mueller",
+          "project.",
+          "read.csv",
+          "result",
+          "script",
+          "scripts",
+          "stata",
+          "summarise",
+          "summary",
+          "the",
+          "this",
+          "ufigkeit",
+          "use",
+          "utf",
+          "variable",
+          "windows",
+          "with",
+          "x",
+          "y"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "dat",
+          "data",
+          "x"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

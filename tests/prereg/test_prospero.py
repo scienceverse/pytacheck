@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 import pandas as pd
@@ -14,7 +16,9 @@ from metacheck.archives.info_cache import _repo_info_cache_path
 from metacheck.prereg import prospero
 from metacheck.prereg.prospero import (
     _prospero_date,
+    _prospero_fields,
     _prospero_key,
+    _prospero_record_row,
     _prospero_stage,
     _prospero_text,
     prospero_info,
@@ -190,3 +194,112 @@ def test_prereg_check_reads_prospero_registration() -> None:
     assert "registration on PROSPERO was read" in report
     assert "the main outcomes were changed after registration" in report
     assert "65 days after it started" in report
+
+
+def _record(**sections: str) -> dict[str, Any]:
+    """PROSPERO's answer for a record with one version, from ``{section: HTML}``."""
+    content = [
+        {
+            "TemplateSection": f"Template{name}",
+            "PublishedHTML": [{"VersionID": 1, "MinorVersionID": 0, "PublishedHTML": html}],
+        }
+        for name, html in sections.items()
+    ]
+    return {"record": {}, "json": [{"blockcontent": content}]}
+
+
+def test_id_from_a_citation_with_characters_outside_the_basic_plane() -> None:
+    # bold mathematical letters in an author's name (CRD420261338806)
+    cite = (
+        "<p><span>\U0001d403\U0001d422\U0001d427</span>. A review. PROSPERO 2026 CRD420261338806 "
+        'Available from: <a href="https://www.crd.york.ac.uk/PROSPERO/view/CRD420261338806">link</a></p>'
+    )
+    row = _prospero_record_row(_record(ProsperoFullCitation=cite), _prospero_fields())
+    assert row["id"].tolist() == ["CRD420261338806"]
+
+
+@pytest.mark.parametrize(
+    ("submitted", "published", "start", "registered", "days"),
+    [
+        # CRD42016047186
+        (
+            "The record has not been submitted",
+            "29 November 2016",
+            "01 September 2016",
+            "2016-11-29",
+            89,
+        ),
+        # CRD42018038040
+        ("01 January 1900", "22 May 2018", "18 February 2018", "2018-05-22", 93),
+        # CRD42016034040
+        ("09 December 2018", "04 February 2016", "01 December 2015", "2016-02-04", 65),
+        ("12 February 2018", "14 March 2018", "01 March 2018", "2018-02-12", -17),
+        # the day of publication may be a placeholder as well
+        ("12 March 2018", "01 January 1900", "01 March 2018", "2018-03-12", 11),
+        ("01 January 1900", "01 January 1900", "01 March 2018", None, None),
+        ("The record has not been submitted", "", "01 March 2018", None, None),
+        ("31 December 2010", "03 January 2011", "02 January 2011", "2011-01-03", 1),
+        ("01 January 2011", "03 January 2011", "02 January 2011", "2011-01-01", -1),
+    ],
+)
+def test_date_of_registration(
+    submitted: str, published: str, start: str, registered: str | None, days: int | None
+) -> None:
+    body = _record(
+        FirstSubmitted=f"<p>{submitted}</p>",
+        FirstPublished=f"<p>{published}</p>",
+        ReviewTimeline=f"<p>Start date: {start}. End date: 30 January 2019</p>",
+    )
+    row = _prospero_record_row(body, _prospero_fields()).iloc[0]
+    assert (None if pd.isna(row["date_registered"]) else row["date_registered"]) == registered
+    assert (
+        None if pd.isna(row["days_registered_after_start"]) else row["days_registered_after_start"]
+    ) == days
+    assert pd.isna(row["registered_prospectively"]) == (days is None)
+    # what PROSPERO shows as the day of publication stays
+    assert pd.isna(row["date_first_posted"]) == (published == "")
+
+
+def test_review_is_read_from_the_online_snapshot_by_its_crd_number(tmp_path: Path) -> None:
+    pytest.importorskip("pyarrow")
+    # the files are named by the start of the CRD number, the key is the record number
+    folder = tmp_path / "registries" / "prospero"
+    folder.mkdir(parents=True)
+    pd.DataFrame(
+        {
+            "id": ["CRD42018088609", "CRD42018088700"],
+            "title": ["An online review", "Another online review"],
+            "date_registered": ["2018-02-12", "2018-03-01"],
+            "registry": "prospero",
+            "snapshot_date": "2026-12-21",
+        }
+    ).to_parquet(folder / "CRD42018088.parquet", index=False)
+    files = [{"path": "registries/prospero/CRD42018088.parquet", "records": 2}]
+    entry = {"registry": "prospero", "prefix_length": 11, "files": files}
+    (tmp_path / "registries" / "manifest.json").write_text(
+        json.dumps({"topic": "registries", "registries": {"prospero": entry}}), encoding="utf-8"
+    )
+    asked: list[str] = []
+
+    def fetch(id: str) -> str:
+        asked.append(id)
+        return "not found on PROSPERO"
+
+    with (
+        utils.local_options({"metacheck.snapshot.url": str(tmp_path)}),
+        mock.patch.object(prospero, "_prospero_fetch", fetch),
+    ):
+        r = prospero_info(["crd 42018088609", "CRD42018088700", "CRD42018088999", "12345"])
+        assert r["title"].tolist()[:2] == ["An online review", "Another online review"]
+        assert r["date_registered"].iloc[0] == "2018-02-12"
+        # only the review that is not in the file, and the record number alone, are asked for
+        assert asked == ["CRD42018088999", "12345"]
+        assert r["error"].isna().tolist() == [True, True, False, False]
+        assert set(r["error"].iloc[2:]) == {"not found on PROSPERO"}
+
+        # a record number is found when the CRD number is given as well
+        asked.clear()
+        _prereg_session_clear()
+        r = prospero_info(["PROSPERO record 88609", "CRD42018088609"])
+        assert r["title"].tolist() == ["An online review"] * 2
+        assert asked == []

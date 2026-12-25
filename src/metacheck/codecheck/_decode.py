@@ -15,7 +15,9 @@ the way a Python reader would:
 
 Lines end at LF, CRLF or CR; a final line terminator does not start an empty
 line (so a file holding one line end has one empty line, as in R's
-``strsplit()``), and NUL characters are dropped. A compressed file is not text:
+``strsplit()``), and NUL characters are dropped. U+FFFE and U+FFFF, which no
+text may hold (an XML or Word report cannot be written with them), become
+U+FFFD, the replacement character. A compressed file is not text:
 ``code_read()`` answers it with no lines (metacheck #568), so nothing is
 decompressed here.
 """
@@ -25,7 +27,7 @@ from __future__ import annotations
 import codecs
 import re
 
-__all__ = ["decode_lines"]
+__all__ = ["decode_lines", "replace_noncharacters"]
 
 #: chardet's confidence below which its guess gives way to Windows-1252
 _MIN_CONFIDENCE = 0.2
@@ -86,10 +88,14 @@ def _decode(data: bytes) -> str:
     return data.decode("utf-8", "pytacheck_sub_byte")
 
 
+def replace_noncharacters(text: str) -> str:
+    """*text* with U+FFFD for U+FFFE and U+FFFF, which no text may hold."""
+    return text.replace("\ufffe", "\ufffd").replace("\uffff", "\ufffd")
+
+
 def decode_lines(data: bytes) -> list[str]:
     """The lines of text in the bytes of a code file (see the module docstring)."""
-    text = _decode(data).replace("\x00", "")
-    lines = _EOL.split(text)
+    lines = _EOL.split(replace_noncharacters(_decode(data).replace("\x00", "")))
     if lines[-1] == "":
         lines.pop()
     return lines

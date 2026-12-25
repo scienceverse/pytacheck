@@ -1,0 +1,197 @@
+{
+  "id": "report.two",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "lines",
+      "feedback",
+      "table",
+      "problems"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "#### Tasks",
+          "We found 2 experimental tasks in the trial-level data files (one row per trial, with a response time or an accuracy column):",
+          "- **Stroop task** (`stroop`, from the names of the files): `sub-01.csv` and 1 more file; response time `rt`, accuracy `correct`; phases: practice, test",
+          "- a task that its files do not name: `trials.csv`; response time `rt`",
+          "**The names of these files do not say which task they hold.**",
+          "We found trials of a task in them, but neither the file names nor the folder names tell which task it is. Put the name of the task, as the paper calls it, in the file name or in the name of the folder, for example `stroop_sub-01.csv` or `stroop/sub-01.csv`.",
+          "- trials.csv",
+          "**2 tasks named in the manuscript have no matching data.** The trial-level data may not be shared, may be in a file we could not read, or the files and columns may not carry the name of the task:",
+          "- n-back task",
+          "- Simon task"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "kind",
+          "task",
+          "files"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "no name"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "trials.csv"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 2,
+        "names": [
+          "paper_id",
+          "repo_url",
+          "name",
+          "name_source",
+          "standard_name",
+          "confidence",
+          "name_in_paper",
+          "software",
+          "first_file",
+          "n_files",
+          "n_version_files",
+          "response_time_column",
+          "accuracy_column",
+          "phases",
+          "named"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "p1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "r",
+              "r"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "stroop",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "the names of the files",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Stroop task",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "high",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "stroop/sub-01.csv",
+              "data/trials.csv"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "rt",
+              "rt"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "correct",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "practice; test",
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -11,10 +11,3 @@
   reason: without a text column the caption is empty; R's paper$text$text prefix-matches the text_id column of the data frame test_paper() returns since 0.5.x and gives "2"
 
 # U266 fixed upstream in metacheck 0.5.2.39
-
-# --- signs of a symbol font put back (U281): metacheck's published.pdf.tei ----
-"statout_match_review/match_reported_output.derived.published_tei": &signs_statout
-  kind: r_bug_fixed
-  ref: U281
-  reason: "signs of a symbol font that Grobid misread are put back in two articles of metacheck's own test data ('p \u03fd 0.05' -> 'p < 0.05' and '\u03ea0.53' -> '\u22120.53' in debruine-fret; 'p , .001' -> 'p < .001', '\u00c01.33' -> '\u22121.33' and 'h G2' -> '\u03b7G\u00b2' in published.pdf.tei), so their texts differ and the checks find more results"
-"statout_match_review/match_reported_output.derived.published_tei.summary": *signs_statout

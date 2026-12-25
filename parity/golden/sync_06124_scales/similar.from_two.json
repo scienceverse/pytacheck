@@ -1,0 +1,55 @@
+{
+  "id": "similar.from_two",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 7,
+    "names": [
+      "paper_id",
+      "file_path",
+      "similar_to"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1",
+          "p1"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "study1/antisaccade_01.csv",
+          "study1/antisaccade_02.csv",
+          "study1/antisaccade_03.csv",
+          "study1/questionnaire.csv",
+          "study2/gonogo_01.csv",
+          "study2/gonogo_02.csv",
+          "study2/gonogo_03.csv"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          "study1/antisaccade_01.csv",
+          null,
+          null,
+          null,
+          "study2/gonogo_01.csv",
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -1,0 +1,128 @@
+{
+  "id": "ref_accuracy.none_linked.preprint.report_tables",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": null,
+    "v": [
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "Reference as printed",
+          "Printed → record",
+          "Record"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "Russell, J. A (1994). Is there universal recognition of emotion from facial expressions? A review of the cross-cultural studies. Psychological Bulletin. https://doi.org/10.1037/0033-2909.115.1.102"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<b>title:<\/b> Is there universal recognition of emotion from facial expression<del style=\"color:#c00\">s<\/del>? A review of the cross-cultural studies"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<a href='https://doi.org/10.1037/0033-2909.115.1.102' target='_blank'>10.1037/0033-2909.115.1.102<\/a>"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 3,
+        "names": [
+          "Reference as printed",
+          "Suggested DOI"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "Parrott, W. G (2017). The benefits and threats from being envied in organizations. Envy at work and in organizations.",
+              "Smith, R. H (2004). Envy and its transmutations. The social life of emotions.",
+              "Van Kleef, G. A., &amp; Côté, S. The social effects of emotions. Annual Review of Psychology."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<a href='https://doi.org/10.1093/acprof%3Aoso/9780190228057.003.0019' target='_blank'>10.1093/acprof:oso/9780190228057.003.0019<\/a><br>The Benefits and Threats from Being Envied in Organizations (2016). <i>Envy at Work and in Organizations<\/i>",
+              "<a href='https://doi.org/10.1017/cbo9780511819568.004' target='_blank'>10.1017/cbo9780511819568.004<\/a><br>Envy and Its Transmutations (2004). <i>The Social Life of Emotions<\/i>",
+              "<a href='https://doi.org/10.1146/annurev-psych-020821-010855' target='_blank'>10.1146/annurev-psych-020821-010855<\/a><br>The Social Effects of Emotions (2022). <i>Annual Review of Psychology<\/i>"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 11,
+        "names": [
+          "Reference as printed",
+          "Why not suggested",
+          "Closest record"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "Anderson, K (2016). gsDesign: Group sequential design.",
+              "Chan, C. -h., Chan, G. C. H., Leeper, T. J., &amp; Becker, J (2018). rio: A Swiss-army knife for data file I/O.",
+              "Crusius, J., &amp; Lange, J (2017). How do people respond to threatened social status? Moderators of benign versus malicious envy. Envy at work and in organizations: Research, theory, and applications.",
+              "Ellsworth, P. C., &amp; Scherer, K. R (2003). Appraisal processes in emotion. Handbook of affective sciences.",
+              "Lawrence, M. A (2016). ez: Easy analysis and visualization of factorial experiments.",
+              "Lenth, R (2019). Emmeans: Estimated marginal means, aka least-squares means. R package version 1.3.5.1.",
+              "R Core Team (2019). R: A language and environment for statistical computing.",
+              "Revelle, W (2018). psych: Procedures for personality and psychological research.",
+              "Singmann, H., Bolker, B., Westfall, J., Aust, F., &amp; Ben-Shachar, M. S (2020). afex: Analysis of factorial experiments.",
+              "Wickham, H., Francois, R., Henry, L., &amp; Müller, K (2019). dplyr: A grammar of data manipulation.",
+              "Wickham, H., &amp; Henry, L (2019). tidyr: Easily tidy data with “spread()” and “gather()” functions."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "The title search failed: run the module again.",
+              "The title search failed: run the module again.",
+              "The title search failed: run the module again.",
+              "The title search failed: run the module again.",
+              "The title search failed: run the module again.",
+              "The title search failed: run the module again.",
+              "The title search failed: run the module again.",
+              "The title search failed: run the module again.",
+              "The title search failed: run the module again.",
+              "The title search failed: run the module again.",
+              "The title search failed: run the module again."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "",
+              "",
+              "",
+              "<a href='https://doi.org/10.1093/oso/9780195130072.001.0001' target='_blank'>10.1093/oso/9780195130072.001.0001<\/a> (?)",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

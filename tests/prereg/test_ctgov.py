@@ -7,8 +7,6 @@ from pathlib import Path
 from unittest import mock
 
 import pandas as pd
-import pyarrow as pa
-import pyarrow.parquet as pq
 import pytest
 
 import metacheck as pc
@@ -20,6 +18,7 @@ from metacheck.prereg.ctgov import _ctgov_prospective, ctgov_info
 from metacheck.prereg.readers import (
     _PREREG_SNAPSHOT_URL,
     _json_path,
+    _prereg_parquet_rows,
     _prereg_record_row,
     _prereg_registry_fields,
     _prereg_session_clear,
@@ -32,6 +31,9 @@ from metacheck.prereg.readers import (
 from metacheck.prereg.registries import _prereg_registries, registration_ids
 from tests.fair.rds_writer import write_table_rds
 from tests.httpmock import replay
+
+pa = pytest.importorskip("pyarrow")
+pq = pytest.importorskip("pyarrow.parquet")
 
 
 def test_ctgov_info_contract() -> None:
@@ -264,6 +266,140 @@ def test_local_rds_snapshot_is_read_instead_of_asking(tmp_path: Path) -> None:
     empty_dir.mkdir()
     with utils.local_options({"metacheck.snapshot.dir": str(empty_dir)}):
         assert _prereg_snapshot("ctgov", None) is None
+
+
+def _studies(ids: list[str]) -> pd.DataFrame:
+    """A snapshot with one row per id, titled "Study <id>"."""
+    fields = _prereg_registry_fields("ctgov")
+    rows = [
+        _prereg_timing(
+            _prereg_record_row(
+                {
+                    "protocolSection": {
+                        "identificationModule": {"nctId": id_, "briefTitle": f"Study {id_}"},
+                        "statusModule": {
+                            "studyFirstSubmitDate": "2020-01-05",
+                            "startDateStruct": {"date": "2020-02-01", "type": "ACTUAL"},
+                        },
+                    }
+                },
+                fields,
+            )
+        )
+        for id_ in ids
+    ]
+    table = pd.concat(rows, ignore_index=True)
+    table["url"] = "https://clinicaltrials.gov/study/" + table["id"]
+    table["snapshot_date"] = "2026-12-17"
+    return table
+
+
+def _write_rds(path: Path, table: pd.DataFrame) -> None:
+    write_table_rds(
+        path, {c: [None if pd.isna(v) else v for v in table[c].tolist()] for c in table.columns}
+    )
+
+
+def test_local_parquet_snapshot_is_read_in_part(tmp_path: Path) -> None:
+    table = _studies(["NCT99999901", "NCT99999904", "NCT99999905"])
+    path = tmp_path / "ctgov" / "ctgov.parquet"
+    _write_rds(path.with_suffix(".rds"), table)
+    ids = ["NCT99999905", "NCT99999901", "NCT99999902"]
+    with (
+        utils.local_options({"metacheck.snapshot.dir": str(tmp_path)}),
+        mock.patch.object(ctgov, "_ctgov_fetch", return_value={}),
+    ):
+        from_rds = ctgov_info(ids)
+        table.to_parquet(path, index=False)
+        _prereg_session_clear()
+        # only the rows asked for are read, and the R file is not
+        with mock.patch.object(readers, "_read_rds_frame", side_effect=AssertionError("read")):
+            got = _prereg_snapshot("ctgov", None, ["NCT99999905", "NCT99999902"])
+            assert got is not None
+            assert got["id"].tolist() == got["key"].tolist() == ["NCT99999905"]
+            none = _prereg_snapshot("ctgov", None, ["NCT99999902"])
+            assert none is not None and none.empty
+            everything = _prereg_snapshot("ctgov", None)
+            assert everything is not None
+            assert everything["id"].tolist() == table["id"].tolist()
+            _prereg_session_clear()
+            from_parquet = ctgov_info(ids)
+    pd.testing.assert_frame_equal(from_parquet, from_rds, check_column_type=False)
+    assert from_parquet["title"].tolist()[:2] == ["Study NCT99999905", "Study NCT99999901"]
+
+
+def test_ids_are_read_once_and_only_missing_records_are_looked_up(tmp_path: Path) -> None:
+    path = tmp_path / "ctgov" / "ctgov.parquet"
+    path.parent.mkdir()
+    _studies(["NCT99999901", "NCT99999904"]).to_parquet(path, index=False)
+    real_open, real_rows = readers._open_snapshot, readers._prereg_parquet_rows
+    with (
+        utils.local_options({"metacheck.snapshot.dir": str(tmp_path)}),
+        mock.patch.object(readers, "_open_snapshot", side_effect=real_open) as opened,
+        mock.patch.object(readers, "_prereg_parquet_rows", side_effect=real_rows) as rows,
+        mock.patch.object(ctgov, "_ctgov_fetch", return_value={}),
+    ):
+        ctgov_info(["NCT99999904", "NCT99999901", "NCT99999904"])
+        ctgov_info(["NCT99999901"])
+        assert opened.call_count == 1
+        assert [call.args[1] for call in rows.call_args_list] == [[1, 0], [0]]
+
+        # a file that is replaced in the same session is read again
+        _studies(["NCT99999904", "NCT99999907", "NCT99999908"]).to_parquet(path, index=False)
+        r = ctgov_info(["NCT99999904", "NCT99999907", "NCT99999901"])
+        assert opened.call_count == 2
+        assert r["title"].tolist()[:2] == ["Study NCT99999904", "Study NCT99999907"]
+        assert r["error"].iloc[2] == "not found on ClinicalTrials.gov"
+
+
+@pytest.mark.parametrize("damage", ["not parquet", "no ids"])
+def test_unusable_parquet_snapshot_leads_to_the_rds_file(tmp_path: Path, damage: str) -> None:
+    table = _studies(["NCT99999901"])
+    path = tmp_path / "ctgov" / "ctgov.parquet"
+    _write_rds(path.with_suffix(".rds"), table)
+    if damage == "no ids":
+        table.drop(columns="id").to_parquet(path, index=False)
+    else:
+        path.write_bytes(b"PAR1 but nothing more")
+    with (
+        utils.local_options({"metacheck.snapshot.dir": str(tmp_path)}),
+        mock.patch.object(ctgov, "_ctgov_fetch", side_effect=AssertionError("asked")),
+    ):
+        assert ctgov_info("NCT99999901")["title"].tolist() == ["Study NCT99999901"]
+
+
+def test_without_pyarrow_the_rds_file_is_read(tmp_path: Path) -> None:
+    table = _studies(["NCT99999901"])
+    path = tmp_path / "ctgov" / "ctgov.parquet"
+    path.parent.mkdir()
+    table.to_parquet(path, index=False)
+    with (
+        utils.local_options({"metacheck.snapshot.dir": str(tmp_path)}),
+        mock.patch.object(readers, "_has_pyarrow", return_value=False),
+        mock.patch.object(ctgov, "_ctgov_fetch", return_value={}),
+    ):
+        assert ctgov_info("NCT99999901")["error"].iloc[0] == "not found on ClinicalTrials.gov"
+        _write_rds(path.with_suffix(".rds"), table)
+        _prereg_session_clear()
+        assert ctgov_info("NCT99999901")["title"].tolist() == ["Study NCT99999901"]
+
+
+def test_rows_of_a_parquet_file_by_position(tmp_path: Path) -> None:
+    path = tmp_path / "rows.parquet"
+    # more rows in a row group than are read at a time, and a last group with one row
+    table = pd.DataFrame({"id": [f"n{i}" for i in range(6001)], "n": range(6001)})
+    table.to_parquet(path, index=False, row_group_size=3000)
+    asked = [6000, 0, 2999, 3000, 2047, 2048, 5999, 0]
+    got = _prereg_parquet_rows(path, asked)
+    pd.testing.assert_frame_equal(got, table.iloc[asked].reset_index(drop=True), check_dtype=False)
+    none = _prereg_parquet_rows(path, [])
+    assert none.empty and list(none.columns) == ["id", "n"]
+
+    # a row group without a wanted row is not read
+    real = pq.ParquetFile.iter_batches
+    with mock.patch.object(pq.ParquetFile, "iter_batches", autospec=True, side_effect=real) as read:
+        _prereg_parquet_rows(path, [4000, 3001])
+    assert [call.kwargs["row_groups"] for call in read.call_args_list] == [[1]]
 
 
 def _ctgov_online_snapshot(root: Path) -> Path:

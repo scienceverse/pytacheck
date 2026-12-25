@@ -1,0 +1,8 @@
+"trial_type","trial_index","time_elapsed","internal_node_id","rt","stimulus","response","correct","task","participant_id"
+"preload",0,212,"0.0-0.0","","","","","Stroop","a7f3"
+"instructions",1,9120,"0.0-1.0",8907.6,"","[{""page_index"":0,""viewing_time"":8907}]","","Stroop","a7f3"
+"html-keyboard-response",2,10021,"0.0-2.0",612.4,"<p style=""color: red"">blue</p>","r",true,"Stroop","a7f3"
+"html-keyboard-response",3,11200,"0.0-3.0",733,"<p style=""color: green"">green</p>","b",false,"Stroop","a7f3"
+"html-keyboard-response",4,12690,"0.0-4.0",451,"<<<><<<","j",false,"Flanker","a7f3"
+"html-keyboard-response",5,13800,"0.0-5.0",388.1,">>>>>>>","j",true,"Flanker","a7f3"
+"survey-text",6,20100,"0.0-6.0",6200,"","{""Q0"":""none""}","","","a7f3"

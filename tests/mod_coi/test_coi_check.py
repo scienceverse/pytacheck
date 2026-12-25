@@ -541,3 +541,324 @@ def test_coi_overinclusive_keeps_header() -> None:
     assert mo.traffic_light == "green"
     assert "header" in mo.table.columns
     assert mo.summary_table["coi_source"].tolist() == ["text"]
+
+
+def test_coi_ignores_noisy_grobid_conflict_div(tmp_path: Path) -> None:
+    # GROBID tags AI statements, consent, abbreviations and appendices as <div type="conflict">,
+    # which grobid_bibr12 maps to section_type="coi"; coi_check must not replace or pollute the
+    # real COI statement (or false-positive on an appendix) with those sections.
+    tei_ai = tmp_path / "ai_in_conflict.xml"
+    tei_ai.write_text(
+        """<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0">
+  <teiHeader>
+    <fileDesc><titleStmt><title>Test</title></titleStmt></fileDesc>
+    <encodingDesc><appInfo>
+      <application ident="GROBID" version="0.9.1" when="2026-01-01T00:00+0000"/>
+    </appInfo></encodingDesc>
+  </teiHeader>
+  <text>
+    <body><div><head>Introduction</head><p>We studied treatment outcomes.</p></div></body>
+    <back>
+      <div type="conflict">
+        <div><head>Declaration of Generative AI</head>
+          <p>ChatGPT was used to refine the clarity of the text.</p></div>
+      </div>
+      <div type="annex">
+        <div><head>Ethical statement</head>
+          <p>The authors have no conflicts of interest to disclose.</p></div>
+      </div>
+    </back>
+  </text>
+</TEI>""",
+        encoding="utf-8",
+    )
+    mo_ai = pc.module_run(pc.read(tei_ai), "coi_check")
+    assert mo_ai.traffic_light == "green"
+    assert mo_ai.table["text"].tolist() == [
+        "The authors have no conflicts of interest to disclose."
+    ]
+
+    tei_app = tmp_path / "appendix_in_conflict.xml"
+    tei_app.write_text(
+        """<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0">
+  <teiHeader>
+    <fileDesc><titleStmt><title>Test</title></titleStmt></fileDesc>
+    <encodingDesc><appInfo>
+      <application ident="GROBID" version="0.9.1" when="2026-01-01T00:00+0000"/>
+    </appInfo></encodingDesc>
+  </teiHeader>
+  <text>
+    <body><div><head>Introduction</head><p>We studied user requirements.</p></div></body>
+    <back>
+      <div type="conflict">
+        <div><head>Multimedia Appendix 1</head>
+          <p>Workshop protocol and poll findings.</p></div>
+      </div>
+    </back>
+  </text>
+</TEI>""",
+        encoding="utf-8",
+    )
+    for overinclusive in (False, True):
+        mo_app = pc.module_run(pc.read(tei_app), "coi_check", overinclusive=overinclusive)
+        assert mo_app.traffic_light == "red"
+        assert len(mo_app.table) == 0
+
+
+def test_coi_section_type_does_not_override_headings_or_pull_financial_disclosure() -> None:
+    # bibr can tag "Financial Disclosure" (funding) or a results subsection mentioning
+    # "Disclosure" with section_type="coi"; these must not override or pollute the COI statement.
+    p = pc.test_paper(
+        [
+            "No funding or sponsorship was received for this study.",
+            "The authors have no conflict of interest.",
+        ]
+    )
+    p.text["section_id"] = pd.Series([1, 2], dtype="Int64")
+    p.text["paragraph_id"] = pd.Series([1, 2], dtype="Int64")
+    p.section = pd.DataFrame(
+        {
+            "section_id": pd.Series([1, 2], dtype="Int64"),
+            "header": pd.Series(["Financial Disclosure", "Conflict of Interest"], dtype="string"),
+            "section_type": pd.Series(["coi", "coi"], dtype="string"),
+        }
+    )
+    mo = pc.module_run(p, "coi_check")
+    assert mo.table["text"].tolist() == [
+        "Conflict of Interest The authors have no conflict of interest."
+    ]
+
+    p2 = pc.test_paper(
+        [
+            "Residents learned a structured framework for delivering the diagnosis.",
+            "The authors declare no conflicts of interest.",
+        ]
+    )
+    p2.text["section_id"] = pd.Series([1, 2], dtype="Int64")
+    p2.text["paragraph_id"] = pd.Series([1, 2], dtype="Int64")
+    p2.section = pd.DataFrame(
+        {
+            "section_id": pd.Series([1, 2], dtype="Int64"),
+            "header": pd.Series(
+                ["Meta-Theme 1: Framework for Diagnostic Disclosure", "Notes"], dtype="string"
+            ),
+            "section_type": pd.Series(["coi", "unknown"], dtype="string"),
+        }
+    )
+    mo2 = pc.module_run(p2, "coi_check")
+    assert mo2.table["text"].tolist() == ["The authors declare no conflicts of interest."]
+
+    # Financial Disclosure tagged section_type="coi" must not trigger the fallback either.
+    p3 = pc.test_paper(["No funding or sponsorship was received for this study."])
+    p3.text["section_id"] = pd.Series([1], dtype="Int64")
+    p3.text["paragraph_id"] = pd.Series([1], dtype="Int64")
+    p3.section = pd.DataFrame(
+        {
+            "section_id": pd.Series([1], dtype="Int64"),
+            "header": pd.Series(["Financial Disclosure"], dtype="string"),
+            "section_type": pd.Series(["coi"], dtype="string"),
+        }
+    )
+    assert pc.module_run(p3, "coi_check").traffic_light == "red"
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "The authors report no relevant disclosures.",
+        "The authors have no disclosures.",
+        "The authors have nothing to disclose.",
+        "None.",
+    ],
+)
+def test_coi_check_nothing_to_disclose_under_a_disclosure_heading(statement: str) -> None:
+    # fixed in pytacheck (U287): the statement of Neurology and its sister journals names no
+    # interest, so the looser search showed other sentences with "disclosure" as the statement
+    p = _coi_paper("Disclosure", [statement])
+    p.text["text"] = pd.Series(
+        ["We offer a framework for diagnostic disclosure in competing health systems.", statement],
+        index=p.text.index,
+        dtype="string",
+    )
+    mo = run(p, "coi_check")
+    assert mo.traffic_light == "green"
+    assert mo.table["text"].tolist() == [f"Disclosure {statement}"]
+
+
+def test_coi_check_another_statement_under_a_disclosure_heading() -> None:
+    text = "Nonetheless, our study brings together authors from several countries."
+    assert run(_coi_paper("Disclosure", [text]), "coi_check").traffic_light == "red"
+
+
+# -- sections that Grobid or bibr marks as a conflict of interest, and other headings ----------
+
+
+def _coi_sections(
+    *sections: tuple[str | None, list[str], str], producer: str | None = None
+) -> pc.Paper:
+    """A paper with these sections: the heading, the paragraphs and the section type."""
+    p = pc.test_paper(["We ran a study.", *(t for _, texts, _ in sections for t in texts)])
+    ids = [1, *(i for i, (_, texts, _) in enumerate(sections, 2) for _ in texts)]
+    p.text["section_id"] = pd.Series(ids, dtype="Int64")
+    p.text["paragraph_id"] = pd.Series(range(1, len(ids) + 1), dtype="Int64")
+    p.section = pd.DataFrame(
+        {
+            "section_id": pd.Series(range(1, len(sections) + 2), dtype="Int64"),
+            "header": pd.Series(["Method", *(h for h, _, _ in sections)], dtype="string"),
+            "section_type": pd.Series(["method", *(t for _, _, t in sections)], dtype="string"),
+        }
+    )
+    if producer is not None:
+        p["extraction"] = {"producer": {"name": producer}}
+    return p
+
+
+@pytest.mark.parametrize(
+    "header", ["Conficts of Interest", "Con\ufb02icts of Interest", "Conicts of Interest"]
+)
+def test_coi_heading_whose_ligature_was_read_wrongly(header: str) -> None:
+    # 10.1155/vmi/5904370: the section "Disclosure" was shown instead
+    disclosure = "No funding source had any role in the study."
+    p = _coi_sections(
+        ("Disclosure", [disclosure], "unknown"),
+        (header, ["The authors declare no conficts of interest."], "unknown"),
+    )
+    assert run(p, "coi_check").table["text"].tolist() == [
+        f"Disclosure {disclosure} {header} The authors declare no conficts of interest."
+    ]
+
+
+@pytest.mark.parametrize(
+    "header",
+    [
+        "Statement of Interest",
+        "Author Disclosures",
+        "Authors' Disclosure Statement",
+        "Potential conflicts",
+        "Relationships and Activities",
+        "Interessenkonflikt",
+        "Conflict of Interest/Financial Disclosures",
+        "Financial Disclosures and Conflict of Interest",
+    ],
+)
+def test_coi_more_headings_of_the_statement(header: str) -> None:
+    # the statement names no "conflict of interest", so the sentence search found another sentence
+    p = _coi_sections(
+        ("Procedure", ["Participants could disclose a conflict of interest."], "unknown"),
+        (header, ["J.S. is an employee of Pfizer."], "coi"),
+    )
+    assert run(p, "coi_check").table["text"].tolist() == [
+        f"{header} J.S. is an employee of Pfizer."
+    ]
+
+
+@pytest.mark.parametrize(
+    ("text", "green"),
+    [
+        ("None of the experiments in this article was preregistered.", False),
+        ("None of the data have been published before.", False),
+        ("Nothing in this manuscript was written with artificial intelligence.", False),
+        ("None", True),
+        ("None declared.", True),
+        ("None for all authors.", True),
+        ("Nothing to disclose.", True),
+        ("None of the authors has anything to disclose.", True),
+        ("None of the named authors have relevant relationships.", True),
+    ],
+)
+def test_coi_none_under_a_disclosure_heading_is_the_whole_answer(text: str, green: bool) -> None:
+    mo = run(_coi_paper("Disclosures", [text]), "coi_check")
+    assert mo.traffic_light == ("green" if green else "red")
+
+
+@pytest.mark.parametrize(
+    ("header", "text"),
+    [
+        ("Consent to participate", "Informed consent was obtained from all patients."),
+        ("Abbreviations", "MRI, magnetic resonance imaging."),
+        ("Financial Disclosure", "This study was funded by the NIH."),
+        ("Financial Disclosure", "The authors received no financial support for this article."),
+    ],
+)
+def test_coi_section_that_bibr_marks_wrongly_is_no_statement(header: str, text: str) -> None:
+    mo = run(_coi_sections((header, [text], "coi")), "coi_check")
+    assert mo.traffic_light == "red"
+    assert len(mo.table) == 0
+
+
+@pytest.mark.parametrize(
+    ("header", "text"),
+    [
+        ("Notes", "The authors report nothing to declare."),
+        ("Transparency statement", "J.S. holds a patent on the device."),
+        ("Financial Disclosures", "None reported."),
+        ("Financial Disclosure", "The authors have no financial relationships to disclose."),
+    ],
+)
+def test_coi_section_that_bibr_marks_rightly_is_the_statement(header: str, text: str) -> None:
+    mo = run(_coi_sections((header, [text], "coi")), "coi_check")
+    assert mo.table["text"].tolist() == [f"{header} {text}"]
+    assert mo.summary_table["coi_source"].tolist() == ["text"]
+
+
+@pytest.mark.parametrize("sign", ["producer", "input_format"])
+def test_coi_section_that_grobid_marks_is_no_statement(sign: str) -> None:
+    # read beside its PDF, a TEI file has the input format "pdf"; a TEI file without
+    # <application> has no producer
+    p = _coi_sections(("Notes", ["The authors report nothing to declare."], "coi"))
+    if sign == "producer":
+        p["extraction"] = {"producer": {"name": "grobid"}}
+        p.info["input_format"] = pd.Series(["pdf"], dtype="string")
+    else:
+        p["extraction"] = {"producer": {"name": "unknown"}}
+        p.info["input_format"] = pd.Series(["tei"], dtype="string")
+    assert run(p, "coi_check").traffic_light == "red"
+
+
+def test_coi_paragraph_that_starts_with_the_heading_is_shown_whole() -> None:
+    # U293, 10.1186/s12873-026-01871-7 and 10.1186/s40635-026-01005-0: Grobid gives the section no
+    # heading, and the sentence search left out the end
+    for sentences in (
+        [
+            "Competing interests S.S. and D.N.: The department holds general research agreements "
+            "with Siemens Healthineers, not specifically related to this research.",
+            "Others: None stated.",
+        ],
+        [
+            "Competing interests F.Z. and K.S. are inventors of this algorithm and are listed on "
+            "U.S. Provisional Patent Application No. 63/823,284, filed June 13, 2025; U.S. "
+            "Provisional Patent",
+        ],
+    ):
+        p = _coi_sections((None, sentences, "coi"), producer="grobid")
+        p.text["paragraph_id"] = pd.Series([1, *(2 for _ in sentences)], dtype="Int64")
+        assert run(p, "coi_check").table["text"].tolist() == [" ".join(sentences)]
+
+
+def test_coi_sentence_of_another_paragraph_is_kept() -> None:
+    # 10.1007/s12016-026-09219-6: the search also finds the sentence of the next paragraph
+    named = "Competing Interest F.C. reports personal fees from Acme outside the submitted work."
+    others = "All other authors report no conflicts of interest related to this work."
+    p = _coi_sections((None, [named, others], "coi"), producer="grobid")
+    assert run(p, "coi_check").table["text"].tolist() == [f"{named} {others}"]
+
+
+def test_coi_marked_section_without_the_words_of_a_heading_is_no_statement() -> None:
+    p = _coi_sections(
+        (None, ["Declaration of Generative AI The authors used ChatGPT."], "coi"),
+        producer="grobid",
+    )
+    assert run(p, "coi_check").traffic_light == "red"
+
+
+def test_rtransparent_coi_no_of_a_number_is_not_the_end() -> None:
+    # U293
+    s = ["Competing interests: A.B. holds patent No. 123.", "C.D. has a conflict of interest too."]
+    assert rtransparent_coi(s) == " ".join(s)
+    s = ["Competing interests: patent No. US10123456 is held by A.B."]
+    assert rtransparent_coi(s) == s[0]
+    assert rtransparent_coi(["Conflict of interest: No. Funding: None"]) == (
+        "Conflict of interest: No."
+    )

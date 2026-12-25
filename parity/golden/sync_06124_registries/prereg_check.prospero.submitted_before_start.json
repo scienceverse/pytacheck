@@ -1,0 +1,608 @@
+{
+  "id": "prereg_check.prospero.submitted_before_start",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "llm",
+      "registrations",
+      "registration_info"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "prereg_check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Preregistration Check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "method"
+        ]
+      },
+      {
+        "t": "null"
+      },
+      {
+        "t": "chr",
+        "v": [
+          "No OSF or AsPredicted preregistration links were found. We found 1 registration in other registries (PROSPERO).",
+          "The review's registration on PROSPERO was read. PROSPERO keeps every version of a registration; the stage of the review and the main outcomes are those of the first version, as registered.  Compare it with the article:",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>registration<\/th><th>registered<\/th><th>review_<wbr>start<\/th><th>registered_<wbr>when<\/th><th>stage_<wbr>when_<wbr>registered<\/th><th>changed_<wbr>since<\/th><th>main_<wbr>outcomes_<wbr>registered<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://www.crd.york.ac.uk/PROSPERO/view/CRD42019990005' target='_blank'>CRD42019990005<\/a><\/td><td>2018-02-12<\/td><td>2018-03-01<\/td><td>before it started<\/td><td data-na=\"1\"><\/td><td>one version<\/td><td>Pain<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "info"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "No OSF or AsPredicted preregistration links were found. We found 1 registration in other registries (PROSPERO)."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "preregistration",
+          "project_without_registration",
+          "open_ended_not_counted",
+          "not_preregistered",
+          "not_preregistered_statement",
+          "registered_report",
+          "registrations_other",
+          "registration_ids",
+          "registered_after_start"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "CRD42019990005"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "id",
+          "registry",
+          "registry_name",
+          "url",
+          "read_via",
+          "field",
+          "role",
+          "source",
+          "text_id",
+          "text"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "CRD42019990005"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "prospero"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "PROSPERO"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://www.crd.york.ac.uk/PROSPERO/view/CRD42019990005"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "prospero"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "systematic review"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "registration"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "The protocol of this review was registered in PROSPERO (CRD42019990005)."
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "id",
+          "registry",
+          "registry_name",
+          "read_via",
+          "field",
+          "role",
+          "source",
+          "text_id",
+          "text",
+          "url",
+          "title",
+          "study_type",
+          "research_questions",
+          "keywords",
+          "searches",
+          "eligibility_study_designs",
+          "conditions",
+          "eligibility_population",
+          "interventions",
+          "comparators",
+          "eligibility_context",
+          "primary_outcomes",
+          "secondary_outcomes",
+          "data_extraction",
+          "risk_of_bias",
+          "statistical_tests",
+          "subgroup_analyses",
+          "funding",
+          "conflicts_of_interest",
+          "country",
+          "review_timeline",
+          "date_registered",
+          "date_first_posted",
+          "review_stage",
+          "review_publication",
+          "revision_note",
+          "other_registration",
+          "mesh",
+          "review_team",
+          "contact",
+          "date_start",
+          "date_end",
+          "versions",
+          "version_current",
+          "review_stage_at_registration",
+          "data_extraction_started_at_registration",
+          "primary_outcomes_registered",
+          "changed_since_registration",
+          "registered_prospectively",
+          "days_registered_after_start",
+          "error"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "CRD42019990005"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "prospero"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "PROSPERO"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "prospero"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "systematic review"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "registration"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "The protocol of this review was registered in PROSPERO (CRD42019990005)."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://www.crd.york.ac.uk/PROSPERO/view/CRD42019990005"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Submitted before the start, published after it"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Systematic review of interventions"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Pain"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Start date: 01 March 2018. End date: 30 January 2019"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2018-02-12"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2018-03-14"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2018-03-01"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2019-01-30"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "1.0"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Pain"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              -17
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

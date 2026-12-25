@@ -1,0 +1,18 @@
+{
+  "id": "code_extract_py.nonchar_escape",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "import pandas as pd",
+      "marks = \"￾￿\"",
+      "df = pd.read_csv(\"data.csv\")",
+      "df.columns = [c.strip(marks) for c in df.columns]",
+      ""
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

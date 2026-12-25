@@ -21,6 +21,8 @@ match_reported_output = "metacheck.statout.match_reported:match_reported_output"
 # match_reported_output()'s local closures: the site index (by_site) and val_in()
 "match_reported_output/by_site" = "metacheck.statout.match_reported:_build_sites"
 "match_reported_output/val_in" = "metacheck.statout.match_reported:_val_in"
+# R/stat_helpers.R, beside .table_typed_cells()
+".table_header_family" = "metacheck.statout.match_table:_table_header_family"
 # R/match-table.R
 ".table_caption_family" = "metacheck.statout.match_table:_table_caption_family"
 ".table_caption" = "metacheck.statout.match_table:_table_caption"

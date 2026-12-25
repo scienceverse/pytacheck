@@ -98,6 +98,7 @@
 ".key_replace" = "metacheck.keys:_key_replace"
 ".key_remove" = "metacheck.keys:_key_remove"
 ".key_shown" = "metacheck.keys:_key_shown"
+".tolower_long" = "metacheck.keys:_lower"
 ".key_number" = "metacheck.keys:KeySeen"
 ".key_scan_files" = "metacheck.keys:_key_scan_files"
 ".key_scan_tables" = "metacheck.keys:_key_scan_tables"

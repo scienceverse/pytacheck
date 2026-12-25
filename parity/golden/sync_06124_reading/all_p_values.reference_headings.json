@@ -1,0 +1,300 @@
+{
+  "id": "all_p_values.reference_headings",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "llm",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "all_p_values"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "List All P-Values"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "results"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 8,
+        "names": [
+          "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
+          "formatted",
+          "kind",
+          "paper_id",
+          "header",
+          "section_type",
+          "place",
+          "p_comp",
+          "p_value",
+          "p_name"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p = .021",
+              "p = .021",
+              "p = .021",
+              "p = .021",
+              "p = .021",
+              "p = .021",
+              "p = .021",
+              "p = .30"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              12
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              11
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              11
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "reference_headings.tei",
+              "reference_headings.tei",
+              "reference_headings.tei",
+              "reference_headings.tei",
+              "reference_headings.tei",
+              "reference_headings.tei",
+              "reference_headings.tei",
+              "reference_headings.tei"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Results",
+              "Leadership style preferences.",
+              "Reference group",
+              "Traffic references.",
+              "Number of studies References",
+              "Method",
+              "Reference standard method",
+              "Preferences of readers"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "results",
+              "results",
+              "results",
+              "results",
+              "results",
+              "method",
+              "method",
+              "data_availability"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "=",
+              "=",
+              "=",
+              "=",
+              "=",
+              "=",
+              "=",
+              "="
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0.021,
+              0.021,
+              0.021,
+              0.021,
+              0.021,
+              0.021,
+              0.021,
+              0.3
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:5em\"/><col/><\/colgroup><thead><tr><th>Text<\/th><th>Sentence<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>p = .021<\/td><td>The groups differed, t(20) = 2.50, p = .021.<\/td><\/tr><tr class=\"even\"><td>p = .021<\/td><td>The groups differed, t(20) = 2.50, p = .021.<\/td><\/tr><tr class=\"odd\"><td>p = .021<\/td><td>The groups differed, t(20) = 2.50, p = .021.<\/td><\/tr><tr class=\"even\"><td>p = .021<\/td><td>The groups differed, t(20) = 2.50, p = .021.<\/td><\/tr><tr class=\"odd\"><td>p = .021<\/td><td>The groups differed, t(20) = 2.50, p = .021.<\/td><\/tr><tr class=\"even\"><td>p = .021<\/td><td>The groups differed, t(20) = 2.50, p = .021.<\/td><\/tr><tr class=\"odd\"><td>p = .021<\/td><td>The groups differed, t(20) = 2.50, p = .021.<\/td><\/tr><tr class=\"even\"><td>p = .30<\/td><td>Readers prefer short texts, p = .30.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "This will catch most comparators like =<>~≈≠≤≥≪≫ and most versions of scientific notation like 5.0 x 10^-2, 5.0e-2, 5E-2 or 10^-15, and a p with a correction name such as pFWE or p adj. If you find any formats that are not correctly handled by this function, please contact debruine@gmail.com."
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "info"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We found 8 p-values"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "p_values"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "reference_headings.tei"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              8
+            ]
+          }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

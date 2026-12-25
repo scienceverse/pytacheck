@@ -8,10 +8,8 @@
 
 metacheck (Python) is a fast, Python-native port of ScienceVerse's
 [metacheck](https://github.com/scienceverse/metacheck) R package, designed to work
-hand in hand with [bibr](https://bibr.org). It follows metacheck's `dev` branch (for now
-`dev` plus pull request [#423](https://github.com/scienceverse/metacheck/pull/423), which
-adds bibr export schema 12.0), and every function and module is **checked against the
-original R implementation** by a parity test suite that runs the real R package. The
+hand in hand with [bibr](https://bibr.org). It follows metacheck's `dev` branch, and
+every function and module is **checked against the original R implementation** by a parity test suite that runs the real R package. The
 goal is results at least as accurate as metacheck's, with metacheck's bugs fixed
 rather than copied, and nothing invented ([the accuracy contract](https://github.com/scienceverse/pytacheck/blob/main/docs/PORTING.md#1-the-accuracy-contract)).
 
@@ -71,7 +69,7 @@ Or with Docker: `docker run --rm -v "$PWD:/work" ghcr.io/scienceverse/pytacheck 
 import pytacheck as pc
 
 paper = pc.read("paper.json")          # bibr JSON, Grobid XML — or a PDF with metacheck[bibr]
-pc.paper_write(paper, "checked")        # a bibr 12.0 paper is saved as a bibr 12.0 file
+pc.paper_write(paper, "checked", save_path=".")  # a bibr 12.0 paper is saved as a bibr 12.0 file
 pc.module_list()                        # available checks
 out = pc.module_run(paper, "marginal")
 out.traffic_light, out.summary_text
@@ -116,8 +114,8 @@ for other endpoints and providers.
 
 ## The paper schema: bibr export schema 12.0
 
-**bibr export schema 12.0 is pytacheck's paper schema.** metacheck reads it natively
-once pull request #423 is merged, and pytacheck already does:
+**bibr export schema 12.0 is pytacheck's paper schema.** metacheck reads it
+natively too:
 
 * `pc.read()` reads a bibr 12.x export (a JSON file with a root `schema_version`).
   Files without one (bibr v10.x and older, metacheck's demo and fixture papers) are
@@ -126,7 +124,7 @@ once pull request #423 is merged, and pytacheck already does:
 * Grobid TEI is converted to 12.x: `pc.read("paper.tei.xml")`,
   `pc.grobid_to_bibr(...)`, `convert()` and the CLI all do this. Pass
   `schema_version=None` for metacheck's older conversion.
-* `pc.paper_write(paper)` saves a paper read from a 12.0 export as a bibr 12.0 file. The
+* `pc.paper_write(paper, save_path="folder")` saves a paper read from a 12.0 export as a bibr 12.0 file. The
   bytes are the ones metacheck writes, except that pytacheck is named as the converter.
   An older paper is saved as before, a paper read from a later 12.x (12.1) is refused,
   and `schema_version=None` always saves the paper object.
@@ -188,10 +186,9 @@ own machine and needs no paper; `-o package.html` writes a report. See
   marked with its reason, and the committed goldens are regenerated from R in CI, so
   they cannot drift.
 * **Same paper model.** Papers use bibr export schema 12.0, which metacheck reads
-  natively from pull request #423 on, so bibr output is read directly (and in process,
+  natively, so bibr output is read directly (and in process,
   when bibr is installed). Older papers are read as metacheck reads them.
-* **Auto-updated.** A scheduled workflow watches metacheck's `dev` branch (and, until
-  it is merged, pull request #423). When the tracked head moves, the goldens are
+* **Auto-updated.** A scheduled workflow watches metacheck's `dev` branch. When it moves, the goldens are
   regenerated in R and an AI agent ports the change. The change is only merged once
   parity is green again ([docs/PORTING.md](https://github.com/scienceverse/pytacheck/blob/main/docs/PORTING.md)).
 * **Faster.** pytacheck prefers mature compiled libraries (pandas, orjson, lxml, the

@@ -11,12 +11,13 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
+import pytest
 
 import metacheck as pc
 from metacheck.module import module_run
 from metacheck.papers.tables import ref_table
 from metacheck.report.blocks import ReportTable
-from metacheck.statout.match_table import _contents_header_rows, _split_table_header, _table_tests
+from metacheck.statout.match_table import _table_contents_depths, _table_split_header, _table_tests
 from metacheck.text.extract import extract_p_values
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -39,10 +40,10 @@ def test_tables_and_p_values() -> None:
     found = extract_p_values(paper)
     in_table = found["place"] == "table_cell"
     assert _p_values(found[~in_table]) == EXPECTED["text_p_values"]
-    depths = _contents_header_rows(paper, tables)
+    depths = _table_contents_depths(paper)
     for table, depth, expected in zip(tables.itertuples(), depths, EXPECTED["tables"], strict=True):
         assert (table.table_id, table.label) == (expected["table_id"], expected["label"])
-        header, rows = _split_table_header(table.contents, header_rows=depth, html=table.html)
+        header, rows = _table_split_header(table.contents, depth)
         assert header == expected["header"]
         assert len(rows) == expected["data_rows"]
         cells = found[in_table & (found["text_id"] == table.text_id)]
@@ -70,3 +71,13 @@ def test_references() -> None:
     assert out.table["bib_id"].tolist() == sorted(not_cited)
     (shown,) = (b.data for b in out.report if isinstance(b, ReportTable))
     assert shown["reference"].tolist() == ["Marmotte, E. (1998)."]
+
+
+def test_ref_accuracy_shows_the_details_of_a_reference(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("metacheck.utils.online", lambda *_a, **_k: False)
+    out = module_run(pc.read(EXAMPLE), "ref_accuracy")
+    tables = [b.data for b in out.report if isinstance(b, ReportTable)]
+    cells = [c for t in tables for c in t.astype(object).to_numpy().ravel().tolist()]
+    # what the export has of reference 3, and no "NA" for the title and journal it does not have
+    assert "Marmotte, E. (1998)." in cells
+    assert not any("NA" in str(c).split() for c in cells)

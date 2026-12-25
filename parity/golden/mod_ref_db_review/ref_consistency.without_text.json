@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 7,
+        "nrow": 8,
         "names": [
           "paper_id",
           "bib_id",
@@ -52,34 +52,50 @@
             "v": [
               "a",
               "a",
+              "a",
+              "a",
               "b",
               "b",
               "b",
-              "b",
-              "a"
+              "b"
             ]
           },
           {
             "t": "int",
             "v": [
+              1,
+              2,
               4,
               5,
               1,
               2,
               4,
-              5,
-              3
+              5
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              null,
               "Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.",
               "Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.",
               "DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.",
               "Eagly, Alice H., and Wendy Wood. 1999. \"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.",
               "Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.",
-              "Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.",
+              "Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null
             ]
           },
@@ -92,19 +108,8 @@
               null,
               null,
               null,
-              "(Gino and Wiltermuth 2014)"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
               null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              "Although intentional dishonesty might be a successful way to boost creativity (Gino and Wiltermuth 2014), it is safe to say most mistakes researchers make are unintentional."
+              null
             ]
           }
         ]
@@ -113,7 +118,7 @@
         "t": "chr",
         "v": [
           "This module relies on Grobid correctly parsing the references. There are likely to be some false positives.",
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">bib_<wbr>id<\/th><th>type<\/th><th>contents<\/th><th>reference<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">4<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">5<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Eagly, Alice H., and Wendy Wood. 1999. \"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">4<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">5<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td>missing<\/td><td>(Gino and Wiltermuth 2014)<\/td><td>Although intentional dishonesty might be a successful way to boost creativity (Gino and Wiltermuth 2014), it is safe to say most mistakes researchers make are unintentional.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">bib_<wbr>id<\/th><th>type<\/th><th>contents<\/th><th>reference<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Debruine, Lisa (2025). Faux: Simulation for Factorial Designs. https://doi.org/10.32614/10.5281/zenodo.2669586<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Eagly, Alice H; Wood, Wendy (1999). The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles. American Psychologist. https://doi.org/10.1037/0003-066x.54.6.408<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">4<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">5<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Eagly, Alice H., and Wendy Wood. 1999. \"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">4<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">5<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -149,7 +154,7 @@
           {
             "t": "int",
             "v": [
-              2,
+              5,
               5
             ]
           },
@@ -163,14 +168,14 @@
           {
             "t": "int",
             "v": [
-              1,
+              0,
               0
             ]
           },
           {
             "t": "int",
             "v": [
-              2,
+              4,
               4
             ]
           }
@@ -190,6 +195,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

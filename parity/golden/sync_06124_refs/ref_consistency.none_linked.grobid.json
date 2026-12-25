@@ -1,0 +1,230 @@
+{
+  "id": "ref_consistency.none_linked.grobid",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "llm",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "ref_consistency"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Reference Consistency"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "reference"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 15,
+        "names": [
+          "paper_id",
+          "bib_id",
+          "reference",
+          "contents",
+          "text"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "0956797617737129",
+              "0956797617737129",
+              "0956797617737129",
+              "0956797617737129",
+              "0956797617737129",
+              "0956797617737129",
+              "0956797617737129",
+              "0956797617737129",
+              "0956797617737129",
+              "0956797617737129",
+              "0956797617737129",
+              "0956797617737129",
+              "0956797617737129",
+              "0956797617737129",
+              "0956797617737129"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              7,
+              9,
+              10,
+              15,
+              21,
+              25,
+              26,
+              27,
+              28,
+              33,
+              38,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "(Garrett et al., 2014;",
+              "(Garrett & Sharot, 2014;",
+              "Garrett et al., 2014;",
+              "(Garrett & Sharot, 2014)"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "We excluded 12 participants with a score higher than 12 on the Beck Depression Inventory (BDI; Beck, Steer, Ball, & Ranieri, 1996; a score indicating mild depression) because depression has been shown to eliminate the optimistic learning bias (Garrett et al., 2014; Korn et al., 2014).",
+              "We based our power analysis on previous research on the optimistic learning bias (Garrett & Sharot, 2014; Garrett et al., 2014; Korn et al., 2014; Kuzmanovic et al., 2015; Moutsiana et al., 2013; Sharot, Guitart-Masip, et al., 2012; Sharot, Kanai, et al., 2012; Sharot et al., 2011),",
+              "We based our power analysis on previous research on the optimistic learning bias (Garrett & Sharot, 2014; Garrett et al., 2014; Korn et al., 2014; Kuzmanovic et al., 2015; Moutsiana et al., 2013; Sharot, Guitart-Masip, et al., 2012; Sharot, Kanai, et al., 2012; Sharot et al., 2011),",
+              "When past studies asked participants to estimate the likelihood of an event happening to either themselves or the average population, participants did not show a learning bias for the average population (Garrett & Sharot, 2014)."
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "This module relies on Grobid correctly parsing the references. There are likely to be some false positives.",
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">bib_<wbr>id<\/th><th>type<\/th><th>contents<\/th><th>reference<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">7<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Garrett, N; Sharot, T (2014). How robust is the optimistic update bias for estimating self-risk and population base rates? PLOS ONE. https://doi.org/10.1371/journal.pone.0098848<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">9<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Garrett, N; Sharot, T; Faulkner, P; Korn, C W; Roiser, J P; Dolan, R J (2014). Losing the rose tinted glasses: Neural substrates of unbiased belief updating in depression. Frontiers in Human Neuroscience. https://doi.org/10.3389/fnhum.2014.00639<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">10<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Goubert, L; Craig, K D; Vervoort, T; Morley, S; Sullivan, M J L; Williams, A C; De C, . .; Crombez, G (2005). Facing others in pain: The effects of empathy. Pain. https://doi.org/10.1016/j.pain.2005.10.025<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">15<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Kuhnen, C M (2015). Asymmetric learning from financial information. The Journal of Finance. https://doi.org/10.1111/jofi.12223<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">21<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Morelli, S A; Sacchet, M D; Zaki, J (2015). Common and distinct neural correlates of personal and vicarious reward: A quantitative meta-analysis. NeuroImage. https://doi.org/10.1016/j.neuroimage.2014.12.056<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">25<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Peysakhovich, A; Karmarkar, U R (2016). Asymmetric effects of favorable and unfavorable information on decision making under ambiguity. Management Science. https://doi.org/10.1287/mnsc.2015.2233<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">26<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Ruff, C C; Fehr, E (2014). The neurobiology of rewards and values in social decision making. Nature Reviews Neuroscience. https://doi.org/10.1038/nrn3776<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">27<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Russo, J E; Medvec, V H; Meloy, M G (1996). The distortion of information during decisions. Organizational Behavior and Human Decision Processes. https://doi.org/10.1006/obhd.1996.0041<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">28<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Sharot, T; Garrett, N (2016). Forming beliefs: Why valence matters. Trends in Cognitive Sciences. https://doi.org/10.1016/j.tics.2015.11.002<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">33<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Singer, T; Klimecki, O M (2014). Empathy and compassion. Current Biology. https://doi.org/10.1016/j.cub.2014.06.054<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">38<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Zaki, J; Wager, T D; Singer, T; Keysers, C; Gazzola, V (2016). The anatomy of suffering: Understanding the relationship between nociceptive and empathic pain. Trends in Cognitive Sciences. https://doi.org/10.1016/j.tics.2016.02.003<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\" data-na=\"1\"><\/td><td>missing<\/td><td>(Garrett et al., 2014;<\/td><td>We excluded 12 participants with a score higher than 12 on the Beck Depression Inventory (BDI; Beck, Steer, Ball, & Ranieri, 1996; a score indicating mild depression) because depression has been shown to eliminate the optimistic learning bias (Garrett et al., 2014; Korn et al., 2014).<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\" data-na=\"1\"><\/td><td>missing<\/td><td>(Garrett & Sharot, 2014;<\/td><td>We based our power analysis on previous research on the optimistic learning bias (Garrett & Sharot, 2014; Garrett et al., 2014; Korn et al., 2014; Kuzmanovic et al., 2015; Moutsiana et al., 2013; Sharot, Guitart-Masip, et al., 2012; Sharot, Kanai, et al., 2012; Sharot et al., 2011),<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\" data-na=\"1\"><\/td><td>missing<\/td><td>Garrett et al., 2014;<\/td><td>We based our power analysis on previous research on the optimistic learning bias (Garrett & Sharot, 2014; Garrett et al., 2014; Korn et al., 2014; Kuzmanovic et al., 2015; Moutsiana et al., 2013; Sharot, Guitart-Masip, et al., 2012; Sharot, Kanai, et al., 2012; Sharot et al., 2011),<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\" data-na=\"1\"><\/td><td>missing<\/td><td>(Garrett & Sharot, 2014)<\/td><td>When past studies asked participants to estimate the likelihood of an event happening to either themselves or the average population, participants did not show a learning bias for the average population (Garrett & Sharot, 2014).<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "yellow"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "There are cross-references that are not in the bibliography and/or bibliography entries not cross-referenced in the text"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "n_bib",
+          "n_xrefs",
+          "n_missing",
+          "n_extra"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "0956797617737129"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              38
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              51
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              4
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              11
+            ]
+          }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

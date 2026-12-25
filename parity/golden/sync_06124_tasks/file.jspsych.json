@@ -1,0 +1,146 @@
+{
+  "id": "file.jspsych",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "software",
+      "label_source",
+      "phases",
+      "error",
+      "roles",
+      "tables"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "jsPsych"
+        ]
+      },
+      {
+        "t": "null"
+      },
+      {
+        "t": "chr",
+        "v": []
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          ".participant",
+          ".block",
+          ".trial",
+          ".rt",
+          ".correct",
+          ".response",
+          ".stimulus",
+          ".kind"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "trial_index"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "rt"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "correct"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "response"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "stimulus"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "trial_type"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          ""
+        ],
+        "v": [
+          {
+            "t": "list",
+            "names": [
+              "rows",
+              "participants",
+              "rt",
+              "correct"
+            ],
+            "v": [
+              {
+                "t": "int",
+                "v": [
+                  45
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  32094.7
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  37
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

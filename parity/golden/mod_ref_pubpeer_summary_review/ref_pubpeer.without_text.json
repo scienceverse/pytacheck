@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 1,
+        "nrow": 2,
         "names": [
           "paper_id",
           "bib_id",
@@ -52,43 +52,50 @@
           {
             "t": "chr",
             "v": [
+              "without_text",
               "without_text"
             ]
           },
           {
             "t": "int",
             "v": [
-              0
+              0,
+              1
             ]
           },
           {
             "t": "chr",
             "v": [
-              "10.9999/pp.one"
+              "10.9999/pp.one",
+              "10.9999/pp.many"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "Reference 0. https://doi.org/10.9999/pp.one"
+              "Reference 0. https://doi.org/10.9999/pp.one",
+              null
             ]
           },
           {
             "t": "dbl",
             "v": [
-              2
+              2,
+              12
             ]
           },
           {
             "t": "chr",
             "v": [
-              "https://pubpeer.com/publications/PP.ONE"
+              "https://pubpeer.com/publications/PP.ONE",
+              "https://pubpeer.com/publications/PP.MANY"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "Jane Doe, John Roe"
+              "Jane Doe, John Roe",
+              "Alpha, Beta, Gamma"
             ]
           }
         ]
@@ -96,8 +103,8 @@
       {
         "t": "chr",
         "v": [
-          "We checked 1 reference with DOIs. You cited 1 reference with comments in PubPeer.\n\nPubpeer is a platform for post-publication peer review. We have filtered out Pubpeer comments by 'Statcheck'. You can check out the comments by visiting the URLs below:",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Reference<\/th><th class=\"dt-right\">Comments<\/th><th>Commenters<\/th><th>PubPeer Link<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Reference 0. https://doi.org/10.9999/pp.one<\/td><td class=\"dt-right\">2<\/td><td>Jane Doe, John Roe<\/td><td><a href='https://pubpeer.com/publications/PP.ONE' target='_blank'>link<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "We checked 2 references with DOIs. You cited 2 references with comments in PubPeer.\n\nPubpeer is a platform for post-publication peer review. We have filtered out Pubpeer comments by 'Statcheck'. You can check out the comments by visiting the URLs below:",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Reference<\/th><th class=\"dt-right\">Comments<\/th><th>Commenters<\/th><th>PubPeer Link<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Reference 0. https://doi.org/10.9999/pp.one<\/td><td class=\"dt-right\">2<\/td><td>Jane Doe, John Roe<\/td><td><a href='https://pubpeer.com/publications/PP.ONE' target='_blank'>link<\/a><\/td><\/tr><tr class=\"even\"><td>https://doi.org/10.9999/pp.many<\/td><td class=\"dt-right\">12<\/td><td>Alpha, Beta, Gamma<\/td><td><a href='https://pubpeer.com/publications/PP.MANY' target='_blank'>link<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -109,7 +116,7 @@
       {
         "t": "chr",
         "v": [
-          "You cited 1 reference with comments in PubPeer."
+          "You cited 2 references with comments in PubPeer."
         ]
       },
       {
@@ -129,7 +136,7 @@
           {
             "t": "dbl",
             "v": [
-              2
+              14
             ]
           }
         ]
@@ -148,6 +155,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

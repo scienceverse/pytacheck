@@ -1,0 +1,109 @@
+{
+  "every_kind": {
+    "osf.io_abcde/analysis.R": "d <- read.csv(\"data.csv\")\nimgs <- list.files(\"stimuli\", pattern = \"\\\\.jpg$\")\nggsave(\"figures/fig1.png\")\nknitr::include_graphics(\"images/design.png\")\n",
+    "osf.io_abcde/data.csv": "x,y\n1,2\n",
+    "osf.io_abcde/figures/fig1.png": "",
+    "osf.io_abcde/stimuli/face1.jpg": "",
+    "osf.io_abcde/stimuli/face2.jpg": "",
+    "osf.io_abcde/codebook.pdf": "",
+    "osf.io_abcde/paper.pdf": "",
+    "osf.io_abcde/talk.mp4": "",
+    "osf.io_abcde/data.zip": "",
+    "osf.io_abcde/data.zip.contents/inner.csv": "x\n1\n",
+    "osf.io_abcde/.archive_members/osf.io_download_x_": "",
+    "osf.io_abcde/.archive_members/osf.io_download_x_.contents/member.csv": "y\n2\n",
+    "osf.io_abcde/.archive_members/osf.io_download_x_.contents/logo.png": "",
+    "github.com_a_b/images/design.png": "",
+    "github.com_a_b/images/banner.png": "",
+    "github.com_a_b/node_modules/pkg/index.js": "module.exports = 1\n",
+    "github.com_a_b/__MACOSX/._data.csv": ""
+  },
+  "unpacked_alone": {
+    "r/data.zip.contents/inner.csv": "x\n1\n"
+  },
+  "empty": {
+    "r/": null
+  },
+  "no_code": {
+    "r/README.pdf": "a",
+    "r/Data description.docx": "b",
+    "r/codebook.docx": "c",
+    "r/manuscript.docx": "d",
+    "r/fig.PNG": "e",
+    "r/data.sav": "f",
+    "r/LICENSE.pdf": "g",
+    "r/survey.qsf": "{}",
+    "r/poster.tif": "h"
+  },
+  "code_of_others": {
+    "a/run.py": "import matplotlib.pyplot as plt\nimg = plt.imread('Face 01.png')\nplt.savefig('out.png')\nplt.savefig('plot.svg')\ns = open('plot.svg').read()\n",
+    "a/plot.svg": "",
+    "b/Face 01.png": "",
+    "b/out.png": "",
+    "b/node_modules/x/use.js": "",
+    "b/node_modules/x/load.py": "x = imread('banner.png')\n",
+    "b/banner.png": "",
+    "b/__MACOSX/._run.R": "readPNG('logo.png')\n",
+    "b/logo.png": "",
+    "c/report.Rmd": "---\ntitle: x\n---\n\n![](fig/scheme.png)\n",
+    "c/fig/scheme.png": "",
+    "c/notes.ipynb": "{\"cells\": [{\"cell_type\": \"code\", \"source\": [\"x = imread(\\\"map.png\\\")\\n\"], \"metadata\": {}, \"outputs\": [], \"execution_count\": null}], \"metadata\": {\"kernelspec\": {\"name\": \"python3\", \"language\": \"python\"}}, \"nbformat\": 4, \"nbformat_minor\": 5}",
+    "c/map.png": ""
+  },
+  "archives_in_archives": {
+    "z/all.zip": "a",
+    "z/all.zip.contents/one.csv": "x\n1\n",
+    "z/all.zip.contents/in.zip": "b",
+    "z/all.zip.contents/in.zip.contents/two.csv": "x\n1\n",
+    "z/all.zip.contents/.DS_Store": "",
+    "z/all.zip.contents/code/run.R": "readPNG(\"pic.png\")\n",
+    "z/pic.png": "",
+    "z/.archive_members/k1": "c",
+    "z/.archive_members/k1.contents/deep/in.zip": "d",
+    "z/.archive_members/k1.contents/deep/in.zip.contents/three.csv": "x\n1\n",
+    "z/.archive_members/k2": "e",
+    "z/other.contents/four.csv": "x\n1\n",
+    "z/.contents/five.csv": "x\n1\n"
+  },
+  "copy_not_unpacked": {
+    "osf.io_abcde/data.csv": "x\n1\n",
+    "osf.io_abcde/.archive_members/damaged.zip": "PK",
+    "osf.io_abcde/.archive_members/damaged.zip.contents/": null,
+    "osf.io_abcde/.archive_members/good.zip": "PK",
+    "osf.io_abcde/.archive_members/good.zip.contents/a/b.csv": "x\n1\n"
+  },
+  "useless": {
+    "r/.git/config": "a",
+    "r/.Rproj.user/x": "b",
+    "r/~$paper.docx": "c",
+    "r/a.csv~": "d",
+    "r/.DS_Store": "e",
+    "r/Thumbs.db": "f",
+    "r/.Rhistory": "g",
+    "r/x.tmp": "h",
+    "r/renv/library/dplyr/DESCRIPTION": "i",
+    "r/lib/site-packages/numpy/logo.png": "j",
+    "r/~note.txt": "k",
+    "r/a.pyc": "l"
+  },
+  "installed_archive": {
+    "z/analysis.py": "import pandas\n",
+    "z/node_modules/p.zip": "f",
+    "z/node_modules/p.zip.contents/a.js": "1"
+  },
+  "names_in_code": {
+    "r/run.m": "[y, fs] = audioread('Beep One.wav');\nimg = imread(\"DIR/Photo.JPG\");\nsaveas(gcf, 'plot.png')\n",
+    "r/Beep One.wav": "",
+    "r/DIR/photo.jpg": "",
+    "r/plot.png": "",
+    "r/unused.wav": "",
+    "r/exp.js": "var s = ['cat.png'];\n",
+    "r/cat.png": "",
+    "r/legacy.sps": "GET FILE='a.sav'.\n",
+    "r/a.sav": "x",
+    "r/tab.do": "graph export fig2.png\n",
+    "r/fig2.png": "",
+    "r/protocol.docx": "",
+    "r/slides.pptx": ""
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "code_files.repro",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "undefined_var.py",
+      "missing_input.R",
+      "ok.R",
+      "reads_written.R",
+      "errors.R",
+      "bad_setwd.R",
+      "missing_input.py",
+      "model_object.R",
+      "reads_written.py",
+      "writes_then_reads.R",
+      "errors.py",
+      "bad_chdir.py",
+      "writes_then_reads.py",
+      "ok.py"
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

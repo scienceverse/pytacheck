@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 97,
+    "nrow": 98,
     "names": [
       "paper_id",
       "bib_id",
@@ -35,6 +35,7 @@
           "PMC4383902",
           "PMC4383902",
           "PMC4383902",
+          "demo",
           "preprint",
           "preprint",
           "preprint",
@@ -138,6 +139,7 @@
           16,
           17,
           1,
+          1,
           2,
           3,
           4,
@@ -239,6 +241,7 @@
           "10.1093/database/bau070",
           "10.1093/database/bau064",
           "10.1186/1471-2105-13-108",
+          "10.1234/prior",
           "10.1177/0956797610370755",
           "10.1037/1528-3542.5.1.3",
           "10.1037/a0038781",
@@ -341,6 +344,7 @@
           "15. Rak R., Batista-Navarro R., Rowley A., Carter J., Ananiadou S. Text mining-assisted biocuration workflows in Argo. Database (Oxford) 2014;2014:doi: 10.1093/database/bau070. doi: 10.1093/database/bau070.",
           "16. Rak R., Batista-Navarro R., Carter J., Rowley A., Ananiadou S. Processing biological literature with customizable web services supporting interoperable formats. Database (Oxford) 2014;2014:doi: 10.1093/database/bau064. doi: 10.1093/database/bau064.",
           "17. Miwa M., Thompson P., McNaught J., Kell D.B., Ananiadou S. Extracting semantically enriched events from biomedical literature. BMC Bioinformatics. 2012;13:108. doi: 10.1186/1471-2105-13-108.",
+          null,
           "Adam, H., Shirako, A., & Maddux, W. W. (2010). Cultural variance in the interpersonal effects of anger in negotiations. Psychological Science, 21(6), 882–889. https://doi.org/10.1177/0956797610370755",
           "Adams, R. B., & Kleck, R. E. (2005). Effects of direct and averted gaze on the perception of facially communicated emotion. Emotion, 5(1), 3–11. https://doi.org/10.1037/1528-3542.5.1.3",
           "Anderson, C., Hildreth, J. A. D., & Howland, L. (2015). Is the desire for status a fundamental human motive? A review of the empirical literature. Psychological Bulletin, 141(3), 574–601. https://doi.org/10.1037/a0038781",
@@ -423,6 +427,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

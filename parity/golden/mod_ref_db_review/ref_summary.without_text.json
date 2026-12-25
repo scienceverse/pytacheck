@@ -37,7 +37,7 @@
       },
       {
         "t": "df",
-        "nrow": 7,
+        "nrow": 10,
         "names": [
           "paper_id",
           "bib_id",
@@ -50,6 +50,9 @@
             "v": [
               "a",
               "a",
+              "a",
+              "a",
+              "a",
               "b",
               "b",
               "b",
@@ -60,6 +63,9 @@
           {
             "t": "int",
             "v": [
+              1,
+              2,
+              3,
               4,
               5,
               1,
@@ -72,6 +78,9 @@
           {
             "t": "chr",
             "v": [
+              "10.32614/10.5281/zenodo.2669586",
+              "10.1037/0003-066x.54.6.408",
+              "10.1177/0956797614520714",
               "10.1177/2515245918770963",
               "10.0000/0123456789",
               "10.32614/10.5281/zenodo.2669586",
@@ -84,6 +93,9 @@
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
               "Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.",
               "Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.",
               "DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.",
@@ -99,7 +111,7 @@
         "t": "chr",
         "v": [
           "See the specific reports above for details.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:75%\"/><\/colgroup><thead><tr><th>text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.<\/td><\/tr><tr class=\"even\"><td>Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.<\/td><\/tr><tr class=\"odd\"><td>DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.<\/td><\/tr><tr class=\"even\"><td>Eagly, Alice H., and Wendy Wood. 1999. \"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.<\/td><\/tr><tr class=\"odd\"><td>Gino, Francesca, and Scott S. Wiltermuth. 2014. \"Evil Genius? How Dishonesty Can Lead to Greater Creativity.\" Psychological Science 25 (4): 973-81. https://doi.org/10.1177/0956797614520714.<\/td><\/tr><tr class=\"even\"><td>Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.<\/td><\/tr><tr class=\"odd\"><td>Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:75%\"/><\/colgroup><thead><tr><th>text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Debruine, Lisa (2025). Faux: Simulation for Factorial Designs. https://doi.org/10.32614/10.5281/zenodo.2669586<\/td><\/tr><tr class=\"even\"><td>Eagly, Alice H; Wood, Wendy (1999). The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles. American Psychologist. https://doi.org/10.1037/0003-066x.54.6.408<\/td><\/tr><tr class=\"odd\"><td>Gino, Francesca; Wiltermuth, Scott S (2014). Evil Genius? How Dishonesty Can Lead to Greater Creativity. Psychological Science. https://doi.org/10.1177/0956797614520714<\/td><\/tr><tr class=\"even\"><td>Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.<\/td><\/tr><tr class=\"odd\"><td>Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.<\/td><\/tr><tr class=\"even\"><td>DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.<\/td><\/tr><tr class=\"odd\"><td>Eagly, Alice H., and Wendy Wood. 1999. \"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.<\/td><\/tr><tr class=\"even\"><td>Gino, Francesca, and Scott S. Wiltermuth. 2014. \"Evil Genius? How Dishonesty Can Lead to Greater Creativity.\" Psychological Science 25 (4): 973-81. https://doi.org/10.1177/0956797614520714.<\/td><\/tr><tr class=\"odd\"><td>Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.<\/td><\/tr><tr class=\"even\"><td>Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -111,7 +123,7 @@
       {
         "t": "chr",
         "v": [
-          "Summary information provided for 7 references"
+          "Summary information provided for 10 references"
         ]
       },
       {
@@ -138,6 +150,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 18,
+        "nrow": 23,
         "names": [
           "text",
           "text_id",
@@ -76,12 +76,17 @@
               "P > .10",
               "P = .023",
               "P = .54",
+              "p < 0.05",
               "p = 0.013",
               "p = 0.028",
               "p = 0.73",
               "p = 0.38",
               "p = 0.73",
-              "p = 0.5"
+              "p > 0.50",
+              "p < 0.005",
+              "p = 0.5",
+              "p < 0.05",
+              "p < 0.005"
             ]
           },
           {
@@ -100,11 +105,16 @@
               117,
               117,
               88,
+              88,
               89,
               90,
               90,
               90,
-              111
+              90,
+              96,
+              111,
+              158,
+              159
             ]
           },
           {
@@ -124,10 +134,15 @@
               35,
               19,
               19,
+              19,
               20,
               20,
               20,
-              27
+              20,
+              22,
+              27,
+              55,
+              56
             ]
           },
           {
@@ -150,7 +165,12 @@
               7,
               7,
               7,
-              8
+              7,
+              7,
+              7,
+              8,
+              null,
+              null
             ]
           },
           {
@@ -173,24 +193,6 @@
               null,
               null,
               null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
               null,
               null,
               null,
@@ -219,6 +221,39 @@
               null,
               null,
               null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null
             ]
           },
@@ -237,6 +272,11 @@
               "debruine-child",
               "debruine-child",
               "debruine-child",
+              "debruine-fret",
+              "debruine-fret",
+              "debruine-fret",
+              "debruine-fret",
+              "debruine-fret",
               "debruine-fret",
               "debruine-fret",
               "debruine-fret",
@@ -265,7 +305,12 @@
               "3. RESULTS",
               "3. RESULTS",
               "3. RESULTS",
-              "4. DISCUSSION"
+              "3. RESULTS",
+              "3. RESULTS",
+              "3. RESULTS",
+              "4. DISCUSSION",
+              null,
+              null
             ]
           },
           {
@@ -288,7 +333,12 @@
               "results",
               "results",
               "results",
-              "discussion"
+              "results",
+              "results",
+              "results",
+              "discussion",
+              null,
+              null
             ]
           },
           {
@@ -311,7 +361,12 @@
               "body",
               "body",
               "body",
-              "body"
+              "body",
+              "body",
+              "body",
+              "body",
+              "figure_caption",
+              "figure_caption"
             ]
           },
           {
@@ -329,12 +384,17 @@
               ">",
               "=",
               "=",
+              "<",
               "=",
               "=",
               "=",
               "=",
               "=",
-              "="
+              ">",
+              "<",
+              "=",
+              "<",
+              "<"
             ]
           },
           {
@@ -352,17 +412,27 @@
               0.1,
               0.023,
               0.54,
+              0.05,
               0.013,
               0.028,
               0.73,
               0.38,
               0.73,
-              0.5
+              0.5,
+              0.005,
+              0.5,
+              0.05,
+              0.005
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
               null,
               null,
               null,
@@ -398,12 +468,17 @@
               "No interactions were significant (all F(1,16) < 2.9, all P > .10).",
               "The correlation between independent judges' accuracy of matching and the composite difference score (self minus control composite score) was significant (r = .27, n = 53, P = .023) and this correlation was not significantly different between men and women (Z = 0.62, P = .54, men: r = .35, women: r = .18).",
               "The correlation between independent judges' accuracy of matching and the composite difference score (self minus control composite score) was significant (r = .27, n = 53, P = .023) and this correlation was not significantly different between men and women (Z = 0.62, P = .54, men: r = .35, women: r = .18).",
-              "Subjects for both morphing techniques showed more trust in self morphs than in non-self morphs ( p Ͻ 0.05), but unself ish plays were not affected by facial resemblance. morphs when playing P1 (t10 = 2.63, p = 0.013), but as P2, they were equally unself ish towards both types of morph (t10 = 0.00, n.s.).",
+              "Subjects for both morphing techniques showed more trust in self morphs than in non-self morphs ( p < 0.05), but unself ish plays were not affected by facial resemblance. morphs when playing P1 (t10 = 2.63, p = 0.013), but as P2, they were equally unself ish towards both types of morph (t10 = 0.00, n.s.).",
+              "Subjects for both morphing techniques showed more trust in self morphs than in non-self morphs ( p < 0.05), but unself ish plays were not affected by facial resemblance. morphs when playing P1 (t10 = 2.63, p = 0.013), but as P2, they were equally unself ish towards both types of morph (t10 = 0.00, n.s.).",
               "The 13 subjects who saw shape-only morphs as stimuli behaved similarly, trusting self morphs more than non-self morphs as P1 (t12 = 2.13, p = 0.028), but failing to discriminate between self and non-self morphs as P2 (t12 = 0.37, n.s.) (f igure 4).",
-              "Combining the data for all 24 subjects and using a difference score for number of prosocial plays to self-morphs minus non-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs versus shape-only morphs; F 1,23 = 0.13, p = 0.73), nor were there any statistically signif icant interactions (all p Ͼ 0.50).",
-              "Combining the data for all 24 subjects and using a difference score for number of prosocial plays to self-morphs minus non-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs versus shape-only morphs; F 1,23 = 0.13, p = 0.73), nor were there any statistically signif icant interactions (all p Ͼ 0.50).",
-              "Combining the data for all 24 subjects and using a difference score for number of prosocial plays to self-morphs minus non-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs versus shape-only morphs; F 1,23 = 0.13, p = 0.73), nor were there any statistically signif icant interactions (all p Ͼ 0.50).",
-              "Following the logic of inclusive fitness theory (Hamilton 1964), P1 is expected to be indifferent between trusting and not trusting if the coeff icient of relatedness between the players is zero (r = 0) and P2's probability of a self ish betrayal of trust is equal to the probability of reciprocating trust (that is, if p = 0.5 for both moves), because the expected pay-off is the same in each case."
+              "Combining the data for all 24 subjects and using a difference score for number of prosocial plays to self-morphs minus non-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs versus shape-only morphs; F 1,23 = 0.13, p = 0.73), nor were there any statistically signif icant interactions (all p > 0.50).",
+              "Combining the data for all 24 subjects and using a difference score for number of prosocial plays to self-morphs minus non-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs versus shape-only morphs; F 1,23 = 0.13, p = 0.73), nor were there any statistically signif icant interactions (all p > 0.50).",
+              "Combining the data for all 24 subjects and using a difference score for number of prosocial plays to self-morphs minus non-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs versus shape-only morphs; F 1,23 = 0.13, p = 0.73), nor were there any statistically signif icant interactions (all p > 0.50).",
+              "Combining the data for all 24 subjects and using a difference score for number of prosocial plays to self-morphs minus non-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs versus shape-only morphs; F 1,23 = 0.13, p = 0.73), nor were there any statistically signif icant interactions (all p > 0.50).",
+              "These control players showed no statistically signif icant differences in either trusting or unself ish behaviour, while experimental subjects were signif icantly more trusting of self than non-self morphs ( p < 0.005).",
+              "Following the logic of inclusive fitness theory (Hamilton 1964), P1 is expected to be indifferent between trusting and not trusting if the coeff icient of relatedness between the players is zero (r = 0) and P2's probability of a self ish betrayal of trust is equal to the probability of reciprocating trust (that is, if p = 0.5 for both moves), because the expected pay-off is the same in each case.",
+              "Figure 4. Differential behaviour towards self (grey bars) and non-self (white bars) morphs. Bars represent the average (± s.e.) number of prosocial responses ('trusting' as P1 and 'unself ish' as P2) in resemblance experiments using shapecolour morphs (n = 11) and shape-only morphs (n = 13). Subjects for both morphing techniques showed more trust in self morphs than in non-self morphs ( p < 0.05), but unself ish plays were not affected by facial resemblance.",
+              "Figure5. Resemblance effects. Average difference(± s.e.) between number of prosocial responses to self and non-self morphs for experimental and control subjects (both morphing methods combined) (grey bars, trusting; open bars, unself ish). Differences were scored as self minus nonself, so that positive differences indicate more prosocial responses towards self morphs and negative differences indicate more prosocial responses towards non-self morphs. An additional set of control subjects saw the same face stimuli as the experimental subjects. These control players showed no statistically signif icant differences in either trusting or unself ish behaviour, while experimental subjects were signif icantly more trusting of self than non-self morphs ( p < 0.005)."
             ]
           },
           {
@@ -421,17 +496,27 @@
               true,
               false,
               false,
+              true,
               false,
               false,
               false,
               false,
               false,
-              false
+              true,
+              true,
+              false,
+              true,
+              true
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
               null,
               null,
               null,
@@ -472,12 +557,22 @@
               false,
               false,
               false,
+              false,
+              false,
+              false,
+              false,
+              false,
               false
             ]
           },
           {
             "t": "lgl",
             "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
               false,
               false,
               false,
@@ -505,7 +600,7 @@
         "v": [
           "Reporting *p* values imprecisely (e.g., *p* < .05) reduces transparency, reproducibility, and re-use (e.g., in *p* value meta-analyses). Best practice is to report exact p-values with three decimal places (e.g., *p* = .032) unless *p* values are smaller than 0.001, in which case you can use *p* < .001.",
           "This module sometimes flags false positives when sentences discuss how p-value thresholds were set. It can also miss an imprecise p-value that is reported against a threshold (e.g., \"decreased at the *p* < .05 significance threshold\").",
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:10%\"/><col style=\"width:90%\"/><\/colgroup><thead><tr><th>P-Value<\/th><th>Text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>P > .19<\/td><td>Composite scores were normally distributed (all Kolmogorov-Smirnov Z &lt; 1.1, P > .19), so a factorial repeated measures ANOVA was used to determine the within-subjects effect of ''resemblance'' (self vs. control composite scores) and the between-subjects effect of participant sex.<\/td><\/tr><tr class=\"even\"><td>P > .28<\/td><td>Resemblance assessments by independent judges were also normally distributed (all Z &lt; 1.0, P > .28), so these data were analyzed using a factorial repeated measures ANOVA with ''morphing technique'' (using Platek et al.'s method or the new method) and ''judge sex'' (the sex of the participant in the…<\/td><\/tr><tr class=\"odd\"><td>P &lt; .01<\/td><td>If the appropriate correction for the number of statistical tests is applied ( P &lt; .01), only the question about attractiveness remained significant and only for both sexes combined (Table 1).<\/td><\/tr><tr class=\"even\"><td>P &lt; .06<\/td><td>Judges matched images of female participants to their self-morphs somewhat more accurately than they matched male participants to their self-morphs [ F(1,16) = 4.16, P &lt; .06], and female judges were no better than male judges at matching participants with their self-morphs [ F(1,16) = 2.60, P = .13]…<\/td><\/tr><tr class=\"odd\"><td>P &lt; .10<\/td><td>Judges were slightly, but not significantly, better at matching participants to self-morphs made using my morphing method than those made using Platek et al.'s method [ F(1,16) = 3.12, P &lt; .10].<\/td><\/tr><tr class=\"even\"><td>P > .10<\/td><td>No interactions were significant (all F(1,16) &lt; 2.9, all P > .10).<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:10%\"/><col style=\"width:90%\"/><\/colgroup><thead><tr><th>P-Value<\/th><th>Text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>P > .19<\/td><td>Composite scores were normally distributed (all Kolmogorov-Smirnov Z &lt; 1.1, P > .19), so a factorial repeated measures ANOVA was used to determine the within-subjects effect of ''resemblance'' (self vs. control composite scores) and the between-subjects effect of participant sex.<\/td><\/tr><tr class=\"even\"><td>P > .28<\/td><td>Resemblance assessments by independent judges were also normally distributed (all Z &lt; 1.0, P > .28), so these data were analyzed using a factorial repeated measures ANOVA with ''morphing technique'' (using Platek et al.'s method or the new method) and ''judge sex'' (the sex of the participant in the…<\/td><\/tr><tr class=\"odd\"><td>P &lt; .01<\/td><td>If the appropriate correction for the number of statistical tests is applied ( P &lt; .01), only the question about attractiveness remained significant and only for both sexes combined (Table 1).<\/td><\/tr><tr class=\"even\"><td>P &lt; .06<\/td><td>Judges matched images of female participants to their self-morphs somewhat more accurately than they matched male participants to their self-morphs [ F(1,16) = 4.16, P &lt; .06], and female judges were no better than male judges at matching participants with their self-morphs [ F(1,16) = 2.60, P = .13]…<\/td><\/tr><tr class=\"odd\"><td>P &lt; .10<\/td><td>Judges were slightly, but not significantly, better at matching participants to self-morphs made using my morphing method than those made using Platek et al.'s method [ F(1,16) = 3.12, P &lt; .10].<\/td><\/tr><tr class=\"even\"><td>P > .10<\/td><td>No interactions were significant (all F(1,16) &lt; 2.9, all P > .10).<\/td><\/tr><tr class=\"odd\"><td>p &lt; 0.05<\/td><td>Subjects for both morphing techniques showed more trust in self morphs than in non-self morphs ( p &lt; 0.05), but unself ish plays were not affected by facial resemblance. morphs when playing P1 (t10 = 2.63, p = 0.013), but as P2, they were equally unself ish towards both types of morph (t10 = 0.00, n…<\/td><\/tr><tr class=\"even\"><td>p > 0.50<\/td><td>…-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs versus shape-only morphs; F 1,23 = 0.13, p = 0.73), nor were there any statistically signif icant interactions (all p > 0.50).<\/td><\/tr><tr class=\"odd\"><td>p &lt; 0.005<\/td><td>These control players showed no statistically signif icant differences in either trusting or unself ish behaviour, while experimental subjects were signif icantly more trusting of self than non-self morphs ( p &lt; 0.005).<\/td><\/tr><tr class=\"even\"><td>p &lt; 0.05<\/td><td>…usting' as P1 and 'unself ish' as P2) in resemblance experiments using shapecolour morphs (n = 11) and shape-only morphs (n = 13). Subjects for both morphing techniques showed more trust in self morphs than in non-self morphs ( p &lt; 0.05), but unself ish plays were not affected by facial resemblance.<\/td><\/tr><tr class=\"odd\"><td>p &lt; 0.005<\/td><td>… set of control subjects saw the same face stimuli as the experimental subjects. These control players showed no statistically signif icant differences in either trusting or unself ish behaviour, while experimental subjects were signif icantly more trusting of self than non-self morphs ( p &lt; 0.005).<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
           "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nThe APA manual states: Report exact *p* values (e.g., *p* = .031) to two or three decimal places. However, report *p* values less than .001 as *p* < .001. However, 2 decimals is too imprecise for many use-cases (e.g., a *p* value meta-analysis), so report *p* values with three digits.\n\nAmerican Psychological Association (2020). <em>Publication manual of the American Psychological Association<\/em>, 7 edition. American Psychological Association.\n\n:::\n"
         ]
       },
@@ -518,7 +613,7 @@
       {
         "t": "chr",
         "v": [
-          "We found 6 imprecise *p* values out of 18 detected *p* values."
+          "We found 11 imprecise *p* values out of 23 detected *p* values."
         ]
       },
       {
@@ -544,7 +639,7 @@
             "t": "dbl",
             "v": [
               6,
-              0,
+              5,
               0,
               0
             ]
@@ -583,6 +678,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.2",
+  "metacheck_version": "0.6.1.24",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

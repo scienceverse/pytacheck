@@ -12,17 +12,11 @@ automated upstream-sync workflow.
 The pinned upstream lives in the `upstream/metacheck` git submodule; its commit is
 recorded in `parity/UPSTREAM.toml` and `src/metacheck/_version.py`.
 
-**The pin is `dev` plus pull request
-[#423](https://github.com/scienceverse/metacheck/pull/423)** (bibr export schema 12.0:
-reading and writing 12.x, Grobid TEI to 12.0), which pytacheck targets before it is
-merged. The pin records it as `pull_request = 423` and `base_commit`, the `dev` commit
-the pull request is built on. The R reference is installed from the pinned commit, so
-pytacheck is compared with the pull request's behaviour. Until it is merged, the
-upstream-sync workflow follows the pull request's head (`refs/pull/423/head`) and warns
-about `dev` commits the pull request does not contain yet. Those commits are not in the
-reference and are not ported. Once the pull request is merged into `dev`, the workflow
-goes back to `dev` and drops `pull_request` and `base_commit` from the pin
-(`scripts/upstream_sync.py`; `prepare --drop-pr` stops following it by hand).
+**The pin is a commit of metacheck's `dev` branch**, and the R reference is installed from it.
+The pin can also follow a pull request of metacheck that pytacheck needs before it is merged:
+`parity/UPSTREAM.toml` then has `pull_request` and `base_commit` as well, and the upstream-sync
+workflow follows the head of the pull request until it is merged (`scripts/upstream_sync.py`;
+`prepare --drop-pr` stops following it by hand).
 
 ## 1. The accuracy contract
 

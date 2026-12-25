@@ -1,0 +1,52 @@
+{
+  "id": "store.installed_archive",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 3,
+    "names": [
+      "path",
+      "size",
+      "store",
+      "reason"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "z/analysis.py",
+          "z/node_modules/p.zip",
+          "z/node_modules/p.zip.contents/a.js"
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          14,
+          1,
+          1
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          true,
+          false,
+          false
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          "installed software (a folder such as node_modules)",
+          "unpacked from an archive that is stored"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

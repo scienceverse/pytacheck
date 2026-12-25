@@ -60,6 +60,8 @@ _PROSPERO_DATE_RE = regex.compile(r"(\d{1,2}) ([A-Za-z]+) (\d{4})")
 _CRD_FULL_RE = regex.compile(r"^CRD4\d{10,13}$")
 _REC_ONLY_RE = regex.compile(r"^(?i:PROSPERO\s*record\s*)?\d+$")
 _CRD_FIND_RE = regex.compile(r"CRD4\d{10,13}")
+#: PROSPERO opened in February 2011: an earlier date ("01 January 1900") is a placeholder
+_PROSPERO_OPENED = "2011-01-01"
 
 
 def _prospero_text(h: Any) -> str | None:
@@ -250,10 +252,16 @@ def _prospero_record_row(body: Mapping[str, Any], fields: pd.DataFrame) -> pd.Da
         if f in row.columns:
             row[f] = pd.Series([_prospero_date_one(row[f].iloc[0])], dtype="string")
 
-    dr = row["date_registered"].iloc[0] if "date_registered" in row.columns else None
-    dfp = row["date_first_posted"].iloc[0] if "date_first_posted" in row.columns else None
-    if not is_missing(dr) and not is_missing(dfp) and str(dr) > str(dfp):
-        row["date_registered"] = pd.Series([str(dfp)], dtype="string")
+    # A record is registered on the day it was first submitted. Older records do not show that
+    # day, or show a later one than the day they were published, which is then taken.
+    days = [
+        str(row[f].iloc[0])
+        for f in ("date_registered", "date_first_posted")
+        if f in row.columns and not is_missing(row[f].iloc[0])
+    ]
+    row["date_registered"] = pd.Series(
+        [min((d for d in days if d >= _PROSPERO_OPENED), default=None)], dtype="string"
+    )
 
     timeline_raw = row["review_timeline"].iloc[0] if "review_timeline" in row.columns else None
     timeline = "" if is_missing(timeline_raw) else str(timeline_raw)
@@ -313,7 +321,13 @@ def _prospero_record_row(body: Mapping[str, Any], fields: pd.DataFrame) -> pd.Da
 def prospero_info(id: Any, id_col: int | str = "id", cache: bool = False) -> pd.DataFrame:
     """Retrieve registrations from PROSPERO.
 
-    Port of ``R/prereg-prospero.R::prospero_info()``.
+    Port of ``R/prereg-prospero.R::prospero_info()``. Reviews are read from the snapshot on this
+    computer (``prospero/prospero.parquet``, of which only the reviews asked for are read when
+    pyarrow is installed, or ``prospero/prospero.rds``, in the folder of the option
+    ``metacheck.snapshot.dir``), else from the online snapshot, else from PROSPERO itself.
+
+    ``date_registered`` is the day the review was first submitted; when PROSPERO shows no such
+    day, or one before it opened in 2011, the day the record was published.
     """
     fields = _prospero_fields()
 
@@ -337,6 +351,10 @@ def prospero_info(id: Any, id_col: int | str = "id", cache: bool = False) -> pd.
         body = _prospero_fetch(query_id)
         return {keys[0]: body if isinstance(body, str) else _prospero_record_row(body, fields)}
 
+    def _snapshot_id(given: list[str]) -> str | None:
+        # the files are named by the start of the CRD number, which a record number does not tell
+        return next((g for g in _norm(given) if g is not None and _CRD_FULL_RE.match(g)), None)
+
     def _url(ids: Sequence[str | None]) -> list[str | None]:
         return [
             f"https://www.crd.york.ac.uk/PROSPERO/view/{i}"
@@ -357,6 +375,7 @@ def prospero_info(id: Any, id_col: int | str = "id", cache: bool = False) -> pd.
         batch=1,
         wait=0.5,
         cache=cache,
+        snapshot_id=_snapshot_id,
     )
 
 

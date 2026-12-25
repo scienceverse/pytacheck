@@ -57,7 +57,7 @@ def test_the_sets_are_disjoint_real_modules() -> None:
     )
     assert set(checks.DATA) == {"data_check"}
     assert checks.status_labels()["data_check"] == "experimental"
-    for slow in ("code_check", "codebook_check", "psychds_check", "reg_check"):
+    for slow in ("code_check", "codebook_check", "scale_check", "psychds_check", "reg_check"):
         assert slow in checks.NEVER
     # the data check has its own box: the fast selection never holds it
     assert "data_check" not in checks.selected_checks(online=True)

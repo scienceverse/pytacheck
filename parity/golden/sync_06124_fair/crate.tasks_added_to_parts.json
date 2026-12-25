@@ -1,0 +1,898 @@
+{
+  "id": "crate.tasks_added_to_parts",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "tasks",
+      "named",
+      "files",
+      "file_fields",
+      "root_fields",
+      "order"
+    ],
+    "v": [
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "list",
+            "names": [
+              "@id",
+              "@type",
+              "name",
+              "metacheck:nameSource",
+              "metacheck:standardName",
+              "metacheck:nameConfidence",
+              "sameAs",
+              "metacheck:sourceFiles",
+              "metacheck:numberOfFiles",
+              "metacheck:versionFiles",
+              "metacheck:numberOfParticipants",
+              "metacheck:participantVariable",
+              "metacheck:trialsPerParticipant",
+              "metacheck:responseTimeVariable",
+              "metacheck:accuracyVariable",
+              "metacheck:conditionVariable",
+              "metacheck:conditions",
+              "metacheck:responseTime",
+              "metacheck:accuracy",
+              "metacheck:reliability",
+              "metacheck:trialsWithoutResponse",
+              "metacheck:responsesFasterThan200ms",
+              "metacheck:summaryColumns"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "#task-1"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "metacheck:Task"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "flanker"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "the names of the files"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Eriksen flanker task"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "high"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "https://www.cognitiveatlas.org/task/id/tsk_4a57abb949a4f/"
+                ]
+              },
+              {
+                "t": "list",
+                "names": null,
+                "v": [
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "data/flanker_raw.csv"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  1
+                ]
+              },
+              {
+                "t": "list",
+                "names": null,
+                "v": [
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "data/flanker_clean.csv"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  10
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "participant"
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "median",
+                  "min",
+                  "max"
+                ],
+                "v": [
+                  {
+                    "t": "int",
+                    "v": [
+                      40
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      40
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      40
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "rt"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "correct"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "congruency"
+                ]
+              },
+              {
+                "t": "list",
+                "names": null,
+                "v": [
+                  {
+                    "t": "list",
+                    "names": [
+                      "name",
+                      "metacheck:trialsPerParticipant",
+                      "metacheck:responseTime",
+                      "metacheck:accuracy"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "congruent"
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          20
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "mean",
+                          "sd",
+                          "n"
+                        ],
+                        "v": [
+                          {
+                            "t": "dbl",
+                            "v": [
+                              519.23
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              81.09
+                            ]
+                          },
+                          {
+                            "t": "int",
+                            "v": [
+                              10
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "mean",
+                          "sd",
+                          "n"
+                        ],
+                        "v": [
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.925
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.0755
+                            ]
+                          },
+                          {
+                            "t": "int",
+                            "v": [
+                              10
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "name",
+                      "metacheck:trialsPerParticipant",
+                      "metacheck:responseTime",
+                      "metacheck:accuracy"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "incongruent"
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          20
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "mean",
+                          "sd",
+                          "n"
+                        ],
+                        "v": [
+                          {
+                            "t": "dbl",
+                            "v": [
+                              585.89
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              91.55
+                            ]
+                          },
+                          {
+                            "t": "int",
+                            "v": [
+                              10
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "mean",
+                          "sd",
+                          "n"
+                        ],
+                        "v": [
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.92
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.035
+                            ]
+                          },
+                          {
+                            "t": "int",
+                            "v": [
+                              10
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "mean",
+                  "sd",
+                  "n",
+                  "unit",
+                  "metacheck:recordedUnit",
+                  "metacheck:trials"
+                ],
+                "v": [
+                  {
+                    "t": "dbl",
+                    "v": [
+                      552.26
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      82.47
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      10
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ms"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ms"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "answered correctly"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "mean",
+                  "sd",
+                  "n"
+                ],
+                "v": [
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0.9225
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0.0463
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      10
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "metacheck:method",
+                  "metacheck:responseTime",
+                  "metacheck:accuracy",
+                  "metacheck:conditionDifference"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "split-half (odd and even trials), Spearman-Brown corrected"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "coefficient",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.82
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          10
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "coefficient",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "dbl",
+                        "v": [
+                          -0.652
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          10
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "name",
+                      "metacheck:responseTime",
+                      "coefficient",
+                      "n"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "incongruent minus congruent"
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "mean",
+                          "sd",
+                          "n"
+                        ],
+                        "v": [
+                          {
+                            "t": "dbl",
+                            "v": [
+                              66.66
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              50.06
+                            ]
+                          },
+                          {
+                            "t": "int",
+                            "v": [
+                              10
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          -0.061
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          10
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
+                "t": "list",
+                "names": null,
+                "v": [
+                  {
+                    "t": "list",
+                    "names": [
+                      "metacheck:sourceFile",
+                      "name",
+                      "metacheck:participantVariable",
+                      "metacheck:measure",
+                      "metacheck:statistic",
+                      "metacheck:trials",
+                      "metacheck:condition",
+                      "metacheck:form",
+                      "metacheck:trialExclusion",
+                      "metacheck:exclusionInCode",
+                      "metacheck:agreement",
+                      "metacheck:numberOfParticipants",
+                      "metacheck:correlation"
+                    ],
+                    "v": [
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "results/participant%20means.csv"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "rt_congruent"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "participant"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "response time"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "mean"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "correct"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "congruency == 'congruent'"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "as computed"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "response times 0 to 1500 ms"
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": null,
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "analysis.R:2"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          1
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          10
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          1
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "metacheck:sourceFile",
+                      "name",
+                      "metacheck:participantVariable",
+                      "metacheck:measure",
+                      "metacheck:statistic",
+                      "metacheck:trials",
+                      "metacheck:condition",
+                      "metacheck:form",
+                      "metacheck:trialExclusion",
+                      "metacheck:exclusionInCode",
+                      "metacheck:agreement",
+                      "metacheck:numberOfParticipants",
+                      "metacheck:correlation"
+                    ],
+                    "v": [
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "results/participant%20means.csv"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "rt_incongruent"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "participant"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "response time"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "mean"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "correct"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "congruency == 'incongruent'"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "as computed"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "response times 0 to 1500 ms"
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": null,
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "analysis.R:2"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          1
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          10
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          1
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "list",
+            "names": [
+              "name",
+              "metacheck:inTaskList",
+              "sameAs",
+              "metacheck:sentences"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "Eriksen flanker task"
+                ]
+              },
+              {
+                "t": "lgl",
+                "v": [
+                  true
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "https://www.cognitiveatlas.org/task/id/tsk_4a57abb949a4f/"
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "data/flanker_raw.csv"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "@id",
+          "@type",
+          "name",
+          "encodingFormat",
+          "contentSize",
+          "sha256",
+          "metacheck:dataType",
+          "caseQuantity",
+          "metacheck:variableCount",
+          "metacheck:tableKind",
+          "metacheck:unitVariable",
+          "metacheck:rowsPerUnit",
+          "metacheck:unitEvidence",
+          "metacheck:variables",
+          "metacheck:tasks"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "@id",
+          "@type",
+          "name",
+          "description",
+          "datePublished",
+          "dateModified",
+          "author",
+          "license",
+          "hasPart",
+          "metacheck:tasksNamedInPaper",
+          "variableMeasured",
+          "about"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "CreativeWork",
+          "Dataset",
+          "File",
+          "PropertyValue",
+          "metacheck:Task",
+          "ResearchProject",
+          "CreateAction"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

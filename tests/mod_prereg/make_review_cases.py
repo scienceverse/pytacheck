@@ -52,6 +52,9 @@ def r_expr(spec):
         run = f"{R_TABLES}({run})"
     if spec.get("report"):
         run = f"pc_mask_report(module_report({run}))"
+    # aspredicted_info() first looks its host up in DNS, which httptest2 does not
+    # record: without this line the goldens depend on the network of the machine
+    run = f'testthat::with_mocked_bindings({run}, online = function(...) TRUE, .package = "metacheck")'
     return (
         "(function() { .r <- httptest2::get_current_redactor(); "
         "httptest2::set_redactor(function(req) { req$url <- "

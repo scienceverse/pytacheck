@@ -1,0 +1,403 @@
+{
+  "id": "repo_ownership.ref_list_authors",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 3,
+    "names": [
+      "source",
+      "repo_url",
+      "repo_type",
+      "context",
+      "sections",
+      "dep_title",
+      "dep_creators",
+      "dep_type",
+      "dep_related",
+      "dep_date",
+      "listed",
+      "n_files",
+      "has_code",
+      "file_paper_words",
+      "pkg_layout",
+      "ref_text",
+      "ref_authors",
+      "ref_year",
+      "ref_title",
+      "citing",
+      "citing_sections",
+      "cites_others",
+      "cites_own",
+      "dep_description",
+      "dep_orcids",
+      "dep_year",
+      "dep_updated",
+      "has_data",
+      "readme",
+      "osf_type",
+      "osf_category",
+      "osf_template",
+      "osf_contributors",
+      "gh_owner_name",
+      "gh_stars",
+      "gh_forks",
+      "cff_dois",
+      "dep_org",
+      "dep_creator_families",
+      "dep_n_creators",
+      "ownership",
+      "ownership_group",
+      "ownership_reason"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "text",
+          "text",
+          "text"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "https://doi.org/10.5281/zenodo.2",
+          "https://doi.org/10.5281/zenodo.2",
+          "https://doi.org/10.5281/zenodo.2"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "zenodo",
+          "zenodo",
+          "zenodo"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Zenodo. https://doi.org/10.5281/zenodo.2",
+          "Zenodo. https://doi.org/10.5281/zenodo.2",
+          "Zenodo. https://doi.org/10.5281/zenodo.2"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "data_availability:7. References",
+          "data_availability:7. References",
+          "data_availability:7. References"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Analysis code",
+          "Analysis code",
+          "Analysis code"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Smith, Anna",
+          "Smith, Anna",
+          "Smith, Anna"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Software",
+          "Software",
+          "Software"
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "2023-05-01",
+          "2016-05-01",
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          12,
+          12,
+          12
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "own_this",
+          "own_earlier_code",
+          "own_earlier_code"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "own",
+          "own",
+          "own"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "a link in the reference list by the authors, from about the paper's time",
+          "the authors' deposit last changed more than 3 years before the paper",
+          "an older link in the reference list by the authors"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

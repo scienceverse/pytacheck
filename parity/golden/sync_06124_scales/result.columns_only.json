@@ -1,0 +1,254 @@
+{
+  "id": "result.columns_only",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "table",
+      "tasks",
+      "task_feedback",
+      "summary_table",
+      "traffic_light",
+      "report",
+      "summary_text"
+    ],
+    "v": [
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "source_file",
+          "abbreviation",
+          "n_columns",
+          "scale",
+          "confidence",
+          "scale_source",
+          "recognised"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "lgl",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "repo_url",
+          "name",
+          "name_source",
+          "standard_name",
+          "confidence",
+          "name_in_paper",
+          "software",
+          "first_file",
+          "n_files",
+          "n_version_files",
+          "response_time_column",
+          "accuracy_column",
+          "phases",
+          "named"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "lgl",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "kind",
+          "task",
+          "files"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "scales_n",
+          "scales_recognised_n",
+          "scales_not_recognised_n",
+          "rating_files_no_scale_n",
+          "tasks_n",
+          "task_naming_findings_n"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p1"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "info"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "#### Making scales and tasks findable",
+          "We found no questionnaire scales and no experimental tasks in the shared data files. If the data do hold them, they are stored or named in a way that we do not recognise. The following lets metacheck (and anyone reusing the data) find them.",
+          "**Scales:**\n- **Number the items, with one shared start**, and keep a scale's columns next to each other: `DASS_1`, `DASS_2`, ... `DASS_21`.\n- **Define the instrument in the paper with its abbreviation, and begin the column names with it.**\n- **Give the wording of each item**, as variable labels or in a codebook, or share the script that scores the scales.",
+          "**Experimental tasks:**\n- **Share the data of the single trials**, one row per trial, and not only the averages per participant. The file that the experiment program wrote (PsychoPy, jsPsych, Inquisit, E-Prime, OpenSesame, Gorilla, lab.js) is read as it is.\n- **Store them as a table with one header row of column names**, in a csv, tsv or Excel file. A file without column names, a table with one column per participant, or data stored only as a list in an R or MATLAB file are often not read as trials.\n- **Name the response time column `rt`**, or `response_time` or `reaction_time`, and use it for the time of one answer. Do not use these names for averages, totals or transformed times (`mean_rt`, `log_rt`).\n- **Name the column that says whether the answer was right `correct` or `accuracy`**, with 1 for right and 0 for wrong. A column of points, a score or a share of right answers is not read as right and wrong.\n- **Add a column that names the participant** (`participant`, `subject`), or store one file per participant, all in one folder and with the same columns.\n- **Give each condition a column of its own, with words as values**: a column `condition` or `congruency` with `congruent` and `incongruent`, not 1 and 2.\n- **Name the task** in the file name or in a column `task` (`stroop_sub01.csv`), with the name the paper uses, and mark the practice trials in a column (`practice`).\n- **Share the experiment program and the analysis script.** The variables the program declares, and the columns the script groups by, tell metacheck which columns are the conditions."
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We found no scales and no experimental tasks in the shared data. If the data hold them, the report says how to make them findable."
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

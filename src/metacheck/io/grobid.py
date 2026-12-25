@@ -35,6 +35,7 @@ from collections.abc import Sequence
 from os import PathLike
 from pathlib import Path
 from typing import Any, cast
+from urllib.parse import unquote
 
 import pandas as pd
 import regex
@@ -231,6 +232,23 @@ def _drop_bom(s: str) -> str:
 _REF_RX = r"<ref[^>]*>(?:(?!</ref>).)*</ref>"
 _TOKEN_RX = regex.compile(r"\{\{ref(\d+)-(\d+)\}\}")
 _COLORDER = ("text", "section", "header", "div", "p", "formatted")
+# a heading that names the reference list ("References", "7. REFERENCES", "R E F E R E N C E S",
+# "6 | References"), without its tags and spaces: metacheck's .ref_list_header_rx (U289) with more
+# names ("References cited", "Notes and references", ...) and a closing "." or ":" (U351)
+_REF_LIST_HEADING = (
+    r"^([0-9]+|[ivx]+)?[.:|]?(references?(list|cited|andnotes)?|notesandreferences|"
+    r"(cited|listof|selected|bibliographic(al)?)references?|bibliography|"
+    r"literaturecited|citedliterature|workscited)[.:]?$"
+)
+# headings that come after the reference list, not in it: "Appendix A", "Supplementary analyses",
+# "Study 2", "Funding", "Figure captions"
+_AFTER_REF_LIST_HEADING = (
+    r"^([0-9]+|[ivx]+)?[.:|]?(appendi(x|ces)|annex|(online|electronic)?supp(lement|orting)|"
+    r"additional(analys|material|file|result|information)|(study|experiment)[0-9]|"
+    r"(figure|table)s?([0-9]|captions?|legends?|$)|(foot)?notes?$|funding|acknowledge?ments?|"
+    r"(data|code|materials?)(and\w+)?availability|availabilityof|authors?.?contributions?|"
+    r"(declarations?|conflicts?)of|competinginterests?|ethic|openpractices)"
+)
 
 
 def _series_list(s: pd.Series) -> list[Any]:
@@ -383,7 +401,10 @@ def _classify(ft: dict[str, list[Any]]) -> dict[str, list[Any]]:
     method = match("method|material")
     results = match("result")
     discussion = match("discuss")
-    references = match("bibliography|reference")
+    # the whole heading has to name the list: "Leadership style preferences" and "Reference
+    # group" were taken for it, and so was every section after them without a type (U289)
+    bare = gsub(r"<[^>]+>|\s", "", headers)
+    references = cast("list[bool]", grepl(_REF_LIST_HEADING, bare, ignore_case=True))
     section: list[Any] = [None] * n
     for label, hits in (
         ("abstract", abstract),
@@ -397,7 +418,9 @@ def _classify(ft: dict[str, list[Any]]) -> dict[str, list[Any]]:
             if hits[k]:
                 section[k] = label
     for k in range(n):
-        if back[k]:
+        # the heading of the reference list keeps its type when Grobid found no reference list
+        # and put its lines in a back section of another type
+        if back[k] and not references[k]:
             s = section_in[k]
             section[k] = s if isinstance(s, str) else r_as_character(s)
 
@@ -427,9 +450,13 @@ def _classify(ft: dict[str, list[Any]]) -> dict[str, list[Any]]:
             if not _na(div[k]) and r_as_character(div[k]) in targets:
                 section[k] = label
 
-    # assume sections are the same class as previous if unclassified
+    # assume sections are the same class as previous if unclassified; an appendix after the
+    # reference list is not a part of the list (metacheck reads it as one)
+    after_refs = cast("list[bool]", grepl(_AFTER_REF_LIST_HEADING, bare, ignore_case=True))
     for i in range(1, n):
-        if not abstract[i] and not abstract[i - 1] and section[i] is None:
+        if abstract[i] or abstract[i - 1] or section[i] is not None:
+            continue
+        if not (after_refs[i] and section[i - 1] == "references"):
             section[i] = section[i - 1]
 
     ft = dict(ft)
@@ -724,6 +751,26 @@ def _printed_url(link_text: str, href: str) -> tuple[str, int, int] | None:
         return f"{lead}{stripped}{trail}", len(lead), len(lead) + len(stripped)
     target = regex.sub(r"(?i)^https?://", "", href).lower()
     at = target.find(printed) if url_like else -1
+    if at < 0 and url_like and "%" in target:
+        # the link can encode a sign that the paper prints ("%26" for "&")
+        plain, printed_plain = unquote(target), unquote(printed)
+        if printed_plain in plain:
+            target, printed = plain, printed_plain
+            at = target.find(printed)
+    after = target[at + len(printed) :] if at >= 0 else ""
+    if at < 0 and url_like and regex.search(r"(?<=\S)[-\u2010]\s|\u00ad", link_text):
+        # PDF line breaks can insert a discretionary hyphen ("Sup- plementary", "3bil- lion"):
+        # match against target treating each hyphen before whitespace as optional
+        raw = link_text.lstrip(_URL_LEAD + " \t\r\n").rstrip(_URL_TRAIL + " \t\r\n")
+        raw = regex.sub(r"(?i)^(?:https?\s*:\s*//|doi\s*:)\s*", "", raw)
+        parts = [
+            regex.sub(r"\s+", "", p) for p in regex.split(r"(?:(?<=\S)[-\u2010]\s+|\u00ad\s*)", raw)
+        ]
+        if any(parts):
+            m = regex.search("-?".join(regex.escape(p.lower()) for p in parts), target)
+            if m is not None:
+                at = m.start()
+                after = target[m.end() :]
     if at < 0:
         return _url_in_words(link_text, target) or (
             f"{link_text} {href}",
@@ -731,7 +778,6 @@ def _printed_url(link_text: str, href: str) -> tuple[str, int, int] | None:
             len(link_text) + 1 + len(href),
         )
     # punctuation the href prints itself right after that part stays with it
-    after = target[at + len(printed) :]
     k = 0
     while k < len(trail) and k < len(after) and trail[k].lower() == after[k]:
         k += 1

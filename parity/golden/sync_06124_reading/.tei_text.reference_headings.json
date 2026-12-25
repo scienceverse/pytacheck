@@ -1,0 +1,160 @@
+{
+  "id": ".tei_text.reference_headings",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 12,
+    "names": [
+      "text",
+      "text_id",
+      "paragraph_id",
+      "section_id",
+      "page_number",
+      "header",
+      "section_type",
+      "formatted"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "The groups differed, t(20) = 2.50, p = .021.",
+          "The groups differed, t(20) = 2.50, p = .021.",
+          "The groups differed, t(20) = 2.50, p = .021.",
+          "The groups differed, t(20) = 2.50, p = .021.",
+          "The groups differed, t(20) = 2.50, p = .021.",
+          "The groups differed, t(20) = 2.50, p = .021.",
+          "The groups differed, t(20) = 2.50, p = .021.",
+          "The groups differed, t(20) = 2.50, p = .021.",
+          "The scripts are on Zenodo.",
+          "Honnibal, M. (2020). spaCy.",
+          "Zenodo. https://doi.org/10.5281/zenodo.1212303",
+          "Readers prefer short texts, p = .30."
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          10,
+          11
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          10,
+          11
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "<head>Results<\/head>",
+          "<head>Leadership style preferences.<\/head>",
+          "<head>Reference group<\/head>",
+          "<head>Traffic references.<\/head>",
+          "<head>Number of studies References<\/head>",
+          "<head>Method<\/head>",
+          "<head>Reference standard method<\/head>",
+          "<head>IV. References and Notes<\/head>",
+          "<head>Data availability statement<\/head>",
+          "<head>References<\/head>",
+          "<head>References<\/head>",
+          "<head>Preferences of readers<\/head>"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "results",
+          "results",
+          "results",
+          "results",
+          "results",
+          "method",
+          "method",
+          "references",
+          "availability",
+          "references",
+          "references",
+          "availability"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

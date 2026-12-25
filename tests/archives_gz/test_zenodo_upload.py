@@ -97,6 +97,9 @@ def test_zenodo_license_id_maps_every_osf_license() -> None:
         "CC-BY Attribution-NonCommercial 4.0 International": "cc-by-nc-4.0",
         "CC-BY Attribution-No Derivatives 4.0 International": "cc-by-nd-4.0",
         "CC-BY Attribution-NonCommercial-ShareAlike 4.0 International": "cc-by-nc-sa-4.0",
+        # two that the OSF no longer offers but projects still have (metacheck: CC BY)
+        "CC-By Attribution-ShareAlike 4.0 International": "cc-by-sa-4.0",
+        "CC-By Attribution-NonCommercial-NoDerivatives 4.0 International": "cc-by-nc-nd-4.0",
         "CC0 1.0 Universal": "cc0-1.0",
         "MIT License": "mit",
         'BSD 2-Clause "Simplified" License': "bsd-2-clause",

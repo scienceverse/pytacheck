@@ -1,0 +1,2931 @@
+{
+  "id": "codebook_check.scales_without_tasks",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "llm",
+      "codebook_vars",
+      "scale_violations",
+      "scales_osd",
+      "scales_extracted",
+      "scale_groups",
+      "scale_report",
+      "scale_groups_dropped",
+      "scale_unassigned",
+      "task_files_n",
+      "tasks_extracted",
+      "tasks",
+      "task_feedback",
+      "task_report",
+      "task_problems_n",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "codebook_check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Codebook Check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "results"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 51,
+        "names": [
+          "paper_id",
+          "source_file",
+          "column_name",
+          "group",
+          "label",
+          "codebook_variable",
+          "label_source",
+          "label_status",
+          "label_method",
+          "value_labels",
+          "missing_values",
+          "question",
+          "coding_instructions",
+          "scale_group",
+          "scale",
+          "scale_confidence",
+          "scale_source"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "antisaccade_01.csv",
+              "antisaccade_01.csv",
+              "antisaccade_01.csv",
+              "antisaccade_01.csv",
+              "antisaccade_01.csv",
+              "antisaccade_01.csv",
+              "antisaccade_01.csv",
+              "antisaccade_02.csv",
+              "antisaccade_02.csv",
+              "antisaccade_02.csv",
+              "antisaccade_02.csv",
+              "antisaccade_02.csv",
+              "antisaccade_02.csv",
+              "antisaccade_02.csv",
+              "antisaccade_03.csv",
+              "antisaccade_03.csv",
+              "antisaccade_03.csv",
+              "antisaccade_03.csv",
+              "antisaccade_03.csv",
+              "antisaccade_03.csv",
+              "antisaccade_03.csv",
+              "questionnaire.csv",
+              "questionnaire.csv",
+              "questionnaire.csv",
+              "questionnaire.csv",
+              "questionnaire.csv",
+              "questionnaire.csv",
+              "questionnaire.csv",
+              "questionnaire.csv",
+              "questionnaire.csv",
+              "questionnaire.csv",
+              "questionnaire.csv",
+              "questionnaire.csv",
+              "questionnaire.csv",
+              "questionnaire.csv",
+              "questionnaire.csv",
+              "gonogo_01.csv",
+              "gonogo_01.csv",
+              "gonogo_01.csv",
+              "gonogo_01.csv",
+              "gonogo_01.csv",
+              "gonogo_02.csv",
+              "gonogo_02.csv",
+              "gonogo_02.csv",
+              "gonogo_02.csv",
+              "gonogo_02.csv",
+              "gonogo_03.csv",
+              "gonogo_03.csv",
+              "gonogo_03.csv",
+              "gonogo_03.csv",
+              "gonogo_03.csv"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "participant",
+              "trial",
+              "condition",
+              "rt",
+              "correct",
+              "tired_1",
+              "tired_2",
+              "participant",
+              "trial",
+              "condition",
+              "rt",
+              "correct",
+              "tired_1",
+              "tired_2",
+              "participant",
+              "trial",
+              "condition",
+              "rt",
+              "correct",
+              "tired_1",
+              "tired_2",
+              "id",
+              "PSS_1",
+              "PSS_2",
+              "PSS_3",
+              "PSS_4",
+              "PSS_5",
+              "PSS_6",
+              "PSS_7",
+              "STAI_1",
+              "STAI_2",
+              "STAI_3",
+              "STAI_4",
+              "STAI_5",
+              "STAI_6",
+              "STAI_7",
+              "participant",
+              "trial",
+              "condition",
+              "rt",
+              "correct",
+              "participant",
+              "trial",
+              "condition",
+              "rt",
+              "correct",
+              "participant",
+              "trial",
+              "condition",
+              "rt",
+              "correct"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled",
+              "unlabelled"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "Perceived Stress Scale",
+              "Perceived Stress Scale",
+              "Perceived Stress Scale",
+              "Perceived Stress Scale",
+              "Perceived Stress Scale",
+              "Perceived Stress Scale",
+              "Perceived Stress Scale",
+              "State-Trait Anxiety Inventory",
+              "State-Trait Anxiety Inventory",
+              "State-Trait Anxiety Inventory",
+              "State-Trait Anxiety Inventory",
+              "State-Trait Anxiety Inventory",
+              "State-Trait Anxiety Inventory",
+              "State-Trait Anxiety Inventory",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "high",
+              "high",
+              "high",
+              "high",
+              "high",
+              "high",
+              "high",
+              "high",
+              "high",
+              "high",
+              "high",
+              "high",
+              "high",
+              "high",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "matched",
+              "matched",
+              "matched",
+              "matched",
+              "matched",
+              "matched",
+              "matched",
+              "matched",
+              "matched",
+              "matched",
+              "matched",
+              "matched",
+              "matched",
+              "matched",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "This module checks whether each extracted data column is documented in a codebook or README, and flags documented variables that never appear in the data.",
+          "We examined 0 codebook/README/label sources and 51 data columns across 7 files.",
+          "No codebook or README documentation was found, so no data columns could be matched to variable definitions.",
+          "#### Scales",
+          "We detected 2 column groups (judged from their names, answers, labels and the authors' scripts) that look like scales; 2 were matched to a named instrument from the paper text or dictionary. Groups we could not name are listed too — they are real scale-like column families whose instrument the manuscript did not identify. Identified scales are exported in the OpenScales OSD structure.",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Abbrev<\/th><th class=\"dt-right\">Columns<\/th><th>Max item<\/th><th>Scale<\/th><th>Confidence<\/th><th>Source<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>questionnaire.csv<\/td><td>PSS<\/td><td class=\"dt-right\">7<\/td><td>7<\/td><td>Perceived Stress Scale<\/td><td>high<\/td><td>matched<\/td><\/tr><tr class=\"even\"><td>questionnaire.csv<\/td><td>STAI<\/td><td class=\"dt-right\">7<\/td><td>7<\/td><td>State-Trait Anxiety Inventory<\/td><td>high<\/td><td>matched<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "#### Tasks",
+          "6 data files contain columns that look like a behavioural task (reaction times, accuracy, or a block of correct/incorrect items). None could be named to a known task.",
+          "**2 tasks named in the manuscript have no matching data.** The trial-level data may not be shared, may live in a file we could not read, or may use column names we did not recognise. Sharing trial-level data (one row per trial, with condition, response time and accuracy) would let the task be verified:",
+          "- go/no-go task",
+          "- Stroop task"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "yellow"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We found no codebook or README documentation for the 51 extracted data columns."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "column_n",
+          "matched_n",
+          "unmatched_n",
+          "clean_n",
+          "conflicted_n",
+          "codebook_var_n",
+          "unused_var_n",
+          "scale_blocks_n",
+          "scale_named_n",
+          "scale_unnamed_n",
+          "task_files_n",
+          "task_named_n",
+          "task_paper_only_n",
+          "trial_tasks_n",
+          "trial_tasks_unnamed_n"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              51
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              51
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              6
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "codebook_variable",
+          "label",
+          "codebook_source",
+          "group",
+          "value_labels",
+          "missing_values",
+          "question",
+          "coding_instructions",
+          "parse_method",
+          "paper_id"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "source_file",
+          "column",
+          "documented",
+          "n_values",
+          "values",
+          "kinds"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "list",
+            "names": [
+              "osd_version",
+              "definition",
+              "translations",
+              "_metacheck"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "1.1.0"
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "scale_info",
+                  "likert_options",
+                  "items",
+                  "dimensions",
+                  "scoring"
+                ],
+                "v": [
+                  {
+                    "t": "list",
+                    "names": [
+                      "name",
+                      "code",
+                      "abbreviation"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "Perceived Stress Scale"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "perceived_stress_scale"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "PSS"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "points",
+                      "min",
+                      "max",
+                      "labels"
+                    ],
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          5
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          1
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          5
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": null,
+                        "v": [
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "PSS_1"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "PSS_1"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "PSS_2"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "PSS_2"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "PSS_3"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "PSS_3"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "PSS_4"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "PSS_4"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "PSS_5"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "PSS_5"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "PSS_6"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "PSS_6"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "PSS_7"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "PSS_7"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": []
+                  },
+                  {
+                    "t": "list",
+                    "names": [],
+                    "v": []
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "default"
+                ],
+                "v": [
+                  {
+                    "t": "list",
+                    "names": [
+                      "PSS_1",
+                      "PSS_2",
+                      "PSS_3",
+                      "PSS_4",
+                      "PSS_5",
+                      "PSS_6",
+                      "PSS_7"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "PSS_1"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "PSS_2"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "PSS_3"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "PSS_4"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "PSS_5"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "PSS_6"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "PSS_7"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "scale_source",
+                  "provenance",
+                  "confidence",
+                  "source_files",
+                  "n_columns",
+                  "declared_length",
+                  "rule_p",
+                  "rule_sources",
+                  "response_source",
+                  "item_text_from_column_name",
+                  "reliability"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "dictionary"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Matched a known instrument in metacheck's scale dictionary (OpenScales-derived or curated)."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "questionnaire.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      7
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      7
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0.778
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "kept, number_any, word_start"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "observed"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "PSS_1"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "PSS_2"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "PSS_3"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "PSS_4"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "PSS_5"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "PSS_6"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "PSS_7"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "file",
+                      "n_items",
+                      "n_complete",
+                      "alpha",
+                      "alpha_standardized",
+                      "omega_total",
+                      "mean_r",
+                      "alpha_as_stored",
+                      "item_rest_r"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "questionnaire.csv"
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          7
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          60
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.932
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.932
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.932
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.662
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.932
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "PSS_1",
+                          "PSS_2",
+                          "PSS_3",
+                          "PSS_4",
+                          "PSS_5",
+                          "PSS_6",
+                          "PSS_7"
+                        ],
+                        "v": [
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.816
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.764
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.801
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.811
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.77
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.771
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.737
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "osd_version",
+              "definition",
+              "translations",
+              "_metacheck"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "1.1.0"
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "scale_info",
+                  "likert_options",
+                  "items",
+                  "dimensions",
+                  "scoring"
+                ],
+                "v": [
+                  {
+                    "t": "list",
+                    "names": [
+                      "name",
+                      "code",
+                      "abbreviation"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "State-Trait Anxiety Inventory"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "state_trait_anxiety_inventory"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "STAI"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "points",
+                      "min",
+                      "max",
+                      "labels"
+                    ],
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          5
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          1
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          5
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": null,
+                        "v": [
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "STAI_1"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "STAI_1"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "STAI_2"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "STAI_2"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "STAI_3"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "STAI_3"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "STAI_4"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "STAI_4"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "STAI_5"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "STAI_5"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "STAI_6"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "STAI_6"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "id",
+                          "type",
+                          "text_key"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "STAI_7"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "STAI_7"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": []
+                  },
+                  {
+                    "t": "list",
+                    "names": [],
+                    "v": []
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "default"
+                ],
+                "v": [
+                  {
+                    "t": "list",
+                    "names": [
+                      "STAI_1",
+                      "STAI_2",
+                      "STAI_3",
+                      "STAI_4",
+                      "STAI_5",
+                      "STAI_6",
+                      "STAI_7"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "STAI_1"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "STAI_2"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "STAI_3"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "STAI_4"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "STAI_5"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "STAI_6"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "STAI_7"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "scale_source",
+                  "provenance",
+                  "confidence",
+                  "source_files",
+                  "n_columns",
+                  "declared_length",
+                  "rule_p",
+                  "rule_sources",
+                  "response_source",
+                  "item_text_from_column_name",
+                  "reliability"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "dictionary"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Matched a known instrument in metacheck's scale dictionary (OpenScales-derived or curated)."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "questionnaire.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      7
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      7
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0.778
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "kept, number_any, word_start"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "observed"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "STAI_1"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "STAI_2"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "STAI_3"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "STAI_4"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "STAI_5"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "STAI_6"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "STAI_7"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "file",
+                      "n_items",
+                      "n_complete",
+                      "alpha",
+                      "alpha_standardized",
+                      "omega_total",
+                      "mean_r",
+                      "alpha_as_stored",
+                      "item_rest_r"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "questionnaire.csv"
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          7
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          60
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.909
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.909
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.911
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.589
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.909
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "STAI_1",
+                          "STAI_2",
+                          "STAI_3",
+                          "STAI_4",
+                          "STAI_5",
+                          "STAI_6",
+                          "STAI_7"
+                        ],
+                        "v": [
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.75
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.691
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.807
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.76
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.679
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.778
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0.635
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          true
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 2,
+        "names": [
+          "source_file",
+          "prefix",
+          "scale",
+          "confidence",
+          "scale_source",
+          "n_columns",
+          "max_item",
+          "totals_only",
+          "columns",
+          "evidence",
+          "rule_p",
+          "rule_sources"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "questionnaire.csv",
+              "questionnaire.csv"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "PSS",
+              "STAI"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Perceived Stress Scale",
+              "State-Trait Anxiety Inventory"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "high",
+              "high"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "matched",
+              "matched"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              7,
+              7
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              7,
+              7
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "PSS_1",
+                  "PSS_2",
+                  "PSS_3",
+                  "PSS_4",
+                  "PSS_5",
+                  "PSS_6",
+                  "PSS_7"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "STAI_1",
+                  "STAI_2",
+                  "STAI_3",
+                  "STAI_4",
+                  "STAI_5",
+                  "STAI_6",
+                  "STAI_7"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": null,
+                "v": []
+              },
+              {
+                "t": "list",
+                "names": null,
+                "v": []
+              }
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0.778,
+              0.778
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "kept, number_any, word_start",
+              "kept, number_any, word_start"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "#### Scales",
+          "We detected 2 column groups (judged from their names, answers, labels and the authors' scripts) that look like scales; 2 were matched to a named instrument from the paper text or dictionary. Groups we could not name are listed too — they are real scale-like column families whose instrument the manuscript did not identify. Identified scales are exported in the OpenScales OSD structure.",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Abbrev<\/th><th class=\"dt-right\">Columns<\/th><th>Max item<\/th><th>Scale<\/th><th>Confidence<\/th><th>Source<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>questionnaire.csv<\/td><td>PSS<\/td><td class=\"dt-right\">7<\/td><td>7<\/td><td>Perceived Stress Scale<\/td><td>high<\/td><td>matched<\/td><\/tr><tr class=\"even\"><td>questionnaire.csv<\/td><td>STAI<\/td><td class=\"dt-right\">7<\/td><td>7<\/td><td>State-Trait Anxiety Inventory<\/td><td>high<\/td><td>matched<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "source_file",
+          "prefix",
+          "scale",
+          "columns",
+          "n_complete",
+          "alpha",
+          "reason"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "source_file",
+          "n",
+          "columns"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          6
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "repo_url",
+          "name",
+          "name_source",
+          "standard_name",
+          "confidence",
+          "name_in_paper",
+          "software",
+          "first_file",
+          "n_files",
+          "n_version_files",
+          "response_time_column",
+          "accuracy_column",
+          "phases",
+          "named"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "lgl",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "kind",
+          "task",
+          "files"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": []
+      },
+      {
+        "t": "int",
+        "v": [
+          0
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "names": [
+          "column_n",
+          "matched_n",
+          "unmatched_n",
+          "clean_n",
+          "conflicted_n",
+          "codebook_var_n",
+          "unused_var_n",
+          "scale_blocks_n",
+          "scale_named_n",
+          "scale_unnamed_n",
+          "task_files_n",
+          "task_named_n",
+          "task_paper_only_n",
+          "trial_tasks_n",
+          "trial_tasks_unnamed_n"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.24",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}
