@@ -7,6 +7,11 @@ package's. The R commit each release is compared against is in
 
 ## Unreleased
 
+### Fixed: OSF 403 block on `User-Agent: metacheck` (metacheck #951)
+
+- **Fixed:** requests to the OSF (`_osf_headers()`, `_osf_pat_validate()`, `_osf_file_server_url()`) and the shared API-key check (`key_check_request()`) no longer send `User-Agent: metacheck`. Since 24 December 2026 the OSF refuses (HTTP 403) every request whose `User-Agent` contains `"metacheck"`, causing `repo_check`, `prereg_check` and the other checks to find no files or preregistrations on the OSF. They now use the HTTP client's default `User-Agent`; requests to other services still name `metacheck`.
+- **Fixed:** a request that the OSF blocks is no longer reported as a private repository or registration. `_osf_blocked()` distinguishes an OSF client block (`{"code": "403", "message": "Forbidden", ...}`, without `"errors"`) from an API refusal for a private item (`{"errors": [{"detail": ...}]}`): `_osf_parse_response()` reports it as `"the OSF API did not answer"` (type `"error"`, so it is not cached and can be retried later), `osf_user_projects()` does not mark the project private, and `osf_get_all_pages()` / `_osf_fetch_guid_combined()` mark a blocked listing or lookup as `"request_failed"` rather than `"forbidden"`.
+
 ### Upstream sync: metacheck 0.6.1.2 → 0.6.1.24 (`dev` at d3f3679f)
 
 The parity checks now compare with metacheck 0.6.1.24. Two changes alter what an existing script gets:

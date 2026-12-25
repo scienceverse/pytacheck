@@ -393,14 +393,18 @@ def _osf_headers(req: dict[str, Any] | None = None, pat: str | None = None) -> d
 
     *req* is a request spec as used by :func:`metacheck.http.batch_query`
     (``{"method", "url", "headers", ...}``); a new spec is returned with
-    ``User-Agent: metacheck``, ``Accept: application/vnd.api+json`` and, when
-    a token is set (*pat*, default :func:`osf_pat`, left out when the OSF
-    refuses it), ``Authorization: Bearer``.
+    ``Accept: application/vnd.api+json`` and, when a token is set (*pat*,
+    default :func:`osf_pat`, left out when the OSF refuses it),
+    ``Authorization: Bearer``. No ``User-Agent`` of our own is set: since
+    24 December 2026 the OSF refuses (403) every request whose User-Agent
+    contains ``"metacheck"``.
     Usable directly as ``batch_query(..., req_func=_osf_headers)``.
     """
     spec = dict(req or {})
     headers = dict(spec.get("headers") or {})
-    headers["User-Agent"] = "metacheck"
+    # No User-Agent of our own: since 24 December 2026 the OSF refuses (403)
+    # every request whose User-Agent contains "metacheck", a block the OSF
+    # says starts by itself after many downloads; the HTTP client's default is sent.
     headers["Accept"] = "application/vnd.api+json"
     if pat is None:
         # the token set by osf_pat(), left out when the OSF refuses it (see api_key_status())
@@ -463,7 +467,8 @@ def _osf_pat_validate(osf_pat: str | None = None) -> bool:
     if not online("api.osf.io"):
         return False
     probe = "https://api.osf.io/v2/preprints/khbvy/"
-    headers = {"User-Agent": "metacheck", "Accept": "application/vnd.api+json"}
+    # no User-Agent of our own, as in _osf_headers()
+    headers = {"Accept": "application/vnd.api+json"}
 
     def status(extra: dict[str, str]) -> int | None:
         try:
@@ -755,6 +760,39 @@ def _osf_embed_refused(resp: Any) -> bool:
     return False
 
 
+# The reason given for an item whose request the OSF blocked (_osf_blocked());
+# "did not answer", as for a server error, so that it is read as worth trying
+# again later
+_OSF_BLOCKED_REASON = (
+    "the OSF API did not answer: it blocked the request (HTTP 403, without the reason it gives "
+    "for a private item), as it does after many requests; try again later"
+)
+
+
+def _osf_blocked(resp: Any) -> bool:
+    """Port of ``R/archive-osf-helpers.R::.osf_blocked()``: whether an OSF refusal (HTTP 401 or
+    403) is a block of the request, not the OSF API's answer about the item.
+
+    The API answers a private, embargoed or withdrawn item, and a refused token, with its list of
+    errors (``{"errors": [{"detail": ...}]}``). When the OSF blocks a client, as it did from
+    24 December 2026 for every request whose User-Agent contained ``"metacheck"`` after many
+    downloads, it answers ``{"code": "403", "message": "Forbidden", "RequestId": ...}``, without
+    that list (both checked 2026-12-25). Such a refusal says nothing about the item: it was
+    reported as ``"private"``, also for public projects (PsyArXiv pzmer_v1, osf.io/us4mb).
+    """
+    if resp is None or isinstance(resp, BaseException):
+        return False
+    sc = getattr(resp, "status_code", None)
+    if sc not in (401, 403):
+        return False
+    try:
+        body = _resp_body_json(resp)
+    except Exception:
+        return False
+    # an empty or unreadable answer is not taken for a block: only the answer seen is
+    return isinstance(body, dict) and body.get("code") is not None and body.get("errors") is None
+
+
 def _osf_parse_response(
     resp: httpx.Response | list[Any] | dict[str, Any] | None,
     pb: Any = None,  # noqa: ARG001 - R signature (progress bar)
@@ -789,6 +827,13 @@ def _osf_parse_response(
             content = _resp_body_json(resp)
             all_data = content.get("data") if isinstance(content, dict) else None
             single = isinstance(all_data, dict)
+        elif sc in (401, 403) and _osf_blocked(resp):
+            who = "An OSF resource" if ident is None else ident
+            warnings.warn(f"{who}: {_OSF_BLOCKED_REASON}", stacklevel=2)
+            return _frame(
+                {"osf_id": [ident], "osf_type": "error", "error": _OSF_BLOCKED_REASON},
+                1,
+            )
         elif sc in (401, 403):
             return _frame({"osf_id": [ident], "osf_type": "private", "public": False}, 1)
         elif sc == 400:
@@ -1599,7 +1644,9 @@ def osf_user_projects(user_id: Any, pb: Any = None) -> pd.DataFrame:
             if resp is None:
                 continue
             if resp.status_code != 200:
-                if resp.status_code in (401, 403):
+                # 401/403 means the project exists but this token cannot read it,
+                # unless the OSF blocked the request (_osf_blocked())
+                if resp.status_code in (401, 403) and not _osf_blocked(resp):
                     public[i] = False
                 continue
             try:

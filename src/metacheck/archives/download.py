@@ -1215,10 +1215,11 @@ def _osf_file_server_url(url: str, pat: str) -> str:
     if known is not None:
         return known
     try:
+        # no User-Agent of our own, as in _osf_headers()
         resp = http.request(
             "GET",
             url,
-            headers={"Authorization": f"Bearer {pat}", "User-Agent": "metacheck"},
+            headers={"Authorization": f"Bearer {pat}"},
             follow_redirects=False,
             max_tries=1,
             timeout=httpx.Timeout(60.0, connect=20.0),

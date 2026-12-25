@@ -315,8 +315,14 @@ def test_a_key_the_check_cannot_decide_is_not_recorded(monkeypatch: pytest.Monke
 
 
 def test_key_check_request_reads_the_status() -> None:
+    seen_ua: list[str] = []
+
+    def ok_handler(request: httpx.Request) -> httpx.Response:
+        seen_ua.append(request.headers.get("user-agent", ""))
+        return httpx.Response(200)
+
     with respx.mock() as router:
-        router.get("https://x.example/ok").mock(return_value=httpx.Response(200))
+        router.get("https://x.example/ok").mock(side_effect=ok_handler)
         router.get("https://x.example/no").mock(return_value=httpx.Response(401))
         router.get("https://x.example/forbidden").mock(return_value=httpx.Response(403))
         router.get("https://x.example/down").mock(return_value=httpx.Response(503))
@@ -324,6 +330,8 @@ def test_key_check_request_reads_the_status() -> None:
         assert api_keys.key_check_request("https://x.example/no", {"A": "b"}) is False
         assert api_keys.key_check_request("https://x.example/forbidden", {"A": "b"}) is False
         assert api_keys.key_check_request("https://x.example/down", {"A": "b"}) is None
+    # no User-Agent naming metacheck (the OSF blocks "metacheck", metacheck #951)
+    assert seen_ua and "metacheck" not in seen_ua[0].lower()
 
 
 def test_gitlab_config_sends_a_token_only_when_gitlab_accepts_it(

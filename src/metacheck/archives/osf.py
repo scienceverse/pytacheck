@@ -1269,7 +1269,7 @@ def _osf_get_one_page(url: str) -> Any:
     Returns the parsed JSON document, or an :func:`_osf_error_result`.
     """
     from metacheck import http
-    from metacheck.archives.osf_helpers import _osf_headers, _resp_body_json
+    from metacheck.archives.osf_helpers import _osf_blocked, _osf_headers, _resp_body_json
     from metacheck.log import logger
 
     with _OSF_REQUESTS_LOCK:
@@ -1284,7 +1284,9 @@ def _osf_get_one_page(url: str) -> Any:
         )
         if resp is None:
             return _osf_error_result("request_failed")
-        err = _osf_status_error(resp.status_code)
+        # a request the OSF blocked (_osf_blocked()) failed; it is not an answer
+        # that the folder is private
+        err = "request_failed" if _osf_blocked(resp) else _osf_status_error(resp.status_code)
         if err is not None:
             logger("osf_get_all_pages", {"url": url, "status": resp.status_code})
             if resp.status_code == 429:
@@ -1373,7 +1375,7 @@ def _osf_fetch_guid_combined(osf_id: str, view_only: str = "") -> tuple[Any, Any
     when the server did not redirect (caller falls back to legacy ``/guids/?embed=``).
     """
     from metacheck import http
-    from metacheck.archives.osf_helpers import _osf_headers, _resp_body_json
+    from metacheck.archives.osf_helpers import _osf_blocked, _osf_headers, _resp_body_json
     from metacheck.utils import get_option
 
     full_id = f"{osf_id}?view_only={view_only}" if view_only else osf_id
@@ -1428,7 +1430,9 @@ def _osf_fetch_guid_combined(osf_id: str, view_only: str = "") -> tuple[Any, Any
                 if r2 is None:
                     result = (None, _osf_error_result("request_failed"))
                 else:
-                    err2 = _osf_status_error(r2.status_code)
+                    err2 = (
+                        "request_failed" if _osf_blocked(r2) else _osf_status_error(r2.status_code)
+                    )
                     if err2 is not None:
                         if r2.status_code == 429:
                             from metacheck.archives.api_keys import key_limit_reached
@@ -1444,7 +1448,7 @@ def _osf_fetch_guid_combined(osf_id: str, view_only: str = "") -> tuple[Any, Any
                                 _OSF_GUID_INFO_CACHE[gkey] = r2
                         result = (r2, parsed)
         elif r1.status_code != 200:
-            err1 = _osf_status_error(r1.status_code)
+            err1 = "request_failed" if _osf_blocked(r1) else _osf_status_error(r1.status_code)
             if err1 is not None:
                 if r1.status_code == 429:
                     from metacheck.archives.api_keys import key_limit_reached
