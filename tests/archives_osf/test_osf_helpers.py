@@ -33,7 +33,8 @@ API = "https://api.osf.io/v2"
 def test_osf_headers(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("OSF_PAT", "")
     obs = _osf_headers({"method": "GET", "url": API, "headers": {"Accept": "x"}})
-    assert obs["headers"]["User-Agent"] == "metacheck"
+    # no User-Agent of our own: the OSF refuses one with "metacheck" in it (metacheck #951)
+    assert "User-Agent" not in obs["headers"]
     assert obs["headers"]["Accept"] == "application/vnd.api+json"
     assert "Authorization" not in obs["headers"]
     assert obs["url"] == API
@@ -42,6 +43,8 @@ def test_osf_headers(monkeypatch: pytest.MonkeyPatch) -> None:
     # the token is checked once, with a request (tests/archives_gz/test_api_keys.py)
     monkeypatch.setattr("metacheck.archives.osf_helpers._osf_key_check", lambda key: True)
     obs = _osf_headers({})
+    assert "User-Agent" not in obs["headers"]
+    assert obs["headers"]["Accept"] == "application/vnd.api+json"
     assert obs["headers"]["Authorization"] == "Bearer NOPTAREALPAT"
 
 
@@ -105,9 +108,10 @@ def test_osf_pat_validate_is_a_bounded_request(monkeypatch: pytest.MonkeyPatch) 
 
     monkeypatch.setattr(http, "request", fake)
     assert _osf_pat_validate("GOODPAT") is True
-    # anonymously and with the token
+    # anonymously and with the token; neither sends a User-Agent naming metacheck
     assert len(calls) == 2
     assert all(c["max_tries"] == 2 and c["timeout"] == 15.0 for c in calls)
+    assert all("User-Agent" not in c["headers"] for c in calls)  # type: ignore[operator]
 
 
 def test_osf_pat_validate_retries_a_failed_probe(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -391,6 +395,131 @@ def _osf_json(status: int, body: str) -> httpx.Response:
     return httpx.Response(
         status, content=body.encode(), headers={"Content-Type": "application/vnd.api+json"}
     )
+
+
+def test_a_request_the_osf_blocked_is_not_reported_as_private(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Port of metacheck #951 (0.6.1.33): distinguish an OSF client block from a private item."""
+    from metacheck.archives import download as dl_mod
+    from metacheck.archives import osf as osf_mod
+    from metacheck.archives.info_cache import _repo_info_ok
+    from metacheck.archives.osf_helpers import _osf_blocked, _osf_parse_response
+
+    def json_resp(status: int, body: str) -> httpx.Response:
+        return httpx.Response(
+            status, content=body.encode(), headers={"Content-Type": "application/json"}
+        )
+
+    # the answers as the OSF gave them on 2026-12-25
+    blocked = json_resp(
+        403,
+        '{"code":"403","message":"Forbidden","RequestId":"d5702c12c0d854a1928b63c928c9549e"}',
+    )
+    no_key = json_resp(
+        401,
+        '{"errors":[{"detail":"Authentication credentials were not provided."}],'
+        '"meta":{"version":"2.0"}}',
+    )
+    bad_key = json_resp(
+        401,
+        '{"errors":[{"detail":"User provided an invalid OAuth2 access token"}],'
+        '"meta":{"version":"2.0"}}',
+    )
+    private = json_resp(
+        403,
+        '{"errors":[{"detail":"You do not have permission to perform this action."}]}',
+    )
+    assert _osf_blocked(blocked) is True
+    assert _osf_blocked(no_key) is False
+    assert _osf_blocked(bad_key) is False
+    assert _osf_blocked(private) is False
+    assert _osf_blocked(httpx.Response(403)) is False
+    assert _osf_blocked(json_resp(200, '{"code":"x"}')) is False
+    assert _osf_blocked(RuntimeError("no answer")) is False
+    assert _osf_blocked(None) is False
+
+    with pytest.warns(UserWarning, match="blocked the request"):
+        r = _osf_parse_response(blocked, osf_id="us4mb")
+    assert r is not None
+    assert r["osf_type"].tolist() == ["error"]
+    # "did not answer", so that the report sites check the paper again later
+    assert "did not answer" in str(r["error"].iloc[0])
+    assert _repo_info_ok(r) is False
+    r_priv = _osf_parse_response(private, osf_id="abcde")
+    assert r_priv is not None and r_priv["osf_type"].tolist() == ["private"]
+
+    # a blocked folder listing failed; a refused one is private
+    monkeypatch.setenv("OSF_PAT", "")
+    with local_options({"metacheck.osf.delay": 0, "metacheck.osf.cache": False}):
+        with respx.mock() as router:
+            router.get(url__startswith=f"{API}/nodes/us4mb/files/").mock(return_value=blocked)
+            res = osf_get_all_pages(f"{API}/nodes/us4mb/files/")
+            assert getattr(res, "osf_error", None) == "request_failed"
+        with respx.mock() as router:
+            router.get(url__startswith=f"{API}/nodes/us4mb/files/").mock(return_value=private)
+            res = osf_get_all_pages(f"{API}/nodes/us4mb/files/")
+            assert getattr(res, "osf_error", None) == "forbidden"
+
+        # combined GUID lookup treats a blocked 403 as request_failed, not forbidden
+        with respx.mock() as router:
+            router.get(f"{API}/guids/us4mb/").mock(return_value=blocked)
+            _, err_r1 = osf_mod._osf_fetch_guid_combined("us4mb")
+            assert getattr(err_r1, "osf_error", None) == "request_failed"
+        with respx.mock() as router:
+            router.get(f"{API}/guids/us4mb/").mock(
+                return_value=httpx.Response(302, headers={"location": f"{API}/nodes/us4mb/"})
+            )
+            router.get(url__startswith=f"{API}/nodes/us4mb/").mock(return_value=blocked)
+            _, err_r2 = osf_mod._osf_fetch_guid_combined("us4mb")
+            assert getattr(err_r2, "osf_error", None) == "request_failed"
+
+        # osf_user_projects does not mark a blocked parent project as private
+        comp_listing = {
+            "data": [
+                {
+                    "id": "comp1",
+                    "type": "nodes",
+                    "attributes": {"title": "Comp", "category": "data", "public": True},
+                    "relationships": {"root": {"data": {"id": "root1", "type": "nodes"}}},
+                }
+            ]
+        }
+        with respx.mock() as router:
+            router.get(url__startswith=f"{API}/users/u1234/nodes/").mock(
+                return_value=httpx.Response(200, json=comp_listing)
+            )
+            router.get(f"{API}/nodes/root1/").mock(return_value=blocked)
+            projs = osf_user_projects("u1234")
+            assert projs["osf_id"].tolist() == ["root1"]
+            assert pd.isna(projs["public"].iloc[0])
+        with respx.mock() as router:
+            router.get(url__startswith=f"{API}/users/u1234/nodes/").mock(
+                return_value=httpx.Response(200, json=comp_listing)
+            )
+            router.get(f"{API}/nodes/root1/").mock(return_value=private)
+            projs = osf_user_projects("u1234")
+            assert projs["osf_id"].tolist() == ["root1"]
+            assert projs["public"].tolist() == [False]
+
+    # _osf_file_server_url must not send User-Agent containing "metacheck"
+    dl_mod._OSF_FILE_SERVER_MEMO.clear()
+    seen_ua: list[str] = []
+    with respx.mock() as router:
+
+        def dl_handler(request: httpx.Request) -> httpx.Response:
+            seen_ua.append(request.headers.get("user-agent", ""))
+            return httpx.Response(
+                302,
+                headers={
+                    "location": "https://files.osf.io/v1/resources/abcde/providers/osfstorage/1"
+                },
+            )
+
+        router.get("https://osf.io/download/abcde/").mock(side_effect=dl_handler)
+        resolved = dl_mod._osf_file_server_url("https://osf.io/download/abcde/", "tok")
+    assert resolved == "https://files.osf.io/v1/resources/abcde/providers/osfstorage/1"
+    assert seen_ua and "metacheck" not in seen_ua[0].lower()
 
 
 def test_a_refused_osf_request_is_not_reported_as_not_found_and_a_file_is_asked_for_again() -> None:

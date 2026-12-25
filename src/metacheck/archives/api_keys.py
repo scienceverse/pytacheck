@@ -521,13 +521,16 @@ def key_use(
 
 def key_check_request(url: str, headers: Mapping[str, str]) -> bool | None:
     """One request to *url* with *headers*: True for 200, False for 401/403, None for
-    anything else (no connection, the service down)."""
+    anything else (no connection, the service down).
+
+    No ``User-Agent`` of our own (the HTTP client's default is sent): the OSF refuses one that
+    contains ``"metacheck"`` (see :func:`~metacheck.archives.osf_helpers._osf_headers`), and
+    GitHub, GitLab, OpenAlex and Dataverse accept the client default.
+    """
     from metacheck import http
 
     try:
-        resp = http.request(
-            "GET", url, headers={**headers, "User-Agent": "metacheck"}, timeout=15.0
-        )
+        resp = http.request("GET", url, headers=dict(headers), timeout=15.0)
     except Exception:
         return None
     status = getattr(resp, "status_code", None)
