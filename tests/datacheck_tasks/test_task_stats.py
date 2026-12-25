@@ -562,7 +562,8 @@ def test_the_names_of_the_columns_below_a_title(tmp_path):
     # (R: U298: E-DataAid writes the name of the file above the names of the columns)
     d = pd.concat([one_file(p) for p in range(1, 9)], ignore_index=True)
     above = "C:\\data\\Simon_merged.emrg2\n"
-    (tmp_path / "Simon_merged.txt").write_text(above + d.to_csv(index=False, sep="\t"))
+    table = d.to_csv(index=False, sep="\t", lineterminator="\n")
+    (tmp_path / "Simon_merged.txt").write_text(above + table)
     assert _task_file_columns(str(tmp_path / "Simon_merged.txt")) == list(d.columns)
     (t,) = tasks_in(tmp_path)
     assert (t["participants"], t["trials"]["median"]) == (8, 40)

@@ -146,7 +146,7 @@ def test_a_link_to_a_file_that_is_not_there(tmp_path: Path) -> None:
     """The clones that git-annex and DataLad make have links in the place of the data."""
     repo = tmp_path / "repo"
     repo.mkdir()
-    (repo / "README.md").write_text("The data.\n")
+    (repo / "README.md").write_bytes(b"The data.\n")
     (repo / "bold.nii.gz").symlink_to("../.git/annex/objects/bold.nii.gz")
     crate = _crate(repo_file_metadata(str(repo), str(tmp_path / "out"), quiet=True))
     files = _by_id(crate["@graph"])

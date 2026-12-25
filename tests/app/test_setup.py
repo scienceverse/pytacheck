@@ -17,7 +17,8 @@ def private(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "cfg"))
     monkeypatch.setenv("HOME", str(tmp_path))
     for name in ("METACHECK_EMAIL", "PYTACHECK_EMAIL", "METACHECK_BIBR_URL", "PYTACHECK_BIBR_URL"):
-        monkeypatch.delenv(name, raising=False)
+        monkeypatch.setenv(name, "")  # so the undo removes what settings.apply() sets
+        monkeypatch.delenv(name)
     monkeypatch.delenv(bibr.KEY_ENV, raising=False)
     monkeypatch.setitem(config._state, "email", None)
     return tmp_path

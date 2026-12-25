@@ -223,7 +223,7 @@ def test_the_files_of_a_report_are_read_from_where_they_are_on_disk(tmp_path: Pa
     nothing = _task_check_find(structure.assign(file_location=None))
     assert nothing == []
     assert not nothing.sampled
-    assert list(map(str, _task_at("root", ["a/b.csv"]))) == ["root/a/b.csv"]
+    assert [Path(p) for p in _task_at("root", ["a/b.csv"])] == [Path("root/a/b.csv")]
 
 
 def test_a_paper_names_the_tasks(tmp_path: Path) -> None:

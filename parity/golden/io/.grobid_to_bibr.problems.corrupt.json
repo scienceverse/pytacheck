@@ -1,7 +1,7 @@
 {
   "id": ".grobid_to_bibr.problems.corrupt",
   "ok": false,
-  "error": "'' does not exist in current working directory ('<repo>').",
+  "error": "'' does not exist in current working directory\n('<repo>').",
   "warnings": [],
   "value": null,
   "metacheck_version": "0.6.1.24",
