@@ -213,8 +213,9 @@ def test_markup_in_a_paper_cannot_load_anything_in_the_report(tmp_path: Path) ->
         encoding="utf-8",
     )
     analysis = run.check_paper(evil, workdir=tmp_path)
-    assert "<script>fetch('http://x.example')</script>" in analysis.html  # unescaped, as in R
-    assert "<script>fetch('http://x.example')</script>" in analysis.html
+    # paper markup is escaped in the report HTML itself, and CSP stays as defence in depth
+    assert "<script>fetch('http://x.example')</script>" not in analysis.html
+    assert "&lt;script>fetch('http://x.example')&lt;/script>" in analysis.html
     csp = run.report_csp()
     # only the report's own script may run: the paper's tag is not in the policy
     assert "script-src 'sha256-" in csp and "unsafe-inline" not in csp.split("style-src")[0]

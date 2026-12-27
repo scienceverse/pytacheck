@@ -7,6 +7,7 @@ keys, so that no file holds one: GitHub refuses a push with a key it recognises.
 from __future__ import annotations
 
 import random
+import time
 from pathlib import Path
 from typing import Any
 
@@ -396,3 +397,10 @@ def test_data_check_removes_keys_from_data_preview_report_tables(tmp_path: Path)
     assert not has_any(keys, rep)
     for df in mo.extras["previews"].values():
         assert not has_any(keys, df.to_string())
+
+
+def test_run_of_carriage_returns_is_read_at_once():
+    assert k._key_find("amplitude key") == []  # reads the rules
+    start = time.perf_counter()
+    assert k._key_find("amplitude\rKEY" + "\r" * 32 + "x") == []
+    assert time.perf_counter() - start < 5

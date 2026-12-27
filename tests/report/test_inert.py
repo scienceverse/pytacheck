@@ -6,6 +6,7 @@ import gc
 import re
 import time
 from collections.abc import Callable
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -15,6 +16,7 @@ import pytest
 import metacheck as pc
 from metacheck.module import ModuleOutput
 from metacheck.report.blocks import ReportTable
+from metacheck.report.checklist import checklist_html
 from metacheck.report.inert import (
     _LT,
     _inert,
@@ -25,10 +27,15 @@ from metacheck.report.inert import (
     inert_report_html,
 )
 from metacheck.report.render import TableSlots, markdown_to_html, untrusted_markup
-from metacheck.report.report import render_module_outputs
+from metacheck.report.report import _html_page_of, _report_parts
 from tests.report.page_safety import look, tabsets, wrapped
 
 FENCE = "```"
+
+
+def _unfiltered(outputs: list[ModuleOutput], paper: pc.Paper | None) -> str:
+    """The page without the filter: what it guards against."""
+    return _html_page_of(_report_parts(outputs, paper))
 
 
 @pytest.mark.parametrize(
@@ -200,7 +207,7 @@ def test_inert_outputs_leave_the_outputs_as_they_were() -> None:
 
 def test_a_report_of_inert_outputs_runs_nothing_and_shows_the_names() -> None:
     raw = _hostile_output()
-    assert look(render_module_outputs([raw], None)).problems != []  # what this guards against
+    assert look(_unfiltered([raw], None)).problems != []  # what this guards against
     html = inert_report_html([raw], None)
     page = look(html)
     assert page.problems == []
@@ -225,7 +232,7 @@ def test_a_benign_packages_report_is_the_same_with_inert_outputs() -> None:
     with use(allow_local=False), run_session():
         chain = list(check_package(pc.demofile("repo"), credentials=False))
     paper = None
-    assert inert_report_html(chain, paper) == render_module_outputs(chain, paper)
+    assert inert_report_html(chain, paper) == _unfiltered(chain, paper)
 
 
 def test_a_benign_tables_report_is_the_same_with_inert_outputs() -> None:
@@ -247,7 +254,7 @@ def test_a_benign_tables_report_is_the_same_with_inert_outputs() -> None:
     assert "'>" in cut and cut.endswith(
         "</span>"
     )  # HTML-aware _report_table_limits keeps <span> closed
-    assert inert_report_html([out], None) == render_module_outputs([out], None)
+    assert inert_report_html([out], None) == _unfiltered([out], None)
 
 
 @pytest.mark.parametrize(
@@ -308,7 +315,7 @@ def _files(names: list[str]) -> ModuleOutput:
 )
 def test_a_tag_left_open_in_a_name_does_not_take_in_the_page(name: str) -> None:
     names = ["a.csv", name, "b.csv", "c.csv"]
-    raw = render_module_outputs([_files(names)], None)
+    raw = _unfiltered([_files(names)], None)
     assert tabsets(raw) != [(4, 4)] or wrapped(raw) > 0  # what this guards against
     html = inert_report_html([_files(names)], None)
     assert tabsets(html) == [(4, 4)]  # each tab can be opened, as without the name
@@ -321,7 +328,7 @@ def test_a_tag_left_open_in_raw_html_does_not_take_in_the_page() -> None:
     # alone on its line, a tag is a block of raw HTML, whose tags markdown leaves as they are
     out = _files(["a.csv", "b.csv"])
     out.report = ["Files:\n\n- <b style=color:transparent>\n- a.csv\n\n" + out.report[0]]
-    assert wrapped(render_module_outputs([out], None)) > 0  # what this guards against
+    assert wrapped(_unfiltered([out], None)) > 0  # what this guards against
     html = inert_report_html([out], None)
     assert tabsets(html) == [(2, 2)]
     assert wrapped(html) == 0
@@ -329,7 +336,7 @@ def test_a_tag_left_open_in_raw_html_does_not_take_in_the_page() -> None:
 
 def test_a_markdown_image_in_a_name_loads_nothing() -> None:
     name = "![i](http:evil.example).csv"
-    assert "<img" in render_module_outputs([_files(["a.csv", name])], None)  # without
+    assert "<img" in _unfiltered([_files(["a.csv", name])], None)  # without
     html = inert_report_html([_files(["a.csv", name])], None)
     page = look(html)
     assert page.problems == []
@@ -382,7 +389,7 @@ def test_a_categorical_column_is_filtered() -> None:
     out = ModuleOutput(
         module="m", title="M", section="general", report=[ReportTable(data=data, maxrows=5)]
     )
-    assert look(render_module_outputs([out], None)).problems != []
+    assert look(_unfiltered([out], None)).problems != []
     page = look(inert_report_html([out], None))
     assert page.problems == []
     assert HOSTILE in page.text
@@ -402,7 +409,7 @@ def test_a_summary_or_report_that_is_not_text_is_filtered(field: str, value: obj
 
 def test_a_title_is_filtered() -> None:
     out = ModuleOutput(module="m", title=f"Check {HOSTILE} <b>", section="general", report="x")
-    assert look(render_module_outputs([out], None)).problems != []
+    assert look(_unfiltered([out], None)).problems != []
     html = inert_report_html([out], None)
     assert look(html).problems == []
     assert wrapped(html) == 0
@@ -557,3 +564,234 @@ def test_a_csv_headers_tags_without_partners_cost_no_more_than_paired_ones() -> 
     took = _cpu_seconds(lambda: page(hostile))
     assert took < 4 * _cpu_seconds(lambda: page("<b></b>" * MANY)) + 0.5
     assert page(hostile).count("&lt;/i>") == MANY  # shown as text
+
+
+@pytest.mark.parametrize("kind", ["full", "simple", "checklist"])
+def test_the_text_of_a_paper_cannot_change_its_report(tmp_path: Path, kind: str) -> None:
+    tags = "<script>hide()</script> <img src=x onerror=hide()> <b>p < .05</b>"
+    paper = pc.test_paper([f"The authors declare a conflict of interest. {tags}"])
+    page = tmp_path / "report.html"
+    modules = ["coi_check"]
+    pc.report(paper, modules=modules, output_file=page, output_format="html", report_type=kind)
+    html = page.read_text(encoding="utf-8")
+    assert look(html).problems == []
+    assert "<script>hide" not in html
+    assert "hide()" in look(html).text
+    assert "<b>p < .05</b>" in html
+
+
+def test_a_checklist_shows_the_names_of_files_and_checks_as_text() -> None:
+    name = "<img src=x onerror=hide()>.csv"
+    checks = pd.DataFrame({"status": ["fix"], "title": ["Names"], "found": [f"Found {name}"]})
+    out = ModuleOutput(
+        module="data_check",
+        title="Data Check",
+        section="general",
+        report=[f"The file {name}."],
+        traffic_light="yellow",
+        extras={"checks": checks, "intro": f"About {name}", "checklist_section": f"More on {name}"},
+    )
+    for given in ([out], {"data_check": out}, out):
+        html = checklist_html(given)
+        assert look(html).problems == []
+        assert look(html).text.count(name) == 4  # and in the module's own report
+
+
+_ALL_REPORT_TYPES = ("full", "brief", "simple", "simple_brief", "checklist")
+_LIVE_ONERROR_RE = re.compile(r"<[^>]*\bonerror\s*=", re.IGNORECASE)
+
+
+def _assert_safe_report(html: str, kind: str, *, extra_scripts: int = 0) -> None:
+    page = look(html)
+    expected_scripts = (1 if kind in ("full", "brief") else 0) + extra_scripts
+    assert page.problems == [], f"{kind}: {page.problems}"
+    assert page.scripts == expected_scripts, f"{kind}: got {page.scripts} scripts"
+    assert "<script>alert" not in html
+    assert _LIVE_ONERROR_RE.search(html) is None
+    assert "\ufdd0" not in html and "\ufdd1" not in html and "\ufffd" not in html
+
+
+@pytest.mark.parametrize("kind", _ALL_REPORT_TYPES)
+@pytest.mark.parametrize(
+    "bad_title",
+    [
+        'A"\n---\n<script>alert(1)</script>\n',
+        "</style><script>alert(1)</script><style>",
+        "Title\n\n![tracker](https://evil.example/track.png)",
+        "<img src=x onerror=alert(1)>",
+    ],
+    ids=["yaml-breakout", "style-breakout", "blank-line-md-img", "img-onerror"],
+)
+def test_paper_title_cannot_inject_into_any_report(kind: str, bad_title: str) -> None:
+    from metacheck.report.report import report_html
+
+    paper = pc.test_paper(["The authors declare a conflict of interest."])
+    paper.info = paper.info.assign(title=pd.Series([bad_title], dtype="string"))
+    out = ModuleOutput(
+        module="coi_check",
+        title="COI Check",
+        section="general",
+        traffic_light="yellow",
+        summary_text="Found a statement.",
+        report=["Found a statement."],
+    )
+    html = report_html([out], paper, report_type=kind)
+    _assert_safe_report(html, kind)
+
+
+@pytest.mark.parametrize("kind", _ALL_REPORT_TYPES)
+def test_paper_doi_cannot_inject_into_any_report(kind: str) -> None:
+    from metacheck.report.report import report_html
+
+    bad_doi = "10.1234/x)<script>alert(1)</script>('<img src=x onerror=alert(1)>"
+    paper = pc.test_paper(["Hello."])
+    paper.info = paper.info.assign(doi=pd.Series([bad_doi], dtype="string"))
+    out = ModuleOutput(
+        module="coi_check",
+        title="COI Check",
+        section="general",
+        traffic_light="yellow",
+        summary_text="Found.",
+        report=["Found."],
+    )
+    html = report_html([out], paper, report_type=kind)
+    _assert_safe_report(html, kind)
+    # Normal DOI remains untouched and linked cleanly in non-checklist reports
+    clean = pc.test_paper(["Hello."])
+    clean.info = clean.info.assign(doi=pd.Series(["10.1177/0956797613520608"], dtype="string"))
+    clean_html = report_html([out], clean, report_type=kind)
+    _assert_safe_report(clean_html, kind)
+    assert "10.1177/0956797613520608" in clean_html
+
+
+def test_checklist_explicit_title_subtitle_and_repository_cannot_inject() -> None:
+    out = ModuleOutput(
+        module="coi_check",
+        title="COI Check",
+        section="general",
+        traffic_light="yellow",
+        summary_text="Found.",
+        report=["Found."],
+    )
+    bad_sub = "Sub\n---\n<script>alert(1)</script>\n<img src=x onerror=alert(1)>"
+    bad_title = "{{META}}\n---\n<script>alert(1)</script><img src=x onerror=alert(1)>"
+    bad_repo = "repo\n\n![tracker](https://evil.example/track.png)<script>alert(1)</script>"
+
+    for html in (
+        checklist_html([out], subtitle=bad_sub),
+        checklist_html([out], title=bad_title, subtitle=bad_sub),
+        checklist_html([out], repository=bad_repo),
+    ):
+        _assert_safe_report(html, "checklist")
+
+
+@pytest.mark.parametrize("kind", _ALL_REPORT_TYPES)
+def test_extraction_banner_metadata_cannot_inject_into_any_report(kind: str) -> None:
+    from metacheck.report.report import report_html
+
+    paper = pc.test_paper(["Hello."])
+    paper.info = paper.info.assign(
+        language=pd.Series(
+            ["<script>alert(1)</script><img src=x onerror=alert(1)>"], dtype="string"
+        )
+    )
+    paper["extraction"] = {
+        "warnings": [
+            {
+                "code": "OCR_FAILED",
+                "message": "<img src=x onerror=alert(1)>\n:::\n![x](https://evil.example/a.png)",
+            }
+        ],
+        "fields": {"<script>alert(2)</script>": {"state": "failed"}},
+    }
+    out = ModuleOutput(
+        module="coi_check",
+        title="COI Check",
+        section="general",
+        traffic_light="yellow",
+        summary_text="Found.",
+        report=["Found."],
+    )
+    html = report_html([out], paper, report_type=kind)
+    _assert_safe_report(html, kind)
+
+
+@pytest.mark.parametrize("kind", _ALL_REPORT_TYPES)
+def test_brief_report_tables_cannot_inject_html_or_markdown_images(kind: str) -> None:
+    from metacheck.report.report import report_html
+
+    esc_tbl = ReportTable(
+        data=pd.DataFrame(
+            {
+                "File": [
+                    "<script>alert(1)</script><img src=x onerror=alert(1)>",
+                    ["<script>alert(2)</script>"],
+                ],
+                "Status": ["bad", "bad"],
+            }
+        ),
+        escape=True,
+    )
+    raw_tbl = ReportTable(
+        data=pd.DataFrame(
+            {"File": ["![tracker](https://evil.example/track.png)"], "Status": ["bad"]}
+        ),
+        escape=False,
+    )
+    out = ModuleOutput(
+        module="m",
+        title="M",
+        section="general",
+        traffic_light="yellow",
+        summary_text="Found.",
+        report=[esc_tbl, raw_tbl],
+    )
+    html = report_html([out], None, report_type=kind)
+    _assert_safe_report(html, kind)
+
+
+def test_checklist_file_tree_from_data_check_report_is_not_double_filtered() -> None:
+    name = "<img src=x onerror=alert(1)>.csv"
+    dc = ModuleOutput(
+        module="data_check",
+        title="Data Check",
+        section="general",
+        traffic_light="yellow",
+        summary_text="Files.",
+        report=["Intro.", "#### Data Tree", f"File {name}"],
+    )
+    html = checklist_html([dc])
+    _assert_safe_report(html, "checklist")
+    assert name in look(html).text
+
+
+def test_include_highlights_escapes_script_close_and_html_comments() -> None:
+    import json
+
+    from metacheck.report.report import report_html
+
+    payload_text = "</script><!--<script>alert(1)</script>"
+    paper = pc.test_paper([f"The effect was marginally significant (p = .07) {payload_text}."])
+    paper["text"] = paper["text"].assign(page_number=pd.Series([1], dtype="Int64"))
+    paper["extraction"] = {
+        "pages": [{"page_number": 1, "width": 600.0, "height": 800.0}],
+        "text_regions": [
+            {
+                "text_id": 1,
+                "page_number": 1,
+                "bbox": [0.0, 0.0, 100.0, 100.0],
+                "region_type": "text",
+            }
+        ],
+    }
+    mo = pc.module_run(paper, "marginal")
+    html = report_html([mo], paper, include_highlights=True)
+    _assert_safe_report(html, "full", extra_scripts=1)
+    m = re.search(
+        r'<script type="application/json" id="mc-pdf-highlights">(.*?)</script>',
+        html,
+        re.DOTALL,
+    )
+    assert m is not None
+    assert "</script>" not in m.group(1) and "<!--" not in m.group(1)
+    assert payload_text in json.loads(m.group(1))[0]["snippet"]

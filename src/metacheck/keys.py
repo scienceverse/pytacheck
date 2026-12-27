@@ -105,7 +105,8 @@ class _Rule:
     @property
     def rx(self) -> Any:
         if self._rx is None:
-            self._rx = compile_r(self.regex, perl=True)
+            # "." takes "\r" as well, so that this pair reads a run of them in 2^n ways.
+            self._rx = compile_r(self.regex.replace(r"(?:.|[\n\r])", r"[\s\S]"), perl=True)
         return self._rx
 
 

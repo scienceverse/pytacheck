@@ -39,6 +39,7 @@ from metacheck.module import CHECK_COLUMNS, CHECK_STATUSES
 
 if TYPE_CHECKING:
     from metacheck.report.blocks import ReportTable
+    from metacheck.report.render import TableSlots
 
 __all__ = [
     "CHECKLIST_RESULTS",
@@ -167,6 +168,14 @@ def _escape(x: str) -> str:
     return x.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+_CONTROL_BREAK_RE = re.compile(r"[\r\n\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u0085\u2028\u2029]+")
+
+
+def _single_line(x: str) -> str:
+    """Collapse line breaks and control characters so text stays on one line in YAML/HTML."""
+    return _CONTROL_BREAK_RE.sub(" ", x)
+
+
 # ---------------------------------------------------------------------------
 # the checks
 # ---------------------------------------------------------------------------
@@ -286,7 +295,7 @@ def _fold(details: str, title: str = "", id: str = "") -> str:
         title = "Show details"
     attr = f' id="{id}"' if id else ""
     return (
-        f"<details{attr}><summary>{_escape(title)}</summary>\n\n::: {{.fold}}\n\n"
+        f"<details{attr}><summary>{_escape(_single_line(title))}</summary>\n\n::: {{.fold}}\n\n"
         f"{details}\n\n:::\n\n</details>"
     )
 
@@ -316,11 +325,18 @@ def _module_sections(outputs: list[Any], table: TableRenderer) -> list[str]:
 def _file_tree_section(outputs: list[Any], table: TableRenderer) -> str | None:
     """The repository's file tree, open in a section of its own (``None`` when no
     repository was checked)."""
-    from metacheck.report.file_tree import file_tree
+    from metacheck.report.file_tree import file_tree, file_tree_from_report
+    from metacheck.report.inert import inert_blocks
 
-    tree = file_tree(_by_module(outputs))
+    by_mod = _by_module(outputs)
+    from_report = file_tree_from_report(_field(by_mod.get("data_check"), "report"))
+    tree = from_report if from_report is not None else file_tree(by_mod)
     if tree is None:
         return None
+    # A tree taken from data_check's report is already filtered by inert_page();
+    # one built fresh from repo_check's tables needs filtering here.
+    if from_report is None:
+        tree = inert_blocks(tree)
     return "\n\n".join(
         ["## Files in the repository {#files}", *(p for t in tree for p in _plain(t, table))]
     )
@@ -512,19 +528,28 @@ def checklist_qmd(
                 logos.append(uri)
     imgs = "".join(f'<img src="{uri}" alt="logo">' for uri in logos)
 
+    clean_title = _single_line(title)
+    clean_subtitle = _single_line(subtitle)
+    clean_meta = _single_line(" · ".join(meta))
+
     head = _template()
     fill = {
         "PAGETITLE": re.sub(
-            r'(["\\])', r"\\\1", ": ".join([title, *([subtitle] if subtitle else [])])
+            r'(["\\])',
+            r"\\\1",
+            ": ".join([clean_title, *([clean_subtitle] if clean_subtitle else [])]),
         ),
         "FONT_DATA_URI": _asset_uri("Cabin.ttf"),
         "LOGOS": imgs,
-        "TITLE": _escape(title),
-        "SUBTITLE": _escape(subtitle),
-        "META": _escape(" · ".join(meta)),
+        "TITLE": _escape(clean_title),
+        "SUBTITLE": _escape(clean_subtitle),
+        "META": _escape(clean_meta),
     }
-    for token, value in fill.items():
-        head = head.replace("{{" + token + "}}", value)
+    head = re.sub(
+        r"\{\{(PAGETITLE|FONT_DATA_URI|LOGOS|TITLE|SUBTITLE|META)\}\}",
+        lambda m: fill[m.group(1)],
+        head,
+    )
 
     # the checks, by result
     checks = checklist_checks(outputs, table)
@@ -535,10 +560,12 @@ def checklist_qmd(
         f"detail-{j + 1}" if c["status"] in ("info", "fine", "na") and c["details"] != "" else ""
         for j, c in enumerate(records)
     ]
+    from metacheck.report.inert import inert_blocks
+
     intro = [p for mo in outputs for p in _plain(_field(mo, "intro"), table)]
     banner = extraction_banner_md(paper)
     if banner:
-        intro = [banner, *intro]
+        intro = [inert_blocks(banner), *intro]
     sections = []
     for status, heading, _, _ in CHECKLIST_RESULTS:
         rows = [j for j, c in enumerate(records) if c["status"] == status]
@@ -629,20 +656,35 @@ def checklist_html(
     -------
     The page, ready to save or serve (UTF-8).
     """
-    from metacheck._version import __version__
-    from metacheck.report.render import TableSlots, markdown_to_html
+    from metacheck.report.inert import inert_page
 
     if subtitle is None and repository:
         titles = _paper_values(paper, "title")
         if not titles or _is_na(titles[0]) or str(titles[0]) == "":
             subtitle = str(repository)
-    slots = TableSlots(static=True)
-    text = checklist_qmd(
-        module_output, paper, table=slots, version=version, title=title, subtitle=subtitle
-    )
-    page_title = re.search(r'^pagetitle: "((?:[^"\\]|\\.)*)"', text, flags=re.M)
+
+    def page(outputs: list[Any]) -> str:
+        from metacheck.report.render import TableSlots
+
+        slots = TableSlots(static=True)
+        text = checklist_qmd(
+            outputs, paper, table=slots, version=version, title=title, subtitle=subtitle
+        )
+        return _checklist_page(text, slots)
+
+    return inert_page(_outputs(module_output), page)
+
+
+def _checklist_page(text: str, slots: TableSlots) -> str:
+    from metacheck._version import __version__
+    from metacheck.report.render import markdown_to_html
+
+    fm = re.match(r"\A---\n(.*?)\n---\n", text, flags=re.S)
+    frontmatter = fm.group(1) if fm else ""
+    page_title = re.search(r'^pagetitle: "((?:[^"\\]|\\.)*)"$', frontmatter, flags=re.M)
     heading = re.sub(r"\\(.)", r"\1", page_title.group(1)) if page_title else "MetaCheck Report"
-    text = re.sub(r"\A---\n.*?\n---\n", "", text, count=1, flags=re.S)
+    if fm is not None:
+        text = text[fm.end() :]
     body = slots.fill(markdown_to_html(text, static=True))
     # the style goes in the head
     style = "".join(re.findall(r"<style>.*?</style>", body, flags=re.S))

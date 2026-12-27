@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import time
+
 import pandas as pd
 
 import metacheck as pc
@@ -193,3 +195,19 @@ def test_module_objects_as_modules(tmp_path):
 
     mo = report_module_run(pc.demopaper(), [marginal])
     assert list(mo) == ["marginal"]
+
+
+def test_tag_with_no_break_spaces_is_read_at_once():
+    attributes = " a=\u00a0a" * 26
+    start = time.perf_counter()
+    in_a_line = markdown_to_html(f"A line <a{attributes}")
+    alone = markdown_to_html(f"<a{attributes}")
+    assert time.perf_counter() - start < 5
+    assert "&lt;a a=" in in_a_line
+    assert "&lt;a a=" in alone
+
+
+def test_tag_with_a_no_break_space_in_its_text():
+    html = markdown_to_html('<span title="5\u00a0mg">dose</span> and <b>10\u00a0mg</b>')
+    assert '<span title="5\u00a0mg">dose</span> and <b>10\u00a0mg</b>' in html
+    assert "<div>\u00a0" in markdown_to_html("<div>\u00a0\n\ntext\n\n</div>")
