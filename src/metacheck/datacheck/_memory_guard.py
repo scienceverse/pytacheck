@@ -12,6 +12,7 @@ Smaller files are read directly with zero subprocess overhead.
 
 from __future__ import annotations
 
+import contextlib
 import ctypes
 import math
 import multiprocessing
@@ -21,6 +22,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import warnings
 from collections.abc import Callable, Mapping, Sequence
 from typing import TYPE_CHECKING, Any, TypeVar, cast
@@ -32,6 +34,7 @@ from metacheck.utils import get_option
 
 if TYPE_CHECKING:
     from multiprocessing.context import BaseContext
+    from multiprocessing.process import BaseProcess
 
 _T = TypeVar("_T")
 
@@ -439,6 +442,31 @@ def _oom_message(what: str, peak: float, avail: float, reserve: float) -> str:
     )
 
 
+def _end_with_parent(out_path: str) -> None:
+    """End this process when the one that watches it is gone (a job of the site that was
+    stopped): nothing else would stop a read that takes too much memory."""
+    parent = multiprocessing.parent_process()
+    if parent is not None:
+        parent.join()
+        with contextlib.suppress(OSError):
+            os.unlink(out_path)
+        os._exit(1)
+
+
+def _start(proc: BaseProcess) -> None:
+    """Start *proc*, also from a daemonic process (a job of the site or of the hosted app).
+    Python lets those start none, as nothing would end it; :func:`_end_with_parent` does."""
+    me = multiprocessing.current_process()
+    if not me.daemon:
+        proc.start()
+        return
+    me.daemon = False
+    try:
+        proc.start()
+    finally:
+        me.daemon = True
+
+
 def _guarded_worker(
     fun: Callable[..., Any],
     args: tuple[Any, ...],
@@ -449,6 +477,7 @@ def _guarded_worker(
     """Child process entry point for :func:`_run_memory_guarded`."""
     global _IN_GUARDED_CHILD
     _IN_GUARDED_CHILD = True
+    threading.Thread(target=_end_with_parent, args=(out_path,), daemon=True).start()
     from metacheck.utils import options
 
     if opts:
@@ -543,7 +572,7 @@ def _run_memory_guarded(
     proc = ctx.Process(target=_guarded_worker, args=(fun, tuple(args), kw, opts, out_path))
     peak = 0.0
     try:
-        proc.start()
+        _start(proc)
         while True:
             proc.join(timeout=interval)
             if not proc.is_alive():

@@ -884,21 +884,26 @@ def zip_peek(
     ``None`` when the host does not support range requests or the listing
     cannot be read. Results -- successes and failures -- are cached per URL
     for the session. With *cache* they are also kept on disk for later
-    sessions (:func:`~metacheck.archives.zip_peek_cache.zip_peek_cache_clear`);
-    a failure that can pass (rate limit, connection, 429/5xx) is not (U210).
+    sessions (:func:`~metacheck.archives.zip_peek_cache.zip_peek_cache_clear`).
+    A failure that can pass (rate limit, connection, 429/5xx) is kept only
+    until the run of the modules ends (U210).
     *skip_on_api_limit* gives up on a host known to be rate-limited instead
     of waiting out its reset.
     """
     from metacheck.archives import zip_peek_cache as disk
+    from metacheck.core.scope import derived_cache
 
     if _is_local_file(url):  # a local file can change: not cached
         return _zip_list_local(os.fspath(url))
     # a space or other character an address may not hold, encoded (#667)
     url = _url_encoded(url)
 
+    run = derived_cache()
     with _CACHE_LOCK:
         if url in _ZIP_PEEK_CACHE:
             return _ZIP_PEEK_CACHE[url]  # type: ignore[no-any-return]
+        if run is not None and ("zip_peek", url) in run:
+            return None
 
     if _range_ignored_known(url):
         with _CACHE_LOCK:
@@ -917,9 +922,13 @@ def zip_peek(
     token = _PEEK_TRANSIENT.set(flag)
 
     def done(value: pd.DataFrame | None) -> pd.DataFrame | None:
+        can_pass = value is None and flag[0]
         with _CACHE_LOCK:
-            _ZIP_PEEK_CACHE[url] = value
-        if cache is True and (value is not None or not flag[0]):
+            if not can_pass:
+                _ZIP_PEEK_CACHE[url] = value
+            elif run is not None:  # the run's other modules do not ask again
+                run["zip_peek", url] = None
+        if cache is True and not can_pass:
             disk._zip_peek_cache_put(url, value)
         return value
 

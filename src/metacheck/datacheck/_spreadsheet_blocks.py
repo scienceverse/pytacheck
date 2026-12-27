@@ -350,6 +350,7 @@ def _read_xlsx_sheet_blocks(
         _col_ref,
         _local,
         _trim,
+        check_sheet_size,
         vec_as_names_unique,
     )
     from metacheck.datacheck._files_time import posixct_series
@@ -546,6 +547,8 @@ def _read_xlsx_sheet_blocks(
 
     if guessing:
         _finish_guessing()
+    written = len(header_cells) + sum(len(v) for v in col_vals.values())
+    check_sheet_size(last_row - first_row + 1, max_col - min_col + 1, written)
 
     has_body = last_row >= base
     n = 0 if not has_body else last_row - base + 1
@@ -783,7 +786,13 @@ def _ods_stream_strings(
     """Streaming equivalent of ``_files_readers._ods_strings()`` with O(1) XML memory."""
     from lxml import etree
 
-    from metacheck.datacheck._files_readers import _has_content, _local, _ods_cell_value
+    from metacheck.datacheck._files_readers import (
+        _has_content,
+        _local,
+        _ods_cell_value_measured,
+        check_repeated_text,
+        check_sheet_size,
+    )
 
     spreadsheet_tag = f"{{{_OFFICE_NS}}}spreadsheet"
     table_tag = f"{{{_TABLE_NS}}}table"
@@ -807,6 +816,8 @@ def _ods_stream_strings(
     rows: list[list[str]] = []
     cur_row = 1
     first_row_seen = False
+    width = written = 0
+    text = repeated = 0
 
     with _ods_open_xml(path) as fh:
         for ev, node in etree.iterparse(
@@ -843,47 +854,60 @@ def _ods_stream_strings(
                     if stop_row >= 1 and cur_row > stop_row:
                         _clear_element(node)
                         continue
-                    children = list(node)
                     if not first_row_seen:
                         first_row_seen = True
-                        if not any(_local(c.tag) == "table-cell" for c in children):
+                        if not any(_local(c.tag) == "table-cell" for c in node):
                             in_target = False
                             _clear_element(node)
                             continue
-                    rep = int(node.get(rep_r_attr, "1"))
-                    blank_row = len(children) <= 1 and (
-                        not children or not _has_content(children[0])
+                    rep = max(0, int(node.get(rep_r_attr, "1")))
+                    if rep == 0:
+                        _clear_element(node)
+                        continue
+                    if not any(len(c) for c in node):
+                        cur_row += rep
+                        _clear_element(node)
+                        continue
+                    cell_children = [
+                        c for c in node if _local(c.tag) in ("table-cell", "covered-table-cell")
+                    ]
+                    last_filled = max(
+                        (idx for idx, c in enumerate(cell_children) if _has_content(c)),
+                        default=-1,
                     )
-                    if blank_row:
+                    lo = max(cur_row, start_row)
+                    hi = cur_row + rep - 1
+                    if stop_row >= 1:
+                        hi = min(hi, stop_row)
+                    if last_filled < 0 or lo > hi:
                         cur_row += rep
                     else:
                         # Compute cell text once for the <table-row>, then reuse across rep.
+                        need = hi - start_row + 1
+                        check_sheet_size(need, max(width, 1), written)
                         cells_txt: list[str] = []
-                        last_non_blank = 0
-                        for ci, cell in enumerate(children):
-                            if _local(cell.tag) not in ("table-cell", "covered-table-cell"):
+                        row_text = 0
+                        for cell in cell_children[: last_filled + 1]:
+                            crep = max(0, int(cell.get(rep_c_attr, "1")))
+                            if crep == 0:
                                 continue
-                            crep = int(cell.get(rep_c_attr, "1"))
-                            is_last = ci == len(children) - 1
-                            blank_cell = not _has_content(cell)
-                            if blank_cell and is_last:
-                                continue
-                            val = _ods_cell_value(cell)
-                            for _ in range(crep):
-                                cells_txt.append(val)
-                                if not blank_cell:
-                                    last_non_blank = len(cells_txt)
-                        row_vals = cells_txt[:last_non_blank]
-                        lo = max(cur_row, start_row)
-                        hi = cur_row + rep - 1
-                        if stop_row >= 1:
-                            hi = min(hi, stop_row)
-                        if lo <= hi and row_vals:
-                            need = hi - start_row + 1
+                            filled = _has_content(cell)
+                            written += filled
+                            check_sheet_size(1, len(cells_txt) + crep, written)
+                            val, raw_len = _ods_cell_value_measured(cell)
+                            text += raw_len
+                            row_text += len(val) * crep
+                            check_repeated_text(repeated + row_text, text)
+                            cells_txt.extend([val] * crep)
+                        if cells_txt:
+                            width = max(width, len(cells_txt))
+                            check_sheet_size(need, width, written)
+                            repeated += row_text * (hi - lo + 1)
+                            check_repeated_text(repeated, text)
                             if len(rows) < need:
                                 rows.extend([[] for _ in range(need - len(rows))])
                             for r_idx in range(lo, hi + 1):
-                                rows[r_idx - start_row] = list(row_vals)
+                                rows[r_idx - start_row] = list(cells_txt)
                         cur_row += rep
                 _clear_element(node)
 
@@ -903,7 +927,6 @@ def _ods_stream_strings(
     if last_non_empty < 0:
         return []
     rows = rows[: last_non_empty + 1]
-    width = max((len(r) for r in rows), default=0)
     if width == 0:
         return []
     return [r + [""] * (width - len(r)) for r in rows]
@@ -963,8 +986,11 @@ def _dv_ods_sheet_facts(
 ) -> dict[str, Any]:
     """Extract block-combinable formatting facts from an ODS ``<table:table>`` or row list.
 
-    Port of ``R/data_validate_helpers.R::.dv_ods_sheet_facts()``.
+    Port of ``R/data_validate_helpers.R::.dv_ods_sheet_facts()``. Raises ``OutOfMemoryError``
+    for a sheet with more columns than are read (``_files_readers.check_sheet_size()``).
     """
+    from metacheck.datacheck._files_readers import check_sheet_size
+
     none: dict[str, Any] = {
         "color_cells": 0,
         "merges": [],
@@ -994,6 +1020,7 @@ def _dv_ods_sheet_facts(
     body_cols_set: set[int] = set()
     max_col = 0
     has_first = False
+    written = 0
     r = offset
 
     for row in rows:
@@ -1011,6 +1038,8 @@ def _dv_ods_sheet_facts(
             populated = (vt is not None and vt != "") or txt != ""
             span_c = rep_c if populated else min(rep_c, 1024)
             if populated:
+                written += 1
+                check_sheet_size(1, cc + span_c, written)
                 row_pop_cols.extend(range(cc + 1, cc + span_c + 1))
                 if cc + span_c > max_col:
                     max_col = cc + span_c

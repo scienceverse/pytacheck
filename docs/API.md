@@ -57,6 +57,27 @@ JSON (D79 in [UPSTREAM_ISSUES.md](UPSTREAM_ISSUES.md)):
 A module's `report` is a string, or a list of blocks: text blocks are strings,
 table blocks are arrays of row objects.
 
+A PDF or another document that bibr says it cannot read (damaged, encrypted, a scan without
+OCR) is a 400 with the reason: `{"error": "Could not extract paper.pdf: …"}`. When the
+extraction fails for another reason, the answer is a 500 and the reason is in the server's log.
+When a remote bibr server (`METACHECK_BIBR_URL`) refuses or fails, the answer is a 502 with
+what that server said.
+
+### Several requests at once
+
+* At most `METACHECK_API_MAX_CHECKS` checks with the Python engine run at a time. The others
+  wait. `GET /health` always answers.
+* A client that goes away (closes its connection) gives up its place while its check waits. A
+  check that runs ends at its next request to a service, or in the wait it is in.
+* A check waits at most 60 seconds in all for the rate limits of one service (OSF, GitHub, an
+  LLM provider), when the service says when its limit ends. If that is later, the service is not
+  asked again before then, and what it was asked for is missing from the check. The server's
+  log names the service and the time. A remote bibr server has its own limits: up to 5 tries,
+  with at most 2 minutes between them.
+* A request with its own keys (`key_github` and the others) runs alone: it waits for the checks
+  that run, and the requests after it wait for it. While an R run is under way, checks with the
+  Python engine pass it.
+
 ### The R engine
 
 `POST /paper/check` takes `engine`: `r` (the modules of R metacheck itself, the

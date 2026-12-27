@@ -16,6 +16,8 @@ clients share:
   retries, and a connection that drops mid-body is a failed try;
 * :func:`skip_on_api_limit`: give up immediately on a rate limit instead of
   waiting (metacheck's ``metacheck.skip_on_api_limit`` option);
+* :func:`longest_wait`: wait at most some seconds for a host's rate limit (the
+  API server uses it);
 * optional token-bucket throttling per host (:class:`Throttle`);
 * :func:`resp_json`: a JSON body, parsed with :func:`metacheck._json.loads`.
 
@@ -28,18 +30,22 @@ from __future__ import annotations
 import contextlib
 import email.utils
 import functools
+import hashlib
+import ipaddress
 import math
 import random
+import socket
 import threading
 import time
 import warnings
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor, TimeoutError, as_completed
 from contextvars import ContextVar, copy_context
 from typing import TYPE_CHECKING, Any, ParamSpec, TypeVar, cast
 from urllib.parse import urlsplit
 
 from metacheck._env import env_get
+from metacheck._logging import get_logger
 
 if TYPE_CHECKING:
     import httpx
@@ -48,19 +54,25 @@ __all__ = [
     "RETRY_STATUSES",
     "RateLimited",
     "Throttle",
+    "UnsafeURLError",
     "batch_query",
     "check_interrupt",
+    "check_public_url",
     "client",
     "client_for",
     "close_client",
     "host_reset_at",
     "interruptible",
+    "longest_wait",
+    "rate_limit_key",
     "request",
     "resp_json",
+    "safe_request",
     "skip_on_api_limit",
     "sleep",
 ]
 
+LOG = get_logger("http")
 RETRY_STATUSES = (429, 500, 502, 503, 504)
 
 _client: httpx.Client | None = None
@@ -70,6 +82,12 @@ _client_h1: httpx.Client | None = None
 _H1_HOSTS = ("osf.io",)
 _client_lock = threading.Lock()
 _skip_limit: ContextVar[bool] = ContextVar("pytacheck_skip_on_api_limit", default=False)
+#: The most seconds to wait for a host's rate limits (None: no limit), and, per host, the
+#: latest reset that is waited for and the seconds all its waits take. Set per context by
+#: :func:`longest_wait`.
+_longest_wait: ContextVar[tuple[float, dict[str, tuple[float, float]], threading.Lock] | None] = (
+    ContextVar("pytacheck_longest_wait", default=None)
+)
 #: Called before each request, each downloaded chunk and during waits; it raises to end them.
 #: Set per context by :func:`interruptible`, so an application can stop one running job.
 _interrupt: ContextVar[Callable[[], None] | None] = ContextVar("pytacheck_interrupt", default=None)
@@ -116,7 +134,7 @@ class _RequestMemo:
         self.pubpeer: dict[str, dict[str, Any]] = {}
 
 
-def _is_real_transport(url: str) -> bool:
+def _is_real_transport(url: str, session: httpx.Client | None = None) -> bool:
     """Return True when *url* will hit a real HTTP/loopback transport (not respx/mocks)."""
     try:
         import httpcore
@@ -132,7 +150,7 @@ def _is_real_transport(url: str) -> bool:
         handler = getattr(httpx.HTTPTransport, "handle_request", None)
         if handler is None or not getattr(handler, "__module__", "").startswith("httpx"):
             return False
-        c = client_for(url)
+        c = session if session is not None else client_for(url)
         return isinstance(getattr(c, "_transport", None), httpx.HTTPTransport)
     except Exception:
         return False
@@ -379,6 +397,43 @@ def skipping_api_limits() -> bool:
     return _skip_limit.get()
 
 
+@contextlib.contextmanager
+def longest_wait(seconds: float) -> Iterator[None]:
+    """Within this block, a host's rate limits are waited for at most *seconds* in all; a reset
+    that needs more ends the request at once, as under :func:`skip_on_api_limit`."""
+    token = _longest_wait.set((seconds, {}, threading.Lock()))
+    try:
+        yield
+    finally:
+        _longest_wait.reset(token)
+
+
+def skips_wait(host: str, reset: float) -> bool:
+    """Whether a request to *host* gives up instead of waiting until *reset* (epoch seconds)."""
+    if skipping_api_limits():
+        return True
+    limit = _longest_wait.get()
+    if limit is None:
+        return False
+    most, waits, lock = limit
+    announce = False
+    with lock:
+        latest, waited = waits.get(host, (0.0, 0.0))
+        # what this reset adds to the waits that are under way or done
+        more = reset - max(latest, time.time())
+        if more <= 0:
+            return False
+        if waited + more <= most:
+            waits[host] = (reset, waited + more)
+            return False
+        if waited < math.inf:  # said once: a check can ask for many links of one host
+            waits[host] = (latest, math.inf)
+            announce = True
+    if announce:
+        _announce_no_wait(host, reset, most)
+    return True
+
+
 def _parse_reset(resp: httpx.Response) -> float | None:
     """Absolute time (epoch seconds) at which a rate-limited host resets."""
     now = time.time()
@@ -429,8 +484,47 @@ def _announce_wait(host: str, seconds: float) -> None:
         )
 
 
+#: the setting whose token gets a higher limit, for the hosts where one does
+_TOKEN_NAMES = {"api.osf.io": "OSF_PAT", "api.github.com": "GITHUB_PAT_GITHUB_COM"}
+#: the headers that hold a key for a host
+_KEY_HEADERS = ("authorization", "private-token", "x-api-key", "x-dataverse-key")
+
+
+def _announce_no_wait(host: str, reset: float, most: float) -> None:
+    """Log that *host* is not asked because its rate limit resets too late."""
+    token = _TOKEN_NAMES.get(host)
+    LOG.warning(
+        "Rate limit reached from %s, which resets at %s. Checks wait at most %s for it, so it is "
+        "not asked again until then.%s",
+        host,
+        time.strftime("%H:%M:%S", time.localtime(reset)),
+        _format_wait_duration(most),
+        f" A token in {token} gives a higher limit." if token else "",
+    )
+
+
+def rate_limit_key(host: str, key: str | None = None) -> str:
+    """Per-credential rate-limit bucket key for *host* (raw *host* when *key* is empty).
+
+    Hashes *key* so distinct API keys on the same host never share rate-limit resets and raw
+    secrets never appear in the reset table.
+    """
+    if not host or not key:
+        return host
+    digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
+    return f"{host} {digest}"
+
+
+def _limited_as(host: str, headers: Mapping[str, str] | None) -> str:
+    """What a reset of *host* is kept under: the host, and the key sent to it, if any. A limit
+    that was reached without a key, or with another one, says nothing about this one."""
+    keys = [v for k, v in (headers or {}).items() if k.lower() in _KEY_HEADERS]
+    return rate_limit_key(host, repr(keys)) if keys else host
+
+
 def host_reset_at(host: str) -> float | None:
-    """When a host we have been rate-limited by resets (epoch seconds), if known."""
+    """When a host we have been rate-limited by resets (epoch seconds), if known. For requests
+    with a key, *host* is what :func:`_limited_as` gives."""
     with _reset_lock:
         reset = _host_reset.get(host)
     if reset is not None and reset <= time.time():
@@ -565,6 +659,108 @@ class RateLimited(Exception):
     """
 
 
+class UnsafeURLError(ValueError):
+    """A URL points to (or redirects/resolves to) a private, loopback, link-local or local host."""
+
+
+#: IPv6 prefixes that embed an IPv4 address in their low 32 bits
+_EMBEDS_IPV4 = (
+    ipaddress.IPv6Network("64:ff9b::/96"),
+    ipaddress.IPv6Network("::ffff:0:0:0/96"),
+    ipaddress.IPv6Network("::/96"),
+)
+#: deprecated site-local IPv6 (never globally routed)
+_SITE_LOCAL = ipaddress.IPv6Network("fec0::/10")
+
+
+def _is_public_ip(address: str) -> bool:
+    """Whether *address* is globally routable (blocking loopback, private, link-local,
+    cloud-metadata, multicast, unspecified and reserved ranges)."""
+    try:
+        ip = ipaddress.ip_address(address.split("%", 1)[0])
+    except ValueError:
+        return False
+    if isinstance(ip, ipaddress.IPv6Address):
+        if ip in _SITE_LOCAL:
+            return False
+        if ip.ipv4_mapped is not None:
+            ip = ip.ipv4_mapped
+        elif ip.sixtofour is not None:
+            ip = ip.sixtofour
+        elif ip.teredo is not None:
+            return _is_public_ip(str(ip.teredo[0])) and _is_public_ip(str(ip.teredo[1]))
+        elif any(ip in net for net in _EMBEDS_IPV4):
+            ip = ipaddress.IPv4Address(int(ip) & 0xFFFF_FFFF)
+    return (
+        ip.is_global
+        and not ip.is_private
+        and not ip.is_loopback
+        and not ip.is_link_local
+        and not ip.is_multicast
+        and not ip.is_unspecified
+        and not ip.is_reserved
+    )
+
+
+def _parse_ip_literal(host: str) -> str | None:
+    """Parse *host* as an IPv4/IPv6 literal (including decimal/hex/octal IPv4), else ``None``."""
+    bare = host.split("%", 1)[0]
+    try:
+        return str(ipaddress.ip_address(bare))
+    except ValueError:
+        pass
+    try:
+        return socket.inet_ntoa(socket.inet_aton(bare))
+    except OSError:
+        return None
+
+
+def check_public_url(
+    url: str, *, resolve: bool = True, allow_unresolved_mock: bool = False
+) -> None:
+    """Raise :class:`UnsafeURLError` unless *url* is an ``http``/``https`` URL on a public host.
+
+    Blocks loopback, private, link-local / cloud-metadata, multicast, unspecified, reserved IPs,
+    and ``localhost`` / ``.local`` / ``.internal`` hostnames. When *resolve* is true, resolves
+    hostnames via :func:`socket.getaddrinfo` and validates every returned IP address.
+    """
+    try:
+        parts = urlsplit(str(url))
+        scheme = parts.scheme.lower()
+        raw_host = (parts.hostname or "").lower().rstrip(".")
+        host = raw_host.encode("idna").decode("ascii") if raw_host else ""
+        port = parts.port
+    except (ValueError, UnicodeError):
+        raise UnsafeURLError(f"Invalid URL: {url}") from None
+    if scheme not in ("http", "https") or not host:
+        raise UnsafeURLError(f"Refused non-HTTP(S) or hostless URL: {url}")
+    if host == "localhost" or host.endswith((".localhost", ".local", ".internal")):
+        raise UnsafeURLError(f"Refused local URL: {url}")
+    ip_lit = _parse_ip_literal(host)
+    if ip_lit is not None:
+        if not _is_public_ip(ip_lit):
+            raise UnsafeURLError(f"Refused private or non-public IP URL: {url}")
+        return
+    if not resolve:
+        return
+    try:
+        infos = socket.getaddrinfo(
+            host, port or (443 if scheme == "https" else 80), type=socket.SOCK_STREAM
+        )
+    except OSError as exc:
+        if allow_unresolved_mock:
+            return
+        raise UnsafeURLError(f"Could not resolve host for URL: {url}") from exc
+    if not infos:
+        raise UnsafeURLError(f"Host resolved to no addresses for URL: {url}")
+    for info in infos:
+        addr = str(info[4][0])
+        if not _is_public_ip(addr):
+            raise UnsafeURLError(
+                f"Refused URL resolving to private or non-public address ({addr}): {url}"
+            )
+
+
 def _send(
     session: httpx.Client,
     method: str,
@@ -573,27 +769,56 @@ def _send(
     *,
     stream: bool,
     resend_headers: bool,
+    block_private: bool = False,
+    resolve_dns: bool = True,
 ) -> httpx.Response:
     """One request. With *stream* the body is left unread; with *resend_headers* every
     redirect hop is sent the original headers, a token included (httpx drops
-    ``Authorization`` when a redirect leaves the origin)."""
-    if not stream:
+    ``Authorization`` when a redirect leaves the origin); with *block_private* every hop
+    and redirect target is validated with :func:`check_public_url` before sending."""
+    if not stream and not block_private:
         return session.request(method, url, **kwargs)
     kwargs = dict(kwargs)
     follow = kwargs.pop("follow_redirects", True)
     auth = {"auth": kwargs.pop("auth")} if "auth" in kwargs else {}
+    req = session.build_request(method, url, **kwargs)
+    hop_kwargs = {k: v for k, v in kwargs.items() if k != "params"}
     for hop in range(20):
         check_interrupt()
-        req = session.build_request(method, url, **kwargs)
+        if block_private:
+            check_public_url(str(req.url), resolve=resolve_dns)
         resp = session.send(
-            req, stream=True, follow_redirects=follow and not resend_headers, **auth
+            req,
+            stream=stream or block_private,
+            follow_redirects=follow and not resend_headers and not block_private,
+            **auth,
         )
-        if not (resend_headers and resp.is_redirect and resp.next_request is not None) or hop == 19:
-            break
-        url = str(resp.next_request.url)
-        if resp.status_code == 303:
-            method = "GET"
+        should_step = (
+            (resend_headers or block_private)
+            and follow
+            and resp.is_redirect
+            and resp.next_request is not None
+            and hop < 19
+        )
+        if not should_step:
+            if block_private and not stream:
+                try:
+                    resp.read()
+                finally:
+                    resp.close()
+            return resp
+        next_req = resp.next_request
+        assert next_req is not None
+        next_url = str(next_req.url)
         resp.close()
+        if block_private:
+            check_public_url(next_url, resolve=resolve_dns)
+        if resend_headers:
+            if resp.status_code == 303:
+                method = "GET"
+            req = session.build_request(method, next_url, **hop_kwargs)
+        else:
+            req = next_req
     return resp
 
 
@@ -610,6 +835,7 @@ def request(
     http: httpx.Client | None = None,
     sink: Callable[[httpx.Response], None] | None = None,
     resend_headers: bool = False,
+    block_private: bool = False,
     raise_errors: bool = False,
     on_reset: Callable[[str, float], None] | None = None,
     cache: bool = True,
@@ -620,7 +846,8 @@ def request(
     Returns the final response (including error statuses, which are not
     raised), or ``None`` after a connection-level failure on every try, or
     when the host is known to be rate-limited and :func:`skip_on_api_limit`
-    is active. ``kwargs`` go to :meth:`httpx.Client.request`.
+    is active (or the reset is later than :func:`longest_wait` allows). ``kwargs`` go to
+    :meth:`httpx.Client.request`.
 
     A response is retried when its status is in *retry_statuses*, or, with
     *is_transient*, when that function says so (it replaces the list). A
@@ -654,16 +881,23 @@ def request(
 
     del cache  # consumed by _memoize_requests wrapper
     host = urlsplit(url).hostname or ""
+    limited = _limited_as(host, kwargs.get("headers"))
     session = http or client_for(url)
+    # Only perform live DNS resolution when using a real network transport; offline
+    # mock/replay transports (respx, parity harness) still enforce scheme, local-name,
+    # and IP-literal checks on every hop without leaking real DNS lookups.
+    resolve_dns = _is_real_transport(url, session) if block_private else False
+    if block_private:
+        check_public_url(url, resolve=resolve_dns)
     stream = sink is not None or resend_headers
     retry = is_transient or (lambda r: r.status_code in retry_statuses)
     resp: httpx.Response | None = None
     attempt = 0
     while attempt < max_tries:
         check_interrupt()
-        reset = host_reset_at(host)
+        reset = host_reset_at(limited)
         if reset is not None:
-            if skipping_api_limits():
+            if skips_wait(host, reset):
                 if resp is None and raise_errors:
                     raise RateLimited(f"{host} is rate-limited and waiting was skipped")
                 return resp
@@ -677,13 +911,24 @@ def request(
                 # A request ahead of this one may have exhausted the quota while
                 # it waited for a slot. Wait outside the slot, without spending
                 # a retry attempt. NO_SLEEP retains the test suite's time bypass.
-                queued_reset = host_reset_at(host)
-                if env_get("NO_SLEEP") and not skipping_api_limits():
+                queued_reset = host_reset_at(limited)
+                if (
+                    env_get("NO_SLEEP")
+                    and queued_reset is not None
+                    and not skips_wait(host, queued_reset)
+                ):
                     queued_reset = None
                 if queued_reset is None:
                     attempt += 1
                     resp = _send(
-                        session, method, url, kwargs, stream=stream, resend_headers=resend_headers
+                        session,
+                        method,
+                        url,
+                        kwargs,
+                        stream=stream,
+                        resend_headers=resend_headers,
+                        block_private=block_private,
+                        resolve_dns=resolve_dns,
                     )
                     if throttle is not None:
                         throttle.observe(host, resp)
@@ -700,7 +945,8 @@ def request(
                     if resp.status_code == 429 or _exhausted(resp):
                         response_reset = _parse_reset(resp)
                         if response_reset is not None:
-                            _record_reset(host, response_reset)  # publish before releasing the slot
+                            # publish before releasing the slot
+                            _record_reset(limited, response_reset)
                             if on_reset is not None:
                                 on_reset(host, response_reset)
         except (httpx.TransportError, httpx.TimeoutException):
@@ -711,7 +957,7 @@ def request(
             sleep(_backoff(attempt))
             continue
         if queued_reset is not None:
-            if skipping_api_limits():
+            if skips_wait(host, queued_reset):
                 if resp is None and raise_errors:
                     raise RateLimited(f"{host} is rate-limited and waiting was skipped")
                 return resp
@@ -731,6 +977,12 @@ def request(
 
 
 _NATIVE_REQUEST = request
+
+
+def safe_request(method: str, url: str, **kwargs: Any) -> httpx.Response | None:
+    """Like :func:`request`, with SSRF protection (``block_private=True``) on initial URL
+    and every redirect hop. For untrusted URLs extracted from papers and supplements."""
+    return request(method, url, block_private=True, **kwargs)
 
 
 def _is_json_type(media_type: str) -> bool:

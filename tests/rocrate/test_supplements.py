@@ -165,3 +165,46 @@ def test_lookup_against_recorded_answers() -> None:
     # supplements: wiley's Europe PMC question and apa's HEAD; figures: apa and jats_cases once each
     assert hosts.count("www.ebi.ac.uk") == 3
     assert hosts.count("doi.org") == 1
+
+
+def test_supplement_files_blocks_ssrf_urls_and_redirects(monkeypatch: pytest.MonkeyPatch) -> None:
+    import httpx
+    import respx
+
+    from metacheck.papers.io import test_paper
+
+    paper = test_paper(["See supplementary files."])
+    paper.info["doi"] = pd.Series(["10.1234/ssrf.2026.001"], dtype="string")
+    paper.supplement = pd.DataFrame(
+        {
+            "paper_id": [paper.paper_id] * 3,
+            "file_name": ["loopback.csv", "meta", "redir_item"],
+            "url": [
+                "http://127.0.0.1/secret.csv",
+                "http://169.254.169.254/latest/meta-data/",
+                "https://public.example/redir",
+            ],
+            "doi": [None, None, None],
+            "label": ["S1", "S2", "S3"],
+            "caption": ["loopback", "metadata", "redirect"],
+        }
+    )
+    monkeypatch.setattr(S, "_europepmc_supplements", lambda *_a, **_k: None)
+
+    with respx.mock(assert_all_called=False) as router:
+        loop_csv = router.head("http://127.0.0.1/secret.csv").mock(return_value=httpx.Response(200))
+        loop_root = router.head("http://127.0.0.1/").mock(return_value=httpx.Response(200))
+        meta_route = router.head("http://169.254.169.254/latest/meta-data/").mock(
+            return_value=httpx.Response(200)
+        )
+        redir_route = router.head("https://public.example/redir").mock(
+            return_value=httpx.Response(302, headers={"Location": "http://127.0.0.1/"})
+        )
+        out = S.supplement_files(paper, lookup=True)
+
+    assert loop_csv.call_count == 0
+    assert loop_root.call_count == 0
+    assert meta_route.call_count == 0
+    assert redir_route.call_count == 1
+    assert out["file_url"].isna().all()
+    assert set(out["source"]) == {"no address for automatic download"}

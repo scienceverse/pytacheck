@@ -559,15 +559,21 @@ def rbox_info(
         for v in valid:
             u = v if isinstance(v, str) else as_character(v)
             rb_id = _rbox_id(u)
-            cached = _repo_info_cache_get("researchbox", rb_id) if cache is True and rb_id else None
+            cache_id = _rbox_cache_id(rb_id, _rbox_code(u)) if rb_id else None
+            cached = (
+                _repo_info_cache_get("researchbox", cache_id)
+                if cache is True and cache_id
+                else None
+            )
             if cached is not None:
-                # cached by box id, so a different link to the same box gets its own url
+                # cached by box id (and passcode hash when present), so a different link to the
+                # same box gets its own url without leaking a private box's data
                 info1 = cached.copy()
                 info1["rb_url"] = pd.Series([u], dtype="string", index=info1.index)
             else:
                 info1 = _rbox_info(u, pb=bar)
-                if cache is True and rb_id and _repo_info_ok(info1):
-                    _repo_info_cache_put("researchbox", rb_id, info1)
+                if cache is True and cache_id and _repo_info_ok(info1):
+                    _repo_info_cache_put("researchbox", cache_id, info1)
             id_info.append(info1)
 
         # `error` is always a column, and the title is in `title`, also for a box stored
@@ -717,9 +723,13 @@ def _rbox_box_meta(rb_url: Any, cache: bool = False) -> pd.DataFrame:
     rb_id = _rbox_id(rb_url)
     if rb_id is None:
         return out()
+    code = _rbox_code(rb_url)
     if cache is True:
-        for host in ("researchbox", "researchbox_license"):
-            cached = _repo_info_cache_get(host, rb_id)
+        for host, key_id in (
+            ("researchbox", _rbox_cache_id(rb_id, code)),
+            ("researchbox_license", rb_id),
+        ):
+            cached = _repo_info_cache_get(host, key_id)
             if isinstance(cached, pd.DataFrame) and "RB_license" in cached.columns and len(cached):
                 value = cached["RB_license"].iloc[0]
                 if not is_missing(value):
@@ -1090,9 +1100,10 @@ def rbox_files(rb_url: Any, pb: Any = None, cache: bool = False) -> pd.DataFrame
                     )
                 )
                 continue
-            files = _rbox_cached_files(rb_id) if cache is True else None
+            code = _rbox_code(u)
+            files = _rbox_cached_files(rb_id, code) if cache is True else None
             if files is None:
-                listing = _rbox_api("list_files", box_id=rb_id, code=_rbox_code(u))
+                listing = _rbox_api("list_files", box_id=rb_id, code=code)
                 if not listing["ok"]:
                     warnings.warn(f"ResearchBox did not list {u}: {listing['error']}", stacklevel=2)
                     tables.append(
@@ -1107,7 +1118,7 @@ def rbox_files(rb_url: Any, pb: Any = None, cache: bool = False) -> pd.DataFrame
                 body = listing["body"] if isinstance(listing["body"], dict) else {}
                 files = _rbox_file_table(body.get("files"))
                 if cache is True:
-                    _repo_info_cache_put("researchbox_files", rb_id, files)
+                    _repo_info_cache_put("researchbox_files", _rbox_cache_id(rb_id, code), files)
             if len(files) == 0:
                 continue
             frame = files.copy()
@@ -1120,16 +1131,26 @@ def rbox_files(rb_url: Any, pb: Any = None, cache: bool = False) -> pd.DataFrame
         return bind_rows(tables)
 
 
-def _rbox_cached_files(rb_id: str) -> pd.DataFrame | None:
+def _rbox_cache_id(rb_id: str, code: str | None = None) -> str:
+    """On-disk and in-memory cache key for a ResearchBox box, scoped by a hash of the
+    peer-review passcode when present so private listings never leak to links without it."""
+    if not code:
+        return rb_id
+    digest = hashlib.sha256(code.encode("utf-8")).hexdigest()[:16]
+    return f"{rb_id}_{digest}"
+
+
+def _rbox_cached_files(rb_id: str, code: str | None = None) -> pd.DataFrame | None:
     """A box's file list from the cache: :func:`rbox_files`' own, or the ``files``
     column of an :func:`rbox_info` result that came from the API (the web page's
     file table has no sizes or checksums). ``None`` when neither is cached."""
     from metacheck.archives.info_cache import _repo_info_cache_get
 
-    files = _repo_info_cache_get("researchbox_files", rb_id)
+    cache_id = _rbox_cache_id(rb_id, code)
+    files = _repo_info_cache_get("researchbox_files", cache_id)
     if files is not None:
         return files  # type: ignore[no-any-return]
-    info = _repo_info_cache_get("researchbox", rb_id)
+    info = _repo_info_cache_get("researchbox", cache_id)
     if isinstance(info, pd.DataFrame) and "files" in info.columns and len(info):
         files = info["files"].iloc[0]
         if isinstance(files, pd.DataFrame) and "md5" in files.columns:
@@ -1631,14 +1652,16 @@ def _rbox_download_one(
         if listed is None and use_api:
             from metacheck.archives.info_cache import _repo_info_cache_put
 
-            listed = _rbox_cached_files(rb_id) if (cache is True and rb_id) else None
+            listed = _rbox_cached_files(rb_id, code) if (cache is True and rb_id) else None
             if listed is None:
                 listing = _rbox_api("list_files", box_id=rb_id, code=code)
                 if listing["ok"]:
                     body = listing["body"] if isinstance(listing["body"], dict) else {}
                     listed = _rbox_file_table(body.get("files"))
                     if cache is True and rb_id:
-                        _repo_info_cache_put("researchbox_files", rb_id, listed)
+                        _repo_info_cache_put(
+                            "researchbox_files", _rbox_cache_id(rb_id, code), listed
+                        )
                 else:
                     _tick(
                         bar,
@@ -1736,7 +1759,8 @@ def _num_or_nan(x: Any) -> float:
 
 
 #: A box's file list kept for the session, so that every check that downloads the box asks for it
-#: once (ResearchBox limits how often one box's files are listed per hour).
+#: once (ResearchBox limits how often one box's files are listed per hour). Kept by the box's id
+#: and the link's peer-review passcode: without it, a box that is not public is not listed.
 _RBOX_LIST_MEMO: dict[str, pd.DataFrame] = {}
 
 
@@ -1752,18 +1776,20 @@ def _rbox_sized_files(rb_url: Any, cache: bool = False) -> pd.DataFrame | None:
     rb_id = _rbox_id(rb_url)
     if rb_id is None:
         return None
-    if rb_id in _RBOX_LIST_MEMO:
-        return _RBOX_LIST_MEMO[rb_id]
-    listed = _rbox_cached_files(rb_id) if cache is True else None
+    code = _rbox_code(rb_url)
+    cache_id = _rbox_cache_id(rb_id, code)
+    if cache_id in _RBOX_LIST_MEMO:
+        return _RBOX_LIST_MEMO[cache_id]
+    listed = _rbox_cached_files(rb_id, code) if cache is True else None
     if listed is None:
-        listing = _rbox_api("list_files", box_id=rb_id, code=_rbox_code(rb_url))
+        listing = _rbox_api("list_files", box_id=rb_id, code=code)
         if not listing["ok"]:
             return None
         body = listing["body"] if isinstance(listing["body"], dict) else {}
         listed = _rbox_file_table(body.get("files"))
         if cache is True:
-            _repo_info_cache_put("researchbox_files", rb_id, listed)
-    _RBOX_LIST_MEMO[rb_id] = listed
+            _repo_info_cache_put("researchbox_files", cache_id, listed)
+    _RBOX_LIST_MEMO[cache_id] = listed
     return listed
 
 

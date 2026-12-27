@@ -157,10 +157,11 @@ def test_osf_lookup_one_request_gives_type_record_and_registrations() -> None:
         osf_cache_clear()
         kinds = [_osf_lookup("abcde")["type"], _osf_lookup("fghij")["type"]]
         assert kinds == ["inaccessible", "unreachable"]
-        assert "abcde|" in osf._OSF_LOOKUP_CACHE
-        assert "fghij|" not in osf._OSF_LOOKUP_CACHE
+        kept, not_kept = (osf._osf_guid_cache_key(k) for k in ("abcde|", "fghij|"))
+        assert kept in osf._OSF_LOOKUP_CACHE
+        assert not_kept not in osf._OSF_LOOKUP_CACHE
         osf_cache_clear()
-        assert "abcde|" not in osf._OSF_LOOKUP_CACHE
+        assert kept not in osf._OSF_LOOKUP_CACHE
 
     # a project: its registrations come with the answer, each in the form a request for that
     # record alone gives

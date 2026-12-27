@@ -106,6 +106,7 @@ Both paths respect ``METACHECK_LLM_MAX_CALLS`` (default 200).
 from __future__ import annotations
 
 import asyncio
+import collections
 import contextlib
 import contextvars
 import datetime as dt
@@ -180,36 +181,142 @@ class _KeyGate:
     options that hold them belong to the whole process, so a request with keys waits
     until the running requests have finished, and no request starts while its keys
     are set; plumber, which answers one request at a time, never had this problem.
+    Requests get their turn in the order they came, so a request with keys is not
+    kept waiting by requests that come after it, nor the others by requests with keys.
+    An R run can take minutes: while one is under way, Python's checks pass a request
+    with keys, which waits for the end of the run in any case.
     """
 
     def __init__(self) -> None:
         self._cond = threading.Condition()
+        self._queue: collections.deque[object] = collections.deque()
+        self._async_waiters: list[tuple[asyncio.AbstractEventLoop, asyncio.Event]] = []
         self._readers = 0
+        self._r_runs = 0
         self._writer = False
 
-    @contextlib.contextmanager
-    def shared(self) -> Iterator[None]:
+    def _notify(self) -> None:
+        """Wake all synchronous and asynchronous waiters (caller holds ``self._cond``)."""
+        self._cond.notify_all()
+        for loop, event in self._async_waiters:
+            with contextlib.suppress(RuntimeError):
+                loop.call_soon_threadsafe(event.set)
+
+    def _can_start(self, turn: object, *, exclusive: bool, r: bool) -> bool:
+        first = self._queue[0] is turn
+        if exclusive:
+            return first and not self._writer and self._readers == 0
+        return not self._writer and (first or (self._r_runs > 0 and not r))
+
+    def _wait_turn(self, may_start: Callable[[bool], bool]) -> None:
+        """Wait, with the lock held, until *may_start* says so; it is told whether every
+        request that came earlier has started. Looks now and then whether the client is still
+        there: a request nobody waits for would hold up all that came after it."""
+        from metacheck.http import check_interrupt
+
+        turn = object()
+        self._queue.append(turn)
+        try:
+            while not self._cond.wait_for(lambda: may_start(self._queue[0] is turn), 0.25):
+                check_interrupt()
+        finally:
+            self._queue.remove(turn)
+            self._notify()
+
+    async def acquire_async(
+        self,
+        *,
+        exclusive: bool = False,
+        r: bool = False,
+        gone: asyncio.Event | None = None,
+    ) -> bool:
+        """Acquire the gate from an async handler before taking a check slot or worker thread.
+        Returns ``False`` when *gone* is set before the turn is granted."""
+        loop = asyncio.get_running_loop()
+        turn = object()
+        wakeup = asyncio.Event()
+        waiter = (loop, wakeup)
+        acquired = False
         with self._cond:
-            self._cond.wait_for(lambda: not self._writer)
+            self._queue.append(turn)
+            self._async_waiters.append(waiter)
+        try:
+            while True:
+                with self._cond:
+                    if gone is not None and gone.is_set():
+                        return False
+                    if self._can_start(turn, exclusive=exclusive, r=r):
+                        self._queue.remove(turn)
+                        if exclusive:
+                            self._writer = True
+                        else:
+                            self._readers += 1
+                            self._r_runs += r
+                        acquired = True
+                        self._notify()
+                        return True
+                    wakeup.clear()
+                if gone is None:
+                    await wakeup.wait()
+                else:
+                    wake_task = asyncio.create_task(wakeup.wait())
+                    gone_task = asyncio.create_task(gone.wait())
+                    try:
+                        done, pending = await asyncio.wait(
+                            (wake_task, gone_task), return_when=asyncio.FIRST_COMPLETED
+                        )
+                        for p in pending:
+                            p.cancel()
+                        for p in pending:
+                            with contextlib.suppress(asyncio.CancelledError):
+                                await p
+                        if gone_task in done:
+                            return False
+                    except BaseException:
+                        wake_task.cancel()
+                        gone_task.cancel()
+                        with contextlib.suppress(asyncio.CancelledError):
+                            await asyncio.gather(wake_task, gone_task, return_exceptions=True)
+                        raise
+        finally:
+            with self._cond:
+                if waiter in self._async_waiters:
+                    self._async_waiters.remove(waiter)
+                if not acquired and turn in self._queue:
+                    self._queue.remove(turn)
+                    self._notify()
+
+    def release(self, *, exclusive: bool = False, r: bool = False) -> None:
+        with self._cond:
+            if exclusive:
+                self._writer = False
+            else:
+                self._readers -= 1
+                self._r_runs -= r
+            self._notify()
+
+    @contextlib.contextmanager
+    def shared(self, *, r: bool = False) -> Iterator[None]:
+        with self._cond:
+            self._wait_turn(
+                lambda first: not self._writer and (first or (self._r_runs > 0 and not r))
+            )
             self._readers += 1
+            self._r_runs += r
         try:
             yield
         finally:
-            with self._cond:
-                self._readers -= 1
-                self._cond.notify_all()
+            self.release(exclusive=False, r=r)
 
     @contextlib.contextmanager
     def exclusive(self) -> Iterator[None]:
         with self._cond:
-            self._cond.wait_for(lambda: not self._writer and self._readers == 0)
+            self._wait_turn(lambda first: first and not self._writer and self._readers == 0)
             self._writer = True
         try:
             yield
         finally:
-            with self._cond:
-                self._writer = False
-                self._cond.notify_all()
+            self.release(exclusive=True)
 
 
 def _request_keys(mp: dict[str, Any]) -> dict[str, str]:
@@ -661,6 +768,27 @@ def _convert_remote_bibr(paths: Sequence[Path]) -> list[Any]:
     return papers
 
 
+#: bibr's codes for a document that is itself the reason why it cannot be read
+_BAD_DOCUMENT = frozenset(
+    {"corrupted_file", "encrypted_file", "invalid_input", "scan_needs_ocr", "unsupported_format"}
+)
+
+
+def _extract_failure(name: str, exc: Exception, folder: Path, request_id: str) -> ApiError:
+    """The answer for a document bibr could not read: a 400 with bibr's reason when the document
+    is at fault. Any other reason can be the server's (a full disk, a model that is missing) and
+    name its files, so it goes to the log only, and the answer is a 500."""
+    code = getattr(exc, "error_code", None)
+    if code not in _BAD_DOCUMENT:
+        LOG.error("Could not extract (%s)", request_id, exc_info=exc)
+        return ApiError(500, f"Could not extract {name}: the extraction failed on this server.")
+    LOG.warning("Could not extract (%s): %s", request_id, code)
+    text = str(exc)  # names the file by its path in the temporary *folder* the upload lay in
+    for path in (str(folder), str(folder.resolve())):
+        text = text.replace(path + os.sep, "").replace(path, "the upload's folder")
+    return ApiError(400, f"Could not extract {name}: {text}")
+
+
 def _read_upload(data: bytes, filename: str, request_id: str) -> Any:
     """``read_paper()``: parse an uploaded bibr JSON (or a document via bibr)."""
     import orjson
@@ -676,7 +804,10 @@ def _read_upload(data: bytes, filename: str, request_id: str) -> Any:
             path = Path(tmp) / _safe_upload_name(filename, suffix)
             path.write_bytes(data)
             if bibr_available():
-                return chew(path)
+                try:
+                    return chew(path)
+                except Exception as exc:
+                    raise _extract_failure(filename, exc, Path(tmp), request_id) from exc
             return _convert_remote_bibr([path])[0]
     try:
         return from_bibr(orjson.loads(data))
@@ -722,7 +853,8 @@ def _read_uploads(uploads: Sequence[tuple[bytes, str]], request_id: str) -> list
                 for (idx, _, filename, _), (_, outcome) in zip(source_items, outcomes, strict=True):
                     if isinstance(outcome, Exception):
                         label = filename or f"file #{idx + 1}"
-                        raise ApiError(400, f"Could not extract {label}: {outcome}") from outcome
+                        folder = Path(tmp) / str(idx)
+                        raise _extract_failure(label, outcome, folder, request_id) from outcome
                     results[idx] = outcome
             else:
                 extracted = _convert_remote_bibr(paths)
@@ -813,19 +945,51 @@ PACKAGE_R_MARGIN = 15.0
 PACKAGE_R_DOWNLOAD_FLOOR = 10.0
 
 
-async def _watch_request(request: Request, stop: threading.Event, gone: asyncio.Event) -> None:
-    """Set *stop* and *gone* when the client goes away (its body has been read by now) or the
-    server stops its R runs (:func:`metacheck.rengine.stop_runs`)."""
+async def _watch_request(
+    request: Request, stop: threading.Event, gone: asyncio.Event, *, server: bool = True
+) -> None:
+    """Set *stop* and *gone* when the client goes away (its body has been read by now) or, with
+    *server*, the server stops its R runs (:func:`metacheck.rengine.stop_runs`)."""
     from metacheck import rengine
 
     try:
-        while not rengine.stopping() and not await request.is_disconnected():
+        while not (server and rengine.stopping()) and not await request.is_disconnected():
             await asyncio.sleep(0.5)
     except Exception as exc:  # the watch is a courtesy: a failure must not fail the request
         LOG.warning("Cannot watch the client: %s", type(exc).__name__)
         return
     stop.set()
     gone.set()
+
+
+#: the most seconds a Python check waits, in all, for the rate limits of one service; one that
+#: asks for more is not asked again (the longest wait docs/design/REPO_FETCH.md 5.5 allows)
+SERVICE_WAIT = 60.0
+_CLIENT_LEFT = "The request was stopped: the client went away."
+
+
+class _ClientLeft(BaseException):
+    """Raised inside a Python check whose client went away (not an ``Exception``, so that no
+    module takes it for a failure of its own and goes on)."""
+
+
+@contextlib.contextmanager
+def _python_check(left: Callable[[], bool]) -> Iterator[None]:
+    """Run a Python check: its next request, or a wait it is in, ends it once *left* says that
+    the client went away (an :class:`ApiError`), and it waits at most :data:`SERVICE_WAIT` for
+    a service's rate limits. It would keep one of the checks' slots until then."""
+    from metacheck import http
+
+    def check() -> None:
+        if left():
+            raise _ClientLeft
+
+    try:
+        with http.interruptible(check), http.longest_wait(SERVICE_WAIT):
+            check()
+            yield
+    except _ClientLeft as exc:
+        raise ApiError(503, _CLIENT_LEFT, "engine_stopped") from exc
 
 
 @contextlib.contextmanager
@@ -1234,6 +1398,38 @@ def _upload_name(filename: str | None) -> str:
     return name
 
 
+class _BodyTooLarge(Exception):
+    """Raised while reading a request body that exceeds its configured size limit."""
+
+
+def _paper_form_slack() -> int:
+    """Multipart framing headroom for ``/paper/*`` uploads (scales cleanly in small-limit tests)."""
+    return min(_FORM_SLACK, max(8192, MAX_UPLOAD_BYTES))
+
+
+async def _parse_bounded_form(request: Request, max_body_bytes: int) -> Any:
+    """Parse multipart form data with an early ``Content-Length`` check and an incremental cap
+    on streamed bytes so oversized uploads are rejected before full ``/tmp`` spooling."""
+    declared = request.headers.get("content-length", "").strip()
+    if declared.isdigit() and int(declared) > max_body_bytes:
+        raise _BodyTooLarge
+    seen = 0
+    orig_receive = request.receive
+
+    async def capped_receive() -> Any:
+        nonlocal seen
+        msg = await orig_receive()
+        if msg.get("type") == "http.request":
+            chunk = msg.get("body") or b""
+            seen += len(chunk)
+            if seen > max_body_bytes:
+                raise _BodyTooLarge
+        return msg
+
+    bounded = Request(request.scope, receive=capped_receive)
+    return await bounded.form()
+
+
 async def _store_upload(upload: Any, path: Path, limit: int) -> bool:
     """Copy *upload* to *path* a chunk at a time; ``False`` as soon as it is over *limit* bytes."""
     size = 0
@@ -1574,6 +1770,7 @@ def create_app() -> FastAPI:
     from metacheck import rengine
     from metacheck._version import __version__
     from metacheck.archives.api_keys import api_keys_use
+    from metacheck.http import check_interrupt
     from metacheck.module import run_session, use
     from metacheck.utils import options
 
@@ -1680,26 +1877,80 @@ def create_app() -> FastAPI:
     else:
         app.add_middleware(_BearerAuth, key=key)
 
+    async def in_check_slot(
+        request: Request, work: Callable[[], Any], *, gate_mode: str | None = None
+    ) -> Any:
+        """Run *work* (a Python check) in a worker thread, in one of the checks' slots.
+
+        Acquires *gate_mode* (``"shared"`` or ``"exclusive"``) before taking a check slot so a
+        custom-key request waiting behind an R run never starves Python checks. On cancellation,
+        signals *left* and waits for the worker thread to finish before releasing slot and gate."""
+        left, gone = threading.Event(), asyncio.Event()
+        watcher = asyncio.create_task(_watch_request(request, left, gone, server=False))
+
+        def checked() -> Any:
+            try:
+                with _python_check(left.is_set):
+                    return work()
+            except ApiError as exc:
+                return _error(exc.status, exc.message, exc.code)
+
+        slot = semaphore()
+        entered_gate = False
+        try:
+            if gate_mode is not None:
+                if not await gate.acquire_async(exclusive=(gate_mode == "exclusive"), gone=gone):
+                    return _error(503, _CLIENT_LEFT, "engine_stopped")
+                entered_gate = True
+            if not await _acquire(slot, None, gone):
+                return _error(503, _CLIENT_LEFT, "engine_stopped")
+            try:
+                return await _until_ended(
+                    asyncio.ensure_future(
+                        run_in_threadpool(contextvars.copy_context().run, checked)
+                    ),
+                    left,
+                )
+            finally:
+                slot.release()
+        finally:
+            if entered_gate:
+                gate.release(exclusive=(gate_mode == "exclusive"))
+            watcher.cancel()
+
+    def too_large(upload: Any) -> bool:
+        """Whether the form parser counted more bytes than an upload may have (nothing is read)."""
+        size = getattr(upload, "size", None)
+        return size is not None and size > MAX_UPLOAD_BYTES
+
+    def _paper_too_large() -> Any:
+        return _error(
+            413, f"File too large. Maximum size is {MAX_UPLOAD_BYTES // (1024 * 1024)}MB."
+        )
+
     async def _parse_paper_upload(request: Request) -> tuple[bytes, str, dict[str, Any]] | Any:
         try:
-            form = await request.form()
+            form = await _parse_bounded_form(request, MAX_UPLOAD_BYTES + _paper_form_slack())
+        except _BodyTooLarge:
+            return _paper_too_large()
         except Exception:
             return _error(400, "No file uploaded. Please use the 'file' field.")
-        files = form.getlist("file")
-        fields = {k: v for k, v in form.items() if isinstance(v, str)}
-        uploads = [f for f in files if not isinstance(f, str)]
-        if not uploads:
-            return _error(400, "No file uploaded. Please use the 'file' field.")
-        if len(uploads) > 1:
-            return _error(400, "Please upload only one file at a time.")
-        upload = uploads[0]
-        data = await upload.read()  # type: ignore[union-attr]
-        if len(data) > MAX_UPLOAD_BYTES:
-            return _error(
-                413, f"File too large. Maximum size is {MAX_UPLOAD_BYTES // (1024 * 1024)}MB."
-            )
-        filename = getattr(upload, "filename", "") or ""
-        return data, filename, fields
+        try:
+            files = form.getlist("file")
+            fields = {k: v for k, v in form.items() if isinstance(v, str)}
+            uploads = [f for f in files if not isinstance(f, str)]
+            if not uploads:
+                return _error(400, "No file uploaded. Please use the 'file' field.")
+            if len(uploads) > 1:
+                return _error(400, "Please upload only one file at a time.")
+            upload = uploads[0]
+            data = b"" if too_large(upload) else await upload.read()  # type: ignore[union-attr]
+            if too_large(upload) or len(data) > MAX_UPLOAD_BYTES:
+                return _paper_too_large()
+            filename = getattr(upload, "filename", "") or ""
+            return data, filename, fields
+        finally:
+            await form.close()
 
     async def with_uploaded_paper(
         request: Request,
@@ -1716,6 +1967,7 @@ def create_app() -> FastAPI:
         data, filename, fields = parsed
 
         def run() -> Any:
+            check_interrupt()  # the client may have left while this request waited for its turn
             if prevalidate is not None:
                 problem = prevalidate(fields)
                 if problem is not None:
@@ -1731,21 +1983,32 @@ def create_app() -> FastAPI:
                 return _error(exc.status, exc.message, exc.code)
             return result if hasattr(result, "status_code") else _json(result)
 
-        def work() -> Any:
+        keys = _request_keys(fields) if endpoint == "module" else {}
+        has_keys = any(v.strip() for v in keys.values())
+
+        def work_python() -> Any:
             # blocking: runs in a worker thread, never with local modules, in a run session
-            keys = _request_keys(fields) if endpoint == "module" else {}
-            if not any(v.strip() for v in keys.values()):
-                with gate.shared(), use(allow_local=False), run_session():
+            # (_KeyGate was already acquired before the check slot by in_check_slot)
+            if not has_keys:
+                with use(allow_local=False), run_session():
                     return run()
             # the sender's own keys (key_github, ...) take the place of the server's for
-            # this request only: set as options, and restored when it ends. The request
-            # runs alone, as the options belong to the whole process (see _KeyGate).
-            with gate.exclusive(), use(allow_local=False), run_session():
+            # this request only: set as options, and restored when it ends.
+            with use(allow_local=False), run_session():
                 restore = api_keys_use(keys, shared=True)
                 try:
                     return run()
                 finally:
                     options(restore)
+
+        if uses_r is None or not uses_r(fields):
+            return await in_check_slot(
+                request, work_python, gate_mode="exclusive" if has_keys else "shared"
+            )
+
+        def work_r() -> Any:
+            with gate.shared(r=True), use(allow_local=False), run_session():
+                return run()
 
         # the client going away, or the server stopping, stops an R run (and the wait for an
         # R slot)
@@ -1754,9 +2017,6 @@ def create_app() -> FastAPI:
         context = contextvars.copy_context()
         context.run(_STOP.set, stop)
         try:
-            if uses_r is None or not uses_r(fields):
-                async with semaphore():
-                    return await run_in_threadpool(context.run, work)
             r_slot = semaphore(r=True)
             if not await _acquire(r_slot, r_wait, gone):
                 if gone.is_set():
@@ -1770,15 +2030,16 @@ def create_app() -> FastAPI:
             try:
                 # cancelled while R runs: R is stopped, and the R slot kept until it has ended
                 return await _until_ended(
-                    asyncio.ensure_future(run_in_threadpool(context.run, work)), stop
+                    asyncio.ensure_future(run_in_threadpool(context.run, work_r)), stop
                 )
             finally:
                 r_slot.release()
         finally:
             watcher.cancel()
 
+    # in the event loop, not in a worker thread: those may all be taken by checks
     @app.get("/health")
-    def health() -> Any:
+    async def health() -> Any:
         return _json({"status": "ok", "timestamp": dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")})
 
     async def r_info(refresh: bool = False) -> REngineInfo:
@@ -2104,6 +2365,7 @@ def create_app() -> FastAPI:
                 LOG.info("Request started (%s): %s", "check", request_id)
 
                 def run_sync() -> Any:
+                    check_interrupt()  # the client may have left while this one waited its turn
                     problem = pre(fields)
                     if problem is not None:
                         return _error(*problem)
@@ -2117,8 +2379,18 @@ def create_app() -> FastAPI:
                     except ApiError as exc:
                         return _error(exc.status, exc.message, exc.code)
 
-                def work_sync() -> Any:
-                    with gate.shared(), use(allow_local=False), run_session():
+                runs_r = uses_r(fields)
+
+                if not runs_r:
+
+                    def work_sync_py() -> Any:
+                        with use(allow_local=False), run_session():
+                            return run_sync()
+
+                    return await in_check_slot(request, work_sync_py, gate_mode="shared")
+
+                def work_sync_r() -> Any:
+                    with gate.shared(r=True), use(allow_local=False), run_session():
                         return run_sync()
 
                 stop, gone = threading.Event(), asyncio.Event()
@@ -2126,9 +2398,6 @@ def create_app() -> FastAPI:
                 context = contextvars.copy_context()
                 context.run(_STOP.set, stop)
                 try:
-                    if not uses_r(fields):
-                        async with semaphore():
-                            return await run_in_threadpool(context.run, work_sync)
                     r_slot = semaphore(r=True)
                     if not await _acquire(r_slot, r_wait, gone):
                         if gone.is_set():
@@ -2145,7 +2414,7 @@ def create_app() -> FastAPI:
                         )
                     try:
                         return await _until_ended(
-                            asyncio.ensure_future(run_in_threadpool(context.run, work_sync)), stop
+                            asyncio.ensure_future(run_in_threadpool(context.run, work_sync_r)), stop
                         )
                     finally:
                         r_slot.release()
@@ -2160,18 +2429,26 @@ def create_app() -> FastAPI:
 
         request_id = str(uuid.uuid4())
         LOG.info("Request started (%s): %s", "check-ndjson", request_id)
-        problem = pre(fields)
+        problem = await run_in_threadpool(pre, fields)  # may ask R for its version
         if problem is not None:
             return _error(*problem)
 
         stop, gone = threading.Event(), asyncio.Event()
-        watcher = asyncio.create_task(_watch_request(request, stop, gone))
+        is_r = uses_r(fields)
+        watcher = asyncio.create_task(_watch_request(request, stop, gone, server=is_r))
         context = contextvars.copy_context()
         context.run(_STOP.set, stop)
-        is_r = uses_r(fields)
         slot = semaphore(r=is_r)
         wait = r_wait if is_r else None
+        entered_gate = False
+        if not is_r:
+            if not await gate.acquire_async(exclusive=False, gone=gone):
+                watcher.cancel()
+                return _error(503, _CLIENT_LEFT, "engine_stopped")
+            entered_gate = True
         if not await _acquire(slot, wait, gone):
+            if entered_gate:
+                gate.release(exclusive=False)
             watcher.cancel()
             if gone.is_set():
                 why = "the server is stopping" if rengine.stopping() else "the client went away"
@@ -2182,6 +2459,15 @@ def create_app() -> FastAPI:
                 "engine_busy",
             )
 
+        def guard() -> contextlib.AbstractContextManager[None]:
+            if is_r:  # R is stopped by its own stop event
+                return contextlib.nullcontext()
+            return _python_check(stop.is_set)
+
+        def read() -> Any:
+            with guard():
+                return _read_upload(data, filename, request_id)
+
         released = False
         running: asyncio.Future[Any] | None = None
         handed_off = False
@@ -2191,6 +2477,8 @@ def create_app() -> FastAPI:
             if not released:
                 released = True
                 slot.release()
+                if entered_gate:
+                    gate.release(exclusive=False)
 
         async def cleanup() -> None:
             stop.set()
@@ -2208,10 +2496,7 @@ def create_app() -> FastAPI:
         try:
             try:
                 paper = await _until_ended(
-                    asyncio.ensure_future(
-                        run_in_threadpool(context.run, _read_upload, data, filename, request_id)
-                    ),
-                    stop,
+                    asyncio.ensure_future(run_in_threadpool(context.run, read)), stop
                 )
             except ApiError as exc:
                 return _error(exc.status, exc.message, exc.code)
@@ -2226,7 +2511,8 @@ def create_app() -> FastAPI:
 
             def work_stream() -> None:
                 try:
-                    with gate.shared(), use(allow_local=False), run_session():
+                    stream_gate = gate.shared(r=True) if is_r else contextlib.nullcontext()
+                    with guard(), stream_gate, use(allow_local=False), run_session():
                         _UPLOAD.set((data, filename))
                         response = build_response(paper, fields, request_id, on_progress=emit)
                         total = len(response["modules_run"])
@@ -2290,28 +2576,34 @@ def create_app() -> FastAPI:
         request_id = str(uuid.uuid4())
         LOG.info("Request started (check/batch): %s", request_id)
         try:
-            form = await request.form()
+            form = await _parse_bounded_form(
+                request, max_batch_files * MAX_UPLOAD_BYTES + _paper_form_slack()
+            )
+        except _BodyTooLarge:
+            return _paper_too_large()
         except Exception:
             return _error(400, "No file uploaded. Please use the 'file' field.")
-        files = form.getlist("file")
-        fields = {k: v for k, v in form.items() if isinstance(v, str)}
-        uploads = [f for f in files if not isinstance(f, str)]
-        if not uploads:
-            return _error(400, "No file uploaded. Please use the 'file' field.")
-        if len(uploads) > max_batch_files:
-            return _error(400, f"Too many files in one batch (maximum is {max_batch_files}).")
-        raw_uploads: list[tuple[bytes, str]] = []
-        for upload in uploads:
-            data = await upload.read()  # type: ignore[union-attr]
-            if len(data) > MAX_UPLOAD_BYTES:
-                return _error(
-                    413,
-                    f"File too large. Maximum size is {MAX_UPLOAD_BYTES // (1024 * 1024)}MB.",
-                )
-            raw_uploads.append((data, getattr(upload, "filename", "") or ""))
+        try:
+            files = form.getlist("file")
+            fields = {k: v for k, v in form.items() if isinstance(v, str)}
+            uploads = [f for f in files if not isinstance(f, str)]
+            if not uploads:
+                return _error(400, "No file uploaded. Please use the 'file' field.")
+            if len(uploads) > max_batch_files:
+                return _error(400, f"Too many files in one batch (maximum is {max_batch_files}).")
+            raw_uploads: list[tuple[bytes, str]] = []
+            oversized = any(too_large(upload) for upload in uploads)  # none is read then
+            for upload in uploads:
+                data = b"" if oversized else await upload.read()  # type: ignore[union-attr]
+                if oversized or len(data) > MAX_UPLOAD_BYTES:
+                    return _paper_too_large()
+                raw_uploads.append((data, getattr(upload, "filename", "") or ""))
+        finally:
+            await form.close()
 
         def work() -> Any:
-            with gate.shared(), use(allow_local=False), run_session():
+            with use(allow_local=False), run_session():
+                check_interrupt()  # the client may have left while this request waited its turn
                 try:
                     engine = _engine(fields, engine_default)
                 except ApiError as exc:
@@ -2384,8 +2676,7 @@ def create_app() -> FastAPI:
                     }
                 )
 
-        async with semaphore():
-            return await run_in_threadpool(work)
+        return await in_check_slot(request, work, gate_mode="shared")
 
     @app.post("/package/check")
     async def package_check(request: Request) -> Any:
@@ -2397,137 +2688,201 @@ def create_app() -> FastAPI:
         request_id = str(uuid.uuid4())
         LOG.info("Request started (package check): %s", request_id)
         limits = hosted.HOSTED  # read per request, so the limits can be changed in one place
-        declared = request.headers.get("content-length", "")
-        if declared.isdigit() and int(declared) > limits.download + _FORM_SLACK:
-            return _too_big(limits.download)  # refused before the body is spooled to disk
         try:
-            form = await request.form()
+            form = await _parse_bounded_form(request, limits.download + _FORM_SLACK)
+        except _BodyTooLarge:
+            return _too_big(limits.download)  # refused before the body is spooled to disk
         except Exception:
             return _error(400, _PACKAGE_FORM, "invalid_request")
-        engine_raw = form.get("engine")
-        if engine_raw is not None and not isinstance(engine_raw, str):
-            return _error(400, _PACKAGE_FORM, "invalid_request")
         try:
-            engine = _engine({"engine": engine_raw}, "python")
-            deadline = _parse_deadline(form.get("deadline_seconds"))
-        except ApiError as exc:
-            return _error(exc.status, exc.message, exc.code or "invalid_request")
-        deadline_at = None if deadline is None else started + deadline
-        files, fields = form.getlist("file"), form.getlist("link")
-        if any(isinstance(f, str) for f in files) or any(not isinstance(v, str) for v in fields):
-            return _error(400, _PACKAGE_FORM, "invalid_request")
-        uploads = [f for f in files if not isinstance(f, str)]
-        links = [str(v).strip() for v in fields if str(v).strip()]
-        if uploads and links:
-            return _error(400, _PACKAGE_BOTH, "invalid_request")
-        if len(uploads) > 1 or len(links) > 1:
-            return _error(400, _PACKAGE_MANY, "invalid_request")
-        if not uploads and not links:
-            return _error(400, _PACKAGE_NEITHER, "invalid_request")
-        if links and not package_links_enabled():
-            return _error(400, _PACKAGE_LINKS_OFF, "refused_link")
-
-        async def checked_upload_python(upload: Any) -> Any:
-            name = _upload_name(getattr(upload, "filename", None))
-            folder = tempfile.mkdtemp(prefix="pytacheck-upload-")
+            engine_raw = form.get("engine")
+            if engine_raw is not None and not isinstance(engine_raw, str):
+                return _error(400, _PACKAGE_FORM, "invalid_request")
             try:
-                path = Path(folder) / name
-                if not await _store_upload(upload, path, limits.download):
-                    return _too_big(limits.download)
-                async with semaphore():
-                    return await run_in_threadpool(
-                        contextvars.copy_context().run,
-                        _run_package,
-                        str(path),
-                        name,
-                        folder,
-                        limits,
-                        request_id,
-                    )
-            finally:
-                shutil.rmtree(folder, ignore_errors=True)
-
-        async def checked_link_python(text: str) -> Any:
-            # check_package reads a value that is not a web link as a folder or archive path, so
-            # the text is read the way parse_link reads it and passed on in that https form
-            link = _normalise(text)
-            try:
-                found = parse_link(link)
-            except PackageError as exc:
-                return _error(
-                    400,
-                    _package_refusal(exc, "", (text, link), fallback=_PACKAGE_NOT_LINK),
-                    _package_error_code(exc),
-                )
-            if not is_link(link):
-                return _error(400, _PACKAGE_NOT_LINK, "refused_link")
-            hidden = (text, link, found.url, found.archive_url)
-            async with semaphore():
-                return await run_in_threadpool(
-                    contextvars.copy_context().run,
-                    lambda: _run_package(link, "package", "", limits, request_id, hidden=hidden),
-                )
-
-        if engine == "python":
-            return (
-                await checked_upload_python(uploads[0])
-                if uploads
-                else await checked_link_python(links[0])
-            )
-
-        # -- engine == "r" --------------------------------------------------------------
-        try:
-            await run_in_threadpool(rengine.known_info)
-        except rengine.REngineError as exc:
-            failure = _r_failure(exc, package_r_timeout)
-            return _error(failure.status, failure.message, failure.code)
-        if rengine.stopping():
-            return _error(503, "The request was stopped: the server is stopping.", "engine_stopped")
-
-        stop, gone = threading.Event(), asyncio.Event()
-        watcher = asyncio.create_task(_watch_request(request, stop, gone))
-        folder = ""
-        try:
-            # fail fast if the deadline already leaves too little time for an R run
-            try:
-                _package_r_slot_wait(deadline_at, r_wait)
+                engine = _engine({"engine": engine_raw}, "python")
+                deadline = _parse_deadline(form.get("deadline_seconds"))
             except ApiError as exc:
-                return _error(exc.status, exc.message, exc.code)
+                return _error(exc.status, exc.message, exc.code or "invalid_request")
+            deadline_at = None if deadline is None else started + deadline
+            files, fields = form.getlist("file"), form.getlist("link")
+            if any(isinstance(f, str) for f in files) or any(
+                not isinstance(v, str) for v in fields
+            ):
+                return _error(400, _PACKAGE_FORM, "invalid_request")
+            uploads = [f for f in files if not isinstance(f, str)]
+            links = [str(v).strip() for v in fields if str(v).strip()]
+            if uploads and links:
+                return _error(400, _PACKAGE_BOTH, "invalid_request")
+            if len(uploads) > 1 or len(links) > 1:
+                return _error(400, _PACKAGE_MANY, "invalid_request")
+            if not uploads and not links:
+                return _error(400, _PACKAGE_NEITHER, "invalid_request")
+            if links and not package_links_enabled():
+                return _error(400, _PACKAGE_LINKS_OFF, "refused_link")
 
-            if uploads:
-                upload = uploads[0]
-                fallback = _upload_name(getattr(upload, "filename", None))
+            async def checked_upload_python(upload: Any) -> Any:
+                name = _upload_name(getattr(upload, "filename", None))
                 folder = tempfile.mkdtemp(prefix="pytacheck-upload-")
-                path = Path(folder) / fallback
-                if not await _store_upload(upload, path, limits.download):
-                    return _too_big(limits.download)
-                archive_path, link_name = str(path), None
-            else:
-                raw_link = links[0]
-                link = _normalise(raw_link)
+                try:
+                    path = Path(folder) / name
+                    if not await _store_upload(upload, path, limits.download):
+                        return _too_big(limits.download)
+                    await form.close()
+                    return await in_check_slot(
+                        request, lambda: _run_package(str(path), name, folder, limits, request_id)
+                    )
+                finally:
+                    shutil.rmtree(folder, ignore_errors=True)
+
+            async def checked_link_python(text: str) -> Any:
+                await form.close()
+                # check_package reads a value that is not a web link as a folder or archive path,
+                # so the text is read the way parse_link reads it and passed on in that https form
+                link = _normalise(text)
                 try:
                     found = parse_link(link)
                 except PackageError as exc:
                     return _error(
                         400,
-                        _package_refusal(exc, "", (raw_link, link), fallback=_PACKAGE_NOT_LINK),
+                        _package_refusal(exc, "", (text, link), fallback=_PACKAGE_NOT_LINK),
                         _package_error_code(exc),
                     )
                 if not is_link(link):
                     return _error(400, _PACKAGE_NOT_LINK, "refused_link")
-                folder = tempfile.mkdtemp(prefix="pytacheck-upload-")
+                hidden = (text, link, found.url, found.archive_url)
+                return await in_check_slot(
+                    request,
+                    lambda: _run_package(link, "package", "", limits, request_id, hidden=hidden),
+                )
 
-                def _stop_check(_fraction: float, _text: str) -> None:
-                    if rengine.stopping():
-                        raise rengine.REngineStopped(
-                            "The R run was stopped: the server is stopping"
+            if engine == "python":
+                return (
+                    await checked_upload_python(uploads[0])
+                    if uploads
+                    else await checked_link_python(links[0])
+                )
+
+            # -- engine == "r" --------------------------------------------------------------
+            try:
+                await run_in_threadpool(rengine.known_info)
+            except rengine.REngineError as exc:
+                failure = _r_failure(exc, package_r_timeout)
+                return _error(failure.status, failure.message, failure.code)
+            if rengine.stopping():
+                return _error(
+                    503, "The request was stopped: the server is stopping.", "engine_stopped"
+                )
+
+            stop, gone = threading.Event(), asyncio.Event()
+            watcher = asyncio.create_task(_watch_request(request, stop, gone))
+            folder = ""
+            try:
+                # fail fast if the deadline already leaves too little time for an R run
+                try:
+                    _package_r_slot_wait(deadline_at, r_wait)
+                except ApiError as exc:
+                    return _error(exc.status, exc.message, exc.code)
+
+                if uploads:
+                    upload = uploads[0]
+                    fallback = _upload_name(getattr(upload, "filename", None))
+                    folder = tempfile.mkdtemp(prefix="pytacheck-upload-")
+                    path = Path(folder) / fallback
+                    if not await _store_upload(upload, path, limits.download):
+                        return _too_big(limits.download)
+                    await form.close()
+                    archive_path, link_name = str(path), None
+                else:
+                    await form.close()
+                    raw_link = links[0]
+                    link = _normalise(raw_link)
+                    try:
+                        found = parse_link(link)
+                    except PackageError as exc:
+                        return _error(
+                            400,
+                            _package_refusal(exc, "", (raw_link, link), fallback=_PACKAGE_NOT_LINK),
+                            _package_error_code(exc),
                         )
-                    if stop.is_set():
-                        raise rengine.REngineStopped("The R run was stopped")
+                    if not is_link(link):
+                        return _error(400, _PACKAGE_NOT_LINK, "refused_link")
+                    folder = tempfile.mkdtemp(prefix="pytacheck-upload-")
 
-                # the download is this server's own work, not R's: like the Python route's, it
-                # takes one of the checks' slots, so the downloads at a time stay bounded
-                async with semaphore():
+                    def _stop_check(_fraction: float, _text: str) -> None:
+                        if rengine.stopping():
+                            raise rengine.REngineStopped(
+                                "The R run was stopped: the server is stopping"
+                            )
+                        if stop.is_set():
+                            raise rengine.REngineStopped("The R run was stopped")
+
+                    # the download is this server's own work, not R's: like the Python route's, it
+                    # takes one of the checks' slots, so the downloads at a time stay bounded
+                    async with semaphore():
+                        if gone.is_set() or stop.is_set() or rengine.stopping():
+                            why = (
+                                "the server is stopping"
+                                if rengine.stopping()
+                                else "the client went away"
+                            )
+                            return _error(503, f"The request was stopped: {why}.", "engine_stopped")
+                        try:
+                            # the download leaves the deadline's last minute to R
+                            dl_timeout = _package_r_download_timeout(
+                                deadline_at, limits.download_seconds
+                            )
+                        except ApiError as exc:
+                            return _error(exc.status, exc.message, exc.code)
+                        try:
+                            downloaded = await run_in_threadpool(
+                                fetch_archive,
+                                found,
+                                folder,
+                                max_bytes=limits.download,
+                                timeout=dl_timeout,
+                                credentials=False,
+                                progress=_stop_check,
+                            )
+                        except PackageError as exc:
+                            return _error(
+                                400,
+                                _package_refusal(
+                                    exc,
+                                    folder,
+                                    (raw_link, link, found.url, found.archive_url),
+                                    fallback=_PACKAGE_NOT_LINK,
+                                ),
+                                _package_error_code(exc),
+                            )
+                        except rengine.REngineStopped as exc:
+                            failure = _r_failure(exc, package_r_timeout)
+                            return _error(failure.status, failure.message, failure.code)
+                    archive_path, link_name, fallback = str(downloaded), found.name, found.name
+
+                if gone.is_set() or stop.is_set() or rengine.stopping():
+                    why = "the server is stopping" if rengine.stopping() else "the client went away"
+                    return _error(503, f"The request was stopped: {why}.", "engine_stopped")
+
+                try:
+                    slot_wait = _package_r_slot_wait(deadline_at, r_wait)
+                except ApiError as exc:
+                    return _error(exc.status, exc.message, exc.code)
+
+                r_slot = semaphore(r=True)
+                if not await _acquire(r_slot, slot_wait, gone):
+                    if gone.is_set():
+                        why = (
+                            "the server is stopping"
+                            if rengine.stopping()
+                            else "the client went away"
+                        )
+                        return _error(503, f"The request was stopped: {why}.", "engine_stopped")
+                    return _error(
+                        503,
+                        f"The R engine is busy: no R run could start within {slot_wait:g} seconds.",
+                        "engine_busy",
+                    )
+                try:
                     if gone.is_set() or stop.is_set() or rengine.stopping():
                         why = (
                             "the server is stopping"
@@ -2535,88 +2890,34 @@ def create_app() -> FastAPI:
                             else "the client went away"
                         )
                         return _error(503, f"The request was stopped: {why}.", "engine_stopped")
-                    try:
-                        # the download leaves the deadline's last minute to R
-                        dl_timeout = _package_r_download_timeout(
-                            deadline_at, limits.download_seconds
-                        )
-                    except ApiError as exc:
-                        return _error(exc.status, exc.message, exc.code)
-                    try:
-                        downloaded = await run_in_threadpool(
-                            fetch_archive,
-                            found,
-                            folder,
-                            max_bytes=limits.download,
-                            timeout=dl_timeout,
-                            credentials=False,
-                            progress=_stop_check,
-                        )
-                    except PackageError as exc:
-                        return _error(
-                            400,
-                            _package_refusal(
-                                exc,
+                    # cancelled while R runs: R is stopped, and the R slot kept until it has ended
+                    return await _until_ended(
+                        asyncio.ensure_future(
+                            run_in_threadpool(
+                                contextvars.copy_context().run,
+                                _run_package_r,
+                                archive_path,
+                                fallback,
                                 folder,
-                                (raw_link, link, found.url, found.archive_url),
-                                fallback=_PACKAGE_NOT_LINK,
-                            ),
-                            _package_error_code(exc),
-                        )
-                    except rengine.REngineStopped as exc:
-                        failure = _r_failure(exc, package_r_timeout)
-                        return _error(failure.status, failure.message, failure.code)
-                archive_path, link_name, fallback = str(downloaded), found.name, found.name
-
-            if gone.is_set() or stop.is_set() or rengine.stopping():
-                why = "the server is stopping" if rengine.stopping() else "the client went away"
-                return _error(503, f"The request was stopped: {why}.", "engine_stopped")
-
-            try:
-                slot_wait = _package_r_slot_wait(deadline_at, r_wait)
-            except ApiError as exc:
-                return _error(exc.status, exc.message, exc.code)
-
-            r_slot = semaphore(r=True)
-            if not await _acquire(r_slot, slot_wait, gone):
-                if gone.is_set():
-                    why = "the server is stopping" if rengine.stopping() else "the client went away"
-                    return _error(503, f"The request was stopped: {why}.", "engine_stopped")
-                return _error(
-                    503,
-                    f"The R engine is busy: no R run could start within {slot_wait:g} seconds.",
-                    "engine_busy",
-                )
-            try:
-                if gone.is_set() or stop.is_set() or rengine.stopping():
-                    why = "the server is stopping" if rengine.stopping() else "the client went away"
-                    return _error(503, f"The request was stopped: {why}.", "engine_stopped")
-                # cancelled while R runs: R is stopped, and the R slot kept until it has ended
-                return await _until_ended(
-                    asyncio.ensure_future(
-                        run_in_threadpool(
-                            contextvars.copy_context().run,
-                            _run_package_r,
-                            archive_path,
-                            fallback,
-                            folder,
-                            limits,
-                            request_id,
-                            link_name=link_name,
-                            deadline_at=deadline_at,
-                            package_r_timeout=package_r_timeout,
-                            r_wait=r_wait,
-                            stop=stop,
-                        )
-                    ),
-                    stop,
-                )
+                                limits,
+                                request_id,
+                                link_name=link_name,
+                                deadline_at=deadline_at,
+                                package_r_timeout=package_r_timeout,
+                                r_wait=r_wait,
+                                stop=stop,
+                            )
+                        ),
+                        stop,
+                    )
+                finally:
+                    r_slot.release()
             finally:
-                r_slot.release()
+                watcher.cancel()
+                if folder:
+                    shutil.rmtree(folder, ignore_errors=True)
         finally:
-            watcher.cancel()
-            if folder:
-                shutil.rmtree(folder, ignore_errors=True)
+            await form.close()
 
     async def package_fetch(request: Request) -> Any:
         from metacheck import http
@@ -2630,10 +2931,13 @@ def create_app() -> FastAPI:
         LOG.info("Request started (package fetch): %s", request_id)
         limits = hosted.HOSTED
         try:
-            form = await request.form()
+            form = await _parse_bounded_form(request, _FORM_SLACK)
         except Exception:
             return _error(400, _PACKAGE_FETCH_FORM, "invalid_request")
-        fields = form.getlist("link")
+        try:
+            fields = form.getlist("link")
+        finally:
+            await form.close()
         if any(not isinstance(v, str) for v in fields):
             return _error(400, _PACKAGE_FETCH_FORM, "invalid_request")
         links = [str(v).strip() for v in fields if str(v).strip()]

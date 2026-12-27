@@ -65,6 +65,9 @@ __all__ = [
 # registration template (osf_schema_labels() in prereg_check, which may keep them here), which do
 # not change. Cleared by osf_cache_clear().
 _OSF_LOOKUP_CACHE: dict[str, dict[str, Any]] = {}
+# When the OSF refused an id (time.monotonic()): the refusal is kept only as long as a listing,
+# as a project can be made public.
+_OSF_LOOKUP_REFUSED: dict[str, float] = {}
 OSF_SCHEMA_CACHE: dict[str, Any] = {}
 
 
@@ -428,6 +431,7 @@ def osf_cache_clear() -> int:
         _LISTING_TIMES.clear()
     _OSF_FILE_SERVER_MEMO.clear()
     _OSF_LOOKUP_CACHE.clear()
+    _OSF_LOOKUP_REFUSED.clear()
     with _OSF_GUID_INFO_LOCK:
         _OSF_GUID_INFO_CACHE.clear()
         _OSF_GUID_INFLIGHT.clear()
@@ -1477,7 +1481,9 @@ def _osf_lookup(guid: Any) -> dict[str, Any]:
     request (not one for its type and one for its record), and a project's registrations cost
     no further request. A project with more registrations than the answer embeds is asked once
     more for the list. Answers are kept for the session (:func:`osf_cache_clear`, option
-    ``metacheck.osf.cache``); an answer the OSF did not give is not kept.
+    ``metacheck.osf.cache``), apart for each token and view-only key, as they see different
+    projects; a refusal is kept for ``metacheck.osf.cache_ttl`` seconds, and an answer the OSF
+    did not give is not kept.
 
     Returns ``{"type", "info", "registrations"}``: *type* as :func:`osf_type` gives it
     ("registrations", "nodes", "files", ..., "inaccessible", "unreachable", or ``None`` for no
@@ -1503,10 +1509,14 @@ def _osf_lookup(guid: Any) -> dict[str, Any]:
         else ""
     )
     osf_id = re.sub(r"[?/].*$", "", checked, flags=re.S)
-    cache_key = f"{osf_id}|{key}"
+    cache_key = _osf_guid_cache_key(f"{osf_id}|{key}")
     use_cache = get_option("metacheck.osf.cache", True) is True
-    if use_cache and cache_key in _OSF_LOOKUP_CACHE:
-        return _OSF_LOOKUP_CACHE[cache_key]
+    kept = _OSF_LOOKUP_CACHE.get(cache_key) if use_cache else None
+    if kept is not None and (
+        kept["type"] != "inaccessible"
+        or time.monotonic() - _OSF_LOOKUP_REFUSED.get(cache_key, -math.inf) < _listing_ttl()
+    ):
+        return kept
     osf_api = _api()
     # a public registration is in the online snapshot of the OSF's
     # registrations: read from there, the OSF is not asked (a link with a
@@ -1554,6 +1564,8 @@ def _osf_lookup(guid: Any) -> dict[str, Any]:
             out = answer(type_)
             if use_cache:
                 _OSF_LOOKUP_CACHE[cache_key] = out
+                if type_ == "inaccessible":
+                    _OSF_LOOKUP_REFUSED[cache_key] = time.monotonic()
             return out
         return answer("unreachable")
     # a failed request says nothing about the link (#541), and is asked again the next time
@@ -1590,6 +1602,8 @@ def _osf_lookup(guid: Any) -> dict[str, Any]:
             out["registrations"] = [_osf_record_simplify(r) for r in regs]
     if use_cache:
         _OSF_LOOKUP_CACHE[cache_key] = out
+        if out["type"] == "inaccessible":
+            _OSF_LOOKUP_REFUSED[cache_key] = time.monotonic()
     return out
 
 

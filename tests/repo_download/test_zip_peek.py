@@ -528,13 +528,13 @@ def test_zip_peek_whole_body_answer_and_failures() -> None:
     with respx.mock(assert_all_called=False) as router:
         router.route(url="https://files.example.org/nolength.zip").mock(side_effect=handler)
         assert zip_peek("https://files.example.org/nolength.zip") is None
-    assert zp._ZIP_PEEK_CACHE["https://files.example.org/nolength.zip"] is None
 
     with respx.mock(assert_all_called=False) as router:
         router.route(url="https://files.example.org/gone.zip").mock(
             return_value=httpx.Response(404)
         )
         assert zip_peek("https://files.example.org/gone.zip") is None
+    assert zp._ZIP_PEEK_CACHE["https://files.example.org/gone.zip"] is None
 
     handler, _ = _range_route(b"not a zip at all" * 10)
     with respx.mock(assert_all_called=False) as router:
@@ -928,6 +928,31 @@ def test_zip_peek_skips_a_known_rate_limit() -> None:
     finally:
         with http._reset_lock:
             http._host_reset.pop(host, None)
+
+
+def test_a_listing_that_failed_for_now_is_asked_for_again_in_the_next_run() -> None:
+    """A server answers many requests in one process: a rate limit that one of them met must
+    not hide the archive from all the later ones."""
+    from metacheck.core.scope import trusted_scope
+
+    data = _test_zip_bytes()
+    answer, _ = _range_route(data)
+    busy = True
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(503) if busy else answer(request)
+
+    with respx.mock(assert_all_mocked=True) as router:
+        route = router.route(url=URL).mock(side_effect=handler)
+        with trusted_scope():
+            assert zip_peek(URL) is None
+            asked = route.call_count
+            busy = False
+            assert zip_peek(URL) is None  # the run's other modules do not ask again
+            assert route.call_count == asked
+        with trusted_scope():
+            listing = zip_peek(URL)
+    assert listing is not None and len(listing) > 0
 
 
 # -- metacheck d52b3fd: known sizes, hosts that ignore Range, local zips ------------

@@ -504,6 +504,8 @@ class _Counting:
 
 def _extract_tar(archive: Path, dest: Path, limits: _Limits) -> list[str]:
     """Unpack a tar as a stream, counting members, bytes and the ratio as they go by."""
+    from metacheck.archives.tar_peek import _utf8_names
+
     skipped: list[str] = []
     _check_space(dest, 0)
     members = 0
@@ -518,14 +520,15 @@ def _extract_tar(archive: Path, dest: Path, limits: _Limits) -> list[str]:
                 members += 1
                 if members > limits.max_files:
                     raise limits.too_many()
-                rel = _safe_relpath(m.name)
+                name = _utf8_names([m.name])[0]
+                rel = _safe_relpath(name)
                 if (
                     rel is None
                     or not (m.isfile() or m.isdir())
                     or not _unpackable(rel, limits)
                     or rel in seen
                 ):
-                    skipped.append(m.name)
+                    skipped.append(name)
                     continue
                 seen.add(rel)
                 out = dest / rel
@@ -538,7 +541,7 @@ def _extract_tar(archive: Path, dest: Path, limits: _Limits) -> list[str]:
                 out.parent.mkdir(parents=True, exist_ok=True)
                 src = tf.extractfile(m)
                 if src is None:
-                    skipped.append(m.name)
+                    skipped.append(name)
                     continue
                 with src, open(out, "wb") as dst:
                     while chunk := src.read(1 << 20):

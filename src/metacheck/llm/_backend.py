@@ -312,17 +312,20 @@ def _translate(exc: Exception) -> Exception:
     return exc
 
 
-def _send(spec: _Provider, call: Callable[[], Any]) -> Any:
+def _send(spec: _Provider, call: Callable[[], Any], *, api_key: str | None = None) -> Any:
     """Run one SDK request, retrying rate limits, overloads and lost connections."""
     import time
 
     from metacheck import http
 
+    key = _key(spec.key_env, required=False) if api_key is None else api_key
+    bucket = http.rate_limit_key(spec.host, key) if spec.host else ""
+
     for attempt in range(1, _MAX_TRIES + 1):
         http.check_interrupt()
-        reset = http.host_reset_at(spec.host) if spec.host else None
+        reset = http.host_reset_at(bucket) if bucket else None
         if reset is not None:
-            if http.skipping_api_limits():
+            if http.skips_wait(spec.host, reset):
                 raise LLMError("HTTP 429 Too Many Requests.", status=429)
             http.sleep(reset - time.time())
         try:
@@ -340,10 +343,12 @@ def _send(spec: _Provider, call: Callable[[], Any]) -> Any:
 
                 until = http._parse_reset(SimpleNamespace(headers=err.headers))  # type: ignore[arg-type]
                 if until is not None:
-                    if spec.host:
-                        http._record_reset(spec.host, until)
+                    if bucket:
+                        http._record_reset(bucket, until)
                     wait = max(0.0, until - time.time())
-                if http.skipping_api_limits():
+                if http.skipping_api_limits() or (
+                    until is not None and http.skips_wait(spec.host, until)
+                ):
                     raise err from exc
             http.sleep(wait if wait is not None else http._backoff(attempt))
     raise AssertionError("unreachable")  # pragma: no cover

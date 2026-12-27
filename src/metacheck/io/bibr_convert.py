@@ -485,7 +485,7 @@ def _honour_host_reset(sess: _Session, url: str, doing: str) -> None:
     """
     from metacheck import http
 
-    reset = http.host_reset_at(urlsplit(url).hostname or "")
+    reset = http.host_reset_at(http._limited_as(urlsplit(url).hostname or "", sess.headers))
     if reset is None:
         return
     wait = max(0.0, reset - time.time())

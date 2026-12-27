@@ -265,7 +265,7 @@ def create_app(config: SiteConfig | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         yield
-        manager.close()
+        await run_in_threadpool(manager.close)  # waits for the running jobs to end
 
     app = FastAPI(
         title="Metacheck web interface",
@@ -490,8 +490,19 @@ def create_app(config: SiteConfig | None = None) -> FastAPI:
             job = await make_job(request, forced)
         except Refused as exc:
             return _error(exc.status, exc.message)
-        while not job.is_over:
-            await asyncio.sleep(0.2)
+
+        async def cancel_when_left() -> None:
+            # request.is_disconnected() does not see it behind the "http" middleware below
+            while (await request.receive())["type"] != "http.disconnect":
+                pass
+            manager.cancel(job)
+
+        watcher = asyncio.create_task(cancel_when_left())
+        try:
+            while not job.is_over:
+                await asyncio.sleep(0.2)
+        finally:
+            watcher.cancel()
         return result_response(job)
 
     # -- the routes ----------------------------------------------------------------------

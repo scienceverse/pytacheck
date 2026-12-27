@@ -536,3 +536,78 @@ def test_llm_systemic_circuit_breaker(llm_on: Path, monkeypatch: pytest.MonkeyPa
     assert calls == 3
     assert out["error"].tolist() == [True] * 6
     assert all("503" in str(m) for m in out["error_msg"].tolist())
+
+
+def test_a_providers_reset_later_than_the_longest_wait_is_not_waited_for() -> None:
+    from metacheck import http
+
+    provider = _backend._PROVIDERS["groq"]
+    calls = 0
+
+    def limited() -> str:
+        nonlocal calls
+        calls += 1
+        if calls == 3:
+            return "answered"
+        raise LLMError("HTTP 429", status=429, headers={"Retry-After": "3600"})
+
+    with http.longest_wait(60):
+        for _ in range(2):  # the second time the provider is not asked
+            with pytest.raises(LLMError, match="429"):
+                _backend._send(provider, limited)
+    assert calls == 1
+    # without a limit it is asked again after the wait, as before
+    assert _backend._send(provider, limited) == "answered"
+    assert calls == 3
+
+
+def test_distinct_api_keys_do_not_share_llm_rate_limit_resets(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from metacheck import http
+
+    http._host_reset.clear()
+    provider = _backend._PROVIDERS["groq"]
+    calls_a = 0
+    calls_b = 0
+
+    def limited_a() -> str:
+        nonlocal calls_a
+        calls_a += 1
+        raise LLMError("HTTP 429", status=429, headers={"Retry-After": "3600"})
+
+    def ok_b() -> str:
+        nonlocal calls_b
+        calls_b += 1
+        return "answered_b"
+
+    with http.longest_wait(60):
+        # Key A hits a 1-hour rate limit and is skipped on its second attempt.
+        for _ in range(2):
+            with pytest.raises(LLMError, match="429"):
+                _backend._send(provider, limited_a, api_key="gsk_secret_alpha")
+        assert calls_a == 1
+        # Key B on the same host (api.groq.com) is NOT blocked by Key A's reset.
+        assert _backend._send(provider, ok_b, api_key="gsk_secret_beta") == "answered_b"
+        assert calls_b == 1
+
+    # Also verify env-var key scoping when api_key is not passed explicitly.
+    calls_env = 0
+
+    def env_call() -> str:
+        nonlocal calls_env
+        calls_env += 1
+        return "ok_env"
+
+    with http.longest_wait(60):
+        monkeypatch.setenv("GROQ_API_KEY", "gsk_secret_alpha")
+        with pytest.raises(LLMError, match="429"):
+            _backend._send(provider, env_call)
+        assert calls_env == 0
+        monkeypatch.setenv("GROQ_API_KEY", "gsk_secret_gamma")
+        assert _backend._send(provider, env_call) == "ok_env"
+        assert calls_env == 1
+
+    # Raw API keys must never be stored in the reset dictionary keys.
+    assert not any("gsk_secret" in k for k in http._host_reset)
+    http._host_reset.clear()

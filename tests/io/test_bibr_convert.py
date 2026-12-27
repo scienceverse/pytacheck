@@ -612,8 +612,10 @@ def test_bibr_host_reset_from_another_caller_is_bounded(
     and sleeps until the reset before every request to the host: bound it like a Retry-After."""
     import metacheck.http as http
 
+    # a limit is remembered for the key it was reached with
+    server = http._limited_as("bibr.example", {"Authorization": f"Bearer {TOKEN}"})
     monkeypatch.setattr(http, "_host_reset", {})
-    http._record_reset("bibr.example", time.time() + 7200)
+    http._record_reset(server, time.time() + 7200)
     rec = Recorder()
     with _serve(rec), pytest.raises(BibrRequestError, match=r"asked to wait 7[12]\d\d s") as err:
         _bibr(pdf, tmp_path, timeout=10**6)
@@ -624,12 +626,12 @@ def test_bibr_host_reset_from_another_caller_is_bounded(
 
     # within the bounds it is slept here, and used up from the session's budget
     monkeypatch.setattr(http, "_host_reset", {})
-    http._record_reset("bibr.example", time.time() + 30)
+    http._record_reset(server, time.time() + 30)
     with _serve(Recorder()):
         assert Path(_bibr(pdf, tmp_path)).exists()
     assert 29 < sleeps[0] <= 30
     monkeypatch.setattr(http, "_host_reset", {})
-    http._record_reset("bibr.example", time.time() + 30)
+    http._record_reset(server, time.time() + 30)
     with _serve(Recorder()), pytest.raises(BibrRequestError, match="asked to wait"):
         _bibr(pdf, tmp_path, timeout=20)  # 30 s would overrun the whole timeout
 

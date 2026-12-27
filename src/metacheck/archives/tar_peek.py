@@ -239,9 +239,13 @@ def _tar_peek(
     """
     from metacheck.archives import download as dlm
     from metacheck.archives.zip_peek_cache import _zip_peek_cache_lookup, _zip_peek_cache_put
+    from metacheck.core.scope import derived_cache
 
     if url in _TAR_PEEK_CACHE:
         return _TAR_PEEK_CACHE[url]  # type: ignore[no-any-return]
+    run = derived_cache()
+    if run is not None and ("tar_peek", url) in run:
+        return None
     if _is_local_file(url):
         return _tar_list_file(url)
 
@@ -268,11 +272,14 @@ def _tar_peek(
             os.unlink(copy)
     else:
         _TAR_PEEK_COPIES[url] = copy
-    _TAR_PEEK_CACHE[url] = listing
-    # A failed download may succeed later, so only what a complete download
-    # showed is kept on disk.
-    if cache is True and complete:
-        _zip_peek_cache_put(key, listing)
+    # A failed download may succeed later, so only what a complete download showed is
+    # kept for the session and on disk, and a failure until the run of the modules ends.
+    if complete:
+        _TAR_PEEK_CACHE[url] = listing
+        if cache is True:
+            _zip_peek_cache_put(key, listing)
+    elif run is not None:
+        run["tar_peek", url] = None
     return listing
 
 
