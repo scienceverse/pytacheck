@@ -37,7 +37,7 @@ function Install-Metacheck {
     $ErrorActionPreference = 'Stop'
 
     # The commit that gets installed. Move it when the app moves.
-    $Ref = '854f54954c5d75a02c46a1b1914203887ce458e4'
+    $Ref = '0fd9754c357496ffb544e3d48916ce9471076720'
 
     $UvVersion = '0.12.20'
     $UvUrl = "https://github.com/astral-sh/uv/releases/download/$UvVersion"

@@ -37,7 +37,7 @@ main() {
   set -eu
 
   # The commit that gets installed. Move it when the app moves.
-  REF="854f54954c5d75a02c46a1b1914203887ce458e4"
+  REF="0fd9754c357496ffb544e3d48916ce9471076720"
 
   UV_VERSION="0.12.20"
   UV_URL="https://github.com/astral-sh/uv/releases/download/$UV_VERSION"
