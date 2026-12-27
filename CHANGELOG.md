@@ -7,6 +7,17 @@ package's. The R commit each release is compared against is in
 
 ## Unreleased
 
+## 0.4.0a3
+
+Third pre-release on PyPI. Compared against the R package at commit
+`d3f3679` (metacheck 0.6.1.24, `parity/UPSTREAM.toml`), plus the OSF 403
+`User-Agent` hotfix from metacheck `#951` (0.6.1.33) and web service, API, MCP
+and HTML report security hardening. Deliberate differences are listed in
+`docs/UPSTREAM_ISSUES.md` (D87 to D181). Two changes alter existing scripts:
+`report()` now also runs `data_check`, `codebook_check` and `scale_check` by
+default, and `papers_load("joc")` loads the publisher's XML version unless
+`version="grobid"` is passed.
+
 ### Fixed: the REST API, the demo site and the MCP server
 
 - **Fixed (OSF and ResearchBox keys):** what the OSF answered for one sender's key is no longer given to another sender, or the other way round. An OSF refusal is kept for 5 minutes (`metacheck.osf.cache_ttl`), not until the server restarts, so a project that was made public is found. The file list and box info of a ResearchBox opened with its passcode are scoped by passcode hash both in memory and in the on-disk cache (`cache=True`), so they are never given for a link without that passcode.
