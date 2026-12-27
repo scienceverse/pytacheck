@@ -1208,6 +1208,33 @@ def _fill(template: str, values: Sequence[str]) -> str:
     return "".join(out)
 
 
+_CONTROL_BREAK_RE = re.compile(r"[\r\n\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u0085\u2028\u2029]+")
+
+
+def _single_line(text: str) -> str:
+    """Collapse line breaks and control characters so metadata cannot break YAML or HTML blocks."""
+    return _CONTROL_BREAK_RE.sub(" ", text)
+
+
+def _doi_markdown(doi: str) -> str:
+    """Format a paper DOI as a Markdown link safe against HTML/Markdown/URL injection."""
+    from urllib.parse import quote
+
+    clean = _single_line(doi).strip()
+    if not clean:
+        return ""
+    href = f"https://doi.org/{quote(clean, safe='/:._-')}"
+    label = (
+        clean.replace("\\", "&#92;")
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace("[", "&#91;")
+        .replace("]", "&#93;")
+    )
+    return f"DOI: [{label}]({href})"
+
+
 def _report_version() -> str:
     from metacheck._version import UPSTREAM, __version__
 
@@ -1377,26 +1404,34 @@ class _ReportParts:
 
     def head(self) -> str:
         """The template's head (YAML, style and introduction) with its slots filled."""
-        # a backslash is escaped as well as a quotation mark ("\\sigma" in a title)
-        subtitle = re.sub(r'(["\\])', r"\\\1", self.subtitle)
+        # a backslash is escaped as well as a quotation mark ("\\sigma" in a title),
+        # and line breaks/control chars collapsed so a title cannot break YAML
+        # frontmatter or the static banner's HTML block.
+        clean_subtitle = _single_line(self.subtitle)
+        subtitle = re.sub(r'(["\\])', r"\\\1", clean_subtitle)
         if self.static:
-            banner = _html.escape(self.subtitle, quote=False)
+            banner = _html.escape(clean_subtitle, quote=False)
             values = [subtitle, banner, self.version, self.date, self.doi_text]
         else:
             values = [subtitle, self.version, self.date, self.doi_text]
         head = _fill(_template_head(self.static), values)
         if not self.brief:
             return head
+        # Split off YAML frontmatter before matching </style> so a title containing
+        # "</style>" cannot match inside the YAML header.
+        fm = re.match(r"\A---\n.*?\n---\n", head, flags=re.S)
+        yaml_prefix = fm.group(0) if fm else ""
+        rest = head[len(yaml_prefix) :]
         # a brief report keeps the YAML, the style (and the banner of a simple
         # report), then the version, date and legend in one box
-        found = re.search(r"::: ?\{#info\}\n(.*?)\n:::", head, flags=re.S)
+        found = re.search(r"::: ?\{#info\}\n(.*?)\n:::", rest, flags=re.S)
         info = [x.strip() for x in found.group(1).strip().split("\n")] if found else None
         if self.static:
-            head = re.sub(r"(</style>\n.*?<!-- End Banner -->\n).*$", r"\1", head, flags=re.S)
-            head += '\n<div class="mc-page">\n'
+            rest = re.sub(r"(</style>\n.*?<!-- End Banner -->\n).*$", r"\1", rest, flags=re.S)
+            rest += '\n<div class="mc-page">\n'
         else:
-            head = re.sub(r"(</style>\n).*$", r"\1", head, flags=re.S)
-        head = f"{head}\n\n{self.legend_box(info)}"
+            rest = re.sub(r"(</style>\n).*$", r"\1", rest, flags=re.S)
+        head = f"{yaml_prefix}{rest}\n\n{self.legend_box(info)}"
         # its only section is the summary: no table of contents
         return head.replace("toc: true", "toc: false", 1)
 
@@ -1432,12 +1467,16 @@ def _report_parts(
         fb_title = _paper_info_fallback(paper, "title")
         if fb_title is not None:
             subtitle = str(fb_title)
+    from metacheck.report.inert import inert_blocks
+
     dois = _info_values(paper, "doi")
     doi = dois[0] if dois else None
     if _is_na(doi) or doi == "":
         doi = _paper_doi(paper)
-    doi_text = "" if _is_na(doi) or doi == "" else f"DOI: [{doi}](https://doi.org/{doi})"
+    doi_text = "" if _is_na(doi) or doi == "" else _doi_markdown(str(doi))
     banner = extraction_banner_md(paper)
+    if banner:
+        banner = inert_blocks(banner)
 
     # a brief report lists only what needs attention, and has no module sections
     # (and a module that asks to stay, whatever its light: ``brief=True`` in its output,
@@ -1550,8 +1589,11 @@ def _simple_html(parts: _ReportParts) -> str:
     from metacheck.report.render import simple_page
 
     head = parts.head()
-    css = head.split("<style>", 1)[-1].split("</style>", 1)[0]
-    intro = head.split("</style>", 1)[-1]
+    # Strip YAML frontmatter first so a subtitle containing <style> or </style>
+    # cannot split the template's style block or leak raw HTML into intro.
+    body_head = re.sub(r"\A---\n.*?\n---\n", "", head, count=1, flags=re.S)
+    css = body_head.split("<style>", 1)[-1].split("</style>", 1)[0]
+    intro = body_head.split("</style>", 1)[-1]
     toc = "" if parts.brief else "<!-- TOC -->"
     slots = TableSlots(static=True)
     body_parts = [intro, toc]
@@ -1583,28 +1625,16 @@ def report_html(
     numbers and PDF bounding boxes (from bibr's ``include_region_meta=True``)
     for interactive PDF viewers.
     """
-    from metacheck._version import __version__
+    from metacheck.report.inert import inert_page
 
     rt = _resolve_report_type(report_type)
     if rt == "checklist":
         from metacheck.report.checklist import checklist_html
 
         return checklist_html(module_output, paper, version=version)
-    parts = _report_parts(module_output, paper, rt, version)
-    if parts.static:
-        return _simple_html(parts)
-    slots = TableSlots()
-    body_parts = [parts.extraction_banner] if parts.extraction_banner else []
-    body_parts.extend([parts.summary(), parts.body_text(slots)])
-    body = "\n\n".join(body_parts)
-    page = html_page(
-        title="MetaCheck Report",
-        subtitle=parts.subtitle,
-        intro_md=_intro_markdown(parts),
-        body_md=body,
-        tables=slots,
-        generator=f"pytacheck {__version__}",
-        toc=not parts.brief,
+    page = inert_page(
+        _module_output_list(module_output),
+        lambda outputs: _html_page_of(_report_parts(outputs, paper, rt, version)),
     )
     if include_highlights and paper is not None:
         import json
@@ -1613,14 +1643,36 @@ def report_html(
 
         hl = pdf_highlights(module_output, paper)
         if hl:
-            payload = json.dumps(hl, ensure_ascii=False).replace("</", "<\\/")
+            # Escape "<" as "\u003c" so neither "</script>" nor "<!--" can ever
+            # interact with the HTML script-data parser while remaining valid JSON.
+            payload = json.dumps(hl, ensure_ascii=False).replace("<", "\\u003c")
             tag = f'<script type="application/json" id="mc-pdf-highlights">{payload}</script>\n'
-            page = (
-                page.replace("</body>", f"{tag}</body>", 1)
-                if "</body>" in page
-                else page + "\n" + tag
-            )
+            if "</body>" in page:
+                before, after = page.rsplit("</body>", 1)
+                page = f"{before}{tag}</body>{after}"
+            else:
+                page = page + "\n" + tag
     return page
+
+
+def _html_page_of(parts: _ReportParts) -> str:
+    from metacheck._version import __version__
+
+    if parts.static:
+        return _simple_html(parts)
+    slots = TableSlots()
+    body_parts = [parts.extraction_banner] if parts.extraction_banner else []
+    body_parts.extend([parts.summary(), parts.body_text(slots)])
+    body = "\n\n".join(body_parts)
+    return html_page(
+        title="MetaCheck Report",
+        subtitle=parts.subtitle,
+        intro_md=_intro_markdown(parts),
+        body_md=body,
+        tables=slots,
+        generator=f"pytacheck {__version__}",
+        toc=not parts.brief,
+    )
 
 
 def report_markdown(

@@ -178,6 +178,8 @@ def test_site_serves_on_the_loopback_by_default(served: list[dict[str, Any]]) ->
     assert served[0]["host"] == "127.0.0.1"
     assert served[0]["port"] == 8080
     assert served[0]["app"].state.run_code is False
+    # without it, a server that stops waits for the jobs of its one-call routes
+    assert served[0]["timeout_graceful_shutdown"] == 5
 
 
 def test_site_refuses_an_open_address_unless_asked(

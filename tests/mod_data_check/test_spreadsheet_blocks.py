@@ -18,7 +18,9 @@ import os
 import re
 import shutil
 import signal
+import threading
 import time
+import warnings
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -350,6 +352,257 @@ def test_data_validate_uses_cached_first_rows_from_data_read_head(tmp_path: Path
     assert h.dv_spreadsheet_offset_header(f) == fresh
 
 
+_XLSX_PARTS = {
+    "[Content_Types].xml": '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    '<Default Extension="xml" ContentType="application/xml"/></Types>',
+    "_rels/.rels": '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/'
+    'relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+    "xl/workbook.xml": '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'
+    '<sheet name="s" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    "xl/_rels/workbook.xml.rels": '<Relationships xmlns="http://schemas.openxmlformats.org/package/'
+    '2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/'
+    'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+}
+
+
+def _write_huge_sheet(path: Path, kind: str) -> Path:
+    """A file of about 1 kB whose sheet is a little over a limit (a sheet as large as a file
+    can claim would take all memory of the computer, should the limit not hold)."""
+    if kind == "far cell":  # 60 columns by 2**20 rows, two cells written
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
+            for name, text in _XLSX_PARTS.items():
+                zf.writestr(name, text)
+            zf.writestr(
+                "xl/worksheets/sheet1.xml",
+                '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+                '<sheetData><row r="1"><c r="A1"><v>1</v></c></row>'
+                '<row r="1048576"><c r="BH1048576"><v>1</v></c></row></sheetData></worksheet>',
+            )
+        return path
+    rows, columns, text = {
+        "rows": (2**20 + 1, 2, "x"),
+        "columns": (1, 2**14 + 1, "x"),
+        "cells": (2**20, 60, "x"),
+        "text": (2, 6000, "x" * 1000),
+    }[kind]
+    xml = (
+        '<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" '
+        'xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" '
+        'xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"><office:body>'
+        f'<office:spreadsheet><table:table table:name="s">'
+        f'<table:table-row table:number-rows-repeated="{rows}">'
+        f'<table:table-cell table:number-columns-repeated="{columns}" office:value-type="string">'
+        f"<text:p>{text}</text:p></table:table-cell></table:table-row></table:table>"
+        "</office:spreadsheet></office:body></office:document>"
+    )
+    if path.suffix == ".fods":
+        path.write_text(xml, encoding="utf-8")
+    else:
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("content.xml", xml)
+    return path
+
+
+@pytest.mark.parametrize(
+    ("name", "kind"),
+    [
+        ("s.xlsx", "far cell"),
+        ("s.ods", "rows"),
+        ("s.fods", "rows"),
+        ("s.fods", "columns"),
+        ("s.fods", "cells"),
+        ("s.fods", "text"),
+    ],
+)
+def test_a_small_file_with_a_huge_sheet_is_not_read(tmp_path: Path, name: str, kind: str) -> None:
+    f = _write_huge_sheet(tmp_path / name, kind)
+    assert f.stat().st_size < 2000
+    whole = read_excel if name.endswith("xlsx") else read_ods
+    with pytest.raises(mg.OutOfMemoryError, match="too large to read"):
+        whole(f)
+    with pytest.warns(mg.OutOfMemoryWarning, match="the sheet is too large to read"):
+        assert data_read_head(f, n_rows=math.inf) is None
+    if name.endswith("xlsx"):
+        with (
+            local_options({"metacheck.xlsx_max_sheet_mb": 1e-6}),  # read in blocks
+            pytest.raises(mg.OutOfMemoryError, match="too large to read"),
+        ):
+            _read_excel_safe(f)
+    elif kind == "columns":
+        assert h.dv_ods_inspect(f) is None
+        assert _ods_inspect_blocks(f) is None
+
+
+@pytest.mark.parametrize("empty_cells", [1, 2])
+def test_an_ods_that_ends_with_a_million_empty_rows_is_read(
+    tmp_path: Path, empty_cells: int
+) -> None:
+    """LibreOffice writes the empty rest of a sheet as one repeated row, and often one row more."""
+    cell = '<table:table-cell office:value-type="string"><text:p>x</text:p></table:table-cell>'
+    empty = '<table:table-cell table:number-columns-repeated="8192"/>' * empty_cells
+    f = tmp_path / "wide.fods"
+    f.write_text(
+        '<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" '
+        'xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" '
+        'xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"><office:body>'
+        '<office:spreadsheet><table:table table:name="s">'
+        f"<table:table-row>{cell * 60}</table:table-row>"
+        '<table:table-row table:number-rows-repeated="2"><table:table-cell/></table:table-row>'
+        f"<table:table-row>{cell * 60}</table:table-row>"
+        f'<table:table-row table:number-rows-repeated="1048571">{empty}</table:table-row>'
+        f"<table:table-row>{empty}</table:table-row>"
+        "</table:table></office:spreadsheet></office:body></office:document>",
+        encoding="utf-8",
+    )
+    for df in (read_ods(f, col_names=False), _read_ods_safe(f, col_names=False)):
+        assert df.shape == (4, 60)
+        assert df.iloc[:, 0].isna().tolist() == [False, True, True, False]
+
+
+def test_data_check_goes_on_after_a_huge_sheet_and_says_why(tmp_path: Path) -> None:
+    (tmp_path / "data").mkdir()
+    _write_huge_sheet(tmp_path / "data" / "huge.xlsx", "far cell")
+    _write_csv(pd.DataFrame({"a": [1, 2, 3], "b": [4, 5, 6]}), tmp_path / "data" / "small.csv")
+    out = run_local(tmp_path)
+    assert out.table["source_file"].str.contains("small").any()
+    assert not out.table["source_file"].str.contains("huge").any()
+    assert "huge.xlsx: the sheet is too large to read: at least 1,048,576 rows" in report_text(out)
+
+
+def test_check_sheet_size_enforces_unconditional_hard_caps() -> None:
+    from metacheck.datacheck._files_readers import (
+        MAX_SHEET_CELLS,
+        MAX_SHEET_COLUMNS,
+        MAX_SHEET_ROWS,
+        check_sheet_size,
+    )
+
+    # Sheets within all three hard limits are allowed (including a full single column).
+    check_sheet_size(MAX_SHEET_ROWS, 1, MAX_SHEET_ROWS)
+    check_sheet_size(MAX_SHEET_ROWS, 47, 2)
+    check_sheet_size(1, MAX_SHEET_COLUMNS, 1)
+    # Exceeding rows, columns, or total cells is refused unconditionally even when written is huge.
+    with pytest.raises(mg.OutOfMemoryError, match="at least 1,048,577 rows and 100 columns"):
+        check_sheet_size(MAX_SHEET_ROWS + 1, 100, 60_000_000)
+    with pytest.raises(mg.OutOfMemoryError, match="too large to read"):
+        check_sheet_size(100, MAX_SHEET_COLUMNS + 1, 100 * (MAX_SHEET_COLUMNS + 1))
+    with pytest.raises(mg.OutOfMemoryError, match="too large to read"):
+        check_sheet_size(MAX_SHEET_ROWS, 60, MAX_SHEET_ROWS + 60 * 500)
+    with pytest.raises(mg.OutOfMemoryError, match="too large to read"):
+        check_sheet_size(1, MAX_SHEET_CELLS + 1, MAX_SHEET_CELLS + 1)
+
+
+def _write_ods_xml(path: Path, body_rows: str) -> Path:
+    xml = (
+        '<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" '
+        'xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" '
+        'xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"><office:body>'
+        f'<office:spreadsheet><table:table table:name="s">{body_rows}</table:table>'
+        "</office:spreadsheet></office:body></office:document>"
+    )
+    if path.suffix == ".fods":
+        path.write_text(xml, encoding="utf-8")
+    else:
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("content.xml", xml)
+    return path
+
+
+def test_ods_text_s_oom_bombs_are_rejected_rapidly(tmp_path: Path) -> None:
+    """Tiny `.ods` `<text:s>` amplification bombs (both cumulative per-cell and across-sheet)
+    must be rejected rapidly with minimal memory."""
+    # 1. ~351-byte single-cell cumulative `<text:s>` bomb: 2,000 copies of `<text:s text:c="32767"/>`
+    #    inside one cell (~65 MB if expanded without cumulative per-cell cap).
+    space_tag = '<text:s text:c="32767"/>'
+    bomb_cell = _write_ods_xml(
+        tmp_path / "bomb_351.ods",
+        '<table:table-row><table:table-cell office:value-type="string">'
+        f"<text:p>{space_tag * 2000}</text:p>"
+        "</table:table-cell></table:table-row>",
+    )
+    assert bomb_cell.stat().st_size < 1000
+
+    # 2. ~528-byte repeated-row/col `<text:s>` bomb: one cell with 32,767 expanded spaces (0 raw
+    #    literal chars) repeated across rows/cols (~327 MB if `<text:s>` counted as written).
+    bomb_repeat = _write_ods_xml(
+        tmp_path / "bomb_528_repeat.ods",
+        '<table:table-row table:number-rows-repeated="100">'
+        '<table:table-cell table:number-columns-repeated="100" office:value-type="string">'
+        '<text:p><text:s text:c="32767"/></text:p>'
+        "</table:table-cell></table:table-row>",
+    )
+    assert bomb_repeat.stat().st_size < 1000
+
+    # 3. Literal-rows `<text:s>` bomb (copies == 1 per row, highly compressible in zip): 400 rows
+    #    each with `<text:s text:c="32767"/>` (~13.1 MB > MAX_REPEATED_TEXT with 0 literal chars).
+    one_row = (
+        '<table:table-row><table:table-cell office:value-type="string">'
+        '<text:p><text:s text:c="32767"/></text:p></table:table-cell></table:table-row>'
+    )
+    bomb_rows = _write_ods_xml(tmp_path / "bomb_528_rows.ods", one_row * 400)
+    assert bomb_rows.stat().st_size < 1000
+
+    # 4. Single `<text:s text:c="999999999"/>` tag and multiple `<text:p>` elements summing > 32,767.
+    bomb_huge_c = _write_ods_xml(
+        tmp_path / "bomb_huge_c.ods",
+        '<table:table-row><table:table-cell office:value-type="string">'
+        '<text:p><text:s text:c="999999999"/></text:p>'
+        "</table:table-cell></table:table-row>",
+    )
+    p_20k = '<text:p><text:s text:c="20000"/></text:p>'
+    bomb_multi_p = _write_ods_xml(
+        tmp_path / "bomb_multi_p.ods",
+        '<table:table-row><table:table-cell office:value-type="string">'
+        f"{p_20k * 2}"
+        "</table:table-cell></table:table-row>",
+    )
+
+    for bomb in (bomb_cell, bomb_repeat, bomb_rows, bomb_huge_c, bomb_multi_p):
+        t0 = time.monotonic()
+        with pytest.raises(mg.OutOfMemoryError, match="too large to read"):
+            read_ods(bomb)
+        with pytest.raises(mg.OutOfMemoryError, match="too large to read"):
+            _read_ods_safe(bomb)
+        with pytest.warns(mg.OutOfMemoryWarning, match="the sheet is too large to read"):
+            assert data_read_head(bomb, n_rows=math.inf) is None
+        assert time.monotonic() - t0 < 5.0
+
+
+def test_ods_two_empty_cells_cpu_bomb_is_fast(tmp_path: Path) -> None:
+    """Blank rows with 2+ empty cells (the first repeated 16,384 times) must be skipped in O(1)
+    by both `_ods_rows()` and `_ods_stream_strings()`, not expanded per row."""
+    data_row = (
+        '<table:table-row><table:table-cell office:value-type="string"><text:p>a</text:p>'
+        '</table:table-cell><table:table-cell office:value-type="string"><text:p>1</text:p>'
+        "</table:table-cell></table:table-row>"
+    )
+    # 50,000 rows each with 2 empty cells (first repeated 16,384 times): >800M loop iterations if
+    # not recognised as blank rows!
+    empty_2_row = (
+        '<table:table-row><table:table-cell table:number-columns-repeated="16384"/>'
+        "<table:table-cell/></table:table-row>"
+    )
+    # Also a filled row with 2 trailing empty cells repeated 5,000 times.
+    trailing_row = (
+        '<table:table-row table:number-rows-repeated="10">'
+        '<table:table-cell office:value-type="string"><text:p>b</text:p></table:table-cell>'
+        '<table:table-cell office:value-type="string"><text:p>2</text:p></table:table-cell>'
+        '<table:table-cell table:number-columns-repeated="16380"/>'
+        "<table:table-cell/></table:table-row>"
+    )
+    f = _write_ods_xml(tmp_path / "cpu_bomb.ods", data_row + trailing_row + empty_2_row * 50_000)
+
+    t0 = time.monotonic()
+    df_stream = _read_ods_safe(f, col_names=False)
+    df_whole = read_ods(f, col_names=False)
+    elapsed = time.monotonic() - t0
+    assert elapsed < 5.0
+    assert df_stream.shape == (11, 2)
+    pd.testing.assert_frame_equal(df_stream, df_whole)
+
+
 def _mg_double(x: int) -> int:
     return x * 2
 
@@ -371,6 +624,29 @@ def _mg_sleep_long() -> None:
 def _mg_sleep_short_return() -> int:
     time.sleep(0.3)
     return 7
+
+
+def _mg_read_in_a_job(path: str, reserve_gb: float) -> tuple[Any, list[str]]:
+    guard = {
+        "metacheck.memory_guard_mb": 0,
+        "metacheck.memory_guard_min_gb": 0,
+        "metacheck.memory_reserve_gb": reserve_gb,
+    }
+    with local_options(guard), warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        df = data_read_head(path, n_rows=math.inf)
+    return df, [str(w.message) for w in caught]
+
+
+def _mg_go_on(path: str) -> None:
+    for _ in range(300):
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write("x")
+        time.sleep(0.1)
+
+
+def _mg_go_on_in_a_job(path: str) -> None:
+    mg._run_memory_guarded(_mg_go_on, (path,))
 
 
 def _mg_get_llm_option() -> Any:
@@ -457,6 +733,51 @@ def test_memory_guard_needed_respects_option_and_guard_state(
         assert mg._memory_guard_needed(f)
         monkeypatch.setattr(mg, "_IN_GUARDED_CHILD", True)
         assert not mg._memory_guard_needed(f)
+
+
+def test_a_job_of_the_site_reads_a_large_file_under_the_guard(tmp_path: Path) -> None:
+    """Its process is a daemonic one, which Python lets start no process."""
+    from metacheck.app.hosted import JobRunner
+
+    f = tmp_path / "large.csv"
+    f.write_text("a,b\n" + "1,2\n" * 30, encoding="utf-8")
+
+    def read(reserve_gb: float) -> tuple[Any, list[str]]:
+        run = JobRunner(120).run
+        return run(
+            _mg_read_in_a_job, str(f), reserve_gb, on_timeout=lambda: TimeoutError("too slow")
+        )
+
+    df, said = read(0)
+    assert df is not None and df.shape == (30, 2) and said == []
+    df, said = read(1e6)  # more than is free
+    assert df is None
+    assert len(said) == 1 and "large.csv was stopped before the computer ran out" in said[0]
+
+
+def test_a_guarded_read_ends_with_the_job_that_started_it(tmp_path: Path) -> None:
+    from metacheck.app.hosted import JobCancelled, JobRunner
+
+    f = tmp_path / "beat"
+    f.touch()
+    stop = threading.Event()
+
+    def stop_when_it_reads() -> None:
+        end = time.monotonic() + 60
+        while not f.stat().st_size and time.monotonic() < end:
+            time.sleep(0.05)
+        stop.set()
+
+    threading.Thread(target=stop_when_it_reads, daemon=True).start()
+    with pytest.raises(JobCancelled):
+        JobRunner(120).run(
+            _mg_go_on_in_a_job, str(f), on_timeout=lambda: TimeoutError("too slow"), cancel=stop
+        )
+    time.sleep(1)
+    size = f.stat().st_size
+    assert size > 0
+    time.sleep(1)
+    assert f.stat().st_size == size
 
 
 def test_memory_stopped_file_is_named_in_data_check_report(tmp_path: Path) -> None:

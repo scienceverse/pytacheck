@@ -119,14 +119,15 @@ def _supplement_page(doi: str, file_name: Any) -> list[str]:
 def _supplement_resolve(url: str) -> dict[str, Any]:
     """A file's name and size, from the address its DOI or link leads to (``.supplement_resolve()``).
 
-    Follows the redirects of a HEAD request: the name is the one the server gives
-    (Content-Disposition), else the last part of the final address.
+    Follows the redirects of a HEAD request with SSRF protection (every hop must be a public
+    HTTP(S) address): the name is the one the server gives (Content-Disposition), else the last
+    part of the final address.
     """
     from metacheck import http
 
     none: dict[str, Any] = {"file_name": None, "file_size": None}
     try:
-        resp = http.request("HEAD", url, follow_redirects=True)
+        resp = http.safe_request("HEAD", url, follow_redirects=True)
         if resp is None or resp.status_code != 200:
             return none
         cd = resp.headers.get("Content-Disposition") or ""
@@ -145,6 +146,8 @@ def _supplement_resolve(url: str) -> dict[str, Any]:
         except ValueError:
             size = None
         return {"file_name": name, "file_size": size}
+    except http.UnsafeURLError:
+        return {"file_name": None, "file_size": None, "unsafe": True}
     except Exception:
         return none
 
@@ -266,6 +269,8 @@ def supplement_files(paper: Any, lookup: bool = True, cache: bool = False) -> pd
             for j in range(len(s))
         ]
         # 1. the address the XML gives: a web address, or the file's own DOI
+        from metacheck import http
+
         to_resolve: list[tuple[int, str]] = []
         for j, row in enumerate(rows):
             url, fdoi = col(s, "url", j), col(s, "doi", j)
@@ -275,6 +280,13 @@ def supplement_files(paper: Any, lookup: bool = True, cache: bool = False) -> pd
                 else (f"https://doi.org/{fdoi}" if fdoi is not None else None)
             )
             if own is None:
+                continue
+            try:
+                http.check_public_url(
+                    own,
+                    resolve=lookup and http._is_real_transport(own),
+                )
+            except http.UnsafeURLError:
                 continue
             row["file_url"] = own
             row["source"] = "address in the XML"
@@ -286,6 +298,10 @@ def supplement_files(paper: Any, lookup: bool = True, cache: bool = False) -> pd
 
             resolved = map_ordered(_supplement_resolve, [u for _, u in to_resolve])
             for (j, _), r in zip(to_resolve, resolved, strict=True):
+                if r.get("unsafe"):
+                    rows[j]["file_url"] = None
+                    rows[j]["source"] = None
+                    continue
                 if r["file_name"] is not None:
                     rows[j]["file_name"] = rows[j]["file_path"] = r["file_name"]
                 rows[j]["file_size"] = r["file_size"]

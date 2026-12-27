@@ -129,6 +129,19 @@ def test_a_tar_gz_is_extracted(tmp_path: Path) -> None:
         assert sorted(pkg.files()["rel"]) == ["README.md", "data/a.csv"]
 
 
+def test_a_tar_with_latin_1_names_is_extracted(tmp_path: Path) -> None:
+    archive = tmp_path / "pkg.tar.gz"
+    with tarfile.open(archive, "w:gz", format=tarfile.GNU_FORMAT, encoding="latin-1") as tf:
+        for name in ("données/café.csv", "../évil.txt"):
+            info = tarfile.TarInfo(name)
+            info.size = 4
+            tf.addfile(info, io.BytesIO(b"a\n1\n"))
+    with open_package(archive) as pkg:
+        # as the listing of a tar names them (tar_peek)
+        assert pkg.files()["path"].tolist() == ["données/café.csv"]
+        assert pkg.skipped == ("../évil.txt",)
+
+
 def test_limits_and_bad_paths(tmp_path: Path) -> None:
     archive = _zip(tmp_path / "x.zip", {f"f{i}.txt": "x" for i in range(5)})
     with pytest.raises(PackageError, match="more than 3 files"), open_package(archive, max_files=3):

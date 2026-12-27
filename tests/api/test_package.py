@@ -8,6 +8,7 @@ import io
 import logging
 import socket
 import sys
+import tarfile
 import tempfile
 import threading
 import time
@@ -140,6 +141,21 @@ def test_an_archive_is_checked_and_answered(client: TestClient, scratch: Path) -
     assert str(scratch) not in report
     assert "metacheck-package-" not in report
     assert list(scratch.iterdir()) == []
+
+
+def test_a_tar_gz_with_latin_1_names_is_checked(client: TestClient) -> None:
+    buffer = io.BytesIO()
+    with tarfile.open(
+        fileobj=buffer, mode="w:gz", format=tarfile.GNU_FORMAT, encoding="latin-1"
+    ) as tf:
+        for name, text in {"README.md": "# Study\n", "données.csv": "id,score\n1,0.5\n"}.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(text)
+            tf.addfile(info, io.BytesIO(text.encode()))
+    quiet = TestClient(client.app, raise_server_exceptions=False)
+    r = quiet.post("/package/check", files=upload(buffer.getvalue(), "study.tar.gz"))
+    assert r.status_code == 200, r.text
+    assert "données.csv" in r.json()["report_html"]
 
 
 def test_the_checks_run_under_the_hosted_limits_and_without_a_token(

@@ -21,7 +21,7 @@ pytacheck site --run-code      # run a repository's code in Docker (see below)
 | `--port` | The port. Default 8080. |
 | `--public` | Allows an address that is not the loopback. Without it, `--host 0.0.0.0` is refused. |
 | `--run-code` | Lets repository jobs run their code. Needs a running Docker. |
-| `--jobs-dir` | Where uploads and results live while a job lives. Default: a private temporary folder that is removed when the server stops. |
+| `--jobs-dir` | Where uploads and results live while a job lives. Default: a private temporary folder that is removed when the server stops. In a folder you name, the server deletes the folders of its own jobs when it stops. |
 
 `site` is its own command, not a flag of `serve`. `serve` is the paper API (`/paper/...`,
 see [API.md](API.md)), and the two have different routes, limits and jobs. They can run
@@ -119,7 +119,9 @@ runs in a sandbox of its own and cannot reach the site. The header
 
 `POST /api/report`, `/api/check`, `/api/convert` and `/api/repocheck` take the same fields
 and wait for the result. They answer with the result, or with the error of a failed job.
-The job waits in the same queue, so these calls can take a while.
+The job waits in the same queue, so these calls can take a while. If you close the
+connection, the job ends, or never starts, and its folder is deleted. When the server stops, it
+gives these calls 5 seconds and then ends their jobs.
 
 ### Other routes
 
@@ -195,6 +197,8 @@ else:
 | One job | 30 minutes. Then its process is stopped and the job fails. |
 | A finished job's result | Kept for 60 minutes, then deleted with its folder |
 | Free disk | New jobs get `503` when less than 1 GB is free where the jobs live |
+| A data file of 50 MB or more | Read in a second process, which is stopped before the server runs out of memory. The report then names the file. |
+| Memory of a job | None otherwise. Give the server a limit from outside: `--memory` in Docker, `MemoryMax` with `OOMPolicy=continue` in systemd (without the second, systemd stops the whole service when one job goes over the limit). |
 
 The zip limits are checked twice: from what the zip says about itself before a job is
 made, and again from what is really written when it is unpacked. A link's download has the
@@ -213,6 +217,9 @@ data package limits (`METACHECK_PACKAGE_DOWNLOAD_SECONDS`, `METACHECK_PACKAGE_MA
 * A report holds no path of this server.
 * The result is deleted 60 minutes after the job ends. The server keeps nothing else: no
   usage log of files or names, and no cookies.
+* A server that stops (Ctrl+C or SIGTERM) ends the jobs that run and deletes the folders of
+  all its jobs. A server that is killed (SIGKILL) cannot. Its folders then stay, in the folder
+  of `--jobs-dir` or in the temporary folder, until you delete them.
 
 ## Keys
 

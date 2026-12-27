@@ -934,6 +934,11 @@ def untrusted_markup() -> Iterator[None]:
         _UNTRUSTED.reset(token)
 
 
+def renders_untrusted() -> bool:
+    """Is this inside :func:`untrusted_markup`?"""
+    return _UNTRUSTED.get()
+
+
 def _paired_html_rule(state: Any) -> None:
     """Under :func:`untrusted_markup`: inline HTML tags without their partner become text.
 
@@ -971,12 +976,55 @@ def _paired_html_rule(state: Any) -> None:
             child.type = "text"  # shown as written
 
 
+# markdown-it takes a no-break space in a tag for a space between two attributes and for a part
+# of a value. A line with thirty of them that is no tag in the end took it hours. Only the
+# spaces of HTML part attributes, and with them there is one way to read a tag.
+_ODD_SPACE_RE = re.compile(r"[^\S \t\n\r\f]")
+
+
+@cache
+def _tag_re() -> re.Pattern[str]:
+    from markdown_it.common.html_re import HTML_TAG_RE
+
+    return re.compile(HTML_TAG_RE.pattern, re.ASCII)
+
+
+def _html_inline_rule(state: Any, silent: bool) -> bool:
+    """markdown-it's rule for a tag in a line, with the spaces of HTML."""
+    from markdown_it.common.utils import isLinkClose, isLinkOpen
+
+    if state.src[state.pos] != "<" or not (found := _tag_re().search(state.src[state.pos :])):
+        return False
+    if not silent:
+        token = state.push("html_inline", "", 0)
+        token.content = found.group()
+        state.linkLevel += isLinkOpen(found.group()) - isLinkClose(found.group())
+    state.pos += found.end()
+    return True
+
+
+def _html_block_rule(state: Any, start: int, end: int, silent: bool) -> bool:
+    """markdown-it's rule for a block of HTML. A line with another space than those of HTML opens
+    one only by the name of its tag; any other tag in it is read in the line."""
+    from markdown_it.rules_block import html_block
+
+    line = state.src[state.bMarks[start] + state.tShift[start] : state.eMarks[start]]
+    if line.startswith("<") and _ODD_SPACE_RE.search(line):
+        *named, _any_tag = html_block.__globals__["HTML_SEQUENCES"]
+        if not any(opening.search(line) for opening, _closing, _ends_paragraph in named):
+            return False
+    return bool(html_block(state, start, end, silent))
+
+
 @cache
 def _markdown() -> Any:
     from markdown_it import MarkdownIt
 
     md = MarkdownIt("commonmark", {"html": True, "typographer": True})
     md.enable(["table", "strikethrough", "smartquotes"])
+    md.inline.ruler.at("html_inline", _html_inline_rule)
+    alt = ["paragraph", "reference", "blockquote"]  # what a block of HTML may interrupt
+    md.block.ruler.at("html_block", _html_block_rule, {"alt": alt})
     md.inline.ruler.before("link", "pytacheck_span", _span_rule)
     md.core.ruler.push("pytacheck_attrs", _attrs_rule)
     md.core.ruler.push("pytacheck_paired_html", _paired_html_rule)

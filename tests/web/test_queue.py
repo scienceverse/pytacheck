@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import multiprocessing
 import os
+import shutil
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -224,3 +226,95 @@ def test_a_server_that_made_its_folder_removes_it(tmp_path: Path) -> None:
     kept = JobManager(SiteConfig(jobs_dir=tmp_path / "mine"))
     kept.close()
     assert (tmp_path / "mine").is_dir()
+
+
+def test_a_server_that_stops_ends_its_jobs_and_deletes_their_folders(
+    manager_for: Callable[..., JobManager],
+) -> None:
+    manager = manager_for(max_running=1)
+    others = manager.root / "from another server"
+    others.mkdir()
+    before = multiprocessing.active_children()
+    done = add(manager, "quick")
+    until(lambda: done.status == "done")
+    jobs = [done, add(manager, "hold0"), add(manager, "hold1")]
+    until(lambda: manager.counts() == (1, 1))
+    until(lambda: len(multiprocessing.active_children()) > len(before))
+    started = time.monotonic()
+    manager.close()
+    assert time.monotonic() - started < jobs_module.CLOSE_WAIT
+    assert [p for p in multiprocessing.active_children() if p not in before] == []
+    assert not any(job.folder.exists() for job in jobs)
+    assert others.is_dir()  # only this server's jobs are its to delete
+
+
+@pytest.mark.parametrize("given", [True, False])
+def test_a_removed_jobs_folder_is_made_again(
+    make_client: Callable[..., TestClient], tmp_path: Path, given: bool
+) -> None:
+    client = make_client(jobs_dir=tmp_path / "mine" if given else None)
+    manager: JobManager = client.app.state.manager  # type: ignore[attr-defined]
+    shutil.rmtree(manager.root)
+    sent = send(client)
+    assert sent.status_code == 202, sent.text
+    assert wait_for(client, sent.json()["id"], "done")["status"] == "done"
+    if os.name != "nt":  # Windows has no such permission bits
+        assert manager.root.stat().st_mode & 0o777 == 0o700
+
+
+def test_manager_rejects_new_jobs_once_stopping(tmp_path: Path) -> None:
+    from metacheck.web.config import SiteConfig
+    from metacheck.web.jobs import Job, QueueFull
+
+    manager = JobManager(SiteConfig())
+    root = manager.root
+    manager.close()
+    assert not root.exists()
+    with pytest.raises(QueueFull, match="stopping"):
+        manager.check_capacity()
+    assert not root.exists()
+    with pytest.raises(QueueFull, match="stopping"):
+        manager.new_folder()
+    job = Job(id="late", kind="report", spec={}, folder=tmp_path / "late")
+    with pytest.raises(QueueFull, match="stopping"):
+        manager.submit(job)
+    assert manager.get("late") is None
+
+
+def test_jobs_dir_rejects_symlink(tmp_path: Path) -> None:
+    from metacheck.web.config import SiteConfig
+
+    target = tmp_path / "real_dir"
+    target.mkdir()
+    link = tmp_path / "symlink_dir"
+    link.symlink_to(target)
+    with pytest.raises(OSError, match="symlink"):
+        JobManager(SiteConfig(jobs_dir=link))
+
+
+def test_concurrent_check_capacity_recreates_root_safely(
+    manager_for: Callable[..., JobManager],
+) -> None:
+    import threading
+
+    manager = manager_for()
+    shutil.rmtree(manager.root)
+    barrier = threading.Barrier(8)
+    roots: list[Path] = []
+    errors: list[BaseException] = []
+
+    def probe() -> None:
+        try:
+            barrier.wait(5)
+            manager.check_capacity()
+            roots.append(manager.root)
+        except BaseException as exc:
+            errors.append(exc)
+
+    threads = [threading.Thread(target=probe) for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(10)
+    assert not errors
+    assert len(roots) == 8 and len(set(roots)) == 1 and roots[0].is_dir()

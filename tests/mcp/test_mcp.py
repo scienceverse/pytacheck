@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import io
 import json
+import sys
 from pathlib import Path
 
+import orjson
 import pandas as pd
 import pytest
 
@@ -222,6 +224,58 @@ def test_mcp_stdio_server_loop_and_parse_error() -> None:
     assert first["result"] == {}
     second = json.loads(lines[1])
     assert second["error"]["code"] == -32700
+
+
+@pytest.mark.parametrize("encoding", ["ascii", "cp1252", "utf-8"])
+def test_mcp_stdio_server_survives_any_text_and_encoding(
+    monkeypatch: pytest.MonkeyPatch, encoding: str
+) -> None:
+    """The pipes of a server the client starts may not be UTF-8, and half an emoji has none, so
+    a strict JSON reader refuses it in the answer."""
+    call = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+            "name": "metacheck_check_text",
+            "arguments": {
+                "text": "The café effect was marginally significant (p = .07) \ud83d.",
+                "modules": ["marginal"],
+            },
+        },
+    }
+    lines = [
+        json.dumps(call, ensure_ascii=False).encode("utf-8", "surrogatepass"),  # raw, not UTF-8
+        json.dumps(call, ensure_ascii=False).replace("\ud83d", r"\ud83d").encode(),
+        b'{"jsonrpc":"2.0","id":2,"method":"ping"}',
+    ]
+    stdin = io.TextIOWrapper(io.BytesIO(b"\n".join(lines) + b"\n"), encoding=encoding)
+    raw = io.BytesIO()
+    monkeypatch.setattr(sys, "stdin", stdin)
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(raw, encoding=encoding))
+    assert metacheck_mcp_server() == 0
+    answers = [orjson.loads(line) for line in raw.getvalue().splitlines()]
+    assert [a["id"] for a in answers] == [1, 1, 2]
+    for answer in answers[:2]:
+        assert answer["result"]["isError"] is False
+        assert "café" in answer["result"]["content"][0]["text"]
+
+
+def test_to_json_sanitizes_dict_keys_and_fallback_str() -> None:
+    from metacheck.mcp import _to_json
+
+    class _BadStr:
+        def __str__(self) -> str:
+            return "obj_\ud83d_val"
+
+    compact = _to_json({"bad_\ud83d_key": "x", "nested": _BadStr()}, pretty=False)
+    parsed = orjson.loads(compact)
+    assert parsed == {"bad_?_key": "x", "nested": "obj_?_val"}
+
+    df = pd.DataFrame([["v_\ud83d"]], columns=pd.Index(["col_\ud83d"], dtype=object), dtype=object)
+    pretty = _to_json({"bad_\ud83d_key": df}, pretty=True)
+    parsed_pretty = orjson.loads(pretty)
+    assert parsed_pretty == {"bad_?_key": [{"col_?": "v_?"}]}
 
 
 def test_mcp_df_to_list_truncates() -> None:

@@ -341,6 +341,15 @@ def _invoke_bibr(
     return bibr.chew(target, **{**pipeline_opts, **call_opts})
 
 
+class ExtractionError(RuntimeError):
+    """bibr could not read a file of a batch. *error_code* is bibr's word for why, as on the
+    exception it raises for a file on its own."""
+
+    def __init__(self, message: str, error_code: str | None = None) -> None:
+        super().__init__(message)
+        self.error_code = error_code
+
+
 def _result_to_paper(
     item: Any,
     fallback_path: str | PathLike[str] | None,
@@ -350,7 +359,9 @@ def _result_to_paper(
     if not getattr(item, "ok", True) or not hasattr(item, "data"):
         src = getattr(item, "path", fallback_path) or ""
         err = getattr(item, "error", item)
-        raise RuntimeError(f"bibr failed to extract {src}: {err}")
+        raise ExtractionError(
+            f"bibr failed to extract {src}: {err}", getattr(item, "error_code", None)
+        )
     paper = from_bibr(item.data, include_images=include_images)
     if paper.paper_id is None:
         src = getattr(item, "path", None) or fallback_path

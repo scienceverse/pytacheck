@@ -284,6 +284,15 @@ def extraction_issues(paper: Any) -> list[dict[str, str]]:
     return out
 
 
+_BANNER_BREAK_RE = re.compile(r"[\r\n\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u0085\u2028\u2029]+")
+
+
+def _escape_banner_text(text: str) -> str:
+    """Make an untrusted metadata/warning string safe inside a Markdown warning bullet."""
+    clean = _BANNER_BREAK_RE.sub(" ", text)
+    return clean.replace("<", "&lt;").replace(">", "&gt;").replace("![", "!\\[")
+
+
 def extraction_banner_md(paper: Any) -> str:
     """Render a Markdown/Quarto warning callout summarizing extraction quality issues.
 
@@ -297,9 +306,12 @@ def extraction_banner_md(paper: Any) -> str:
     multi = len(papers) > 1
     lines = ["::: {.callout-warning}", "## Extraction Quality Notes", ""]
     if multi:
-        lines.extend(f"- **{item['paper_id']}**: {item['message']}" for item in issues)
+        lines.extend(
+            f"- **{_escape_banner_text(item['paper_id'])}**: {_escape_banner_text(item['message'])}"
+            for item in issues
+        )
     else:
-        lines.extend(f"- {item['message']}" for item in issues)
+        lines.extend(f"- {_escape_banner_text(item['message'])}" for item in issues)
     lines.append(":::")
     return "\n".join(lines)
 

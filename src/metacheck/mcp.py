@@ -19,6 +19,7 @@ result.
 
 from __future__ import annotations
 
+import io
 import json
 import math
 import os
@@ -61,6 +62,11 @@ def _mcp_tool_name(name: str) -> str:
     return re.sub(r"^metacheck_", "", name)
 
 
+def _utf8_safe(text: str) -> str:
+    # half an emoji has no UTF-8, and strict JSON readers refuse it as \ud83d too
+    return text.encode("utf-8", "replace").decode("utf-8")
+
+
 def _json_safe(value: Any) -> Any:
     """Convert pandas / numpy / NA values into plain JSON-serialisable Python objects."""
     if value is None or value is pd.NA:
@@ -73,11 +79,11 @@ def _json_safe(value: Any) -> Any:
         f = float(value)
         return None if (math.isnan(f) or math.isinf(f)) else f
     if isinstance(value, str):
-        return value
+        return _utf8_safe(value)
     if isinstance(value, pd.DataFrame):
         return [_json_safe(rec) for rec in value.to_dict(orient="records")]
     if isinstance(value, Mapping):
-        return {str(k): _json_safe(v) for k, v in value.items()}
+        return {_utf8_safe(str(k)): _json_safe(v) for k, v in value.items()}
     if isinstance(value, list | tuple | np.ndarray):
         return [_json_safe(v) for v in value]
     try:
@@ -85,13 +91,14 @@ def _json_safe(value: Any) -> Any:
             return None
     except (TypeError, ValueError):
         pass
-    return str(value)
+    return _utf8_safe(str(value))
 
 
 def _to_json(payload: Any, *, pretty: bool = True) -> str:
     if pretty:
         return json.dumps(_json_safe(payload), indent=2, ensure_ascii=False)
-    return json.dumps(_json_safe(payload), separators=(",", ":"), ensure_ascii=False)
+    # a line for the client, in ASCII: it can be written whatever the encoding of the output
+    return json.dumps(_json_safe(payload), separators=(",", ":"))
 
 
 def _mcp_read_paper(path: str) -> Any:
@@ -277,9 +284,9 @@ def _mcp_run_tool(name: str, args: Mapping[str, Any] | None = None) -> dict[str,
             return {"path": path, "results": res}
 
         if tool == "check_text":
-            txt = str(params.get("text") or "")
+            txt = _utf8_safe(str(params.get("text") or ""))
             mods = _coerce_modules_arg(params.get("modules"))
-            title = str(params.get("title") or "Draft Manuscript")
+            title = _utf8_safe(str(params.get("title") or "Draft Manuscript"))
             if not mods:
                 raise ValueError("'modules' must be a non-empty list of module names")
             paper = test_paper(text=txt)
@@ -464,6 +471,9 @@ def metacheck_mcp_server(
 
     Returns ``0`` on clean EOF.
     """
+    if input is None and isinstance(sys.stdin, io.TextIOWrapper):
+        # JSON-RPC is UTF-8, which is not what a pipe has on every system
+        sys.stdin.reconfigure(encoding="utf-8", errors="replace")
     con_in = sys.stdin if input is None else input
     con_out = sys.stdout if output is None else output
 

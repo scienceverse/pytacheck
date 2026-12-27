@@ -57,6 +57,78 @@ def test_rate_limit_reset_is_remembered_and_skippable() -> None:
             assert http.request("GET", "https://limited.example/a") is None
 
 
+@pytest.mark.parametrize("raise_errors", [False, True])
+def test_a_reset_later_than_the_longest_wait_is_not_waited_for(raise_errors: bool) -> None:
+    with respx.mock() as router, http.longest_wait(60):
+        route = router.get("https://api.osf.io/a").mock(
+            return_value=httpx.Response(429, headers={"Retry-After": "3600"})
+        )
+        first = http.request("GET", "https://api.osf.io/a", raise_errors=raise_errors)
+        assert first is not None and first.status_code == 429
+        if raise_errors:
+            with pytest.raises(http.RateLimited):
+                http.request("GET", "https://api.osf.io/a", raise_errors=True)
+        else:
+            assert http.request("GET", "https://api.osf.io/a") is None
+        assert route.call_count == 1
+
+
+def test_the_longest_wait_leaves_a_nearer_reset_as_it_is(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    answers = [httpx.Response(429, headers={"Retry-After": "50"}), httpx.Response(200)]
+    with respx.mock() as router:
+        router.get("https://api.osf.io/b").mock(side_effect=answers)
+        with http.longest_wait(60):
+            resp = http.request("GET", "https://api.osf.io/b")
+        assert resp is not None and resp.status_code == 200
+        # and without a limit any reset is waited for, as in R
+        assert not http.skips_wait("api.osf.io", http.time.time() + 3600)
+    with http.longest_wait(60):
+        for _ in range(3):  # logged once
+            assert http.skips_wait("api.osf.io", http.time.time() + 3600)
+    said = [r.getMessage() for r in caplog.records if r.name.endswith(".http")]
+    assert len(said) == 1
+    assert "Rate limit reached from api.osf.io, which resets at" in said[0]
+    assert "OSF_PAT" in said[0]
+
+
+def test_the_longest_wait_counts_all_waits_for_a_host(monkeypatch: pytest.MonkeyPatch) -> None:
+    now = [1000.0]
+    monkeypatch.setattr(http.time, "time", lambda: now[0])
+    with http.longest_wait(60):
+        assert not http.skips_wait("api.osf.io", 1040)
+        assert not http.skips_wait("api.osf.io", 1040)  # another request waits for the same reset
+        now[0] = 1040
+        assert not http.skips_wait("api.osf.io", 1050)
+        now[0] = 1500  # the time between two waits is not a wait
+        assert not http.skips_wait("api.osf.io", 1510)
+        now[0] = 1510
+        assert http.skips_wait("api.osf.io", 1511)
+        assert not http.skips_wait("api.github.com", 1560)
+    with http.longest_wait(60):  # the next check
+        assert not http.skips_wait("api.osf.io", 1560)
+
+
+def test_a_limit_reached_without_a_key_does_not_hold_up_a_request_with_one() -> None:
+    def answer(request: httpx.Request) -> httpx.Response:
+        if request.headers.get("authorization") == "Bearer mine":
+            return httpx.Response(200)
+        return httpx.Response(429, headers={"Retry-After": "3600"})
+
+    def ask(headers: dict[str, str]) -> int | None:
+        resp = http.request("GET", "https://keys.example/a", headers=headers)
+        return None if resp is None else resp.status_code
+
+    with respx.mock() as router, http.longest_wait(60):
+        route = router.get("https://keys.example/a").mock(side_effect=answer)
+        assert [ask({}), ask({})] == [429, None]
+        assert ask({"Authorization": "Bearer mine"}) == 200
+        assert [ask({"Authorization": "Bearer other"}) for _ in range(2)] == [429, None]
+        assert route.call_count == 3
+    assert not any("mine" in key or "other" in key for key in http._host_reset)
+
+
 def test_sink_reads_only_the_final_answer() -> None:
     seen: list[tuple[int, bytes]] = []
 
@@ -407,3 +479,120 @@ def test_request_session_coalesces_across_request_and_batch_query() -> None:
     assert r2.json() == {"auth": "anon", "calls": 1}
     assert r3.json() == {"auth": "Bearer secret", "calls": 2}
     assert calls == 2
+
+
+@pytest.mark.parametrize(
+    "bad_url",
+    [
+        "http://127.0.0.1/secret",
+        "http://127.255.255.254/secret",
+        "http://10.0.0.1/internal",
+        "http://172.16.0.1/internal",
+        "http://192.168.1.1/router",
+        "http://169.254.169.254/latest/meta-data/",
+        "http://0.0.0.0/zero",
+        "http://[::1]/loopback",
+        "http://[fc00::1]/ula",
+        "http://[fe80::1]/linklocal",
+        "http://[::ffff:127.0.0.1]/mapped",
+        "http://[::ffff:169.254.169.254]/mapped-meta",
+        "http://localhost/admin",
+        "http://sub.localhost/admin",
+        "http://printer.local/status",
+        "http://metadata.google.internal/computeMetadata/v1/",
+        "http://2130706433/decimal-loopback",
+        "http://0x7f000001/hex-loopback",
+        "file:///etc/passwd",
+    ],
+)
+def test_check_public_url_blocks_private_loopback_metadata_and_local(bad_url: str) -> None:
+    with pytest.raises(http.UnsafeURLError):
+        http.check_public_url(bad_url, resolve=False)
+    with pytest.raises(http.UnsafeURLError):
+        http.check_public_url(bad_url, resolve=True)
+
+
+def test_check_public_url_validates_dns_resolution(monkeypatch: pytest.MonkeyPatch) -> None:
+    import socket
+
+    def fake_private(*_args: object, **_kwargs: object) -> list[object]:
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("169.254.169.254", 443))]
+
+    def fake_public(*_args: object, **_kwargs: object) -> list[object]:
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 443))]
+
+    monkeypatch.setattr(socket, "getaddrinfo", fake_private)
+    with pytest.raises(http.UnsafeURLError, match=r"169\.254\.169\.254"):
+        http.check_public_url("https://rebind.example/data")
+
+    monkeypatch.setattr(socket, "getaddrinfo", fake_public)
+    http.check_public_url("https://public.example/data")
+
+
+def test_safe_request_blocks_direct_and_redirect_ssrf(monkeypatch: pytest.MonkeyPatch) -> None:
+    import socket
+
+    # Offline mock transports must not perform real DNS lookups while still enforcing SSRF checks.
+    def fail_dns(*_args: object, **_kwargs: object) -> list[object]:
+        raise AssertionError("safe_request leaked a live DNS lookup under a mock transport")
+
+    monkeypatch.setattr(socket, "getaddrinfo", fail_dns)
+
+    with respx.mock(assert_all_called=False) as router:
+        loopback = router.get("http://127.0.0.1/secret").mock(
+            return_value=httpx.Response(200, text="secret")
+        )
+        metadata = router.get("http://169.254.169.254/latest/meta-data/").mock(
+            return_value=httpx.Response(200, text="iam-creds")
+        )
+        router.get("https://public.example/redir").mock(
+            return_value=httpx.Response(302, headers={"Location": "http://127.0.0.1/secret"})
+        )
+        router.get("https://public.example/ok").mock(
+            return_value=httpx.Response(302, headers={"Location": "https://cdn.example/file"})
+        )
+        router.get("https://cdn.example/file").mock(return_value=httpx.Response(200, text="ok"))
+        local_llm = router.get("http://127.0.0.1:11434/v1/models").mock(
+            return_value=httpx.Response(200, json={"data": []})
+        )
+
+        with pytest.raises(http.UnsafeURLError):
+            http.safe_request("GET", "http://127.0.0.1/secret")
+        with pytest.raises(http.UnsafeURLError):
+            http.safe_request("GET", "http://169.254.169.254/latest/meta-data/")
+        with pytest.raises(http.UnsafeURLError):
+            http.safe_request("GET", "https://public.example/redir")
+        assert loopback.call_count == 0
+        assert metadata.call_count == 0
+
+        # Public -> public redirect succeeds.
+        ok = http.safe_request("GET", "https://public.example/ok")
+        assert ok is not None and ok.text == "ok"
+
+        # Explicit local endpoints (local bibr / ollama) using http.request() still work.
+        local = http.request("GET", "http://127.0.0.1:11434/v1/models")
+        assert local is not None and local.status_code == 200
+        assert local_llm.call_count == 1
+
+
+def test_skips_wait_is_thread_safe_under_concurrency(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    import contextvars
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
+    now = http.time.time()
+    barrier = threading.Barrier(16)
+
+    def probe() -> bool:
+        barrier.wait(5)
+        return http.skips_wait("api.osf.io", now + 3600)
+
+    with http.longest_wait(60):
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            futs = [pool.submit(contextvars.copy_context().run, probe) for _ in range(16)]
+            results = [f.result() for f in futs]
+    assert all(results)
+    said = [r.getMessage() for r in caplog.records if r.name.endswith(".http")]
+    assert len(said) == 1

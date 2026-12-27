@@ -219,7 +219,8 @@ def _mention(kind: str, label: str) -> re.Pattern[str]:
     alone or in a list or range ("Figures 1 and 2", "Tables 2-4" mention 2)."""
     lab = re.escape(label)
     return re.compile(
-        rf"\b{_WORDS[kind]}\s*(?:[\w.]+\s*(?:,|and|&|-|–|to)\s*)*{lab}(?!\d)(?![.,]\d)",
+        # Each step of the list is read in one way: "standard," is a word, not "st" and "ard".
+        rf"\b{_WORDS[kind]}\s*(?>[\w.]+\s*(?:,|and|&|-|–|to)\s*)*{lab}(?!\d)(?![.,]\d)",
         re.IGNORECASE,
     )
 

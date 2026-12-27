@@ -7,8 +7,10 @@ test-archive-osf_file_download.R, and of .osf_lookup() (#749), which prereg_chec
 from __future__ import annotations
 
 import re
+import time
 import warnings
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pandas as pd
@@ -217,6 +219,51 @@ def test_osf_lookup_reads_a_registration_and_a_projects_registrations_in_one_req
             assert len(asked) == n
             # no valid id
             assert _osf_lookup(None)["type"] is None
+        finally:
+            osf_cache_clear()
+
+
+def test_osf_lookup_keeps_what_one_token_sees_from_the_others(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """On a server the senders' own tokens take turns in one process."""
+    asked: list[str] = []
+    public = False
+    now = [1000.0]
+
+    def page(url: str, simplify: bool = True) -> Any:
+        from metacheck.archives.osf_helpers import osf_pat
+
+        asked.append(url)
+        if osf_pat() != "the owner's" and not public:
+            return _osf_error_result("forbidden")
+        return _guid_answer({"id": "abcde", "type": "nodes", "attributes": {"title": "Private"}})
+
+    def lookup(token: str) -> Any:
+        with local_options({"metacheck.osf.pat": token}):
+            return _osf_lookup("https://osf.io/abcde")["type"]
+
+    monkeypatch.setattr(osf, "_osf_get_one_page", page)
+    clock = SimpleNamespace(**{**vars(time), "monotonic": lambda: now[0]})
+    monkeypatch.setattr(osf, "time", clock)
+    with local_options({"metacheck.osf.cache": True, "metacheck.osf.delay": 0}):
+        osf_cache_clear()
+        try:
+            # each sender gets the answer to a request with their own token, in either order
+            assert lookup("the owner's") == "nodes"
+            assert lookup("") == "inaccessible"
+            assert lookup("another") == "inaccessible"
+            assert lookup("the owner's") == "nodes"
+            assert len(asked) == 3
+            # a refusal is not asked again at once, as one paper names a link more than once
+            assert lookup("") == "inaccessible"
+            assert len(asked) == 3
+            # the project is made public: seen once the refusal is as old as a listing may be
+            public = True
+            now[0] += 299
+            assert lookup("") == "inaccessible"
+            now[0] += 2
+            assert lookup("") == "nodes"
         finally:
             osf_cache_clear()
 

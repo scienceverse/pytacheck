@@ -1915,6 +1915,7 @@ def dv_ods_inspect(path: Any) -> dict[str, Any] | None:
     """
     import zipfile
 
+    from metacheck.datacheck._memory_guard import OutOfMemoryError
     from metacheck.datacheck._spreadsheet_blocks import (
         _ods_inspect_blocks,
         _ods_xml_size,
@@ -1960,7 +1961,10 @@ def dv_ods_inspect(path: Any) -> dict[str, Any] | None:
         nm = _attr(tb, "name")
         if nm is None or nm == "":
             nm = f"Sheet{j}"
-        sheets.append(dv_ods_inspect_sheet(tb, nm, colored))
+        try:
+            sheets.append(dv_ods_inspect_sheet(tb, nm, colored))
+        except OutOfMemoryError:  # more columns than are read
+            return None
     return {"sheets": sheets}
 
 

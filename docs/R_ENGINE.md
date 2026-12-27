@@ -123,12 +123,12 @@ A server that is told to stop (SIGTERM or SIGINT, under `pytacheck serve` or uvi
 its R runs at once: R and everything it started are ended within a second or so, the request
 is answered 503 `engine_stopped`, a request waiting for an R slot is answered the same, and
 no R run starts after that. The server then answers its other requests (Python's checks run
-to their end) and ends every process of its run users. So a process manager's stop timeout
-(supervisord's `stopwaitsecs`, systemd's `TimeoutStopSec`) needs to cover Python's checks in
-flight, not R's time limit. A server killed with SIGKILL cannot end its R runs: R then runs
-until the wrapper's own kill timer (Isolation) ends it, and the next server, when it starts,
-ends every process of its run users and removes the run folders left behind. Without run
-users nothing but the server bounds R.
+to their end, unless their client goes away) and ends every process of its run users. So a
+process manager's stop timeout (supervisord's `stopwaitsecs`, systemd's `TimeoutStopSec`)
+needs to cover Python's checks in flight, not R's time limit. A server killed with SIGKILL
+cannot end its R runs: R then runs until the wrapper's own kill timer (Isolation) ends it, and
+the next server, when it starts, ends every process of its run users and removes the run
+folders left behind. Without run users nothing but the server bounds R.
 
 ## Isolation
 

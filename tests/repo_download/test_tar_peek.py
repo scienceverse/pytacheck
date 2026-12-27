@@ -21,6 +21,7 @@ from metacheck.archives import download as dlm
 from metacheck.archives import tar_peek as tp
 from metacheck.archives.download import download_repo_files
 from metacheck.archives.tar_peek import _tar_fetch_members, _tar_list_file, _tar_peek
+from metacheck.core.scope import trusted_scope
 
 # -- building tar files ---------------------------------------------------------
 
@@ -270,8 +271,16 @@ def test_tar_peek_does_not_list_a_download_shorter_than_the_listed_size(
         Path(dest).write_bytes(fx.path.read_bytes()[:1024])
 
     monkeypatch.setattr(dlm, "_download_one", fake)
-    assert _tar_peek(url, size=fx.path.stat().st_size) is None
-    assert url not in tp._TAR_PEEK_COPIES
+    size = fx.path.stat().st_size
+    with trusted_scope():
+        assert _tar_peek(url, size=size) is None
+        assert url not in tp._TAR_PEEK_COPIES
+        calls: list[str] = []
+        _fake_download(monkeypatch, fx.path, calls)
+        assert _tar_peek(url, size=size) is None  # the run's other modules do not ask again
+        assert calls == []
+    with trusted_scope():  # but the next run of a server does
+        assert _tar_peek(url, size=size) is not None
 
 
 def test_tar_peek_keeps_a_complete_listing_on_disk_for_later_sessions(

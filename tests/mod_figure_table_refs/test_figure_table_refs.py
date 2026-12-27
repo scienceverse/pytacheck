@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -135,3 +136,12 @@ def test_paper_list() -> None:
     assert out.summary_text == (
         "1 of 2 papers have a figure or table that is not referred to in the text."
     )
+
+
+def test_long_list_of_words_after_figure_is_read_at_once() -> None:
+    words = "The figure " + "standard, " * 26 + "was drawn by hand."
+    paper = _paper([words, "See Figure 1."], figures=[{"id": 1, "label": "1"}])
+    start = time.perf_counter()
+    out = pc.module_run(paper, MODULE)
+    assert time.perf_counter() - start < 5
+    assert out.summary_table["unreferenced"].tolist() == [0]

@@ -42,6 +42,55 @@ def _rx(pattern: str, ignore_case: bool = False) -> Any:
 
 
 # -----------------------------------------------------------------------------
+# the size of a sheet
+# -----------------------------------------------------------------------------
+
+#: The rows and the columns a sheet of Excel or LibreOffice can have, and the most cells (rows
+#: times columns) that are read. A file of 1 kB can name the last cell of a sheet, or say that a
+#: row is repeated a billion times, and every cell up to there takes memory.
+MAX_SHEET_ROWS = 2**20
+MAX_SHEET_COLUMNS = 2**14
+MAX_SHEET_CELLS = 50_000_000
+#: Excel and LibreOffice cap a single cell at 32,767 characters; also stops ``<text:s>`` bombs
+MAX_CELL_CHARS = 32_767
+#: the most characters that the repeats of an OpenDocument sheet's cells may add up to: a cell
+#: with text takes far more memory and time than an empty one
+MAX_REPEATED_TEXT = 10_000_000
+#: absolute upper bound on total materialized characters across an OpenDocument sheet
+MAX_SHEET_TEXT = 50_000_000
+
+
+def check_sheet_size(rows: int, columns: int, written: int = 0) -> None:
+    """Refuse (``OutOfMemoryError``, so that the report names the file and this reason) a sheet
+    of *rows* by *columns* cells that exceeds the unconditional sheet-size limits."""
+    from metacheck.datacheck._memory_guard import OutOfMemoryError
+
+    del written
+    if (
+        rows <= MAX_SHEET_ROWS
+        and columns <= MAX_SHEET_COLUMNS
+        and rows * columns <= MAX_SHEET_CELLS
+    ):
+        return
+    raise OutOfMemoryError(
+        f"the sheet is too large to read: at least {rows:,} rows and {columns:,} columns, "
+        "nearly all of them empty or repeated. Delete the empty rows and columns after the data"
+    )
+
+
+def check_repeated_text(repeated: int, written: int) -> None:
+    """Refuse a sheet whose cells hold *repeated* characters with their repeats, of which
+    *written* are literal characters in the file (excluding ``<text:s>`` space expansion)."""
+    from metacheck.datacheck._memory_guard import OutOfMemoryError
+
+    if repeated > MAX_SHEET_TEXT or repeated > max(MAX_REPEATED_TEXT, written * 100):
+        raise OutOfMemoryError(
+            "the sheet is too large to read: the same few cells are repeated to at least "
+            f"{repeated:,} characters"
+        )
+
+
+# -----------------------------------------------------------------------------
 # vctrs name repair
 # -----------------------------------------------------------------------------
 
@@ -756,6 +805,7 @@ def read_excel(
     last_row = max(c.row for c in cells)
     ncol = max_col - min_col + 1
     first_row = cells[0].row
+    check_sheet_size(last_row - first_row + 1, ncol, len(cells))
 
     names: list[str | None] = [""] * ncol
     if col_names:
@@ -832,41 +882,92 @@ def _t(name: str) -> str:
     return f"{{{_TABLE_NS}}}{name}"
 
 
-def _ods_parse_p(node: Any) -> str:
-    out = node.text or ""
+def _ods_append_p(node: Any, parts: list[str], counts: list[int]) -> None:
+    """Append text of a ``<text:p>`` or ``<text:a>`` to *parts*, updating ``counts = [total, raw]``.
+
+    Caps cumulative cell length at :data:`MAX_CELL_CHARS` before allocating expanded spaces.
+    ``<text:s>`` spaces add to ``counts[0]`` (total) only, never to ``counts[1]`` (raw/written).
+    """
+    from metacheck.datacheck._memory_guard import OutOfMemoryError
+
+    def add_literal(s: str | None) -> None:
+        if not s:
+            return
+        n = len(s)
+        if counts[0] + n > MAX_CELL_CHARS:
+            raise OutOfMemoryError(
+                "the sheet is too large to read: a cell has more than "
+                f"{MAX_CELL_CHARS:,} characters"
+            )
+        counts[0] += n
+        counts[1] += n
+        parts.append(s)
+
+    add_literal(node.text)
     for child in node:
         name = _local(child.tag)
         if name == "s":
             c = child.get(f"{{{_TEXT_NS}}}c")
-            out += " " * (int(c) if c else 1)
+            spaces = max(0, int(c)) if c else 1
+            if counts[0] + spaces > MAX_CELL_CHARS:
+                raise OutOfMemoryError(
+                    "the sheet is too large to read: a cell's repeated spaces expand to "
+                    f"more than {MAX_CELL_CHARS:,} characters"
+                )
+            if spaces:
+                counts[0] += spaces
+                parts.append(" " * spaces)
         elif name == "line-break":
-            out += "\n"
+            add_literal("\n")
         elif name == "a":
             if not any(_local(g.tag) == "a" for g in child):
-                out += _ods_parse_p(child)
+                _ods_append_p(child, parts, counts)
         else:
-            out += child.text or ""
-        out += child.tail or ""
-    return out
+            add_literal(child.text)
+        add_literal(child.tail)
 
 
-def _ods_cell_value(cell: Any) -> str:
+def _ods_parse_p(node: Any) -> str:
+    parts: list[str] = []
+    _ods_append_p(node, parts, [0, 0])
+    return "".join(parts)
+
+
+def _ods_cell_value_measured(cell: Any) -> tuple[str, int]:
+    """Return ``(text, raw_len)`` for an ODS cell; ``raw_len`` excludes ``<text:s>`` spaces."""
+    from metacheck.datacheck._memory_guard import OutOfMemoryError
+
     ps = [ch for ch in cell if _local(ch.tag) == "p"]
-    out = ""
+    parts: list[str] = []
+    counts = [0, 0]
     i = 0
     for p in ps:
         if i > 0:
-            out += "\n"
+            if counts[0] + 1 > MAX_CELL_CHARS:
+                raise OutOfMemoryError(
+                    "the sheet is too large to read: a cell has more than "
+                    f"{MAX_CELL_CHARS:,} characters"
+                )
+            counts[0] += 1
+            counts[1] += 1
+            parts.append("\n")
         if len(p) or p.text:
-            out += _ods_parse_p(p)
+            _ods_append_p(p, parts, counts)
             i += 1
+    out = "".join(parts)
+    raw_len = counts[1]
     vtype = cell.get(f"{{{_OFFICE_NS}}}value-type")
     value = cell.get(f"{{{_OFFICE_NS}}}value")
     if vtype and (
         (out == "" and value is not None) or vtype in ("float", "currency", "percentage")
     ):
         out = value if value is not None else ""
-    return out
+        raw_len = len(out)
+    return out, raw_len
+
+
+def _ods_cell_value(cell: Any) -> str:
+    return _ods_cell_value_measured(cell)[0]
 
 
 def _has_content(node: Any) -> bool:
@@ -881,38 +982,59 @@ def _ods_rows(sheet: Any, start_row: int, stop_row: int) -> list[list[Any]]:
     if not row_nodes or not any(_local(c.tag) == "table-cell" for c in row_nodes[0]):
         return [[]]
     i = 1
-    for k, row in enumerate(row_nodes):
+    width = written = 0
+    text = repeated = 0
+    for row in row_nodes:
         if not (stop_row < 1 or i <= stop_row):
             break
-        rep = int(row.get(_t("number-rows-repeated"), "1"))
-        children = list(row)
-        last_row = k == len(row_nodes) - 1
-        for _ in range(rep):
-            if not (stop_row < 1 or i <= stop_row):
-                break
-            while len(rows) < i - start_row + 1:
+        rep = max(0, int(row.get(_t("number-rows-repeated"), "1")))
+        if rep == 0:
+            continue
+        if not any(len(c) for c in row):
+            # made below when a row with content follows: LibreOffice ends a sheet with a
+            # million empty rows
+            i += rep
+            if not rows and i > start_row:
                 rows.append([])
-            blank_row = len(children) <= 1 and (not children or not _has_content(children[0]))
-            if blank_row:
-                if last_row:
-                    break
-            elif i >= start_row:
-                cells: list[Any] = []
-                last_non_blank = 0
-                for ci, cell in enumerate(children):
-                    if _local(cell.tag) not in ("table-cell", "covered-table-cell"):
-                        continue
-                    crep = int(cell.get(_t("number-columns-repeated"), "1"))
-                    is_last = ci == len(children) - 1
-                    for _r in range(crep):
-                        blank = not _has_content(cell)
-                        if blank and is_last:
-                            break
-                        cells.append(cell)
-                        if not blank:
-                            last_non_blank = len(cells)
-                rows[i - start_row] = cells[:last_non_blank]
-            i += 1
+            continue
+        cell_children = [c for c in row if _local(c.tag) in ("table-cell", "covered-table-cell")]
+        last_filled = max(
+            (idx for idx, c in enumerate(cell_children) if _has_content(c)), default=-1
+        )
+        if last_filled < 0:
+            i += rep
+            if not rows and i > start_row:
+                rows.append([])
+            continue
+        lo = max(i, start_row)
+        hi = i + rep - 1 if stop_row < 1 else min(i + rep - 1, stop_row)
+        if lo <= hi:
+            need = hi - start_row + 1
+            check_sheet_size(need, max(width, 1), written)
+            cells: list[Any] = []
+            row_text = 0
+            for cell in cell_children[: last_filled + 1]:
+                crep = max(0, int(cell.get(_t("number-columns-repeated"), "1")))
+                if crep == 0:
+                    continue
+                filled = _has_content(cell)
+                written += filled
+                check_sheet_size(1, len(cells) + crep, written)
+                if filled:
+                    val, raw_len = _ods_cell_value_measured(cell)
+                    text += raw_len
+                    row_text += len(val) * crep
+                    check_repeated_text(repeated + row_text, text)
+                cells.extend([cell] * crep)
+            width = max(width, len(cells))
+            check_sheet_size(need, width, written)
+            repeated += row_text * (hi - lo + 1)
+            check_repeated_text(repeated, text)
+            if len(rows) < need:
+                rows.extend([[] for _ in range(need - len(rows))])
+            for r_idx in range(lo, hi + 1):
+                rows[r_idx - start_row] = cells
+        i += rep
     size = 0
     for idx, r in enumerate(rows):
         if r:
@@ -924,11 +1046,12 @@ def _ods_tables(path: str, flat: bool) -> list[Any]:
     """The ``table:table`` elements (sheets) of an OpenDocument spreadsheet."""
     from lxml import etree
 
+    parser = etree.XMLParser(resolve_entities=False, no_network=True, huge_tree=True)
     if flat:
-        root = etree.parse(path, parser=etree.XMLParser(huge_tree=True)).getroot()
+        root = etree.parse(path, parser=parser).getroot()
     else:
         with zipfile.ZipFile(path) as zf:
-            root = etree.fromstring(zf.read("content.xml"), parser=etree.XMLParser(huge_tree=True))
+            root = etree.fromstring(zf.read("content.xml"), parser=parser)
     body = root.find(f"{{{_OFFICE_NS}}}body")
     if body is None:
         raise ValueError(f"{path} is not a correct ODS file")
@@ -963,7 +1086,16 @@ def _ods_strings(
     width = max((len(r) for r in rows), default=0)
     if width * len(rows) == 0:
         return []
-    return [[_ods_cell_value(c) for c in r] + [""] * (width - len(r)) for r in rows]
+    vals: dict[int, str] = {}
+
+    def cell_text(c: Any) -> str:
+        cid = id(c)
+        got = vals.get(cid)
+        if got is None:
+            got = vals[cid] = _ods_cell_value(c)
+        return got
+
+    return [[cell_text(c) for c in r] + [""] * (width - len(r)) for r in rows]
 
 
 def read_ods(

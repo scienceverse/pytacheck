@@ -705,7 +705,9 @@ def cmd_site(ns: argparse.Namespace) -> int:
             file=sys.stderr,
         )
     print(f"Metacheck site: http://{host}:{ns.port}/  (stop it with Ctrl+C)")
-    uvicorn.run(app, host=host, port=ns.port)
+    # a one-call route answers when its job ends, which can take 30 minutes: a server that stops
+    # gives these calls 5 seconds, then ends their jobs with the others
+    uvicorn.run(app, host=host, port=ns.port, timeout_graceful_shutdown=5)
     return 0
 
 

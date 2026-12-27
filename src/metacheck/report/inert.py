@@ -1,9 +1,9 @@
-"""Markup that cannot run script, for module outputs that show someone else's files.
+"""Markup that cannot run script, for module outputs that show a paper or someone else's files.
 
-A data package's checks write its file names and parts of its files (a codebook's
-descriptions, a script's paths) into their reports, and a report's tables and markdown keep
-raw HTML (``scroll_table(escape = FALSE)``, as in metacheck). Before such outputs are
-rendered as a page for others, :func:`inert_report_html` keeps only the tags the checks write
+The checks write sentences of the paper into their reports, and a data package's checks its
+file names and parts of its files (a codebook's descriptions, a script's paths). A report's
+tables and markdown keep raw HTML (``scroll_table(escape = FALSE)``, as in metacheck). Before
+the outputs are rendered as a page, :func:`inert_page` keeps only the tags the checks write
 themselves (links, emphasis, line breaks, a ``<span title>``, a chart as a ``data:`` image)
 with harmless attributes, and only as a pair opened and closed on one line of the text (in one
 paragraph or heading once it is rendered), so that no tag stays open over the rest of the
@@ -18,7 +18,7 @@ import dataclasses
 import html
 import re
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable, Mapping
 from typing import Any
 
 __all__ = ["inert_markup", "inert_report_html"]
@@ -332,30 +332,62 @@ def _blocks(value: Any) -> Any:
     return [_blocks(b) for b in _flatten(value)]
 
 
+def _inert_checks(checks: Any) -> Any:
+    """A module's ``checks`` table, whose cells a checklist report shows as markdown."""
+    import pandas as pd
+
+    if not isinstance(checks, pd.DataFrame):
+        return checks
+    return checks.astype(object).map(
+        lambda v: v if pd.api.types.is_scalar(v) and pd.isna(v) else _blocks(v)
+    )
+
+
 def _inert_outputs(outputs: Iterable[Any]) -> list[Any]:
     """Copies of the module *outputs* whose rendered parts (title, summary, report text and
-    tables) keep only harmless markup; the outputs are not changed. Their text holds
-    :data:`_LT` and :data:`_LB` until the page is rendered (:func:`inert_report_html`)."""
-    return [
-        dataclasses.replace(
-            mo,
-            title=mo.title if mo.title is None else _markdown_text(mo.title),
-            summary_text=_blocks(mo.summary_text),
-            report=_blocks(mo.report),
-        )
-        for mo in outputs
-    ]
+    tables, and what only a checklist report shows) keep only harmless markup; the outputs are
+    not changed. Their text holds :data:`_LT` and :data:`_LB` until the page is rendered
+    (:func:`inert_page`)."""
+    return [_inert_output(mo) for mo in outputs]
+
+
+def _inert_output(mo: Any) -> Any:
+    shown: dict[str, Callable[[Any], Any]] = {
+        "title": lambda v: v if v is None else _markdown_text(v),
+        "summary_text": _blocks,
+        "report": _blocks,
+        "intro": _blocks,
+        "checklist_section": _blocks,
+        "checks": _inert_checks,
+    }
+    if isinstance(mo, Mapping):  # one output given as a dict (checklist_html())
+        return {k: shown[k](v) if k in shown else v for k, v in mo.items()}
+    fields = {k: shown[k](getattr(mo, k)) for k in ("title", "summary_text", "report")}
+    extras = {k: shown[k](v) if k in shown else v for k, v in mo.extras.items()}
+    return dataclasses.replace(mo, **fields, extras=extras)
 
 
 def inert_report_html(outputs: Iterable[Any], paper: Any, *, version: str | None = None) -> str:
-    """The HTML report of module *outputs* that show someone else's files, as
-    :func:`~metacheck.report.report.render_module_outputs` renders it, with only the checks'
-    own harmless markup of them kept (see the module's description)."""
-    from metacheck.report.render import untrusted_markup
+    """The HTML report of module *outputs* that show someone else's files
+    (:func:`~metacheck.report.report.report_html` filters every report)."""
     from metacheck.report.report import render_module_outputs
 
+    return render_module_outputs(outputs, paper, output_format="html", version=version)
+
+
+def inert_blocks(value: Any) -> Any:
+    """In a page that :func:`inert_page` makes: *value* with only harmless markup, for a part
+    that the page itself makes of file names. Elsewhere *value* as it is."""
+    from metacheck.report.render import renders_untrusted
+
+    return _blocks(value) if renders_untrusted() else value
+
+
+def inert_page(outputs: Iterable[Any], render: Callable[[list[Any]], str]) -> str:
+    """The page that *render* makes of module *outputs*, with only the checks' own harmless
+    markup of them kept (see the module's description)."""
+    from metacheck.report.render import untrusted_markup
+
     with untrusted_markup():
-        page = render_module_outputs(
-            _inert_outputs(outputs), paper, output_format="html", version=version
-        )
-    return str(page).replace(_LT, "&lt;").replace(_LB, "[")
+        page = render(_inert_outputs(outputs))
+    return page.replace(_LT, "&lt;").replace(_LB, "[")

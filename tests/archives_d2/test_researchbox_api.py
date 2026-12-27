@@ -742,6 +742,67 @@ def test_rbox_file_download_with_a_key_downloads_only_the_files_the_limits_allow
     assert len(files.attrs["limit_refused"]) == 0
 
 
+def test_a_box_listed_with_a_passcode_is_not_listed_for_a_link_without_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rb._RBOX_LIST_MEMO.clear()
+    api = _FakeApi(b"")
+
+    def fake_api(action: str, *, code: str | None = None, **kw: Any) -> dict[str, Any]:
+        out = api(action, code=code, **kw)
+        return out if code else {"ok": False, "error": "not found", "body": None}
+
+    monkeypatch.setattr(rb, "_rbox_api", fake_api)
+    url = "https://researchbox.org/99980"
+    with_code = f"{url}&PEER_REVIEW_passcode=MJUAAS"
+    listed = rb._rbox_sized_files(with_code)
+    assert listed is not None and len(listed) == 3
+    assert rb._rbox_sized_files(url) is None
+    # and the list is still asked for only once with each link's passcode
+    assert rb._rbox_sized_files(with_code) is listed
+    assert api.codes == [("list_files", "MJUAAS"), ("list_files", None)]
+
+
+def test_researchbox_disk_cache_does_not_leak_passcode_file_list(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    rb._RBOX_LIST_MEMO.clear()
+    api = _FakeApi(b"")
+
+    def fake_api(action: str, *, code: str | None = None, **kw: Any) -> dict[str, Any]:
+        out = api(action, code=code, **kw)
+        return out if code == "SECRET" else {"ok": False, "error": "not found", "body": None}
+
+    monkeypatch.setattr(rb, "_rbox_api", fake_api)
+    plain = "https://researchbox.org/12345"
+    secret = f"{plain}&PEER_REVIEW_passcode=SECRET"
+    wrong = f"{plain}&PEER_REVIEW_passcode=OTHER"
+
+    with local_options({"metacheck.cache.dir": str(tmp_path / "cache")}):
+        listed = rb._rbox_sized_files(secret, cache=True)
+        assert listed is not None and len(listed) == 3
+
+        # Simulate a fresh session/process that relies only on the on-disk cache.
+        rb._RBOX_LIST_MEMO.clear()
+        assert rb._rbox_sized_files(plain, cache=True) is None
+        assert rb._rbox_sized_files(wrong, cache=True) is None
+
+        # The original passcode still hits the on-disk cache without another API call.
+        before = len(api.codes)
+        again = rb._rbox_sized_files(secret, cache=True)
+        assert again is not None and len(again) == 3
+        assert len(api.codes) == before
+
+        # rbox_files(cache=True) also never serves the passcode-cached list to a plain link.
+        with pytest.warns(UserWarning, match="ResearchBox did not list"):
+            plain_files = rbox_files(plain, cache=True)
+        assert "error" in plain_files.columns
+
+        # The raw passcode must never appear in any cache filename on disk.
+        cached_names = [p.name for p in (tmp_path / "cache").rglob("*")]
+        assert cached_names and all("SECRET" not in name for name in cached_names)
+
+
 def test_rbox_file_download_without_a_key_stops_a_box_over_the_budget(
     monkeypatch: pytest.MonkeyPatch, no_key: None
 ) -> None:

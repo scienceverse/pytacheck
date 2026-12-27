@@ -97,9 +97,55 @@ def _named(tables: list[pd.DataFrame], *names: str) -> list[pd.DataFrame]:
 # ---------------------------------------------------------------------------
 
 
+def _inert_brief_value(value: Any, *, escaped: bool) -> Any:
+    """Make a ReportTable cell or column name safe to embed into brief-mode Markdown."""
+    import numpy as np
+
+    if (
+        value is None
+        or value is pd.NA
+        or isinstance(value, bool | int | float | np.bool_ | np.number)
+    ):
+        return value
+    text = value if isinstance(value, str) else _text(value)
+    from metacheck.report.inert import _LB, _LT, _OURS
+
+    if escaped:
+        # escape=True tables skipped _inert_table(); every tag and markdown image is text.
+        return text.translate(_OURS).replace("<", _LT).replace("![", "!" + _LB)
+    # escape=False tables already went through _inert_table(lines=False), so hostile "<"
+    # is already _LT; defang markdown images before the cell is rendered as Markdown.
+    return text.replace("![", "!" + _LB)
+
+
+def _inert_brief_table(df: pd.DataFrame, *, escaped: bool) -> pd.DataFrame:
+    out = df.copy()
+    out.columns = [_inert_brief_value(c, escaped=escaped) for c in out.columns]
+    for i in range(out.shape[1]):
+        col = out.iloc[:, i]
+        dtype = col.dtype
+        if pd.api.types.is_numeric_dtype(dtype) or pd.api.types.is_datetime64_any_dtype(dtype):
+            continue
+        cells = col.astype(object).map(
+            lambda v: _inert_brief_value(v, escaped=escaped), na_action="ignore"
+        )
+        text = pd.api.types.is_string_dtype(dtype) and not isinstance(dtype, pd.CategoricalDtype)
+        # pandas-stubs omits Series from isetitem's accepted values
+        out.isetitem(i, cells.astype(dtype if text else object))  # type: ignore[arg-type]
+    return out
+
+
 def _report_extract_tables(report: Any) -> list[pd.DataFrame]:
     """Port of ``.report_extract_tables()``: every non-empty table of a report, in order."""
-    return [b.data for b in _flat(report) if isinstance(b, ReportTable) and len(b.data) > 0]
+    from metacheck.report.render import renders_untrusted
+
+    untrusted = renders_untrusted()
+    out: list[pd.DataFrame] = []
+    for b in _flat(report):
+        if not isinstance(b, ReportTable) or len(b.data) == 0:
+            continue
+        out.append(_inert_brief_table(b.data, escaped=b.escape is True) if untrusted else b.data)
+    return out
 
 
 def _report_merge_tables(tables: list[pd.DataFrame]) -> list[pd.DataFrame]:
@@ -625,6 +671,9 @@ def _validation_texts(module: Any) -> list[str]:
     return [sub(r"\s*</validation>", "", sub(r"<validation>\s*", "", v)) for v in found]
 
 
+_LINE_BREAK_RE = re.compile(r"[\r\n]+")
+
+
 def validation_table(module_outputs: Sequence[Any]) -> str:
     """Port of ``.report_validation_table()``: how each listed module was validated.
 
@@ -633,8 +682,8 @@ def validation_table(module_outputs: Sequence[Any]) -> str:
     much as its presence.
     """
     rows = [
-        f"<tr><td>{_html.escape(_text(mo.title), quote=False)}</td>"
-        f"<td>{_html.escape(text, quote=False)}</td></tr>"
+        f"<tr><td>{_html.escape(_LINE_BREAK_RE.sub(' ', _text(mo.title)), quote=False)}</td>"
+        f"<td>{_html.escape(_LINE_BREAK_RE.sub(' ', text), quote=False)}</td></tr>"
         for mo in module_outputs
         for text in _validation_texts(mo.module)
     ]
