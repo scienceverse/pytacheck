@@ -11,10 +11,10 @@ coding agents, and external editorial workflows can call metacheck directly
   (or any text streams passed via *input* / *output*).
 
 The tool ``metacheck_check_paper`` reads the file with :func:`metacheck.read`,
-so it takes a JSON, XML, or Word (``.docx``) file. A PDF or web page cannot be
-read directly: convert it first with :func:`metacheck.convert`. A file that
-does not exist or cannot be read raises an error rather than returning an empty
-result.
+so it takes a JSON, single-paper ``.bibr`` archive, XML, or Word (``.docx``)
+file. A PDF or web page cannot be read directly: convert it first with
+:func:`metacheck.convert`. A file that does not exist or cannot be read raises
+an error rather than returning an empty result.
 """
 
 from __future__ import annotations
@@ -46,13 +46,13 @@ _MCP_DESCRIPTIONS: dict[str, str] = {
     "list_modules": "List available metacheck check modules with titles and descriptions.",
     "module_help": "Return documentation and metadata for a metacheck module.",
     "check_paper": (
-        "Run one or more metacheck modules on a paper in a local file: a JSON, XML or Word (.docx) file. "
-        "A PDF or a web page cannot be read; it must first be converted to JSON with metacheck's convert()."
+        "Run one or more metacheck modules on a paper in a local file: a JSON, single-paper .bibr archive, XML or Word (.docx) file. "
+        "A PDF or a web page cannot be read; it must first be converted to JSON or .bibr with metacheck's convert()."
     ),
     "check_text": "Run one or more metacheck modules directly on raw manuscript text.",
 }
 
-_MCP_PATH_DESCRIPTION = "Path to the manuscript file (.json, .xml or .docx)."
+_MCP_PATH_DESCRIPTION = "Path to the manuscript file (.json, .bibr, .xml or .docx)."
 
 _READABLE_EXT_RE = re.compile(r"\.(json|xml|docx|bibr)$", re.IGNORECASE)
 
@@ -114,10 +114,23 @@ def _mcp_read_paper(path: str) -> Any:
         raise ValueError(f"There is no file at {path}")
     if not _READABLE_EXT_RE.search(path):
         raise ValueError(
-            f"Metacheck reads JSON, XML and Word (.docx) files, not {os.path.basename(path)}. "
+            f"Metacheck reads JSON, .bibr, XML and Word (.docx) files, not {os.path.basename(path)}. "
             "Convert a PDF or a web page first with convert(), and check the "
-            "JSON file it saves."
+            "file it saves."
         )
+
+    from metacheck.io.bibr_archive import ArchiveError, inspect_bibr_archive, is_bibr_archive
+
+    if path.lower().endswith(".bibr") or is_bibr_archive(path):
+        try:
+            insp = inspect_bibr_archive(path)
+        except (ArchiveError, ValueError, OSError) as exc:
+            raise ValueError(f"Could not read {os.path.basename(path)}: {exc}") from exc
+        if insp.papers != 1:
+            raise ValueError(
+                f"metacheck_check_paper requires a single-paper .bibr archive, "
+                f"got {insp.papers} papers in {os.path.basename(path)}"
+            )
 
     warned: list[str] = []
     try:

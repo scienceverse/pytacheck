@@ -59,6 +59,7 @@ __all__ = [
     "decode_paper",
     "encode_paper",
     "inspect_bibr_archive",
+    "inspect_bibr_archive_bytes",
     "is_bibr_archive",
     "is_bibr_shard_dir",
     "iter_bibr_archive",
@@ -173,12 +174,24 @@ _MAX_MANIFEST_BYTES = 16 * 1024 * 1024
 _MAX_INDEX_RAW_BYTES = 256 * 1024 * 1024
 _MAX_BLOCK_RAW_BYTES = 256 * 1024 * 1024
 _MAX_FIGURE_BYTES = 128 * 1024 * 1024
+_MAX_TABLE_ROWS = 2_000_000
+_MAX_TABLE_CELLS = 20_000_000
+_MAX_RESTORED_FIGURE_BYTES = 256 * 1024 * 1024
 _DECOMPRESS_CHUNK = 1 << 20
 
 _SHARD_RE = re.compile(r"^part-(\d+)\.bibr$", re.IGNORECASE)
 _ZIP_LOCAL_MAGIC = b"PK\x03\x04"
 _SAFE_MEMBER_RE = re.compile(r"^[a-zA-Z0-9._/-]+$")
+_SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
 _BATCH_META_FILES = frozenset({"run_info.json"})
+
+
+def _require_sha256_hex(value: Any, label: str) -> str:
+    if not isinstance(value, str) or not _SHA256_HEX_RE.fullmatch(value):
+        raise ArchiveIntegrityError(
+            f"Archive is missing or has malformed SHA-256 digest for {label}"
+        )
+    return value
 
 
 class ArchiveError(ValueError):
@@ -446,12 +459,38 @@ def _encode_value_list(vals: list[Any]) -> list[Any]:
     return ["v", vals]
 
 
-def _decode_value_list(spec: list[Any], n: int) -> list[Any]:
+def _validate_indices(
+    indices: Any,
+    n: int,
+    label: str,
+    *,
+    require_unique: bool = True,
+) -> list[int]:
+    if not isinstance(indices, list):
+        raise ValueError(f"Invalid {label}: expected a list of integer indices")
+    if require_unique and len(indices) > n:
+        raise ValueError(f"Invalid {label}: index count ({len(indices)}) exceeds row count ({n})")
+    out: list[int] = []
+    seen: set[int] = set()
+    for idx in indices:
+        if type(idx) is not int or idx < 0 or idx >= n:
+            raise ValueError(f"Invalid {label}: index {idx!r} out of range 0..{n - 1}")
+        if require_unique:
+            if idx in seen:
+                raise ValueError(f"Duplicate index {idx} in {label}")
+            seen.add(idx)
+        out.append(idx)
+    return out
+
+
+def _decode_value_list(spec: Any, n: int) -> list[Any]:
+    if not isinstance(spec, list) or len(spec) < 2:
+        raise ValueError("Malformed column encoding specification")
     tag = spec[0]
     if tag == "v":
         vals = spec[1]
-        if len(vals) != n:
-            raise ValueError(f"Column length mismatch: expected {n}, got {len(vals)}")
+        if not isinstance(vals, list) or len(vals) != n:
+            raise ValueError(f"Column length mismatch: expected {n}, got {type(vals).__name__}")
         return list(vals)
     if tag == "c":
         val = spec[1]
@@ -464,8 +503,11 @@ def _decode_value_list(spec: list[Any], n: int) -> list[Any]:
             raise ValueError(f"Invalid seq start: {start!r}")
         return list(range(start, start + n))
     if tag == "sp":
-        default_val, indices, overrides = spec[1], spec[2], spec[3]
-        if len(indices) != len(overrides):
+        if len(spec) < 4:
+            raise ValueError("Malformed sparse column encoding")
+        default_val, raw_indices, overrides = spec[1], spec[2], spec[3]
+        indices = _validate_indices(raw_indices, n, "sparse column indices", require_unique=True)
+        if not isinstance(overrides, list) or len(indices) != len(overrides):
             raise ValueError("Sparse column index/value length mismatch")
         if isinstance(default_val, dict | list):
             out = [copy.deepcopy(default_val) for _ in range(n)]
@@ -614,26 +656,59 @@ def _encode_table(
 
 
 def _decode_table(
-    spec: Mapping[str, Any],
+    spec: Any,
     text_by_id: Mapping[int, str],
+    *,
+    cell_budget: list[int] | None = None,
 ) -> list[dict[str, Any]]:
-    n = spec["n"]
-    keys: list[str] = spec["k"]
-    cols: Mapping[str, list[Any]] = spec["d"]
-    if type(n) is not int or n < 0:
+    if not isinstance(spec, Mapping):
+        raise ValueError("Malformed columnar table specification")
+    marker = spec.get(_COL_MARKER)
+    if type(marker) is not int or marker != 1:
+        raise ValueError(f"Invalid columnar marker: {marker!r}")
+    n = spec.get("n")
+    if type(n) is not int or n < 0 or n > _MAX_TABLE_ROWS:
         raise ValueError(f"Invalid columnar row count: {n!r}")
+    raw_keys = spec.get("k")
+    if not isinstance(raw_keys, list) or not all(isinstance(k, str) for k in raw_keys):
+        raise ValueError("Invalid columnar key list")
+    if len(set(raw_keys)) != len(raw_keys):
+        raise ValueError("Duplicate column key in columnar table")
+    keys: list[str] = raw_keys
+    cols = spec.get("d")
+    if not isinstance(cols, Mapping):
+        raise ValueError("Invalid columnar data object")
+
+    cells = n * max(1, len(keys))
+    if cells > _MAX_TABLE_CELLS:
+        raise ValueError(f"Columnar table exceeds decoded cell limit ({_MAX_TABLE_CELLS})")
+    if cell_budget is not None:
+        cell_budget[0] += cells
+        if cell_budget[0] > cell_budget[1]:
+            raise ValueError(f"Archive paper exceeds decoded cell budget ({cell_budget[1]})")
+
+    if n == 0:
+        return []
+    if not keys:
+        return [{} for _ in range(n)]
 
     decoded_cols: dict[str, list[Any]] = {}
     present_masks: dict[str, set[int]] = {}
     deferred: list[tuple[str, list[Any]]] = []
 
     for k in keys:
+        if k not in cols:
+            raise ValueError(f"Columnar table is missing column {k!r}")
         col_spec = cols[k]
+        if not isinstance(col_spec, list) or not col_spec:
+            raise ValueError(f"Malformed column spec for {k!r}")
         tag = col_spec[0]
         if tag in ("dfmt", "dref", "dslice", "dhtml"):
             deferred.append((k, col_spec))
         elif tag == "opt":
-            p_idx = col_spec[1]
+            if len(col_spec) < 3:
+                raise ValueError(f"Malformed opt column {k!r}")
+            p_idx = _validate_indices(col_spec[1], n, f"opt indices for {k}", require_unique=True)
             p_vals = _decode_value_list(col_spec[2], len(p_idx))
             col_arr: list[Any] = [None] * n
             for idx, val in zip(p_idx, p_vals, strict=True):
@@ -646,23 +721,58 @@ def _decode_table(
     for k, col_spec in deferred:
         tag = col_spec[0]
         if tag == "dfmt":
+            if len(col_spec) < 4:
+                raise ValueError(f"Malformed dfmt column {k!r}")
             src_col, idx_enc, remaining = col_spec[1], col_spec[2], col_spec[3]
+            if not isinstance(src_col, str) or src_col not in decoded_cols:
+                raise ValueError(f"Missing dfmt source column {src_col!r}")
             src_vals = decoded_cols[src_col]
-            matched_set = set(range(n)) if idx_enc is True else set(idx_enc)
+            matched_set = (
+                set(range(n))
+                if idx_enc is True
+                else set(_validate_indices(idx_enc, n, "dfmt indices", require_unique=True))
+            )
+            if not isinstance(remaining, list) or len(remaining) != n - len(matched_set):
+                raise ValueError("dfmt remaining value count mismatch")
             rem_it = iter(remaining)
-            decoded_cols[k] = [
-                _strip_inline_markup(src_vals[i]) if i in matched_set else next(rem_it)
-                for i in range(n)
-            ]
+            out_col: list[Any] = []
+            for i in range(n):
+                if i in matched_set:
+                    sv = src_vals[i]
+                    if type(sv) is not str:
+                        raise ValueError("dfmt source value must be a string")
+                    out_col.append(_strip_inline_markup(sv))
+                else:
+                    out_col.append(next(rem_it))
+            decoded_cols[k] = out_col
         elif tag == "dref":
+            if len(col_spec) < 4:
+                raise ValueError(f"Malformed dref column {k!r}")
             id_col, idx_enc, remaining = col_spec[1], col_spec[2], col_spec[3]
+            if not isinstance(id_col, str) or id_col not in decoded_cols:
+                raise ValueError(f"Missing dref id column {id_col!r}")
             id_vals = decoded_cols[id_col]
-            matched_set = set(range(n)) if idx_enc is True else set(idx_enc)
+            matched_set = (
+                set(range(n))
+                if idx_enc is True
+                else set(_validate_indices(idx_enc, n, "dref indices", require_unique=True))
+            )
+            if not isinstance(remaining, list) or len(remaining) != n - len(matched_set):
+                raise ValueError("dref remaining value count mismatch")
             rem_it = iter(remaining)
-            decoded_cols[k] = [
-                text_by_id[id_vals[i]] if i in matched_set else next(rem_it) for i in range(n)
-            ]
+            out_col = []
+            for i in range(n):
+                if i in matched_set:
+                    tid = id_vals[i]
+                    if type(tid) is not int or tid not in text_by_id:
+                        raise ValueError(f"dref references missing text_id {tid!r}")
+                    out_col.append(text_by_id[tid])
+                else:
+                    out_col.append(next(rem_it))
+            decoded_cols[k] = out_col
         elif tag == "dslice":
+            if len(col_spec) < 6:
+                raise ValueError(f"Malformed dslice column {k!r}")
             id_col, start_col, end_col, idx_enc, remaining = (
                 col_spec[1],
                 col_spec[2],
@@ -670,33 +780,77 @@ def _decode_table(
                 col_spec[4],
                 col_spec[5],
             )
+            if not (
+                isinstance(id_col, str)
+                and isinstance(start_col, str)
+                and isinstance(end_col, str)
+                and id_col in decoded_cols
+                and start_col in decoded_cols
+                and end_col in decoded_cols
+            ):
+                raise ValueError("Missing dslice source column")
             id_vals = decoded_cols[id_col]
             starts = decoded_cols[start_col]
             ends = decoded_cols[end_col]
-            matched_set = set(range(n)) if idx_enc is True else set(idx_enc)
+            matched_set = (
+                set(range(n))
+                if idx_enc is True
+                else set(_validate_indices(idx_enc, n, "dslice indices", require_unique=True))
+            )
+            if not isinstance(remaining, list) or len(remaining) != n - len(matched_set):
+                raise ValueError("dslice remaining value count mismatch")
             rem_it = iter(remaining)
-            decoded_cols[k] = [
-                text_by_id[id_vals[i]][starts[i] : ends[i]] if i in matched_set else next(rem_it)
-                for i in range(n)
-            ]
+            out_col = []
+            for i in range(n):
+                if i in matched_set:
+                    tid = id_vals[i]
+                    st, en = starts[i], ends[i]
+                    if type(tid) is not int or tid not in text_by_id:
+                        raise ValueError(f"dslice references missing text_id {tid!r}")
+                    txt = text_by_id[tid]
+                    if (
+                        type(st) is not int
+                        or type(en) is not int
+                        or not (0 <= st <= en <= len(txt))
+                    ):
+                        raise ValueError(f"Invalid dslice bounds ({st!r}, {en!r})")
+                    out_col.append(txt[st:en])
+                else:
+                    out_col.append(next(rem_it))
+            decoded_cols[k] = out_col
         elif tag == "dhtml":
+            if len(col_spec) < 5:
+                raise ValueError(f"Malformed dhtml column {k!r}")
             contents_col, idx_enc, var_spec, remaining = (
                 col_spec[1],
                 col_spec[2],
                 col_spec[3],
                 col_spec[4],
             )
+            if not isinstance(contents_col, str) or contents_col not in decoded_cols:
+                raise ValueError(f"Missing dhtml contents column {contents_col!r}")
             contents_vals = decoded_cols[contents_col]
-            matched_list = list(range(n)) if idx_enc is True else list(idx_enc)
+            matched_list = (
+                list(range(n))
+                if idx_enc is True
+                else _validate_indices(idx_enc, n, "dhtml indices", require_unique=True)
+            )
             variants = _decode_value_list(var_spec, len(matched_list))
-            var_by_idx = dict(zip(matched_list, variants, strict=True))
+            if not isinstance(remaining, list) or len(remaining) != n - len(matched_list):
+                raise ValueError("dhtml remaining value count mismatch")
+            var_by_idx: dict[int, int] = {}
+            for idx, v in zip(matched_list, variants, strict=True):
+                if type(v) is not int or v not in (0, 1, 2):
+                    raise ValueError(f"Invalid dhtml variant: {v!r}")
+                var_by_idx[idx] = v
             rem_it = iter(remaining)
-            decoded_cols[k] = [
-                _render_canonical_table_html(contents_vals[i], var_by_idx[i])
-                if i in var_by_idx
-                else next(rem_it)
-                for i in range(n)
-            ]
+            out_col = []
+            for i in range(n):
+                if i in var_by_idx:
+                    out_col.append(_render_canonical_table_html(contents_vals[i], var_by_idx[i]))
+                else:
+                    out_col.append(next(rem_it))
+            decoded_cols[k] = out_col
         else:
             raise ValueError(f"Unknown derived column tag: {tag!r}")
 
@@ -896,8 +1050,7 @@ def encode_paper(
 
     if verify_roundtrip:
         try:
-            merged_blobs = {**(blobs or {}), **staged_blobs}
-            decoded = decode_paper(record, blobs=merged_blobs)
+            decoded = decode_paper(record, blobs=staged_blobs)
             if canonical_json_bytes(decoded) != canonical_json_bytes(payload):
                 return {_VER_KEY: CODEC_VERSION, _RAW_KEY: dict(payload)}
         except Exception:
@@ -913,10 +1066,11 @@ def decode_paper(
     blobs: Mapping[str, bytes] | None = None,
     *,
     restore_images: bool = True,
+    max_cells: int = _MAX_TABLE_CELLS,
 ) -> dict[str, Any]:
     """Decode one Codec v1 archive record back into the exact bibr export dict."""
     version = record.get(_VER_KEY)
-    if version != CODEC_VERSION:
+    if type(version) is not int or version != CODEC_VERSION:
         raise ArchiveError(f"Unsupported archive codec version: {version!r}")
 
     if _RAW_KEY in record:
@@ -925,38 +1079,55 @@ def decode_paper(
             raise ArchiveError("Archive raw payload must be a JSON object")
         return copy.deepcopy(raw)
 
-    doc = copy.deepcopy(record["p"])
-    if not isinstance(doc, dict):
+    raw_doc = record.get("p")
+    if not isinstance(raw_doc, dict):
         raise ArchiveError("Archive payload 'p' must be a JSON object")
+    doc = copy.deepcopy(raw_doc)
 
     encoded_root_tables: list[str] = list(record.get(_TABLES_KEY) or ())
+    if not all(isinstance(t, str) and t for t in encoded_root_tables):
+        raise ArchiveError("Invalid $t table list")
     encoded_ext_tables: list[list[str]] = list(record.get(_EXT_TABLES_KEY) or ())
     meta_derivs: list[str] = list(record.get(_META_DERIV_KEY) or ())
-    blob_refs: list[list[Any]] = list(record.get(_BLOBS_KEY) or ())
+    blob_refs: list[Any] = list(record.get(_BLOBS_KEY) or ())
+
+    cell_budget = [0, max_cells]
 
     if "text" in encoded_root_tables:
-        doc["text"] = _decode_table(doc["text"], {})
+        doc["text"] = _decode_table(doc.get("text"), {}, cell_budget=cell_budget)
     text_by_id = _build_unambiguous_text_map(doc.get("text"))
 
     for tname in encoded_root_tables:
         if tname == "text":
             continue
-        doc[tname] = _decode_table(doc[tname], text_by_id)
+        doc[tname] = _decode_table(doc.get(tname), text_by_id, cell_budget=cell_budget)
 
     extraction = doc.get("extraction")
     if isinstance(extraction, dict):
         for path_list in encoded_ext_tables:
+            if (
+                not isinstance(path_list, list)
+                or not path_list
+                or not all(isinstance(p, str) and p for p in path_list)
+            ):
+                raise ArchiveError("Malformed $et path entry")
             path = tuple(path_list)
             spec = _get_nested(extraction, path)
-            _set_nested(extraction, path, _decode_table(spec, text_by_id))
+            _set_nested(extraction, path, _decode_table(spec, text_by_id, cell_budget=cell_budget))
 
     metadata = doc.get("metadata")
     if isinstance(metadata, dict):
         for rule in meta_derivs:
             if rule == "title:fmt":
-                metadata["title"] = _strip_inline_markup(metadata["title_formatted"])
+                tf = metadata.get("title_formatted")
+                if type(tf) is not str:
+                    raise ArchiveError("title:fmt requires string title_formatted")
+                metadata["title"] = _strip_inline_markup(tf)
             elif rule == "abstract:fmt":
-                metadata["abstract"] = _strip_inline_markup(metadata["abstract_formatted"])
+                af = metadata.get("abstract_formatted")
+                if type(af) is not str:
+                    raise ArchiveError("abstract:fmt requires string abstract_formatted")
+                metadata["abstract"] = _strip_inline_markup(af)
             elif rule == "abstract:join":
                 text_rows = doc.get("text") or []
                 metadata["abstract"] = " ".join(
@@ -977,10 +1148,30 @@ def decode_paper(
         figures = doc.get("figure")
         if not isinstance(figures, list):
             raise ArchiveError("Archive record references figure blobs, but 'figure' is not a list")
-        for row_idx, blob_name, media_type in blob_refs:
+        seen_fig_rows: set[int] = set()
+        restored_bytes = 0
+        for ref in blob_refs:
+            if not isinstance(ref, list) or len(ref) != 3:
+                raise ArchiveError("Malformed $b blob reference")
+            row_idx, blob_name, media_type = ref
+            if type(row_idx) is not int or not (0 <= row_idx < len(figures)):
+                raise ArchiveError(f"Invalid $b figure row index: {row_idx!r}")
+            if row_idx in seen_fig_rows:
+                raise ArchiveError(f"Duplicate $b figure row index: {row_idx}")
+            seen_fig_rows.add(row_idx)
+            if not isinstance(blob_name, str) or not isinstance(media_type, str):
+                raise ArchiveError("Malformed $b blob reference types")
+            if not isinstance(figures[row_idx], dict):
+                raise ArchiveError(f"Figure row {row_idx} is not a JSON object")
             if blob_name not in blobs:
                 raise ArchiveIntegrityError(f"Missing figure blob in archive: {blob_name!r}")
             raw_bytes = blobs[blob_name]
+            est_b64 = ((len(raw_bytes) + 2) // 3) * 4 + len(media_type) + 16
+            restored_bytes += est_b64
+            if restored_bytes > _MAX_RESTORED_FIGURE_BYTES:
+                raise ArchiveError(
+                    f"Restored figure data URIs exceed limit ({_MAX_RESTORED_FIGURE_BYTES} bytes)"
+                )
             b64 = base64.b64encode(raw_bytes).decode("ascii")
             figures[row_idx]["image"] = f"data:{media_type};base64,{b64}"
 
@@ -1054,6 +1245,14 @@ def _zstd_decompress_capped(
     expected_raw_sha256: str | None = None,
     label: str = "frame",
 ) -> bytes:
+    if expected_raw_bytes is not None and (
+        type(expected_raw_bytes) is not int
+        or expected_raw_bytes < 0
+        or expected_raw_bytes > max_bytes
+    ):
+        raise ArchiveIntegrityError(
+            f"Archive {label} declares invalid raw_bytes: {expected_raw_bytes!r}"
+        )
     limit = max_bytes if expected_raw_bytes is None else min(max_bytes, expected_raw_bytes)
     raw: bytes | None = None
 
@@ -1168,7 +1367,13 @@ def _has_plain_paper_files(target: Path) -> bool:
             continue
         if low.endswith((".json", ".xml", ".docx")):
             return True
+        if low.endswith(ARCHIVE_EXTENSION) and not _SHARD_RE.fullmatch(entry.name):
+            return True
     return False
+
+
+def _part_archive_files(directory: Path) -> list[Path]:
+    return [p for p in archive_files(directory) if _SHARD_RE.fullmatch(p.name)]
 
 
 def is_bibr_shard_dir(path: str | PathLike[str]) -> bool:
@@ -1179,7 +1384,7 @@ def is_bibr_shard_dir(path: str | PathLike[str]) -> bool:
     shards_sub = target / "shards"
     if shards_sub.is_dir() and archive_files(shards_sub):
         return True
-    return bool(archive_files(target))
+    return bool(_part_archive_files(target))
 
 
 def _resolve_archive_paths(path_or_dir: str | PathLike[str]) -> list[Path]:
@@ -1204,6 +1409,12 @@ def _open_archive_manifest_and_index(
     infos = zf.infolist()
     if not infos or infos[0].filename != "mimetype":
         raise ArchiveError("Not a valid .bibr archive (missing leading 'mimetype' member)")
+    seen_names: set[str] = set()
+    for info in infos:
+        _validate_member_name(info.filename)
+        if info.filename in seen_names:
+            raise ArchiveError(f"Duplicate ZIP member in archive: {info.filename!r}")
+        seen_names.add(info.filename)
     mime = (
         _read_stored_member(zf, "mimetype", max_bytes=256).decode("ascii", errors="strict").strip()
     )
@@ -1219,35 +1430,49 @@ def _open_archive_manifest_and_index(
         raise ArchiveError("manifest.json must be a JSON object")
     if manifest.get("format") != "bibr-archive":
         raise ArchiveError(f"Unsupported archive format: {manifest.get('format')!r}")
-    if manifest.get("format_version") != ARCHIVE_FORMAT_VERSION:
-        raise ArchiveError(
-            f"Unsupported archive format_version: {manifest.get('format_version')!r}"
-        )
-    if manifest.get("codec_version") != CODEC_VERSION:
-        raise ArchiveError(f"Unsupported archive codec_version: {manifest.get('codec_version')!r}")
+    fmt_ver = manifest.get("format_version")
+    if type(fmt_ver) is not int or fmt_ver != ARCHIVE_FORMAT_VERSION:
+        raise ArchiveError(f"Unsupported archive format_version: {fmt_ver!r}")
+    cdc_ver = manifest.get("codec_version")
+    if type(cdc_ver) is not int or cdc_ver != CODEC_VERSION:
+        raise ArchiveError(f"Unsupported archive codec_version: {cdc_ver!r}")
 
     idx_meta = manifest.get("index")
     if not isinstance(idx_meta, dict):
         raise ArchiveError("manifest.json is missing 'index' descriptor")
     idx_name = str(idx_meta.get("name", "index.jsonl.zst"))
     idx_zstd = _read_stored_member(zf, idx_name, max_bytes=_MAX_INDEX_RAW_BYTES)
-    if verify and idx_meta.get("zstd_sha256"):
+    if verify:
+        expected_z = _require_sha256_hex(idx_meta.get("zstd_sha256"), "index zstd")
         actual_z = hashlib.sha256(idx_zstd).hexdigest()
-        if actual_z != idx_meta["zstd_sha256"]:
+        if actual_z != expected_z:
             raise ArchiveIntegrityError("Archive index Zstd SHA-256 mismatch")
 
+    expected_idx_raw_sha = (
+        _require_sha256_hex(idx_meta.get("raw_sha256"), "index") if verify else None
+    )
     idx_raw = _zstd_decompress_capped(
         idx_zstd,
         max_bytes=_MAX_INDEX_RAW_BYTES,
         expected_raw_bytes=idx_meta.get("raw_bytes"),
-        expected_raw_sha256=idx_meta.get("raw_sha256") if verify else None,
+        expected_raw_sha256=expected_idx_raw_sha,
         label="index",
     )
     entries: list[ArchiveIndexEntry] = []
     for line in idx_raw.splitlines():
         if not line.strip():
             continue
-        entries.append(ArchiveIndexEntry.from_dict(orjson.loads(line)))
+        entry = ArchiveIndexEntry.from_dict(orjson.loads(line))
+        if verify:
+            _require_sha256_hex(entry.export_sha256, f"paper {entry.paper_id!r} export")
+        entries.append(entry)
+    declared_papers = manifest.get("papers")
+    if declared_papers is not None and (
+        type(declared_papers) is not int or declared_papers != len(entries)
+    ):
+        raise ArchiveIntegrityError(
+            f"Manifest paper count mismatch: declared {declared_papers!r}, index has {len(entries)}"
+        )
     return manifest, entries
 
 
@@ -1259,15 +1484,19 @@ def _read_block_lines(
 ) -> list[bytes]:
     name = str(block_meta["name"])
     comp = _read_stored_member(zf, name, max_bytes=_MAX_BLOCK_RAW_BYTES)
-    if verify and block_meta.get("zstd_sha256"):
+    if verify:
+        expected_z = _require_sha256_hex(block_meta.get("zstd_sha256"), f"block {name!r} zstd")
         actual_z = hashlib.sha256(comp).hexdigest()
-        if actual_z != block_meta["zstd_sha256"]:
+        if actual_z != expected_z:
             raise ArchiveIntegrityError(f"Archive block {name!r} Zstd SHA-256 mismatch")
+    expected_raw_sha = (
+        _require_sha256_hex(block_meta.get("raw_sha256"), f"block {name!r}") if verify else None
+    )
     raw = _zstd_decompress_capped(
         comp,
         max_bytes=_MAX_BLOCK_RAW_BYTES,
         expected_raw_bytes=block_meta.get("raw_bytes"),
-        expected_raw_sha256=block_meta.get("raw_sha256") if verify else None,
+        expected_raw_sha256=expected_raw_sha,
         label=name,
     )
     lines = [ln for ln in raw.splitlines() if ln.strip()]
@@ -1290,18 +1519,24 @@ def _load_referenced_blobs(
     blob_refs = record.get(_BLOBS_KEY)
     if not blob_refs:
         return {}
+    if not isinstance(blob_refs, list):
+        raise ArchiveError("Malformed $b blob reference list")
     needed: dict[str, bytes] = {}
-    for _, blob_name, _ in blob_refs:
+    for ref in blob_refs:
+        if not isinstance(ref, list) or len(ref) != 3 or not isinstance(ref[1], str):
+            raise ArchiveError("Malformed $b blob reference")
+        blob_name = ref[1]
         if blob_name in cache:
             needed[blob_name] = cache[blob_name]
             continue
         raw = _read_stored_member(zf, blob_name, max_bytes=_MAX_FIGURE_BYTES)
         if verify:
             expected_meta = figures_meta.get(blob_name)
-            if isinstance(expected_meta, Mapping):
-                expected_sha = expected_meta.get("sha256")
-                if expected_sha and hashlib.sha256(raw).hexdigest() != expected_sha:
-                    raise ArchiveIntegrityError(f"Figure blob {blob_name!r} SHA-256 mismatch")
+            if not isinstance(expected_meta, Mapping):
+                raise ArchiveIntegrityError(f"Figure blob {blob_name!r} missing from manifest.json")
+            expected_sha = _require_sha256_hex(expected_meta.get("sha256"), f"figure {blob_name!r}")
+            if hashlib.sha256(raw).hexdigest() != expected_sha:
+                raise ArchiveIntegrityError(f"Figure blob {blob_name!r} SHA-256 mismatch")
         cache[blob_name] = raw
         needed[blob_name] = raw
     return needed
@@ -1320,15 +1555,30 @@ def _decode_and_verify(
     record = orjson.loads(line)
     if not isinstance(record, dict):
         raise ArchiveError(f"Malformed encoded paper record for {entry.paper_id!r}")
-    # Verification hashes the complete reconstructed export (including data URIs);
-    # when verify=False and include_images=False we can skip figure blobs entirely.
     need_blobs = verify or include_images
     blobs = (
         _load_referenced_blobs(zf, record, figures_meta, blob_cache, verify=verify)
         if need_blobs
         else {}
     )
-    decoded = decode_paper(record, blobs=blobs, restore_images=need_blobs)
+    entry_max_cells = _MAX_TABLE_CELLS
+    if entry.raw_json_bytes > 0:
+        entry_max_cells = min(_MAX_TABLE_CELLS, max(10_000, entry.raw_json_bytes * 2))
+    try:
+        decoded = decode_paper(
+            record,
+            blobs=blobs,
+            restore_images=need_blobs,
+            max_cells=entry_max_cells,
+        )
+    except ArchiveError:
+        raise
+    except (ValueError, KeyError, TypeError) as exc:
+        raise ArchiveError(f"Failed to decode paper {entry.paper_id!r}: {exc}") from exc
+    if str(decoded.get("paper_id")) != entry.paper_id:
+        raise ArchiveIntegrityError(
+            f"Decoded paper_id {decoded.get('paper_id')!r} does not match index entry {entry.paper_id!r}"
+        )
     if verify:
         actual_sha = compute_export_sha256(decoded)
         if actual_sha != entry.export_sha256:
@@ -1336,19 +1586,21 @@ def _decode_and_verify(
                 f"Export SHA-256 mismatch for paper {entry.paper_id!r}: "
                 f"expected {entry.export_sha256}, got {actual_sha}"
             )
+    if not include_images and need_blobs and record.get(_BLOBS_KEY):
+        figs = decoded.get("figure")
+        if isinstance(figs, list):
+            for fig in figs:
+                if isinstance(fig, dict) and "image" in fig:
+                    fig["image"] = None
     return decoded
 
 
-def inspect_bibr_archive(path: str | PathLike[str]) -> ArchiveInspection:
-    """Inspect a ``.bibr`` archive's manifest and index without decompressing paper blocks."""
-    target = Path(path)
-    archive_bytes = target.stat().st_size
-    try:
-        with zipfile.ZipFile(target, "r") as zf:
-            manifest, entries = _open_archive_manifest_and_index(zf, verify=True)
-    except zipfile.BadZipFile as exc:
-        raise ArchiveError(f"{target} is not a valid .bibr archive: {exc}") from exc
-
+def _build_inspection(
+    path: Path,
+    archive_bytes: int,
+    manifest: Mapping[str, Any],
+    entries: list[ArchiveIndexEntry],
+) -> ArchiveInspection:
     figures_meta = manifest.get("figures") or {}
     figure_bytes = sum(
         int(v.get("bytes") or 0) for v in figures_meta.values() if isinstance(v, Mapping)
@@ -1356,7 +1608,7 @@ def inspect_bibr_archive(path: str | PathLike[str]) -> ArchiveInspection:
     raw_writer = manifest.get("writer")
     writer: Mapping[str, Any] = raw_writer if isinstance(raw_writer, Mapping) else {}
     return ArchiveInspection(
-        path=target,
+        path=path,
         format_version=int(manifest["format_version"]),
         codec_version=int(manifest["codec_version"]),
         profile=str(manifest.get("profile") or "full"),
@@ -1376,16 +1628,39 @@ def inspect_bibr_archive(path: str | PathLike[str]) -> ArchiveInspection:
     )
 
 
+def inspect_bibr_archive(path: str | PathLike[str]) -> ArchiveInspection:
+    """Inspect a ``.bibr`` archive's manifest and index without decompressing paper blocks."""
+    target = Path(path)
+    archive_bytes = target.stat().st_size
+    try:
+        with zipfile.ZipFile(target, "r") as zf:
+            manifest, entries = _open_archive_manifest_and_index(zf, verify=True)
+    except zipfile.BadZipFile as exc:
+        raise ArchiveError(f"{target} is not a valid .bibr archive: {exc}") from exc
+    return _build_inspection(target, archive_bytes, manifest, entries)
+
+
+def inspect_bibr_archive_bytes(
+    data: bytes | bytearray | memoryview,
+    *,
+    name: str = "<bytes>",
+) -> ArchiveInspection:
+    """Inspect in-memory ``.bibr`` archive bytes without decompressing paper blocks."""
+    raw = bytes(data)
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw), "r") as zf:
+            manifest, entries = _open_archive_manifest_and_index(zf, verify=True)
+    except zipfile.BadZipFile as exc:
+        raise ArchiveError(f"Invalid .bibr archive bytes: {exc}") from exc
+    return _build_inspection(Path(name), len(raw), manifest, entries)
+
+
 def list_bibr_archive_paper_ids(path_or_dir: str | PathLike[str]) -> list[str]:
     """Return distinct ``paper_id`` values in corpus order without decompressing paper blocks."""
     seen: dict[str, None] = {}
     for fp in _resolve_archive_paths(path_or_dir):
-        try:
-            with zipfile.ZipFile(fp, "r") as zf:
-                _, entries = _open_archive_manifest_and_index(zf, verify=False)
-        except zipfile.BadZipFile as exc:
-            raise ArchiveError(f"{fp} is not a valid .bibr archive: {exc}") from exc
-        for entry in entries:
+        info = inspect_bibr_archive(fp)
+        for entry in info.entries:
             if entry.paper_id:
                 seen[entry.paper_id] = None
     return list(seen)
@@ -1401,41 +1676,17 @@ def _iter_single_zip_payloads(
     manifest, entries = _open_archive_manifest_and_index(zf, verify=verify)
     blocks_meta = manifest.get("blocks") or []
     figures_meta = manifest.get("figures") or {}
-    blob_cache: dict[str, bytes] = {}
 
-    if wanted_set is None:
-        by_block: dict[int, list[ArchiveIndexEntry]] = {}
-        for entry in entries:
-            by_block.setdefault(entry.block, []).append(entry)
-        for block_idx, block_entries in sorted(by_block.items()):
-            if block_idx < 0 or block_idx >= len(blocks_meta):
-                raise ArchiveError(f"Index references missing block {block_idx}")
-            lines = _read_block_lines(zf, blocks_meta[block_idx], verify=verify)
-            for entry in block_entries:
-                if entry.line < 0 or entry.line >= len(lines):
-                    raise ArchiveError(
-                        f"Index references missing line {entry.line} in block {block_idx}"
-                    )
-                yield _decode_and_verify(
-                    zf,
-                    lines[entry.line],
-                    entry,
-                    figures_meta,
-                    blob_cache,
-                    verify=verify,
-                    include_images=include_images,
-                )
-        return
-
-    needed_by_block: dict[int, list[ArchiveIndexEntry]] = {}
+    by_block: dict[int, list[ArchiveIndexEntry]] = {}
     for entry in entries:
-        if entry.paper_id in wanted_set:
-            needed_by_block.setdefault(entry.block, []).append(entry)
+        if wanted_set is None or entry.paper_id in wanted_set:
+            by_block.setdefault(entry.block, []).append(entry)
 
-    for block_idx, block_entries in sorted(needed_by_block.items()):
+    for block_idx, block_entries in sorted(by_block.items()):
         if block_idx < 0 or block_idx >= len(blocks_meta):
             raise ArchiveError(f"Index references missing block {block_idx}")
         lines = _read_block_lines(zf, blocks_meta[block_idx], verify=verify)
+        blob_cache: dict[str, bytes] = {}
         for entry in block_entries:
             if entry.line < 0 or entry.line >= len(lines):
                 raise ArchiveError(
@@ -1676,6 +1927,8 @@ def _write_single_archive(
     from metacheck._version import __version__
     from metacheck.io.bibr_corpus import zstd_compress
 
+    if out_path.is_dir():
+        raise IsADirectoryError(f"Output archive path is an existing directory: {out_path}")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = out_path.parent / f".bibr-{uuid.uuid4().hex[:12]}.tmp"
 
@@ -1825,6 +2078,17 @@ def _write_single_archive(
         raise
 
 
+def _next_shard_index(out_dir: Path) -> int:
+    if not out_dir.is_dir():
+        return 1
+    nums = [
+        int(match[1])
+        for p in _part_archive_files(out_dir)
+        if (match := _SHARD_RE.fullmatch(p.name))
+    ]
+    return (max(nums) + 1) if nums else 1
+
+
 def write_bibr_archive(
     papers: Paper | PaperList | Sequence[Paper] | Mapping[str, Any] | Sequence[Mapping[str, Any]],
     path: str | PathLike[str],
@@ -1844,8 +2108,10 @@ def write_bibr_archive(
         raise ValueError('schema_version must be "12.0" or "13.0"')
     if profile not in ("full", "core"):
         raise ValueError(f"Unsupported archive profile {profile!r}; choose 'full' or 'core'")
-    if not 1 <= compression_level <= 22:
-        raise ValueError(f"compression_level must be in 1..22, got {compression_level}")
+    if type(compression_level) is not int or not 1 <= compression_level <= 22:
+        raise ValueError(
+            f"compression_level must be an integer in 1..22, got {compression_level!r}"
+        )
 
     if isinstance(papers, Paper | Mapping):
         items: list[Paper | Mapping[str, Any]] = [papers]
@@ -1855,12 +2121,15 @@ def write_bibr_archive(
 
     dest = Path(path)
     if shard_size is not None:
-        if shard_size < 1:
-            raise ValueError(f"shard_size must be >= 1, got {shard_size}")
+        if type(shard_size) is not int or shard_size < 1:
+            raise ValueError(f"shard_size must be a positive integer, got {shard_size!r}")
+        if dest.exists() and not dest.is_dir():
+            raise ValueError(f"shard_size requires a directory path, not an existing file: {dest}")
         dest.mkdir(parents=True, exist_ok=True)
+        next_idx = _next_shard_index(dest)
         written: list[Path] = []
-        for idx, start in enumerate(range(0, len(payloads), shard_size), start=1):
-            shard_path = dest / f"part-{idx:05d}.bibr"
+        for offset, start in enumerate(range(0, len(payloads), shard_size)):
+            shard_path = dest / f"part-{next_idx + offset:05d}.bibr"
             _write_single_archive(
                 payloads[start : start + shard_size],
                 shard_path,

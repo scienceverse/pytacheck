@@ -352,8 +352,9 @@ def test_sharded_batch_bibr_layout_and_deduplication(tmp_path: Path) -> None:
     assert isinstance(written, list) and len(written) == 2
     assert [p.name for p in written] == ["part-00001.bibr", "part-00002.bibr"]
 
-    # Append a third shard simulating `bibr batch --force` overwriting p-1
-    write_bibr_archive(p1_updated, shards_dir / "part-00003.bibr", compression_level=3)
+    # Append a third shard via write_bibr_archive(..., shard_size=1) -> must append part-00003 without overwriting part-00001
+    written_more = write_bibr_archive([p1_updated], shards_dir, shard_size=1, compression_level=3)
+    assert isinstance(written_more, list) and [p.name for p in written_more] == ["part-00003.bibr"]
     (batch_dir / "run_info.json").write_text('{"run_id": "test-run"}\n', encoding="utf-8")
 
     assert is_bibr_shard_dir(batch_dir)
@@ -550,6 +551,85 @@ def test_parquet_13x_paper_extras_and_completed_at_raw() -> None:
     assert norm["future_nested_root"] == 123
     assert norm["metadata"]["extra_meta"] == "yes"
     assert norm["text"][0]["custom_tag"] == "ok"
+
+
+def test_hostile_decode_bounds_duplicate_zip_recursive_read_and_api_precheck(
+    tmp_path: Path,
+) -> None:
+    from metacheck.api.app import ApiError, _read_bibr_archive_upload
+    from metacheck.io.bibr_archive import ARCHIVE_MIMETYPE, inspect_bibr_archive_bytes
+    from metacheck.mcp import _mcp_read_paper
+
+    # 1. Columnar bomb (huge n) rejected before allocation.
+    bomb = {
+        "$v": 1,
+        "$t": ["text"],
+        "p": {"text": {"$c": 1, "n": 20_000_000, "k": ["a"], "d": {"a": ["c", 1]}}},
+    }
+    with pytest.raises(ValueError, match=r"row count|cell"):
+        decode_paper(bomb)
+
+    # 2. Negative, duplicate, bool, and OOB indices rejected.
+    for bad_idx in ([-1], [1, 1], [True], [4]):
+        bad_sp = {
+            "$v": 1,
+            "$t": ["text"],
+            "p": {
+                "text": {
+                    "$c": 1,
+                    "n": 4,
+                    "k": ["a"],
+                    "d": {"a": ["sp", 0, bad_idx, [1] * len(bad_idx)]},
+                }
+            },
+        }
+        with pytest.raises(ValueError):
+            decode_paper(bad_sp)
+
+    # 3. Negative figure row index rejected.
+    bad_fig = {
+        "$v": 1,
+        "$b": [[-1, "figures/a.png", "image/png"]],
+        "p": {"figure": [{"image": None}]},
+    }
+    with pytest.raises(ArchiveError, match="figure row index"):
+        decode_paper(bad_fig, blobs={"figures/a.png": b"x"})
+
+    # 4. Duplicate ZIP members rejected.
+    dup_zip = tmp_path / "dup.bibr"
+    with zipfile.ZipFile(dup_zip, "w", compression=zipfile.ZIP_STORED) as zf:
+        zf.writestr("mimetype", ARCHIVE_MIMETYPE)
+        zf.writestr("manifest.json", "{}")
+        zf.writestr("manifest.json", "{}")
+    with pytest.raises(ArchiveError, match="Duplicate ZIP member"):
+        inspect_bibr_archive(dup_zip)
+
+    # 5. Directory path refused cleanly in single-file write mode.
+    p1 = _load_v13_payload(V13_FULL, paper_id="p-1")
+    p2 = _load_v13_payload(V13_XML, paper_id="p-2")
+    with pytest.raises(IsADirectoryError):
+        write_bibr_archive(p1, tmp_path)
+
+    # 6. Standalone .bibr in general folder does NOT hijack recursive read().
+    mixed = tmp_path / "mixed"
+    sub = mixed / "sub"
+    sub.mkdir(parents=True)
+    write_bibr_archive(p1, mixed / "standalone.bibr", compression_level=3)
+    (sub / "nested.json").write_bytes(orjson.dumps(p2))
+    assert not is_bibr_shard_dir(mixed)
+    loaded = pc.read(mixed, recursive=True)
+    assert isinstance(loaded, pc.PaperList)
+    assert {p.paper_id for p in loaded} == {"p-1", "p-2"}
+
+    # 7. Fast single-paper pre-check in API and MCP rejects multi-paper archives.
+    multi_path = tmp_path / "multi.bibr"
+    write_bibr_archive([p1, p2], multi_path, compression_level=3)
+    insp_b = inspect_bibr_archive_bytes(multi_path.read_bytes())
+    assert insp_b.papers == 2
+    with pytest.raises(ApiError, match="got 2 papers"):
+        _read_bibr_archive_upload(multi_path.read_bytes())
+    with pytest.raises(ValueError, match="got 2 papers"):
+        _mcp_read_paper(str(multi_path))
 
 
 def pd_isna(val: Any) -> bool:

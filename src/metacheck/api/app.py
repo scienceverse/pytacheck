@@ -790,8 +790,23 @@ def _extract_failure(name: str, exc: Exception, folder: Path, request_id: str) -
 
 
 def _read_bibr_archive_upload(data: bytes) -> Any:
-    from metacheck.io.bibr_archive import ArchiveError, read_bibr_archive_bytes
+    from metacheck.io.bibr_archive import (
+        ArchiveError,
+        inspect_bibr_archive_bytes,
+        read_bibr_archive_bytes,
+    )
 
+    try:
+        insp = inspect_bibr_archive_bytes(data)
+    except (ArchiveError, ValueError, OSError) as exc:
+        raise ApiError(400, str(exc)) from exc
+    if insp.papers != 1:
+        raise ApiError(
+            400,
+            f"Expected a single-paper .bibr archive, got {insp.papers} papers",
+        )
+    if insp.raw_json_bytes > 128 * 1024 * 1024:
+        raise ApiError(413, "Archive raw JSON payload exceeds API limit (128MB)")
     try:
         papers = read_bibr_archive_bytes(data)
     except (ArchiveError, ValueError, OSError) as exc:
