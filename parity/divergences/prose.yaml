@@ -22,8 +22,8 @@
 
 # U82: a count of one takes the singular ---------------------------------------
 "mod_data_check/data_check.careless_two":
-  kind: "r_bug_fixed"
-  ref: "U82"
+  kind: r_bug_fixed
+  ref: U82
   reason: "\"Of these, **1 was flagged\" (metacheck: \"were\"); R also says the study-group step got no answer for the files it sent to a model with LLM use off (U241)"
   r_text: [["Of these, **1 were flagged", "Of these, **1 was flagged"]]
 "mod_data_check/data_check.codebook_chain": &u82_of_these_was

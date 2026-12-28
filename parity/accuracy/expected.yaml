@@ -21,8 +21,11 @@ differences:
   # Grobid TEI clean-up --------------------------------------------------------
   - module: [all_p_values, stat_p_exact]
     input: problems/0956797617737129.xml
-    field: [summary_text, summary_table.p_values, table]
+    field: [summary_table.p_values, table]
     match: values
+    detail:
+      - "row 1: R=36 py=38"
+      - "rows R=36 py=38"
     kind: r_bug_fixed
     ref: U28
     reason: >-
@@ -31,6 +34,16 @@ differences:
       Material). This relationship ... partial r(70) = .29, p = .012 (see the Supplemental
       Material'; pytacheck keeps their words, metacheck replaces each with the URL, which
       removes p < .001 and p = .012
+  - module: [all_p_values, stat_p_exact]
+    input: problems/0956797617737129.xml
+    field: summary_text
+    match: values
+    detail: "*36*38*"
+    kind: r_bug_fixed
+    ref: U28
+    reason: >-
+      summary_text reports 38 p-values where metacheck reports 36 because pytacheck recovers the
+      two p-values inside Grobid link text (U28)
   - module: [stat_check, stat_effect_size, stat_p_nonsig]
     input: problems/0956797617737129.xml
     field: [table.text, table.expanded]
@@ -104,17 +117,98 @@ differences:
       two more t-tests (121 instead of 119), printed with a space after the minus: 't(97) = - 3.37'
       and 't(491) = - 2.79'; statcheck reads the number only when the minus stands against it
   # all_urls on bibr's links (D82) -------------------------------------------
+  # Scoped tightly by field, input, and exact diff detail so wiping tables,
+  # regressing URL counts, or altering traffic lights cannot slip past the gate.
   - module: all_urls
     input: "*"
-    field: [traffic_light, summary_table, summary_table.urls, table, table.*]
+    field: table
     match: values
+    detail: "columns only in R [], only in Python ['link_text', 'url', 'domain', 'source']"
     kind: deliberate
     ref: D82
     reason: >-
-      all_urls lists the paper's links (with their visible text) and the plain-text URLs that
-      are not links, drops dotted names and version numbers that are not URLs (pwr.t.test,
-      Soc.Lond, 1.9.12.31), and adds
-      the link_text, url, domain and source columns
+      all_urls adds the link_text, url, domain and source columns to its output table
+  - module: all_urls
+    input: bibr12/full.json
+    field: traffic_light
+    match: values
+    detail: "R='na' py='info'"
+    kind: deliberate
+    ref: D82
+    reason: >-
+      bibr12/full.json carries 1 structured bibr link that metacheck's regex misses, so
+      pytacheck reports 'info' instead of 'na'
+  - module: all_urls
+    input: problems/0956797617737129.xml
+    field: table.text
+    match: wording
+    kind: deliberate
+    ref: D82
+    reason: >-
+      all_urls reports link target URLs alongside visible link text (U28 / D82)
+  - module: all_urls
+    input: [demos/to_err_is_human.xml, demos/to_err_is_human.json]
+    field: [summary_table.urls, table]
+    match: values
+    detail: ["row 1: R=7 py=6", "rows R=7 py=6"]
+    kind: deliberate
+    ref: D82
+    reason: >-
+      drops 1 dotted non-URL false positive (7 -> 6)
+  - module: all_urls
+    input: formats/published.pdf.tei.xml
+    field: [summary_table.urls, table]
+    match: values
+    detail: ["row 1: R=15 py=11", "rows R=15 py=11"]
+    kind: deliberate
+    ref: D82
+    reason: >-
+      drops 4 dotted non-URL false positives (15 -> 11)
+  - module: all_urls
+    input: [formats/preprint.pdf.tei.xml, formats/apa.xml]
+    field: [summary_table.urls, table]
+    match: values
+    detail: ["row 1: R=12 py=11", "rows R=12 py=11"]
+    kind: deliberate
+    ref: D82
+    reason: >-
+      drops 1 dotted non-URL false positive (12 -> 11)
+  - module: all_urls
+    input: debruine/debruine-fret.xml
+    field: [summary_table.urls, table]
+    match: values
+    detail: ["row 1: R=2 py=1", "rows R=2 py=1"]
+    kind: deliberate
+    ref: D82
+    reason: >-
+      drops 1 dotted non-URL false positive (2 -> 1)
+  - module: all_urls
+    input: debruine/debruine-child.xml
+    field: [summary_table.urls, table]
+    match: values
+    detail: ["row 1: R=4 py=3", "rows R=4 py=3"]
+    kind: deliberate
+    ref: D82
+    reason: >-
+      drops 1 dotted non-URL false positive (4 -> 3)
+  - module: all_urls
+    input: bibr12/preprint.json
+    field: [summary_table.urls, table]
+    match: values
+    detail: ["row 1: R=15 py=14", "rows R=15 py=14"]
+    kind: deliberate
+    ref: D82
+    reason: >-
+      drops 1 dotted non-URL false positive (15 -> 14)
+  - module: all_urls
+    input: bibr12/full.json
+    field: [summary_table.urls, table]
+    match: values
+    detail: ["row 1: R=0 py=1", "rows R=0 py=1"]
+    kind: deliberate
+    ref: D82
+    reason: >-
+      includes 1 structured bibr link missed by metacheck's regex (0 -> 1)
   # bibr structured stats, citation linking diagnostics, and float-section p_place ----------
   - module: stat_effect_size
     input: bibr12/preprint.json
