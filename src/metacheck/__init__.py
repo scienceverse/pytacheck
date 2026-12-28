@@ -34,11 +34,16 @@ _EXPORTS: dict[str, str] = {
     # reading
     "read": "metacheck.io.read",
     "chew": "metacheck.io.bibr",
+    "inspect_bibr_archive": "metacheck.io.bibr_archive",
+    "is_bibr_archive": "metacheck.io.bibr_archive",
+    "iter_bibr_archive": "metacheck.io.bibr_archive",
     "list_corpus_paper_ids": "metacheck.io.bibr_corpus",
+    "read_bibr_archive": "metacheck.io.bibr_archive",
     "read_corpus": "metacheck.io.bibr_corpus",
     "read_jsonl": "metacheck.io.bibr_corpus",
     "read_nested_parquet": "metacheck.io.bibr_corpus",
     "read_parquet_corpus": "metacheck.io.bibr_corpus",
+    "write_bibr_archive": "metacheck.io.bibr_archive",
     "write_jsonl_corpus": "metacheck.io.bibr_corpus",
     # module system
     "ModuleError": "metacheck.module",
@@ -539,6 +544,13 @@ if TYPE_CHECKING:  # pragma: no cover
     from metacheck.datacheck.tasks import tasks
     from metacheck.fileinfo.types import file_types
     from metacheck.io.bibr import chew
+    from metacheck.io.bibr_archive import (
+        inspect_bibr_archive,
+        is_bibr_archive,
+        iter_bibr_archive,
+        read_bibr_archive,
+        write_bibr_archive,
+    )
     from metacheck.io.bibr_corpus import (
         list_corpus_paper_ids,
         read_corpus,

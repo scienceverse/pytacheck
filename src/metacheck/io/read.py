@@ -60,15 +60,18 @@ def _read_xml_fulltext(path: str) -> Paper:
 
 
 def _is_corpus_archive(path: str) -> bool:
-    """Whether *path* is a multi-paper bibr corpus archive (``.jsonl``, ``.jsonl.zst``, ``.parquet``)."""
+    """Whether *path* is a bibr corpus archive (``.bibr``, ``.jsonl``, ``.jsonl.zst``, ``.parquet``)."""
     low = os.path.basename(path).lower()
-    return low.endswith((".jsonl", ".jsonl.zst", ".parquet"))
+    return low.endswith((".bibr", ".jsonl", ".jsonl.zst", ".parquet"))
 
 
 def _read_corpus_file(path: str, include_images: bool) -> PaperList:
-    from metacheck.io.bibr_corpus import read_jsonl, read_nested_parquet
+    from metacheck.io.bibr_corpus import read_bibr_archive, read_jsonl, read_nested_parquet
 
-    if path.lower().endswith(".parquet"):
+    low = path.lower()
+    if low.endswith(".bibr"):
+        return read_bibr_archive(path, include_images=include_images)
+    if low.endswith(".parquet"):
         return read_nested_parquet(path, include_images=include_images)
     return read_jsonl(path, include_images=include_images)
 
@@ -92,6 +95,13 @@ def _read_one(path: str, include_images: bool, bibr_options: dict[str, Any]) -> 
     name = base.lower()
     if name.endswith(".json"):
         return read_bibr(path, include_images)
+    if name.endswith(".bibr"):
+        from metacheck.io.bibr_corpus import read_bibr_archive
+
+        archive_papers = read_bibr_archive(path, include_images=include_images)
+        if not len(archive_papers):
+            raise ValueError(f"{base} contains no papers")
+        return archive_papers[0]
     if name.endswith(".parquet"):
         from metacheck.papers.io import read_bibr_parquet
 
@@ -145,7 +155,7 @@ def _list_papers(dir_path: str, recursive: bool) -> list[str]:
 
     in_dir = list_files(dir_path, "", recursive=recursive)
     root = os.path.expanduser(dir_path)
-    readable = grepl(r"\.(json|xml|docx)$", in_dir, ignore_case=True)
+    readable = grepl(r"\.(json|xml|docx|bibr)$", in_dir, ignore_case=True)
     not_read: list[str] = []
     docs = _document_extensions()
     for f, ok in zip(in_dir, readable, strict=True):
@@ -203,14 +213,23 @@ def read(
     if len(names) == 1 and os.path.isdir(os.path.expanduser(names[0])):
         expanded = os.path.expanduser(names[0])
         from metacheck.io.bibr_corpus import (
+            is_bibr_shard_dir,
             is_jsonl_shard_dir,
             is_parquet_corpus_dir,
+            read_bibr_archive,
             read_jsonl,
             read_parquet_corpus,
         )
 
         if is_parquet_corpus_dir(expanded):
             plist = read_parquet_corpus(expanded, include_images=include_images)
+            if len(plist) > 1:
+                from metacheck.papers.ids import resolve
+
+                plist = resolve(plist)
+            return plist[0] if len(plist) == 1 else plist
+        if is_bibr_shard_dir(expanded):
+            plist = read_bibr_archive(expanded, include_images=include_images)
             if len(plist) > 1:
                 from metacheck.papers.ids import resolve
 
@@ -224,6 +243,15 @@ def read(
                 plist = resolve(plist)
             return plist[0] if len(plist) == 1 else plist
         names = _list_papers(names[0], recursive)
+    if len(names) == 1 and names[0].lower().endswith(".bibr"):
+        from metacheck.io.bibr_corpus import read_bibr_archive
+
+        plist = read_bibr_archive(names[0], include_images=include_images)
+        if len(plist) > 1:
+            from metacheck.papers.ids import resolve
+
+            plist = resolve(plist)
+        return plist[0] if len(plist) == 1 else plist
     if len(names) == 1 and names[0].lower().endswith((".jsonl.zst", ".jsonl")):
         from metacheck.io.bibr_corpus import read_jsonl
 

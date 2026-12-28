@@ -403,8 +403,8 @@ def resolve_entry(entry: Entry) -> str | Path:
 
 # -- what the one input box was given ------------------------------------------------------
 
-#: what a paper's file ends with (the paper page's three formats)
-PAPER_SUFFIXES = (".pdf", ".xml", ".json")
+#: what a paper's file ends with (the paper page's formats)
+PAPER_SUFFIXES = (".pdf", ".xml", ".json", ".bibr")
 #: a link typed without its scheme: the hosts the library knows, or a DOI
 _LINKISH = re.compile(
     r"(?:www\.)?(?:github\.com|gitlab\.com|osf\.io|zenodo\.org|doi\.org|dx\.doi\.org)/"

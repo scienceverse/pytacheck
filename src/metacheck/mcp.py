@@ -54,7 +54,7 @@ _MCP_DESCRIPTIONS: dict[str, str] = {
 
 _MCP_PATH_DESCRIPTION = "Path to the manuscript file (.json, .xml or .docx)."
 
-_READABLE_EXT_RE = re.compile(r"\.(json|xml|docx)$", re.IGNORECASE)
+_READABLE_EXT_RE = re.compile(r"\.(json|xml|docx|bibr)$", re.IGNORECASE)
 
 
 def _mcp_tool_name(name: str) -> str:

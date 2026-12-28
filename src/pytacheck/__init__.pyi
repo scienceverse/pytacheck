@@ -225,6 +225,11 @@ from metacheck.fileinfo.naming import check_file_naming as check_file_naming
 from metacheck.fileinfo.types import file_types as file_types
 from metacheck.io.add_xml import add_xml as add_xml
 from metacheck.io.bibr import chew as chew
+from metacheck.io.bibr_archive import inspect_bibr_archive as inspect_bibr_archive
+from metacheck.io.bibr_archive import is_bibr_archive as is_bibr_archive
+from metacheck.io.bibr_archive import iter_bibr_archive as iter_bibr_archive
+from metacheck.io.bibr_archive import read_bibr_archive as read_bibr_archive
+from metacheck.io.bibr_archive import write_bibr_archive as write_bibr_archive
 from metacheck.io.bibr_convert import convert_bibr as convert_bibr
 from metacheck.io.bibr_convert import format_bib_authors as format_bib_authors
 from metacheck.io.bibr_corpus import list_bibr_corpus as list_bibr_corpus

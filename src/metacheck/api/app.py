@@ -789,14 +789,32 @@ def _extract_failure(name: str, exc: Exception, folder: Path, request_id: str) -
     return ApiError(400, f"Could not extract {name}: {text}")
 
 
+def _read_bibr_archive_upload(data: bytes) -> Any:
+    from metacheck.io.bibr_archive import ArchiveError, read_bibr_archive_bytes
+
+    try:
+        papers = read_bibr_archive_bytes(data)
+    except (ArchiveError, ValueError, OSError) as exc:
+        raise ApiError(400, str(exc)) from exc
+    if len(papers) != 1:
+        raise ApiError(
+            400,
+            f"Expected a single-paper .bibr archive, got {len(papers)} papers",
+        )
+    return papers[0]
+
+
 def _read_upload(data: bytes, filename: str, request_id: str) -> Any:
-    """``read_paper()``: parse an uploaded bibr JSON (or a document via bibr)."""
+    """``read_paper()``: parse an uploaded bibr JSON, ``.bibr`` archive, or source document via bibr."""
     import orjson
 
+    from metacheck.io.bibr_archive import is_bibr_archive
     from metacheck.papers.io import from_bibr
 
     LOG.info("Reading paper: %s", request_id)
     suffix = Path(filename or "").suffix.lower()
+    if suffix == ".bibr" or is_bibr_archive(data):
+        return _read_bibr_archive_upload(data)
     if suffix in _SOURCE_SUFFIXES:
         from metacheck.io.bibr import bibr_available, chew
 
@@ -819,6 +837,7 @@ def _read_uploads(uploads: Sequence[tuple[bytes, str]], request_id: str) -> list
     """Parse a batch of uploads, batching source documents into one bibr extraction call."""
     import orjson
 
+    from metacheck.io.bibr_archive import is_bibr_archive
     from metacheck.papers.io import from_bibr
 
     source_items: list[tuple[int, bytes, str, str]] = []
@@ -827,7 +846,9 @@ def _read_uploads(uploads: Sequence[tuple[bytes, str]], request_id: str) -> list
     for idx, (data, filename) in enumerate(uploads):
         LOG.info("Reading paper: %s[%d]", request_id, idx)
         suffix = Path(filename or "").suffix.lower()
-        if suffix in _SOURCE_SUFFIXES:
+        if suffix == ".bibr" or is_bibr_archive(data):
+            results[idx] = _read_bibr_archive_upload(data)
+        elif suffix in _SOURCE_SUFFIXES:
             source_items.append((idx, data, filename, suffix))
         else:
             try:

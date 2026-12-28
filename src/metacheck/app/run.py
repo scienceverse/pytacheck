@@ -284,7 +284,7 @@ def _read(
 
     source = Path(path)
     suffix = source.suffix.lower()
-    if suffix not in (".pdf", ".xml", ".json"):
+    if suffix not in (".pdf", ".xml", ".json", ".bibr"):
         raise UserError(BAD_TYPE)
     tick = progress or (lambda _fraction, _text: None)
     from_bibr = suffix == ".pdf" and pdf == "bibr"

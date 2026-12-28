@@ -607,6 +607,12 @@ def cmd_read(ns: argparse.Namespace) -> int:
         bibr_opts["include_region_meta"] = True
     papers = _read(ns.papers, bibr_options=bibr_opts or None)
     out = Path(ns.output) if ns.output else Path(".")
+    if out.suffix.lower() == ".bibr":
+        from metacheck.io.bibr_archive import write_bibr_archive
+
+        written = write_bibr_archive(papers, out)
+        print(written)
+        return 0
     if isinstance(papers, PaperList):
         paths = paper_write(papers, save_path=out)
         print("\n".join(str(p) for p in paths))  # type: ignore[union-attr]

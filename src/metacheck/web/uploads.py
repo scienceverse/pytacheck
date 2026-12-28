@@ -37,8 +37,8 @@ def size_limit(kind: str) -> int:
 
 
 def file_kind(head: bytes, names: tuple[str, ...] = ()) -> str:
-    """``pdf``, ``json`` (bibr), ``xml`` (GROBID), ``zip`` or ``docx`` from the first bytes of
-    a file; *names* are the member names of a zip, which tell a Word file from a folder's zip.
+    """``pdf``, ``json`` (bibr), ``bibr`` (.bibr archive), ``xml`` (GROBID), ``zip`` or ``docx`` from the first bytes of
+    a file; *names* are the member names of a zip, which tell a Word file or ``.bibr`` archive from a folder's zip.
 
     Raises :class:`Refused` (400) for anything else.
     """
@@ -47,6 +47,8 @@ def file_kind(head: bytes, names: tuple[str, ...] = ()) -> str:
     if head[:4] in (b"PK\x03\x04", b"PK\x05\x06"):
         if "[Content_Types].xml" in names and "word/document.xml" in names:
             return "docx"
+        if "mimetype" in names and "manifest.json" in names and "index.jsonl.zst" in names:
+            return "bibr"
         return "zip"
     text = head.lstrip(b"\xef\xbb\xbf \t\r\n")
     if text[:1] in (b"{", b"["):
@@ -93,6 +95,13 @@ def check_zip(path: Path) -> str:
         raise Refused(400, "The .zip file cannot be read. Is it damaged?") from None
     if file_kind(b"PK\x03\x04", names) == "docx":
         return "docx"
+    from metacheck.io.bibr_archive import is_bibr_archive
+
+    if is_bibr_archive(path):
+        for name in names:
+            if _leaves_folder(name):
+                raise Refused(400, "The .zip file holds a path that leads outside its folder.")
+        return "bibr"
     files = [m for m in members if not m.is_dir()]
     if len(files) > MAX_ZIP_FILES:
         raise Refused(

@@ -33,7 +33,34 @@ paper (see below for what `pc.paper_write()` does with each schema version; a pa
 from bibr 0.6.0 is 12.1, which it does not save as 12.0) or write the result's `data`
 to a JSON file yourself, which holds every key bibr wrote.
 
-## 2. From bibr JSON
+## 2. From bibr JSON, `.bibr` archives, or corpus exports
+
+```bash
+bibr chew papers/ -o corpus.bibr
+pytacheck run corpus.bibr -m marginal
+```
+
+`pytacheck` reads single-paper and multi-paper `.bibr` archives (v1 Codec + Zstd
+Container), sharded `bibr batch --format bibr` directories (`shards/part-NNNNN.bibr`),
+relational Parquet table directories (`tables/`), single-file nested `.parquet`, and
+`.jsonl` / `.jsonl.zst` exports natively with zero dependency on `bibr`:
+
+```python
+import pytacheck as pc
+
+paper = pc.read("paper.bibr")                           # single paper -> Paper
+papers = pc.read("corpus.bibr")                         # 2+ papers -> PaperList
+papers = pc.read("batch_out/")                          # tables/, shards/*.bibr, shards/*.jsonl.zst
+ids = pc.list_corpus_paper_ids("corpus.bibr")           # O(1) index read (no paper decompression)
+subset = pc.read_bibr_archive("corpus.bibr", paper_ids=ids[:5])
+info = pc.inspect_bibr_archive("corpus.bibr")           # manifest + compression stats
+pc.write_bibr_archive(papers, "saved.bibr")             # write 1 or N papers as .bibr v1
+```
+
+On the command line, `pytacheck read paper.pdf -o paper.bibr` and
+`pytacheck read papers/ -o corpus.bibr` save `.bibr` archives directly, while
+`pytacheck run`, `report`, `refs`, the REST API, the web UI, and MCP accept `.bibr`
+files wherever bibr JSON is accepted.
 
 ```bash
 bibr chew papers/ -o json/

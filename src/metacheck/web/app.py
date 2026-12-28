@@ -406,7 +406,7 @@ def create_app(config: SiteConfig | None = None) -> FastAPI:
             raise Refused(
                 400, "A PsyArXiv preprint is checked as a paper (kind=report or kind=check)."
             )
-        if kind == "repocheck" and input_kind in ("pdf", "json", "xml"):
+        if kind == "repocheck" and input_kind in ("pdf", "json", "xml", "bibr"):
             raise Refused(400, "A paper is checked with kind=report or kind=check.")
         url = (
             _repository_link(fields.get("url", ""), _own_keys(fields))

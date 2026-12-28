@@ -1,7 +1,9 @@
-"""Direct readers for ``bibr`` corpus archive formats: Parquet tables, nested Parquet, and JSONL(+Zstd).
+"""Direct readers for ``bibr`` corpus archive formats: ``.bibr`` archives, Parquet tables, nested Parquet, and JSONL(+Zstd).
 
-``bibr batch`` writes three high-throughput corpus layouts:
+``bibr`` writes four corpus layouts:
 
+* **``.bibr`` v1 archives** (single paper, multi-paper corpus, or sharded
+  ``shards/part-00001.bibr`` from ``bibr batch --format bibr``).
 * **Multi-table Zstd Parquet directories** (default): either flat
   (``paper.parquet``, ``text.parquet``, ...) or chunk-sharded
   (``paper/part-00001.parquet``, ``text/part-00001.parquet``, ...).
@@ -9,10 +11,10 @@
 * **Single-file nested Parquet** (``corpus.parquet``, one row per paper, also
   returned by ``POST /papers/jobs/results`` with ``format="parquet"``).
 
-Reading ``.jsonl`` and ``.jsonl.zst`` uses Python 3.14's stdlib
-:mod:`compression.zstd` (falling back to optional ``zstandard`` on older
-Pythons) and :mod:`orjson`, with zero extra dependencies. Parquet reading
-imports optional ``pyarrow`` lazily.
+Reading ``.bibr``, ``.jsonl`` and ``.jsonl.zst`` uses Python 3.14's stdlib
+:mod:`compression.zstd` (falling back to optional ``zstandard`` or ``pyarrow``
+on older Pythons) and :mod:`orjson`, with zero extra dependencies. Parquet
+reading imports optional ``pyarrow`` lazily.
 """
 
 from __future__ import annotations
@@ -32,19 +34,25 @@ from metacheck.papers.io import from_bibr
 from metacheck.papers.model import Paper, PaperList
 
 __all__ = [
+    "inspect_bibr_archive",
+    "is_bibr_archive",
+    "is_bibr_shard_dir",
     "is_jsonl_shard_dir",
     "is_parquet_corpus_dir",
     "is_zstd",
+    "iter_bibr_archive",
     "iter_jsonl",
     "list_bibr_corpus",
     "list_corpus_paper_ids",
     "list_parquet_paper_ids",
+    "read_bibr_archive",
     "read_bibr_corpus",
     "read_corpus",
     "read_jsonl",
     "read_nested_parquet",
     "read_parquet_corpus",
     "resolve_corpus_source",
+    "write_bibr_archive",
     "write_bibr_jsonl",
     "write_jsonl_corpus",
     "zstd_available",
@@ -253,18 +261,23 @@ def _jsonl_shard_files(target: Path) -> list[Path]:
 
 
 def resolve_corpus_source(path: str | PathLike[str]) -> tuple[str, Path] | None:
-    """Resolve *path* to ``('parquet', tables_dir)``, ``('nested_parquet', file)``, or ``('jsonl', path_or_dir)``.
+    """Resolve *path* to ``('bibr', path)``, ``('parquet', tables_dir)``, ``('nested_parquet', file)``, or ``('jsonl', path_or_dir)``.
 
     Matches ``bibr export-json`` layout discovery: accepts a ``bibr batch``
     output directory (resolving ``<out>/tables/`` or ``<out>/shards/``), a
-    direct ``tables/`` or ``shards/`` directory, a single nested ``.parquet``
-    archive, or a single ``.jsonl`` / ``.jsonl.zst`` shard.
+    direct ``tables/`` or ``shards/`` directory, a single ``.bibr`` archive,
+    a single nested ``.parquet`` archive, or a single ``.jsonl`` / ``.jsonl.zst``
+    shard.
     """
+    from metacheck.io.bibr_archive import archive_files, is_bibr_archive
+
     target = Path(path)
     if not target.exists():
         return None
     if target.is_file():
         low = target.name.lower()
+        if low.endswith(".bibr") or is_bibr_archive(target):
+            return ("bibr", target)
         if low.endswith(".parquet"):
             return ("nested_parquet", target)
         if low.endswith((".jsonl.zst", ".jsonl")):
@@ -278,8 +291,13 @@ def resolve_corpus_source(path: str | PathLike[str]) -> tuple[str, Path] | None:
     if tables_sub.is_dir() and _table_source_path(tables_sub, _PAPER_TABLE) is not None:
         return ("parquet", tables_sub)
     shards_sub = target / "shards"
-    if shards_sub.is_dir() and _jsonl_shard_files(shards_sub):
-        return ("jsonl", shards_sub)
+    if shards_sub.is_dir():
+        if archive_files(shards_sub):
+            return ("bibr", shards_sub)
+        if _jsonl_shard_files(shards_sub):
+            return ("jsonl", shards_sub)
+    if archive_files(target):
+        return ("bibr", target)
     if _jsonl_shard_files(target):
         return ("jsonl", target)
     return None
@@ -526,6 +544,100 @@ def _read_table_by_paper(
     return by_paper
 
 
+_EXTRACTION_TABLE_PATHS: dict[str, tuple[str, ...]] = {
+    "extraction_pages": ("extraction", "pages"),
+    "extraction_float_parts": ("extraction", "float_parts"),
+    "extraction_text_regions": ("extraction", "text_regions"),
+    "extraction_section_classification": ("extraction", "diagnostics", "section_classification"),
+    "extraction_xref_tier": ("extraction", "diagnostics", "xref_tier"),
+    "extraction_consolidation": ("extraction", "diagnostics", "consolidation"),
+    "extraction_verification": ("extraction", "diagnostics", "verification"),
+    "extraction_validation_issues": ("extraction", "validation", "issues"),
+    "extraction_warnings": ("extraction", "warnings"),
+}
+
+
+def _apply_model_extras(obj: dict[str, Any], extra: Mapping[str, Any]) -> None:
+    """Restore forward-compatible 13.x unknown keys onto *obj* (matching bibr PR #427)."""
+    unknown = extra.get("u")
+    if isinstance(unknown, Mapping):
+        obj.update(unknown)
+    nested = extra.get("n")
+    if isinstance(nested, Mapping):
+        for field_name, sub_extra in nested.items():
+            target = obj.get(field_name)
+            if isinstance(target, list) and isinstance(sub_extra, Mapping):
+                for idx_str, item_extra in sub_extra.items():
+                    idx = int(idx_str)
+                    if 0 <= idx < len(target) and isinstance(target[idx], dict):
+                        _apply_model_extras(target[idx], item_extra)
+            elif isinstance(target, dict) and isinstance(sub_extra, Mapping):
+                _apply_model_extras(target, sub_extra)
+
+
+def _apply_paper_extras(payload: dict[str, Any], extras: Mapping[str, Any]) -> None:
+    """Restore forward-compatible 13.x unknown keys onto a reconstructed paper dict."""
+    root_unknown = extras.get("root")
+    if isinstance(root_unknown, Mapping):
+        payload.update(root_unknown)
+
+    src_extra = extras.get("source")
+    if isinstance(src_extra, Mapping) and isinstance(payload.get("source"), dict):
+        _apply_model_extras(payload["source"], src_extra)
+
+    meta_extra = extras.get("metadata")
+    if isinstance(meta_extra, Mapping) and isinstance(payload.get("metadata"), dict):
+        _apply_model_extras(payload["metadata"], meta_extra)
+
+    table_extras = extras.get("tables")
+    if isinstance(table_extras, Mapping):
+        for tname, row_map in table_extras.items():
+            rows = payload.get(tname)
+            if isinstance(rows, list) and isinstance(row_map, Mapping):
+                for idx_str, row_extra in row_map.items():
+                    idx = int(idx_str)
+                    if 0 <= idx < len(rows) and isinstance(rows[idx], dict):
+                        _apply_model_extras(rows[idx], row_extra)
+
+    extraction = payload.get("extraction")
+    if not isinstance(extraction, dict):
+        return
+
+    ext_nested = extras.get("ext_nested")
+    if isinstance(ext_nested, Mapping):
+        for key, unknown in ext_nested.items():
+            if not isinstance(unknown, Mapping):
+                continue
+            if key == "diagnostics.paper_classification":
+                diag = extraction.get("diagnostics")
+                if isinstance(diag, dict) and isinstance(diag.get("paper_classification"), dict):
+                    diag["paper_classification"].update(unknown)
+            elif isinstance(extraction.get(key), dict):
+                extraction[key].update(unknown)
+
+    ext_fields = extras.get("ext_fields")
+    if isinstance(ext_fields, Mapping) and isinstance(extraction.get("fields"), dict):
+        for fname, f_extra in ext_fields.items():
+            rec = extraction["fields"].get(fname)
+            if isinstance(rec, dict) and isinstance(f_extra, Mapping):
+                _apply_model_extras(rec, f_extra)
+
+    ext_tables = extras.get("ext_tables")
+    if isinstance(ext_tables, Mapping):
+        for tname, row_map in ext_tables.items():
+            path = _EXTRACTION_TABLE_PATHS.get(tname)
+            if path is None or not isinstance(row_map, Mapping):
+                continue
+            node: Any = payload
+            for part in path:
+                node = node.get(part) if isinstance(node, Mapping) else None
+            if isinstance(node, list):
+                for idx_str, row_extra in row_map.items():
+                    idx = int(idx_str)
+                    if 0 <= idx < len(node) and isinstance(node[idx], dict):
+                        _apply_model_extras(node[idx], row_extra)
+
+
 def _reconstruct_paper_dict(
     paper_row: dict[str, Any],
     table_rows: Mapping[str, list[dict[str, Any]]],
@@ -589,7 +701,9 @@ def _reconstruct_paper_dict(
         else:
             extraction["converter"] = None
 
-    completed_at = _format_timestamp(paper_row.get("completed_at"))
+    completed_at = extra.get("_completed_at_raw")
+    if not isinstance(completed_at, str):
+        completed_at = _format_timestamp(paper_row.get("completed_at"))
     if completed_at is not None:
         extraction["completed_at"] = completed_at
 
@@ -734,6 +848,10 @@ def _reconstruct_paper_dict(
         extraction.update(extra["unknown"])
 
     payload["extraction"] = extraction
+
+    paper_extras = extra.get("_paper_extras")
+    if isinstance(paper_extras, Mapping):
+        _apply_paper_extras(payload, paper_extras)
     return payload
 
 
@@ -801,6 +919,7 @@ def read_parquet_corpus(
 
 def _normalize_nested_row(row: dict[str, Any]) -> dict[str, Any]:
     out = dict(row)
+    extra_raw = out.pop("extra_json", None)
     if "extraction_json" in out:
         extraction_raw = out.pop("extraction_json", None)
         out["extraction"] = (
@@ -817,6 +936,10 @@ def _normalize_nested_row(row: dict[str, Any]) -> dict[str, Any]:
             out[key] = []
         elif key in ("bib_match", "metadata_match"):
             out[key] = [_clean_match_row(dict(item)) for item in items if isinstance(item, Mapping)]
+    if isinstance(extra_raw, str | bytes):
+        parsed_extra = orjson.loads(extra_raw)
+        if isinstance(parsed_extra, Mapping):
+            _apply_paper_extras(out, parsed_extra)
     return out
 
 
@@ -836,11 +959,15 @@ def read_nested_parquet(
 
 
 def list_corpus_paper_ids(path: str | PathLike[str]) -> list[str]:
-    """Return every distinct ``paper_id`` in any ``bibr`` corpus archive (Parquet, nested Parquet, or JSONL/Zstd)."""
+    """Return every distinct ``paper_id`` in any ``bibr`` corpus archive (``.bibr``, Parquet, nested Parquet, or JSONL/Zstd)."""
     resolved = resolve_corpus_source(path)
     if resolved is None:
         return []
     kind, source_path = resolved
+    if kind == "bibr":
+        from metacheck.io.bibr_archive import list_bibr_archive_paper_ids
+
+        return list_bibr_archive_paper_ids(source_path)
     if kind == "parquet":
         return list_parquet_paper_ids(source_path)
     if kind == "nested_parquet":
@@ -864,13 +991,22 @@ def read_corpus(
     include_images: bool = False,
     deduplicate: bool = True,
 ) -> PaperList:
-    """Read any ``bibr`` corpus output: batch dir, ``tables/``, ``shards/``, nested ``.parquet``, or ``.jsonl(.zst)``."""
+    """Read any ``bibr`` corpus output: ``.bibr`` archive/shards, batch dir, ``tables/``, ``shards/``, nested ``.parquet``, or ``.jsonl(.zst)``."""
     resolved = resolve_corpus_source(path)
     if resolved is None:
         raise ValueError(
-            f"No bibr Parquet tables, nested Parquet archive, or JSONL(+Zstd) shards found at {path!s}"
+            f"No bibr archive (.bibr), Parquet tables, nested Parquet archive, or JSONL(+Zstd) shards found at {path!s}"
         )
     kind, source_path = resolved
+    if kind == "bibr":
+        from metacheck.io.bibr_archive import read_bibr_archive
+
+        return read_bibr_archive(
+            source_path,
+            paper_ids=paper_ids,
+            include_images=include_images,
+            deduplicate=deduplicate,
+        )
     if kind == "parquet":
         return read_parquet_corpus(source_path, paper_ids=paper_ids, include_images=include_images)
     if kind == "nested_parquet":
@@ -980,3 +1116,13 @@ def write_bibr_jsonl(
         shard_size=shard_size,
         compression_level=compression_level,
     )
+
+
+from metacheck.io.bibr_archive import (  # noqa: E402
+    inspect_bibr_archive,
+    is_bibr_archive,
+    is_bibr_shard_dir,
+    iter_bibr_archive,
+    read_bibr_archive,
+    write_bibr_archive,
+)
