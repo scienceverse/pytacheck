@@ -2316,9 +2316,9 @@ _IMPORT_REGEX = {
         r"^\s*import\s+[A-Za-z_][A-Za-z0-9_.]*"
         r"(\s*,\s*[A-Za-z_][A-Za-z0-9_.]*)*(\s+as\s+\w+)?\s*$"
     ),
-    "SAS": r"\b(%include|libname|filename|options)\b",
-    "SPSS": r"\b(INSERT|BEGIN\s+PROGRAM|SET)\b",
-    "Stata": r"\b(do|run|cd|adopath|net\s+install|ssc\s+install)\b",
+    "SAS": r"\b(libname|filename)\b",
+    "SPSS": r"(?!)",
+    "Stata": r"\b(adopath|net\s+install|ssc\s+install)\b",
     "Mplus": r"(?!)",
     "MATLAB": r"\b(addpath|import)\s*\(",
 }

@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 19,
+    "nrow": 37,
     "names": [
       "bib_id",
       "service",
@@ -14,11 +14,11 @@
       "bib_type",
       "doi",
       "title",
-      "authors",
-      "editors",
+      "author",
+      "editor",
       "publisher",
       "year",
-      "date",
+      "published_date",
       "container",
       "volume",
       "issue",
@@ -26,7 +26,13 @@
       "last_page",
       "edition",
       "version",
-      "url"
+      "url",
+      "license_url",
+      "license_spdx",
+      "funder",
+      "authors",
+      "editors",
+      "date"
     ],
     "v": [
       {
@@ -50,12 +56,48 @@
           17,
           18,
           19,
-          20
+          20,
+          22,
+          23,
+          24,
+          25,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          38,
+          39,
+          40,
+          41
         ]
       },
       {
         "t": "chr",
         "v": [
+          "crossref",
+          "crossref",
+          "crossref",
+          "crossref",
+          "crossref",
+          "crossref",
+          "crossref",
+          "crossref",
+          "crossref",
+          "crossref",
+          "crossref",
+          "crossref",
+          "crossref",
+          "crossref",
+          "crossref",
+          "crossref",
+          "crossref",
+          "crossref",
           "crossref",
           "crossref",
           "crossref",
@@ -98,6 +140,24 @@
           null,
           null,
           null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           null
         ]
       },
@@ -122,7 +182,25 @@
           113.33658,
           89.01723,
           96.73683,
-          121.98983
+          121.98983,
+          146.4965,
+          87.5252,
+          102.478,
+          139.7181,
+          134.8235,
+          116.1105,
+          127.8022,
+          106.3464,
+          90.8253,
+          126.2789,
+          155.1086,
+          65.7315,
+          110.5692,
+          96.1343,
+          117.8539,
+          115.6123,
+          146.4356,
+          110.629
         ]
       },
       {
@@ -143,6 +221,24 @@
           "article",
           "article",
           "incollection",
+          "article",
+          "article",
+          "article",
+          "article",
+          "article",
+          "article",
+          "article",
+          "article",
+          "article",
+          "article",
+          "article",
+          "article",
+          "article",
+          "article",
+          "article",
+          "article",
+          "article",
+          "article",
           "article",
           "article",
           "article",
@@ -170,7 +266,25 @@
           "10.1016/s0896-6273(03)00838-9",
           "10.1162/jocn.2009.21189",
           "10.1016/j.neuron.2004.12.033",
-          "10.1016/j.clinph.2009.01.003"
+          "10.1016/j.clinph.2009.01.003",
+          "10.1152/jn.00254.2010",
+          "10.1007/s10339-007-0170-2",
+          "10.1523/jneurosci.2668-09.2009",
+          "10.1111/j.1460-9568.2010.07442.x",
+          "10.1016/j.neuron.2008.09.022",
+          "10.1016/j.cub.2010.02.045",
+          "10.1523/jneurosci.22-02-00554.2002",
+          "10.1523/jneurosci.5748-07.2008",
+          "10.1016/j.cub.2006.01.033",
+          "10.1006/brcg.1995.1018",
+          "10.1007/bf00248742",
+          "10.1146/annurev.neuro.27.070203.144230",
+          "10.1016/0926-6410(95)00038-0",
+          "10.1016/j.neuropsychologia.2004.04.016",
+          "10.1016/j.neuroimage.2003.09.014",
+          "10.1523/jneurosci.2228-11.2013",
+          "10.1038/nn1815",
+          "10.1016/j.neuroimage.2007.07.005"
         ]
       },
       {
@@ -194,7 +308,2713 @@
           "Somatotopic Representation of Action Words in Human Motor and Premotor Cortex",
           "Eight Problems for the Mirror Neuron Theory of Action Understanding in Monkeys and Humans",
           "Theta Burst Stimulation of the Human Motor Cortex",
-          "The effect of continuous theta burst stimulation over premotor cortex on circuits in primary motor cortex and spinal cord"
+          "The effect of continuous theta burst stimulation over premotor cortex on circuits in primary motor cortex and spinal cord",
+          "Coding Observed Motor Acts: Different Organizational Principles in the Parietal and Premotor Cortex of Humans",
+          "Predictive coding: an account of the mirror neuron system",
+          "Evidence of Mirror Neurons in Human Inferior Frontal Gyrus",
+          "Charting the excitability of premotor to motor connections while withholding or initiating a selected movement",
+          "The Neural Basis of Body Form and Body Action Agnosia",
+          "Single-Neuron Responses in Humans during Execution and Observation of Actions",
+          "Functional Connectivity of Human Premotor and Motor Cortex Explored with Repetitive Transcranial Magnetic Stimulation",
+          "Neural Underpinnings of Gesture Discrimination in Patients with Limb Apraxia",
+          "Action Understanding Requires the Left Inferior Frontal Cortex",
+          "Progressive Ideomotor Apraxia - Evidence for a Selective Impairment of the Action Production System",
+          "Functional organization of inferior area 6 in the macaque monkey",
+          "THE MIRROR-NEURON SYSTEM",
+          "Premotor cortex and the recognition of motor actions",
+          "Action comprehension in aphasia: linguistic and non-linguistic deficits and their lesion correlates",
+          "Functional–anatomical concepts of human premotor cortex: evidence from fMRI and PET studies",
+          "Action Simulation Plays a Critical Role in Deceptive Action Recognition",
+          "Representation of body identity and body actions in extrastriate body area and ventral premotor cortex",
+          "Prefrontal involvement in imitation learning of hand actions: Effects of practice and expertise"
+        ]
+      },
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Jan"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Jastorff"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Chiara"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Begliomini"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Maddalena"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Fabbri-Destro"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Giacomo"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Rizzolatti"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Guy A."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Orban"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "James M."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Kilner"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Karl J."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Friston"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Chris D."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Frith"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "James M."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Kilner"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Alice"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Neal"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Nikolaus"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Weiskopf"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Karl J."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Friston"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Chris D."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Frith"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Johan"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Kroeger"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Tobias"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Bäumer"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Melanie"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Jonas"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "John C."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Rothwell"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Hartwig R."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Siebner"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Alexander"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Münchau"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Valentina"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Moro"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Cosimo"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Urgesi"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Simone"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Pernigo"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Paola"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Lanteri"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Mariella"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Pazzaglia"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Salvatore Maria"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Aglioti"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Roy"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Mukamel"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Arne D."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Ekstrom"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Jonas"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Kaplan"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Marco"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Iacoboni"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Itzhak"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Fried"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "A."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Münchau"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "B. R."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Bloem"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "K."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Irlbacher"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "M. R."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Trimble"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "J. C."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Rothwell"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Mariella"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Pazzaglia"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Nicola"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Smania"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Elisabetta"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Corato"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Salvatore Maria"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Aglioti"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Gorana"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Pobric"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Antonia F."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "de C. Hamilton"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "S.Z."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Rapcsak"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "C."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Ochipa"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "K.C."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Anderson"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "H."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Poizner"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "G."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Rizzolatti"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "R."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Camarda"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "L."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Fogassi"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "M."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Gentilucci"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "G."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Luppino"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "M."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Matelli"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Giacomo"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Rizzolatti"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Laila"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Craighero"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Giacomo"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Rizzolatti"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Luciano"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Fadiga"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Vittorio"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Gallese"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Leonardo"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Fogassi"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Ayşe Pınar"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Saygın"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Stephen M."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Wilson"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Nina F."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Dronkers"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Elizabeth"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Bates"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Ricarda I"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Schubotz"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "D.Yves"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "von Cramon"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Emmanuele"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Tidoni"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Sara"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Borgomaneri"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Giuseppe"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "di Pellegrino"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Alessio"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Avenanti"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Cosimo"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Urgesi"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Matteo"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Candidi"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Silvio"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Ionta"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Salvatore M"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Aglioti"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Stefan"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Vogt"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Giovanni"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Buccino"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Afra M."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Wohlschläger"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Nicola"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Canessa"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "N. Jon"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Shah"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Karl"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Zilles"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Simon B."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Eickhoff"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Hans-Joachim"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Freund"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Giacomo"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Rizzolatti"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Gereon R."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Fink"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Oxford University Press (OUP)",
+          "Wiley",
+          "Elsevier BV",
+          "Oxford University Press (OUP)",
+          "American Physiological Society",
+          "Oxford University Press",
+          "Springer Science and Business Media LLC",
+          "The Royal Society",
+          "Oxford University Press (OUP)",
+          "Elsevier BV",
+          "Oxford University Press (OUP)",
+          "Springer Science and Business Media LLC",
+          "Oxford University Press (OUP)",
+          "Elsevier BV",
+          "Oxford University Press",
+          "Elsevier BV",
+          "MIT Press",
+          "Elsevier BV",
+          "Elsevier BV",
+          "American Physiological Society",
+          "Springer Science and Business Media LLC",
+          "Society for Neuroscience",
+          "Wiley",
+          "Elsevier BV",
+          "Elsevier BV",
+          "Society for Neuroscience",
+          "Society for Neuroscience",
+          "Elsevier BV",
+          "Elsevier BV",
+          "Springer Science and Business Media LLC",
+          "Annual Reviews",
+          "Elsevier BV",
+          "Elsevier BV",
+          "Elsevier BV",
+          "Society for Neuroscience",
+          "Springer Science and Business Media LLC",
+          "Elsevier BV"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1987,
+          2001,
+          2005,
+          2010,
+          1998,
+          1993,
+          1992,
+          2008,
+          1996,
+          2004,
+          2009,
+          1988,
+          2008,
+          1995,
+          1993,
+          2004,
+          2009,
+          2005,
+          2009,
+          2010,
+          2007,
+          2009,
+          2010,
+          2008,
+          2010,
+          2002,
+          2008,
+          2006,
+          1995,
+          1988,
+          2004,
+          1996,
+          2004,
+          2003,
+          2013,
+          2006,
+          2007
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Brain",
+          "European Journal of Neuroscience",
+          "Cognitive Brain Research",
+          "Cerebral Cortex",
+          "Journal of Neurophysiology",
+          "Sensorimotor Foundations of Higher Cognition",
+          "Experimental Brain Research",
+          "Philosophical Transactions of the Royal Society B: Biological Sciences",
+          "Brain",
+          "Trends in Cognitive Sciences",
+          "Cerebral Cortex",
+          "Experimental Brain Research",
+          "Cerebral Cortex",
+          "Neuroscience Research",
+          "Sensorimotor Foundations of Higher Cognition",
+          "Neuron",
+          "Journal of Cognitive Neuroscience",
+          "Neuron",
+          "Clinical Neurophysiology",
+          "Journal of Neurophysiology",
+          "Cognitive Processing",
+          "The Journal of Neuroscience",
+          "European Journal of Neuroscience",
+          "Neuron",
+          "Current Biology",
+          "The Journal of Neuroscience",
+          "The Journal of Neuroscience",
+          "Current Biology",
+          "Brain and Cognition",
+          "Experimental Brain Research",
+          "Annual Review of Neuroscience",
+          "Cognitive Brain Research",
+          "Neuropsychologia",
+          "NeuroImage",
+          "The Journal of Neuroscience",
+          "Nature Neuroscience",
+          "NeuroImage"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "110",
+          "13",
+          "25",
+          "20",
+          "80",
+          null,
+          "91",
+          "363",
+          "119",
+          "8",
+          "19",
+          "71",
+          "18",
+          "23",
+          null,
+          "41",
+          "21",
+          "45",
+          "120",
+          "104",
+          "8",
+          "29",
+          "32",
+          "60",
+          "20",
+          "22",
+          "28",
+          "16",
+          "27",
+          "71",
+          "27",
+          "3",
+          "42",
+          "20",
+          "33",
+          "10",
+          "37"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "3",
+          "2",
+          "1",
+          "9",
+          "6",
+          null,
+          "1",
+          "1511",
+          "2",
+          "9",
+          "6",
+          "3",
+          "9",
+          "3",
+          null,
+          "2",
+          "7",
+          "2",
+          "4",
+          "1",
+          "3",
+          "32",
+          "10",
+          "2",
+          "8",
+          "2",
+          "12",
+          "5",
+          "2",
+          "3",
+          "1",
+          "2",
+          "13",
+          null,
+          "2",
+          "1",
+          "4"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "747",
+          "400",
+          "226",
+          "2252",
+          "2870",
+          "435",
+          "176",
+          "3875",
+          "593",
+          "396",
+          "1239",
+          "491",
+          "2046",
+          "269",
+          "381",
+          "301",
+          "1229",
+          "201",
+          "796",
+          "128",
+          "159",
+          "10153",
+          "1771",
+          "235",
+          "750",
+          "554",
+          "3030",
+          "524",
+          "213",
+          "491",
+          "169",
+          "131",
+          "1788",
+          "S120",
+          "611",
+          "30",
+          "1371"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "760",
+          "404",
+          "239",
+          "2258",
+          "2881",
+          "459",
+          "180",
+          "3886",
+          "609",
+          "403",
+          "1255",
+          "507",
+          "2053",
+          "279",
+          "407",
+          "307",
+          "1243",
+          "206",
+          "801",
+          "140",
+          "166",
+          "10159",
+          "1779",
+          "246",
+          "756",
+          "561",
+          "3041",
+          "529",
+          "236",
+          "507",
+          "192",
+          "141",
+          "1804",
+          "S131",
+          "623",
+          "31",
+          "1383"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "https://doi.org/10.1093/brain/110.3.747",
+          "https://doi.org/10.1046/j.1460-9568.2001.01385.x",
+          "https://doi.org/10.1016/j.cogbrainres.2005.05.014",
+          "https://doi.org/10.1093/cercor/bhp291",
+          "https://doi.org/10.1152/jn.1998.80.6.2870",
+          "https://doi.org/10.1093/acprof:oso/9780199231447.003.0020",
+          "https://doi.org/10.1007/bf00230027",
+          "https://doi.org/10.1098/rstb.2008.0156",
+          "https://doi.org/10.1093/brain/119.2.593",
+          "https://doi.org/10.1016/j.tics.2004.07.002",
+          "https://doi.org/10.1093/cercor/bhn181",
+          "https://doi.org/10.1007/bf00248742",
+          "https://doi.org/10.1093/cercor/bhm239",
+          "https://doi.org/10.1016/0168-0102(95)00950-7",
+          "https://doi.org/10.1093/acprof:oso/9780199231447.003.0018",
+          "https://doi.org/10.1016/s0896-6273(03)00838-9",
+          "https://doi.org/10.1162/jocn.2009.21189",
+          "https://doi.org/10.1016/j.neuron.2004.12.033",
+          "https://doi.org/10.1016/j.clinph.2009.01.003",
+          "https://doi.org/10.1152/jn.00254.2010",
+          "https://doi.org/10.1007/s10339-007-0170-2",
+          "https://doi.org/10.1523/jneurosci.2668-09.2009",
+          "https://doi.org/10.1111/j.1460-9568.2010.07442.x",
+          "https://doi.org/10.1016/j.neuron.2008.09.022",
+          "https://doi.org/10.1016/j.cub.2010.02.045",
+          "https://doi.org/10.1523/jneurosci.22-02-00554.2002",
+          "https://doi.org/10.1523/jneurosci.5748-07.2008",
+          "https://doi.org/10.1016/j.cub.2006.01.033",
+          "https://doi.org/10.1006/brcg.1995.1018",
+          "https://doi.org/10.1007/bf00248742",
+          "https://doi.org/10.1146/annurev.neuro.27.070203.144230",
+          "https://doi.org/10.1016/0926-6410(95)00038-0",
+          "https://doi.org/10.1016/j.neuropsychologia.2004.04.016",
+          "https://doi.org/10.1016/j.neuroimage.2003.09.014",
+          "https://doi.org/10.1523/jneurosci.2228-11.2013",
+          "https://doi.org/10.1038/nn1815",
+          "https://doi.org/10.1016/j.neuroimage.2007.07.005"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          }
         ]
       },
       {
@@ -740,6 +3560,528 @@
                 ]
               }
             ]
+          },
+          {
+            "t": "df",
+            "nrow": 5,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "Jan",
+                  "Chiara",
+                  "Maddalena",
+                  "Giacomo",
+                  "Guy A."
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Jastorff",
+                  "Begliomini",
+                  "Fabbri-Destro",
+                  "Rizzolatti",
+                  "Orban"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 3,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "James M.",
+                  "Karl J.",
+                  "Chris D."
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Kilner",
+                  "Friston",
+                  "Frith"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 5,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "James M.",
+                  "Alice",
+                  "Nikolaus",
+                  "Karl J.",
+                  "Chris D."
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Kilner",
+                  "Neal",
+                  "Weiskopf",
+                  "Friston",
+                  "Frith"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 6,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "Johan",
+                  "Tobias",
+                  "Melanie",
+                  "John C.",
+                  "Hartwig R.",
+                  "Alexander"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Kroeger",
+                  "Bäumer",
+                  "Jonas",
+                  "Rothwell",
+                  "Siebner",
+                  "Münchau"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 6,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "Valentina",
+                  "Cosimo",
+                  "Simone",
+                  "Paola",
+                  "Mariella",
+                  "Salvatore Maria"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Moro",
+                  "Urgesi",
+                  "Pernigo",
+                  "Lanteri",
+                  "Pazzaglia",
+                  "Aglioti"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 5,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "Roy",
+                  "Arne D.",
+                  "Jonas",
+                  "Marco",
+                  "Itzhak"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Mukamel",
+                  "Ekstrom",
+                  "Kaplan",
+                  "Iacoboni",
+                  "Fried"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 5,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "A.",
+                  "B. R.",
+                  "K.",
+                  "M. R.",
+                  "J. C."
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Münchau",
+                  "Bloem",
+                  "Irlbacher",
+                  "Trimble",
+                  "Rothwell"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 4,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "Mariella",
+                  "Nicola",
+                  "Elisabetta",
+                  "Salvatore Maria"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Pazzaglia",
+                  "Smania",
+                  "Corato",
+                  "Aglioti"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 2,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "Gorana",
+                  "Antonia F."
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Pobric",
+                  "de C. Hamilton"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 4,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "S.Z.",
+                  "C.",
+                  "K.C.",
+                  "H."
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Rapcsak",
+                  "Ochipa",
+                  "Anderson",
+                  "Poizner"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 6,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "G.",
+                  "R.",
+                  "L.",
+                  "M.",
+                  "G.",
+                  "M."
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Rizzolatti",
+                  "Camarda",
+                  "Fogassi",
+                  "Gentilucci",
+                  "Luppino",
+                  "Matelli"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 2,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "Giacomo",
+                  "Laila"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Rizzolatti",
+                  "Craighero"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 4,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "Giacomo",
+                  "Luciano",
+                  "Vittorio",
+                  "Leonardo"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Rizzolatti",
+                  "Fadiga",
+                  "Gallese",
+                  "Fogassi"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 4,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "Ayşe Pınar",
+                  "Stephen M.",
+                  "Nina F.",
+                  "Elizabeth"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Saygın",
+                  "Wilson",
+                  "Dronkers",
+                  "Bates"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 2,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "Ricarda I",
+                  "D.Yves"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Schubotz",
+                  "von Cramon"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 4,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "Emmanuele",
+                  "Sara",
+                  "Giuseppe",
+                  "Alessio"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Tidoni",
+                  "Borgomaneri",
+                  "di Pellegrino",
+                  "Avenanti"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 4,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "Cosimo",
+                  "Matteo",
+                  "Silvio",
+                  "Salvatore M"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Urgesi",
+                  "Candidi",
+                  "Ionta",
+                  "Aglioti"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 10,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "Stefan",
+                  "Giovanni",
+                  "Afra M.",
+                  "Nicola",
+                  "N. Jon",
+                  "Karl",
+                  "Simon B.",
+                  "Hans-Joachim",
+                  "Giacomo",
+                  "Gereon R."
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Vogt",
+                  "Buccino",
+                  "Wohlschläger",
+                  "Canessa",
+                  "Shah",
+                  "Zilles",
+                  "Eickhoff",
+                  "Freund",
+                  "Rizzolatti",
+                  "Fink"
+                ]
+              }
+            ]
           }
         ]
       },
@@ -1088,60 +4430,354 @@
                 "v": []
               }
             ]
+          },
+          {
+            "t": "df",
+            "nrow": 0,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 0,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 0,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 0,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 0,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 0,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 0,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 0,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 0,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 0,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 0,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 0,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 0,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 0,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 0,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 0,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 0,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 0,
+            "names": [
+              "given",
+              "family"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
+            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "Oxford University Press (OUP)",
-          "Wiley",
-          "Elsevier BV",
-          "Oxford University Press (OUP)",
-          "American Physiological Society",
-          "Oxford University Press",
-          "Springer Science and Business Media LLC",
-          "The Royal Society",
-          "Oxford University Press (OUP)",
-          "Elsevier BV",
-          "Oxford University Press (OUP)",
-          "Springer Science and Business Media LLC",
-          "Oxford University Press (OUP)",
-          "Elsevier BV",
-          "Oxford University Press",
-          "Elsevier BV",
-          "MIT Press",
-          "Elsevier BV",
-          "Elsevier BV"
-        ]
-      },
-      {
-        "t": "int",
-        "v": [
-          1987,
-          2001,
-          2005,
-          2010,
-          1998,
-          1993,
-          1992,
-          2008,
-          1996,
-          2004,
-          2009,
-          1988,
-          2008,
-          1995,
-          1993,
-          2004,
-          2009,
-          2005,
-          2009
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           null,
           null,
           null,
@@ -1161,202 +4797,10 @@
           null,
           null,
           null
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          "Brain",
-          "European Journal of Neuroscience",
-          "Cognitive Brain Research",
-          "Cerebral Cortex",
-          "Journal of Neurophysiology",
-          "Sensorimotor Foundations of Higher Cognition",
-          "Experimental Brain Research",
-          "Philosophical Transactions of the Royal Society B: Biological Sciences",
-          "Brain",
-          "Trends in Cognitive Sciences",
-          "Cerebral Cortex",
-          "Experimental Brain Research",
-          "Cerebral Cortex",
-          "Neuroscience Research",
-          "Sensorimotor Foundations of Higher Cognition",
-          "Neuron",
-          "Journal of Cognitive Neuroscience",
-          "Neuron",
-          "Clinical Neurophysiology"
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          "110",
-          "13",
-          "25",
-          "20",
-          "80",
-          null,
-          "91",
-          "363",
-          "119",
-          "8",
-          "19",
-          "71",
-          "18",
-          "23",
-          null,
-          "41",
-          "21",
-          "45",
-          "120"
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          "3",
-          "2",
-          "1",
-          "9",
-          "6",
-          null,
-          "1",
-          "1511",
-          "2",
-          "9",
-          "6",
-          "3",
-          "9",
-          "3",
-          null,
-          "2",
-          "7",
-          "2",
-          "4"
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          "747",
-          "400",
-          "226",
-          "2252",
-          "2870",
-          "435",
-          "176",
-          "3875",
-          "593",
-          "396",
-          "1239",
-          "491",
-          "2046",
-          "269",
-          "381",
-          "301",
-          "1229",
-          "201",
-          "796"
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          "760",
-          "404",
-          "239",
-          "2258",
-          "2881",
-          "459",
-          "180",
-          "3886",
-          "609",
-          "403",
-          "1255",
-          "507",
-          "2053",
-          "279",
-          "407",
-          "307",
-          "1243",
-          "206",
-          "801"
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          "https://doi.org/10.1093/brain/110.3.747",
-          "https://doi.org/10.1046/j.1460-9568.2001.01385.x",
-          "https://doi.org/10.1016/j.cogbrainres.2005.05.014",
-          "https://doi.org/10.1093/cercor/bhp291",
-          "https://doi.org/10.1152/jn.1998.80.6.2870",
-          "https://doi.org/10.1093/acprof:oso/9780199231447.003.0020",
-          "https://doi.org/10.1007/bf00230027",
-          "https://doi.org/10.1098/rstb.2008.0156",
-          "https://doi.org/10.1093/brain/119.2.593",
-          "https://doi.org/10.1016/j.tics.2004.07.002",
-          "https://doi.org/10.1093/cercor/bhn181",
-          "https://doi.org/10.1007/bf00248742",
-          "https://doi.org/10.1093/cercor/bhm239",
-          "https://doi.org/10.1016/0168-0102(95)00950-7",
-          "https://doi.org/10.1093/acprof:oso/9780199231447.003.0018",
-          "https://doi.org/10.1016/s0896-6273(03)00838-9",
-          "https://doi.org/10.1162/jocn.2009.21189",
-          "https://doi.org/10.1016/j.neuron.2004.12.033",
-          "https://doi.org/10.1016/j.clinph.2009.01.003"
         ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

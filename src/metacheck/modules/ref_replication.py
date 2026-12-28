@@ -491,7 +491,7 @@ def ref_replication(
                 "the originals you cited."
             )
         else:
-            summary_text = "No citations to articles in the FLoRA database were found."
+            summary_text = "No citations to original studies in the FLoRA database were found."
         report = f"{checked_text} {summary_text}{later_text}"
     else:
         ## summary_text ----
@@ -521,10 +521,10 @@ def ref_replication(
         has_both_types = n_replications > 0 and n_reproductions > 0
 
         if n_reproductions == 0:
-            study_type_text = "replication studies"
+            study_type_text = plural(n_replications, "replication study", "replication studies")
             col_header = "Replication"
         elif n_replications == 0:
-            study_type_text = "reproduction studies"
+            study_type_text = plural(n_reproductions, "reproduction study", "reproduction studies")
             col_header = "Reproduction"
         else:
             study_type_text = "replication/reproduction studies"
@@ -532,7 +532,8 @@ def ref_replication(
 
         report_text = (
             f"{checked_text} {summary_text}{later_text}\n\n"
-            f"Check if you are aware of the {study_type_text}, and cite them where appropriate."
+            f"Check if you are aware of the {study_type_text}, and cite "
+            f"{plural(n_replications + n_reproductions, 'it', 'them')} where appropriate."
         )
 
         ## report_table ----

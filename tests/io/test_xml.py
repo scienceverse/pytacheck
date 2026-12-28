@@ -137,7 +137,7 @@ def test_xml_read_grobid_number_fixes(tmp_path, body: str, expected: str) -> Non
         ("p # .002, P , 0.05 and P 5 0.035", "p ≤ .002, P < 0.05 and P = 0.035"),
         (
             "p = .02, h p 2 = .16, h 2 p = .25; cis-h 2 p&lt;0.01, cis\u2010h 2 p = 0.03",
-            "p = .02, ηp² = .16, ηp² = .25; cis-h 2 p<0.01, cis\u2010h 2 p = 0.03",
+            "p = .02, ηp² = .16, ηp² = .25; cis-h 2 p<0.01, cis-h 2 p = 0.03",
         ),
         (
             "t(60) = \u00c05.5, p , .001, h G 2 = .06, h p 2 , .001",

@@ -1020,7 +1020,8 @@
           "text_id",
           "start",
           "end",
-          "table_id"
+          "table_id",
+          "where"
         ],
         "v": [
           {
@@ -1091,6 +1092,17 @@
           },
           {
             "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
             "v": [
               null,
               null,
@@ -2679,7 +2691,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "0.6.1.24"
+                  "0.6.1.35"
                 ]
               },
               {
@@ -2751,6 +2763,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

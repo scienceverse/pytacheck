@@ -357,6 +357,9 @@ def test_read_rds_paperlist_equals_json(fixtures_dir: Path) -> None:
         for tbl in ("bib_author", "equation", "stat"):
             assert len(direct[pid][tbl]) == 0
         direct[pid]["text"] = direct[pid]["text"].drop(columns=["kind"])
+        if "where" in direct[pid]["url"].columns:
+            assert direct[pid]["url"]["where"].isna().all()
+            direct[pid]["url"] = direct[pid]["url"].drop(columns=["where"])
     ignore = (
         {"to_err_is_human"}
         | {

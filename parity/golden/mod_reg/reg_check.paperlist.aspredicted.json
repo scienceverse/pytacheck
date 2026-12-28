@@ -14,8 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
-      "llm",
-      "na_replace"
+      "llm"
     ],
     "v": [
       {
@@ -38,7 +37,7 @@
       },
       {
         "t": "df",
-        "nrow": 12,
+        "nrow": 9,
         "names": [
           "dimension",
           "deviation_judgement",
@@ -62,18 +61,12 @@
               "Exclusions",
               "Paper text",
               "Preregistration text",
-              "Exclusions",
-              "Paper text",
-              "Preregistration text",
               "Exclusions"
             ]
           },
           {
             "t": "chr",
             "v": [
-              " Yes ",
-              "Partially",
-              "MISSING",
               " Yes ",
               "Partially",
               "MISSING",
@@ -96,9 +89,6 @@
               "none",
               "A B C D E F G H I J K L M N O P Q R S T U V W X Y Z",
               "p [PAPER_0003]",
-              "none",
-              "A B C D E F G H I J K L M N O P Q R S T U V W X Y Z",
-              "p [PAPER_0003]",
               "none"
             ]
           },
@@ -106,16 +96,13 @@
             "t": "chr",
             "v": [
               "51",
-              "template_name\nOSF Preregistration\n\ntitle\nPapercheck Test\n\nid\n48ncu\n\ndate_created\n2025-11-28T19:14:24.639665\n\ndate_modified\n2025-08-05T11:55:35.267689\n\ndate_registered\n2025-11-28T19:14:24.608826\n\nresearch_questions\nAutomation can be used to check for errors in scientific manuscripts, and inform authors about possible corrections. In this study we examine the usefulness of metacheck to improve best practices.\n\nstudy_type\nExperiment - A researcher randomly assigns treatments to study subjects, this includes field or lab experiments. This is also known as an intervention experiment and includes randomized controlled trials.\n\nblinding\nNo blinding is involved in this study.\n\nstudy_design_overview\nTwo conditions. In one, researchers receive automated feedback. In the control condition, they do not receive feedback.\n\nrandomization\nWe randomly assign to conditions\n\nexisting_data\nRegistration prior to creation of data\n\ndata_collection_procedures\nWe will include all scientists who are willing to participate.\n\nsample_size_rationale\nBased on an a-priori power analysis for an independent t-test, with an expected effect size of d = 0.6, an alpha of 0.05, and a desired power of 0.85, we needed to collect at least 50 participants per group.\n\nstopping_rule\nWe will stop after data from 100 researchers has been collected.\n\nmanipulated_variables\nTwo conditions. In one, researchers receive automated feedback. In the control condition, they do not receive feedback.\n\nmeasured_variables\nWe will code all manuscripts for mistakes, and count the total number of mistakes per manuscript.\n\nstatistical_tests\nWe will perform an independent t-test on the number of mistakes in each group.\n\ninference_criteria\nWe will interpret effects as significant if p &lt; .05\n\ndata_exclusion_criteria\nNo exclusions are expected.\n\nmissing_data_handling\nNo missing data is expected.\n\nexploratory_analyses\nWe also measured the expertise of researchers (in years) to explore whether the automated tool would be more useful, the less research experience researchers had. We also asked researchers to rate how useful they found the checklist or app on a scale from 1 (not at all) to 7 (extremely useful).\n\nsample_size_text\nWe randomly assigned 50 scientists to a condition where their manuscript was automatically checked for errors, and 50 scientists to a control condition with a checklist.\n\ncounted\nTRUE",
+              "template_name\nOSF Preregistration\n\ntitle\nPapercheck Test\n\nid\n48ncu\n\ndate_created\n2025-11-28T19:14:24.639665\n\ndate_modified\n2025-08-05T11:55:35.267689\n\ndate_registered\n2025-11-28T19:14:24.608826\n\nresearch_questions\nAutomation can be used to check for errors in scientific manuscripts, and inform authors about possible corrections. In this study we examine the usefulness of metacheck to improve best practices.\n\nstudy_type\nExperiment - A researcher randomly assigns treatments to study subjects, this includes field or lab experiments. This is also known as an intervention experiment and includes randomized controlled trials.\n\nblinding\nNo blinding is involved in this study.\n\nstudy_design_overview\nTwo conditions. In one, researchers receive automated feedback. In the control condition, they do not receive feedback.\n\nrandomization\nWe randomly assign to conditions\n\nexisting_data\nRegistration prior to creation of data\n\ndata_collection_procedures\nWe will include all scientists who are willing to participate.\n\nsample_size_rationale\nBased on an a-priori power analysis for an independent t-test, with an expected effect size of d = 0.6, an alpha of 0.05, and a desired power of 0.85, we needed to collect at least 50 participants per group.\n\nstopping_rule\nWe will stop after data from 100 researchers has been collected.\n\nmanipulated_variables\nTwo conditions. In one, researchers receive automated feedback. In the control condition, they do not receive feedback.\n\nmeasured_variables\nWe will code all manuscripts for mistakes, and count the total number of mistakes per manuscript.\n\nstatistical_tests\nWe will perform an independent t-test on the number of mistakes in each group.\n\ninference_criteria\nWe will interpret effects as significant if p &lt; .05\n\ndata_exclusion_criteria\nNo exclusions are expected.\n\nmissing_data_handling\nNo missing data is expected.\n\nexploratory_analyses\nWe also measured the expertise of researchers (in years) to explore whether the automated tool would be more useful, the less research experience researchers had. We also asked researchers to rate how useful they found the checklist or app on a scale from 1 (not at all) to 7 (extremely useful).\n\nsample_size_text\nWe randomly assigned 50 scientists to a condition where their manuscript was automatically checked for errors, and 50 scientists to a control condition with a checklist.",
               "none",
               "51",
-              "template_name\nOpen-Ended Registration\n\ntitle\nShould Governments Invest More in Nudges?\n\nid\n5xysn\n\ndate_created\n2017-02-28T18:22:56.738000\n\ndate_modified\n2017-02-28T19:47:12.367000\n\ndate_registered\n2017-02-28T18:25:34.318000\n\ndescription\nWith many \"nudge units\" already established and more in the planning stages, governments must decide on the appropriate amount of resources to invest in them. An important question, then, is to determine how efficiently nudge initiatives achieve their objectives. To be maximally impactful, future policy-oriented behavioral science research will need to measure the relative effectiveness of behavioral interventions in comparison to more traditional interventions for influencing behavior, such as tax incentives and subsidies. We make this point in our paper and note that past studies of nudges designed to encourage behavior change have typically measured only the extent to which the intended behavior was changed (if at all). In the absence of relative effectiveness calculations determining whether a given nudge is more effective than, say, a tax break, policymakers lack the evidence needed to design optimal policies and to decide on the level of resources to allocate to testing and deploying behaviorally-informed interventions as either supplements to or replacements for traditional interventions.  In addition to raising these important issues, in this paper, we zoom in on four major policy areas where high-profile nudge units have focused attention to date-financial security in retirement, education, energy, and health. Within each area, we focus on one well-studied behavior that government agencies have sought to change through numerous policy interventions, and we provide relative effectiveness calculations using available evidence from published research in leading journals. In the process, we also share new results from one of the first experiments conducted by the recently-formed U.S. White House Social and Behavioral Sciences Team, which included nearly a million active duty members of the U.S. military.  We conclude that compared to traditional policy tools, recent nudge interventions have had especially favorable ratios of impact to cost, but more relative effectiveness calculations are urgently needed.\n\ncounted\nFALSE",
+              "template_name\nAsPredicted\n\ntitle\nTo err is human\n\nid\nby8i8v\n\ndate_created\n2025/11/27 23:20 (PT)\n\ndate_registered\n2025-11-27\n\nresearch_questions\nAutomation can be used to check for errors in scientific manuscripts, and inform authors about possible corrections. In this study we examine the usefulness of metacheck to improve best practices.\n\nstudy_design_overview\nTwo conditions. In one, researchers receive automated feedback. In the control condition, they do not receive feedback.\n\nstatistical_tests\nWe will perform an independent t-test on the number of mistakes in each group.\n\nsample_size_text\nWe randomly assigned 50 scientists to a condition where their manuscript was automatically checked for errors, and 50 scientists to a control condition with a checklist.\n\nexisting_data_explanation\nNo, no data have been collected for this study yet.\n\ndesign_dependent_variables\nWe will code all manuscripts for mistakes, and count the total number of mistakes per manuscript.\n\noutliers_and_exclusions\nnone are expected.\n\nadditional_comments\nWe also measured the expertise of researchers (in years) to explore whether the automated tool would be more useful, the less research experience researchers had. We also asked researchers to rate how useful they found the checklist or app on a scale from 1 (not at all) to 7 (extremely useful).",
               "none",
               "51",
-              "template_name\nAsPredicted\n\ntitle\nTo err is human\n\nid\nby8i8v\n\ndate_created\n2025/11/27 23:20 (PT)\n\ndate_registered\n2025-11-27\n\nresearch_questions\nAutomation can be used to check for errors in scientific manuscripts, and inform authors about possible corrections. In this study we examine the usefulness of metacheck to improve best practices.\n\nstudy_design_overview\nTwo conditions. In one, researchers receive automated feedback. In the control condition, they do not receive feedback.\n\nstatistical_tests\nWe will perform an independent t-test on the number of mistakes in each group.\n\nsample_size_text\nWe randomly assigned 50 scientists to a condition where their manuscript was automatically checked for errors, and 50 scientists to a control condition with a checklist.\n\nexisting_data_explanation\nNo, no data have been collected for this study yet.\n\ndesign_dependent_variables\nWe will code all manuscripts for mistakes, and count the total number of mistakes per manuscript.\n\noutliers_and_exclusions\nnone are expected.\n\nadditional_comments\nWe also measured the expertise of researchers (in years) to explore whether the automated tool would be more useful, the less research experience researchers had. We also asked researchers to rate how useful they found the checklist or app on a scale from 1 (not at all) to 7 (extremely useful).\n\ncounted\nTRUE",
-              "none",
-              "51",
-              "template_name\nAsPredicted\n\ntitle\nHow infants encode unexpected events: a SSVEP study\n\nid\nve2qn\n\ndate_created\n2017/08/18 06:55 (PT)\n\ndate_registered\n2017-08-18\n\nresearch_questions\nWe assess infants' brain responses to unexpected events (violation of expectation response). Specifically, we will present sequences with a physically or socially expected or unexpected outcome (e.g. a ball falling through a table), while flickering these sequences at a theta (4 Hz) or alpha (6 Hz) frequency (rapid repetition paradigm). We will look at power differences in oscillatory responses at posterior electrodes (steady state visually evoked potentials; SSVEPs). We predict power differences between the unexpected and the expected outcome, possibly interacting with the driving frequency. That is, higher theta SSVEPs for the unexpected outcome, indicating an interaction with learning processes, but higher alpha SSVEPs for the expected outcome, indicating reduced attention.\n\nstudy_design_overview\nDesign\n- 4 Core Knowledge Domains (action, number, continuity, physics), with 4 stimulus variations (for each domain)\n- 2 Outcomes (expected, unexpected)\n- 2 Frequencies (alpha, theta)\n\nComplete within-subjects design:\n- 64 trials (4 Domains in 4 Variations, 2 Outcomes, 2 Frequencies)\n- 4.5 seconds presentation of each trial: Initial situation (1.5 s), action/physical event (1.5 s), outcome (1.5 s).\n- The presentation is blocked (4 stimuli per block), but may be paused after each trial.\n- If the infant is still attentive, the whole presentation (ca. 10 minutes) will be repeated a second time\n\nstatistical_tests\nFor the extraction of the SSVEP signal from the EEG data see 3) Dependent Measure\n\nANOVA (3 within factors)\n- 4 Core Knowledge Domänen (action, number, continuity, physics)\n- 2 Outcomes (expected, unexpected)\n- 2 Freq (alpha, theta)\n\nHypothesis:\n1. Main Effect Outcome: Higher Amplitudes for unexpected opposed to expected outcomes\n2. Outcome*Frequency interaction (possibly): Functional differentiation between Theta (higher for unexpected) and Alpha (higher [less supression] for expected).\n\nexploratory_analyses\n3. Explorative: Different strength in effects for the 4 core knowledge domains? (effect of cognition or stimulus material?)\n4. Explorative: temporal characteristics of the SSVEP Amplitude (similar to the temporal characteristics found in ERP Studies? Frequency Specific?)\n\nsample_size_text\nNine-month-old (9 months 0 days - 9 months 30 days) full-term born infants will be tested. The age was selected based on former studies indicating VOE responses for the core knowledge domains (e.g., Reid et al., 2009). Previous EEG studies used final samples between 10 and 50 infants (cf Hoehl & Wahl, 2012). As we apply a new EEG design and cannot yet estimate SSVEP effect sizes, we will test 35 infants, towards the upper end of the sample size range.\n\nexisting_data_explanation\nNo, no data have been collected for this study yet\n\ndesign_dependent_variables\nThe dependent variable is the SSVEP signal at posterior recording sites (focussing on electrodes O1, O2, Oz).\n\nThe SSVEP Signal will be preprocessed as follows:\n- Artifact removal by ICA decomposition and visual inspection (Chaumon et al., 2015).\n- Wavelet Analysis at the 2 SSVEP Frequencies (4 Hz, 6 Hz)\n- Main Score: relative signal change in % (SSVEP Amplitude) for the outcome picture (3.0 - 4.5 after stimulus onset), relative to the preceding 1.5 sec (1.5 - 3 after stimulus onset). used as baseline.\n\nadditional_comments\nThere are usually high drop out rates for infant EEG studies. Although we aim to collect 35 infants with good recording quality, the completition of this samplesize depents on the drop out and the availibility of infants in the Database. Thus it is possible that the final analysis includes some infants less\n\ncounted\nTRUE",
+              "template_name\nAsPredicted\n\ntitle\nHow infants encode unexpected events: a SSVEP study\n\nid\nve2qn\n\ndate_created\n2017/08/18 06:55 (PT)\n\ndate_registered\n2017-08-18\n\nresearch_questions\nWe assess infants' brain responses to unexpected events (violation of expectation response). Specifically, we will present sequences with a physically or socially expected or unexpected outcome (e.g. a ball falling through a table), while flickering these sequences at a theta (4 Hz) or alpha (6 Hz) frequency (rapid repetition paradigm). We will look at power differences in oscillatory responses at posterior electrodes (steady state visually evoked potentials; SSVEPs). We predict power differences between the unexpected and the expected outcome, possibly interacting with the driving frequency. That is, higher theta SSVEPs for the unexpected outcome, indicating an interaction with learning processes, but higher alpha SSVEPs for the expected outcome, indicating reduced attention.\n\nstudy_design_overview\nDesign\n- 4 Core Knowledge Domains (action, number, continuity, physics), with 4 stimulus variations (for each domain)\n- 2 Outcomes (expected, unexpected)\n- 2 Frequencies (alpha, theta)\n\nComplete within-subjects design:\n- 64 trials (4 Domains in 4 Variations, 2 Outcomes, 2 Frequencies)\n- 4.5 seconds presentation of each trial: Initial situation (1.5 s), action/physical event (1.5 s), outcome (1.5 s).\n- The presentation is blocked (4 stimuli per block), but may be paused after each trial.\n- If the infant is still attentive, the whole presentation (ca. 10 minutes) will be repeated a second time\n\nstatistical_tests\nFor the extraction of the SSVEP signal from the EEG data see 3) Dependent Measure\n\nANOVA (3 within factors)\n- 4 Core Knowledge Domänen (action, number, continuity, physics)\n- 2 Outcomes (expected, unexpected)\n- 2 Freq (alpha, theta)\n\nHypothesis:\n1. Main Effect Outcome: Higher Amplitudes for unexpected opposed to expected outcomes\n2. Outcome*Frequency interaction (possibly): Functional differentiation between Theta (higher for unexpected) and Alpha (higher [less supression] for expected).\n\nexploratory_analyses\n3. Explorative: Different strength in effects for the 4 core knowledge domains? (effect of cognition or stimulus material?)\n4. Explorative: temporal characteristics of the SSVEP Amplitude (similar to the temporal characteristics found in ERP Studies? Frequency Specific?)\n\nsample_size_text\nNine-month-old (9 months 0 days - 9 months 30 days) full-term born infants will be tested. The age was selected based on former studies indicating VOE responses for the core knowledge domains (e.g., Reid et al., 2009). Previous EEG studies used final samples between 10 and 50 infants (cf Hoehl & Wahl, 2012). As we apply a new EEG design and cannot yet estimate SSVEP effect sizes, we will test 35 infants, towards the upper end of the sample size range.\n\nexisting_data_explanation\nNo, no data have been collected for this study yet\n\ndesign_dependent_variables\nThe dependent variable is the SSVEP signal at posterior recording sites (focussing on electrodes O1, O2, Oz).\n\nThe SSVEP Signal will be preprocessed as follows:\n- Artifact removal by ICA decomposition and visual inspection (Chaumon et al., 2015).\n- Wavelet Analysis at the 2 SSVEP Frequencies (4 Hz, 6 Hz)\n- Main Score: relative signal change in % (SSVEP Amplitude) for the outcome picture (3.0 - 4.5 after stimulus onset), relative to the preceding 1.5 sec (1.5 - 3 after stimulus onset). used as baseline.\n\nadditional_comments\nThere are usually high drop out rates for infant EEG studies. Although we aim to collect 35 infants with good recording quality, the completition of this samplesize depents on the drop out and the availibility of infants in the Database. Thus it is possible that the final analysis includes some infants less",
               "none"
             ]
           },
@@ -130,9 +117,6 @@
               null,
               "client: ollama url: http://localhost:8000 task: task-3 token: metacheck-local dims: default [PAPER_0001, REG_0002]",
               "Details [REG_0001; REG_0002] and [not a ref].",
-              null,
-              "client: ollama url: http://localhost:8000 task: task-4 token: metacheck-local dims: default [PAPER_0001, REG_0002]",
-              "Details [REG_0001; REG_0002] and [not a ref].",
               null
             ]
           },
@@ -147,18 +131,12 @@
               null,
               "[PAPER_0001] first; [PAPER_0002] second",
               null,
-              null,
-              "[PAPER_0001] first; [PAPER_0002] second",
-              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
-              "[REG_0001] q",
-              null,
-              null,
               "[REG_0001] q",
               null,
               null,
@@ -176,9 +154,6 @@
               "48ncu",
               "48ncu",
               "48ncu",
-              "5xysn",
-              "5xysn",
-              "5xysn",
               "by8i8v",
               "by8i8v",
               "by8i8v",
@@ -193,9 +168,6 @@
               "paper_a",
               "paper_a",
               "paper_a",
-              "paper_b",
-              "paper_b",
-              "paper_b",
               "paper_a",
               "paper_a",
               "paper_a",
@@ -209,20 +181,17 @@
       {
         "t": "chr",
         "v": [
-          "RegCheck compared the paper with 4 preregistrations on 12 dimensions, and flagged 4 potential deviations (4 dimensions not specified in the preregistration). These judgements are generated by a large language model: treat them as pointers for manual checking, not as conclusions, and always verify them against the original documents.",
+          "RegCheck compared 2 papers with 3 preregistrations, made 6 judgements (one per dimension for each comparison), and flagged 3 potential deviations (3 unclear: not enough information to tell). 1 Open-Ended Registration was not compared, as `prereg_check` does not count it as a preregistration. These judgements are generated by a large language model: treat them as pointers for manual checking, not as conclusions, and always verify them against the original documents.",
           "Comparison with preregistration 48ncu:",
           "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>dimension<\/th><th>judgement<\/th><th>explanation<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Paper text<\/td><td>deviation<\/td><td>client: ollama url: http://localhost:8000 task: task-1 token: metacheck-local dims: default<\/td><\/tr><tr class=\"even\"><td>Preregistration text<\/td><td>Partially<\/td><td>Details and [not a ref].<\/td><\/tr><tr class=\"odd\"><td>Exclusions<\/td><td>unclear<\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "::: {.callout-tip title=\"RegCheck evidence for 48ncu\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>dimension<\/th><th>paper_<wbr>summary<\/th><th>prereg_<wbr>summary<\/th><th>paper_<wbr>quotes<\/th><th>prereg_<wbr>quotes<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Paper text<\/td><td>A B C D E F G H I J K L M N O P Q R S T U V W X Y Z<\/td><td>51<\/td><td> first; second<\/td><td> q<\/td><\/tr><tr class=\"even\"><td>Preregistration text<\/td><td>p<\/td><td>template_name<br>OSF Preregistration<br><br>title<br>Papercheck Test<br><br>id<br>48ncu<br><br>date_created<br>2025-11-28T19:14:24.639665<br><br>date_modified<br>2025-08-05T11:55:35.267689<br><br>date_registered<br>2025-11-28T19:14:24.608826<br><br>research_questions<br>Automation can be used to check for errors in scientific manuscripts, and inform autho…<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>Exclusions<\/td><td>none<\/td><td>none<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n\n\n:::\n",
-          "Comparison with preregistration 5xysn:",
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>dimension<\/th><th>judgement<\/th><th>explanation<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Paper text<\/td><td>deviation<\/td><td>client: ollama url: http://localhost:8000 task: task-2 token: metacheck-local dims: default<\/td><\/tr><tr class=\"even\"><td>Preregistration text<\/td><td>Partially<\/td><td>Details and [not a ref].<\/td><\/tr><tr class=\"odd\"><td>Exclusions<\/td><td>unclear<\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
-          "::: {.callout-tip title=\"RegCheck evidence for 5xysn\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>dimension<\/th><th>paper_<wbr>summary<\/th><th>prereg_<wbr>summary<\/th><th>paper_<wbr>quotes<\/th><th>prereg_<wbr>quotes<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Paper text<\/td><td>A B C D E F G H I J K L M N O P Q R S T U V W X Y Z<\/td><td>51<\/td><td> first; second<\/td><td> q<\/td><\/tr><tr class=\"even\"><td>Preregistration text<\/td><td>p<\/td><td>template_name<br>Open-Ended Registration<br><br>title<br>Should Governments Invest More in Nudges?<br><br>id<br>5xysn<br><br>date_created<br>2017-02-28T18:22:56.738000<br><br>date_modified<br>2017-02-28T19:47:12.367000<br><br>date_registered<br>2017-02-28T18:25:34.318000<br><br>description<br>With many \"nudge units\" already established and more in the pla…<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>Exclusions<\/td><td>none<\/td><td>none<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n\n\n:::\n",
           "Comparison with preregistration by8i8v:",
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>dimension<\/th><th>judgement<\/th><th>explanation<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Paper text<\/td><td>deviation<\/td><td>client: ollama url: http://localhost:8000 task: task-3 token: metacheck-local dims: default<\/td><\/tr><tr class=\"even\"><td>Preregistration text<\/td><td>Partially<\/td><td>Details and [not a ref].<\/td><\/tr><tr class=\"odd\"><td>Exclusions<\/td><td>unclear<\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>dimension<\/th><th>judgement<\/th><th>explanation<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Paper text<\/td><td>deviation<\/td><td>client: ollama url: http://localhost:8000 task: task-2 token: metacheck-local dims: default<\/td><\/tr><tr class=\"even\"><td>Preregistration text<\/td><td>Partially<\/td><td>Details and [not a ref].<\/td><\/tr><tr class=\"odd\"><td>Exclusions<\/td><td>unclear<\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "::: {.callout-tip title=\"RegCheck evidence for by8i8v\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>dimension<\/th><th>paper_<wbr>summary<\/th><th>prereg_<wbr>summary<\/th><th>paper_<wbr>quotes<\/th><th>prereg_<wbr>quotes<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Paper text<\/td><td>A B C D E F G H I J K L M N O P Q R S T U V W X Y Z<\/td><td>51<\/td><td> first; second<\/td><td> q<\/td><\/tr><tr class=\"even\"><td>Preregistration text<\/td><td>p<\/td><td>template_name<br>AsPredicted<br><br>title<br>To err is human<br><br>id<br>by8i8v<br><br>date_created<br>2025/11/27 23:20 (PT)<br><br>date_registered<br>2025-11-27<br><br>research_questions<br>Automation can be used to check for errors in scientific manuscripts, and inform authors about possible corrections. In this study we examine the usefulness…<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>Exclusions<\/td><td>none<\/td><td>none<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n\n\n:::\n",
           "Comparison with preregistration ve2qn:",
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>dimension<\/th><th>judgement<\/th><th>explanation<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Paper text<\/td><td>deviation<\/td><td>client: ollama url: http://localhost:8000 task: task-4 token: metacheck-local dims: default<\/td><\/tr><tr class=\"even\"><td>Preregistration text<\/td><td>Partially<\/td><td>Details and [not a ref].<\/td><\/tr><tr class=\"odd\"><td>Exclusions<\/td><td>unclear<\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>dimension<\/th><th>judgement<\/th><th>explanation<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Paper text<\/td><td>deviation<\/td><td>client: ollama url: http://localhost:8000 task: task-3 token: metacheck-local dims: default<\/td><\/tr><tr class=\"even\"><td>Preregistration text<\/td><td>Partially<\/td><td>Details and [not a ref].<\/td><\/tr><tr class=\"odd\"><td>Exclusions<\/td><td>unclear<\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "::: {.callout-tip title=\"RegCheck evidence for ve2qn\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>dimension<\/th><th>paper_<wbr>summary<\/th><th>prereg_<wbr>summary<\/th><th>paper_<wbr>quotes<\/th><th>prereg_<wbr>quotes<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Paper text<\/td><td>A B C D E F G H I J K L M N O P Q R S T U V W X Y Z<\/td><td>51<\/td><td> first; second<\/td><td> q<\/td><\/tr><tr class=\"even\"><td>Preregistration text<\/td><td>p<\/td><td>template_name<br>AsPredicted<br><br>title<br>How infants encode unexpected events: a SSVEP study<br><br>id<br>ve2qn<br><br>date_created<br>2017/08/18 06:55 (PT)<br><br>date_registered<br>2017-08-18<br><br>research_questions<br>We assess infants' brain responses to unexpected events (violation of expectation response). Specifically, we will presen…<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>Exclusions<\/td><td>none<\/td><td>none<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n\n\n:::\n",
-          "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nRegCheck was developed by Jamie Cummins (<https://github.com/JamieCummins/regcheck>); the local Ollama server bundled in metacheck is inspired by the Ollama integration work of Matilda Fogato (<https://github.com/Matilda03/regcheck-fork>).\n\nFor metascientific articles demonstrating the rate of deviations from preregistrations, see:\n\nvan den Akker O, Bakker M, van Assen M, Pennington C, Verweij L, Elsherif M, Claesen A, Gaillard S, Yeung S, Frankenberger J, Krautter K, Cockcroft J, Kreuer K, Evans T, Heppel F, Schoch S, Korbmacher M, Yamada Y, Albayrak-Aydemir N, Wicherts J (2024). &ldquo;The potential of preregistration in psychology: Assessing preregistration producibility and preregistration-study consistency.&rdquo; <em>Psychological Methods<\/em>. <a href=\"https://doi.org/10.1037/met0000687\">doi:10.1037/met0000687<\/a>.\n\nFor educational material on how to report deviations from preregistrations, see:\n\nLakens, Daniël (2024). &ldquo;When and How to Deviate From a Preregistration.&rdquo; <em>Collabra: Psychology<\/em>, <b>10<\/b>(1), 117094. <a href=\"https://doi.org/10.1525/collabra.117094\">doi:10.1525/collabra.117094<\/a>.\n\n:::\n"
+          "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nRegCheck was developed by Jamie Cummins (<https://github.com/JamieCummins/regcheck>) and is described in Cummins, Clarke, Hussey, & Elson (2026), <https://doi.org/10.48550/arXiv.2601.13330>; the local Ollama server bundled in metacheck is inspired by the Ollama integration work of Matilda Fogato (<https://github.com/Matilda03/regcheck-fork>).\n\nFor metascientific articles demonstrating the rate of deviations from preregistrations, see:\n\nvan den Akker O, Bakker M, van Assen M, Pennington C, Verweij L, Elsherif M, Claesen A, Gaillard S, Yeung S, Frankenberger J, Krautter K, Cockcroft J, Kreuer K, Evans T, Heppel F, Schoch S, Korbmacher M, Yamada Y, Albayrak-Aydemir N, Alzahawi S, Sarafoglou A, Sitnikov M, Děchtěrenko F, Wingen S, Grinschgl S, Hartmann H, Stewart S, de Oliveira C, Ashcroft-Jones S, Baker B, Wicherts J (2026). &ldquo;The potential of preregistration in psychology: Assessing preregistration producibility and preregistration-study consistency.&rdquo; <em>Psychological Methods<\/em>, <b>31<\/b>(6), 1392-1407. <a href=\"https://doi.org/10.1037/met0000687\">doi:10.1037/met0000687<\/a>.\n\nFor educational material on how to report deviations from preregistrations, see:\n\nLakens, Daniël (2024). &ldquo;When and How to Deviate From a Preregistration.&rdquo; <em>Collabra: Psychology<\/em>, <b>10<\/b>(1), 117094. <a href=\"https://doi.org/10.1525/collabra.117094\">doi:10.1525/collabra.117094<\/a>.\n\n:::\n"
         ]
       },
       {
@@ -234,7 +203,7 @@
       {
         "t": "chr",
         "v": [
-          "RegCheck compared the paper with 4 preregistrations on 12 dimensions, and flagged 4 potential deviations (4 dimensions not specified in the preregistration)."
+          "RegCheck compared 2 papers with 3 preregistrations, made 6 judgements (one per dimension for each comparison), and flagged 3 potential deviations (3 unclear: not enough information to tell). 1 Open-Ended Registration was not compared, as `prereg_check` does not count it as a preregistration."
         ]
       },
       {
@@ -258,7 +227,7 @@
             "t": "int",
             "v": [
               2,
-              2
+              1
             ]
           },
           {
@@ -272,7 +241,7 @@
             "t": "int",
             "v": [
               2,
-              2
+              1
             ]
           }
         ]
@@ -282,15 +251,9 @@
         "v": [
           false
         ]
-      },
-      {
-        "t": "dbl",
-        "v": [
-          0
-        ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

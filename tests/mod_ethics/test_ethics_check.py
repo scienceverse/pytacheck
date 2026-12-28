@@ -160,7 +160,7 @@ def test_open_resources_need_no_statement(src: str) -> None:
     )
     assert mo.summary_table["data_source"].tolist() == ["open_resource"]
     assert mo.summary_table["needs_ethics"].tolist() == [False]
-    assert "open resource, which needs no ethics statement" in mo.report
+    assert "open resource, which usually needs no ethics statement" in mo.report
 
 
 def test_obtained_records_need_a_statement() -> None:
@@ -191,7 +191,7 @@ def test_obtained_records_need_a_statement() -> None:
     )
     assert mo.summary_table["data_source"].tolist() == ["existing_unclear"]
     assert mo.summary_table["needs_ethics"].tolist() == [True]
-    assert "we could not tell where the data came from" in mo.report
+    assert "we could not tell whether these data need an ethics statement" in mo.report
     assert "UK Biobank or NHANES" in mo.report
 
 
@@ -406,8 +406,8 @@ def test_summary_texts() -> None:
     )
     mo = run(own_paper(["The IRB approved it."]))
     assert mo.summary_text == (
-        "All papers that appeared to report data about people or animals that need an ethics "
-        "statement contained one."
+        "All papers that appeared to report, or may report, data about people or animals that "
+        "need an ethics statement contained one."
     )
 
 
@@ -420,8 +420,8 @@ def test_report_quotes_each_ethics_statement_once() -> None:
     )
     assert mo.summary_table["ethics_statements"].iloc[0] == ["The IRB approved it."]
     assert mo.report == (
-        "The paper appears to report data that the authors collected from people or animals, "
-        "and it has an ethics statement.\n\n"
+        "The paper appears to report data that the authors plan to collect or have collected "
+        "from people or animals, and it has an ethics statement.\n\n"
         f"We based this on:\n\n> {_OWN}\n\n"
         "Ethics statement:\n\n> The IRB approved it."
     )
@@ -593,8 +593,8 @@ def test_plain_list_of_one_paper_gets_a_report() -> None:
     out = direct([own_paper(["The IRB approved it."], id="a")])
     assert out["traffic_light"] == "green"
     assert out["report"] == (
-        "The paper appears to report data that the authors collected from people or animals, "
-        "and it has an ethics statement.\n\n"
+        "The paper appears to report data that the authors plan to collect or have collected "
+        "from people or animals, and it has an ethics statement.\n\n"
         f"We based this on:\n\n> {_OWN}\n\n"
         "Ethics statement:\n\n> The IRB approved it."
     )

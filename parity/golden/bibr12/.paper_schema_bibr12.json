@@ -686,7 +686,8 @@
               "url_id",
               "start",
               "end",
-              "table_id"
+              "table_id",
+              "where"
             ],
             "v": [
               {
@@ -729,6 +730,12 @@
                 "t": "chr",
                 "v": [
                   "integer"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
                 ]
               }
             ]
@@ -2604,6 +2611,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -72,7 +72,7 @@
       {
         "t": "chr",
         "v": [
-          "This module relies on Grobid correctly parsing the references. There are likely to be some false positives.",
+          "This module relies on the references and citations having been read correctly from the file. Anything it flags may be a false positive, so check it against the paper.",
           ""
         ]
       },
@@ -96,7 +96,9 @@
           "n_bib",
           "n_xrefs",
           "n_missing",
-          "n_extra"
+          "n_extra",
+          "n_matched",
+          "n_unread"
         ],
         "v": [
           {
@@ -128,6 +130,18 @@
             "v": [
               0
             ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
           }
         ]
       },
@@ -145,6 +159,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

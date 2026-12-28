@@ -327,7 +327,10 @@ def reg_check(
     if prereg_info is None or len(prereg_info) == 0:
         return {
             "traffic_light": "na",
-            "summary_text": "No preregistrations were found to compare with the paper.",
+            "summary_text": (
+                "No preregistrations that could be read were found on the OSF or AsPredicted, "
+                "so nothing was compared with the paper."
+            ),
             "na_replace": 0,
             "summary_table": _summary(paper, 0.0),
         }

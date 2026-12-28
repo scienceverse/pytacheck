@@ -24,6 +24,7 @@ _EXPORTS = {
     "llm": "core",
     "llm_use": "core",
     "llm_model": "core",
+    "llm_max_active": "core",
     "llm_max_calls": "core",
     "llm_max_tokens": "core",
     "llm_timeout": "core",

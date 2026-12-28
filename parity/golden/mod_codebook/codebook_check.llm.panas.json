@@ -21,6 +21,7 @@
       "scales_extracted",
       "scale_groups",
       "scale_report",
+      "outlined_files",
       "scale_groups_dropped",
       "scale_unassigned",
       "task_files_n",
@@ -370,8 +371,7 @@
           "This module checks whether each extracted data column is documented in a codebook or README, and flags documented variables that never appear in the data.",
           "We examined 1 codebook/README/label source and 12 data columns across 1 file.",
           "#### Column Documentation",
-          "::: {.panel-tabset}\n\n## affect.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Documented<\/th><th>Label<\/th><th>Codebook Variable<\/th><th>Source<\/th><th>Status<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>PANAS1<\/td><td>yes<\/td><td>Affect item 1<\/td><td>PANAS1<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>PANAS10<\/td><td>yes<\/td><td>Affect item 10<\/td><td>PANAS10<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>PANAS2<\/td><td>yes<\/td><td>Affect item 2<\/td><td>PANAS2<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>PANAS3<\/td><td>yes<\/td><td>Affect item 3<\/td><td>PANAS3<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>PANAS4<\/td><td>yes<\/td><td>Affect item 4<\/td><td>PANAS4<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>PANAS5<\/td><td>yes<\/td><td>Affect item 5<\/td><td>PANAS5<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>PANAS6<\/td><td>yes<\/td><td>Affect item 6<\/td><td>PANAS6<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>PANAS7<\/td><td>yes<\/td><td>Affect item 7<\/td><td>PANAS7<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>PANAS8<\/td><td>yes<\/td><td>Affect item 8<\/td><td>PANAS8<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>PANAS9<\/td><td>yes<\/td><td>Affect item 9<\/td><td>PANAS9<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>PANAS_total<\/td><td>yes<\/td><td>Total affect score<\/td><td>PANAS_total<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
-          "LLM reviewed ambiguous cases (parsed 0 files, matched 0 columns, merged 0 labels)."
+          "::: {.panel-tabset}\n\n## affect.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Documented<\/th><th>Label<\/th><th>Codebook Variable<\/th><th>Source<\/th><th>Status<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>PANAS1<\/td><td>yes<\/td><td>Affect item 1<\/td><td>PANAS1<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>PANAS10<\/td><td>yes<\/td><td>Affect item 10<\/td><td>PANAS10<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>PANAS2<\/td><td>yes<\/td><td>Affect item 2<\/td><td>PANAS2<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>PANAS3<\/td><td>yes<\/td><td>Affect item 3<\/td><td>PANAS3<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>PANAS4<\/td><td>yes<\/td><td>Affect item 4<\/td><td>PANAS4<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>PANAS5<\/td><td>yes<\/td><td>Affect item 5<\/td><td>PANAS5<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>PANAS6<\/td><td>yes<\/td><td>Affect item 6<\/td><td>PANAS6<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>PANAS7<\/td><td>yes<\/td><td>Affect item 7<\/td><td>PANAS7<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>PANAS8<\/td><td>yes<\/td><td>Affect item 8<\/td><td>PANAS8<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>PANAS9<\/td><td>yes<\/td><td>Affect item 9<\/td><td>PANAS9<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>PANAS_total<\/td><td>yes<\/td><td>Total affect score<\/td><td>PANAS_total<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::"
         ]
       },
       {
@@ -383,7 +383,7 @@
       {
         "t": "chr",
         "v": [
-          "\n-  We parsed 11 variable definitions from codebook/README files.\n-  11 of 12 data columns (92%) are documented in a codebook; 1 is not."
+          "\n-  We read 11 variable definitions from codebook files, README files or the labels in the data files.\n-  11 of 12 data columns (92%) are documented in a codebook; 1 is not."
         ]
       },
       {
@@ -750,6 +750,9 @@
         "t": "null"
       },
       {
+        "t": "null"
+      },
+      {
         "t": "df",
         "nrow": 0,
         "names": [
@@ -940,6 +943,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

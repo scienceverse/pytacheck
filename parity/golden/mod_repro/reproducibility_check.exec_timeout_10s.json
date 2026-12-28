@@ -243,12 +243,12 @@
       {
         "t": "chr",
         "v": [
-          "This module assesses whether the paper's code could be run on its data, and — because `execute = TRUE` — **actually ran it**. We examined 1 R code file.",
+          "This module assesses whether the paper's code could be run on its data, and — because `execute = TRUE` — **also tried to run it**. We examined 1 R code file.",
           "#### Run order",
           "The scripts were ordered by their data dependencies (a script writing a file another reads runs first), `source()` calls, and numeric filename prefixes.",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>sleep.R<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### File paths",
-          "Every data path in the code works in the repository as deposited.",
+          "Every data path written out in the code works in the repository as deposited.",
           "#### Execution",
           "**The code was run.** Each script ran in an isolated subprocess against a throwaway copy of the repository, in the run order above, with a 10-second per-script timeout. Of 1 script: 0 ran without error, 0 errored, 1 timed out, 0 could not run because one of its own dependencies is unavailable, 0 did not parse. Running against current package versions: a break can reflect version drift, which argues for pinning versions.",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Outcome<\/th><th>Detail<\/th><th class=\"dt-right\">Time (s)<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>sleep.R<\/td><td>timed_out<\/td><td>timeout<\/td><td class=\"dt-right\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
@@ -778,7 +778,7 @@
           {
             "t": "chr",
             "v": [
-              "0.6.1.24"
+              "0.6.1.35"
             ]
           },
           {
@@ -862,7 +862,7 @@
       {
         "t": "chr",
         "v": [
-          "We ran the paper's 1 R script in the order they depend on each other, each in a separate R or Python session, for at most 0.2 minutes per script. We did not install packages the scripts need.\n\n**0 of 1 script ran to the end**: 1 did not finish within our time limit.\n\n| Script | Result | What happened |\n|---|---|---|\n| sleep.R | Ran out of time | It was still running after 10 seconds, our time limit per script. |\n\n### How to make your code run on another computer\n\nWe ran your code on a clean computer, the way a reader or reviewer would. Below is each problem we found, the scripts it affects, and how to fix it. Fix them in the order given: a problem near the top can cause the ones below it.\n\n**A script runs longer than our limit of 0.2 minutes.**\n\n- <code>sleep.R<\/code>\n\nState in the README how long each script runs. If some steps take hours, save their results (such as fitted models) to files, add those to the deposit, and let the script read them, so readers can check the rest without waiting.\n\n### Comparison with the paper\n\nWe found no statistical tests in the paper to compare with the output of the code."
+          "We ran the paper's 1 R script in the order they depend on each other, each in a separate R or Python session, for at most 0.2 minutes per script. We did not install packages the scripts need.\n\n**0 of 1 script ran to the end**: 1 did not finish within our time limit.\n\n| Script | Result | What happened |\n|---|---|---|\n| sleep.R | Ran out of time | It was still running after 10 seconds, our time limit per script. |\n\n### How to make your code run on another computer\n\nWe ran your code on a clean computer, the way a reader or reviewer would. Below is each problem we found, the scripts it affects, and how to fix it. Fix them in the order given: a problem near the top can cause the ones below it.\n\n**A script runs longer than our limit of 0.2 minutes.**\n\n- <code>sleep.R<\/code>\n\nState in the README how long each script runs. If some steps take hours, save their results (such as fitted models) to files, add those to the deposit, and let the script read them, so readers can check the rest without waiting.\n\n### Comparison with the paper\n\nThe code gave no statistical results that we could read, so there was nothing to compare with the paper."
         ]
       },
       {
@@ -873,6 +873,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

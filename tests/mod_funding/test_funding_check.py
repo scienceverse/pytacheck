@@ -89,7 +89,7 @@ def test_outputs_green(module: str) -> None:
     assert list(mo.table.columns) == ["paper_id", "text"]
     assert mo.table["text"].tolist() == [FOUND]
     assert mo.summary_text == "A funding statement was detected."
-    assert mo.report[0] == "The following funding statement was detected:"
+    assert mo.report[0] == "The following text about funding was detected:"
     assert mo.report[1].data.iloc[:, 0].tolist() == [FOUND]
     assert mo.extras["na_replace"] == {"funding_found": False}
     assert list(mo.summary_table.columns) == [

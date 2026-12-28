@@ -17,7 +17,7 @@ from metacheck.report import collapse_section, format_ref, scroll_table
 # R: format_ref(apa), rendered by R's bibentry html style.
 _APA_REF = (
     "American Psychological Association (2020). <em>Publication manual of the American "
-    "Psychological Association</em>, 7 edition. American Psychological Association."
+    "Psychological Association</em>, Seventh edition. American Psychological Association."
 )
 
 # The threshold words cannot always tell a sentence that sets a threshold from one that
@@ -35,20 +35,23 @@ _REPORT_TEXT = (
 )
 _GUIDANCE = (
     "The APA manual states: Report exact *p* values (e.g., *p* = .031) to two or three decimal "
-    "places. However, report *p* values less than .001 as *p* < .001. However, 2 decimals is too "
-    "imprecise for many use-cases (e.g., a *p* value meta-analysis), so report *p* values with "
-    "three digits."
+    "places. However, report *p* values less than .001 as *p* < .001. Metacheck advises three "
+    "decimal places, because two are too imprecise for many use-cases (e.g., a *p* value "
+    "meta-analysis)."
 )
 _ZERO_TEXT = (
     "*P* values are never exactly zero. A *p* value of .000 is a rounding artifact — the actual "
-    "value is simply smaller than the reported precision. Very small *p* values should be "
-    "reported as *p* < .001 rather than *p* = .000. A *p* = 0 can also be a model parameter, such "
-    "as an ARIMA order; check that it is a *p* value."
+    "value is simply smaller than the reported precision. Report the exact *p* value from the "
+    "analysis output, or *p* < .001 when it is smaller than .001: a *p* value written as .00 can "
+    "be anything below .005. A *p* = 0 can also be a model parameter, such as an ARIMA order; "
+    "check that it is a *p* value."
 )
 _IMPOSSIBLE_TEXT = (
     "*P* values lie between 0 and 1, so a negative *p* value or one above 1 cannot be right. "
     "Often the value of the test statistic before it, or its minus sign, was copied into the *p* "
-    "value. Check the analysis output and report the *p* value it gives."
+    "value. Check the analysis output and report the *p* value it gives. If the paper itself "
+    "gives another number here, such as one with a power of ten, the file was read wrongly and "
+    "nothing needs to change."
 )
 _ZERO_GUIDANCE = "The APA manual states: report *p* values less than .001 as *p* < .001."
 
@@ -219,8 +222,9 @@ def stat_p_exact(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa
             w and (bl or (ab and st))
             for w, bl, ab, st in zip(whole, below[in_sent], above[in_sent], has_stat, strict=True)
         ]
-    # an impossible p-value is listed once, as impossible
-    imprecise = imprecise & ~impossible
+    # an impossible p-value is listed once, as impossible; another value above 1
+    # has lost its power of ten or is no p-value, so it is not imprecise either
+    imprecise = imprecise & ~impossible & ~above
 
     p["imprecise"] = pd.Series(imprecise, index=p.index, dtype=_BOOL_DTYPE)
     p["not_a_test"] = p["not_a_test"].astype(_STRING_DTYPE)

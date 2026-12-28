@@ -56,7 +56,7 @@
         "t": "chr",
         "v": [
           "#### Stata data",
-          "Stata data and syntax (`.dta` + `.do`, or a `.smcl` output log with the syntax recovered from it) are present. This module does not execute Stata syntax itself — the syntax is at least documented, but not run here. If a `.smcl`/`.log` output file is also deposited, its results are extracted directly (no Stata needed); consider adding one if not."
+          "Stata data and syntax (`.dta` + `.do`, or a `.smcl` output log with the syntax recovered from it) are present. This module does not execute Stata syntax itself — the syntax is at least documented, but not run here. If a `.smcl` output file is also deposited, its results are extracted directly (no Stata needed); consider adding one if not."
         ]
       },
       {
@@ -372,6 +372,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

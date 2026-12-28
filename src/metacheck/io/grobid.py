@@ -229,8 +229,65 @@ def _drop_bom(s: str) -> str:
 # .process_full_text()
 # ---------------------------------------------------------------------------
 
-_REF_RX = r"<ref[^>]*>(?:(?!</ref>).)*</ref>"
+_REF_KEY_RX = r"\{\{ref[0-9]+-[0-9]+\}\}"
+_REF_RX = rf"<ref[^>]*/>|<ref[^>]*>(?:(?!</ref>).)*</ref>|{_REF_KEY_RX}"
 _TOKEN_RX = regex.compile(r"\{\{ref(\d+)-(\d+)\}\}")
+_ABBR_TAGS = r"(?:<[^<>]*>)*"
+
+
+def _make_abbr_rule(abbr: str, before: str, start: str = r"(?<![\p{L}\p{N}.])") -> regex.Pattern[str]:
+    return regex.compile(
+        rf"{start}((?:{abbr}){_ABBR_TAGS})\.(?={_ABBR_TAGS}\s+{_ABBR_TAGS}(?:{before}))"
+    )
+
+
+_ABBR_STOP_RULES = (
+    _make_abbr_rule(r"[Vv]s|[Ee]\.g|[Ii]\.e|[Cc]f|[Vv]iz|[Aa]pprox", r"\S"),
+    _make_abbr_rule(
+        r"[Ff]igs?|[Ee]qs?|[Rr]efs?|[Ee]xps?|Tabs?|[Cc]h|[Cc]haps?|"
+        r"[Pp]aras?|[Nn]os?|[Nn]rs?|pp|v|[Vv]er|ca",
+        r"[0-9]",
+    ),
+    _make_abbr_rule(
+        r"[Ff]igs?|Tabs?",
+        r"S[0-9]",
+        r"(?<![\p{L}\p{N}.])(?<!S[0-9] )(?<!S[0-9][0-9] )",
+    ),
+    _make_abbr_rule(r"et al", r"[0-9]{4}|\((?:19|20)[0-9]{2}|\[[0-9]"),
+    _make_abbr_rule(
+        r"[Ss]\.[Dd]|[Ss]\.[Ee]|[Ss]\.[Ee]\.[Mm]|[Dd]\.[Ff]",
+        r"[0-9.=\u00b1]|&[lg]t;|\([Nn]\s*=",
+    ),
+    _make_abbr_rule(r"[Cc]at|[Nn]o|[Ll]ot", r"#"),
+    _make_abbr_rule(r"[Ww]t|[Aa]t|[Vv]ol|[Mm]ol", r"%"),
+    _make_abbr_rule(r"[\p{L}\p{N}]", r"[=\u00b1]", ""),
+)
+
+_INITIAL_STOP_WORDS = (
+    "The|This|These|Those|We|Our|For|In|To|However|When|Because|Thus|Therefore|"
+    "While|Although|Both|Each|It|They|There|After|If|From|With|As|All|"
+    "Participants|At|On|By"
+)
+_HIDE_INITIALS_RX = regex.compile(
+    rf"(?:(?<=[\p{{L}}\p{{N}}]\s)|(?<=\b[A-Z]\.))[A-Z]\."
+    rf"(?=(?:<[^<>]*>)*\s+(?:{_INITIAL_STOP_WORDS})\s)(*SKIP)(*F)|\b([A-Z])\."
+)
+
+
+def _hide_abbr_stops(xs: list[Any]) -> list[Any]:
+    """Port of ``R/import-grobid.R::.hide_abbr_stops()``."""
+    out: list[Any] = []
+    for s in xs:
+        if isinstance(s, str):
+            for pat in _ABBR_STOP_RULES:
+                s = pat.sub(r"\1{{DOT}}", s)
+        out.append(s)
+    return out
+
+
+def _hide_initials(xs: list[Any]) -> list[Any]:
+    """Port of ``R/import-grobid.R::.hide_initials()``."""
+    return [_HIDE_INITIALS_RX.sub(r"\1$%", s) if isinstance(s, str) else s for s in xs]
 _COLORDER = ("text", "section", "header", "div", "p", "formatted")
 # a heading that names the reference list ("References", "7. REFERENCES", "R E F E R E N C E S",
 # "6 | References"), without its tags and spaces: metacheck's .ref_list_header_rx (U289) with more
@@ -258,27 +315,36 @@ def _series_list(s: pd.Series) -> list[Any]:
 def _pull_and_split(cols: dict[str, list[Any]]) -> dict[str, list[Any]]:
     """The sentence-splitting part of ``.process_full_text()``."""
     fmt: list[Any] = cols["formatted"]
-    fmt = gsub(r"\b([A-Z])\.", r"\1$%", fmt)  # initials (put back later)
+    fmt = _hide_initials(fmt)  # J. Smith (put back later)
     fmt = gsub(r"\bp\.\s+(\d)", r"p$% \1", fmt)  # p. # (put back later)
     fmt = gsub("^<p>", "", fmt)
     fmt = gsub("</p>$", "", fmt)
     fmt = gsub("^<figDesc>", "", fmt)
     fmt = gsub("</figDesc>$", "", fmt)
+    fmt = _hide_abbr_stops(fmt)  # vs., e.g., Fig. 2 (put back later)
     fmt = [None if f is None else sub("[\t\r\n ]+$", "", sub("^[\t\r\n ]+", "", f)) for f in fmt]
 
-    # protect inline <ref> elements from the sentence splitter: every row's
-    # first occurrence of each ref string becomes a {{ref<i>-<j>}} token
+    # protect inline <ref> elements from the sentence splitter: each row replaces
+    # its own refs in place with unique {{ref<i>-<j>}} tokens
     pull_refs: list[list[str]] = regextract_all(_REF_RX, fmt, perl=True)
-    with_refs = [k for k, refs in enumerate(pull_refs) if refs]
     tokens: dict[tuple[str, str], str] = {}
     for i, refs in enumerate(pull_refs, 1):
-        for j, url in enumerate(refs, 1):
-            tok = f"{{{{ref{i}-{j}}}}}"
-            tokens[(str(i), str(j))] = url
-            for k in with_refs:
-                s = fmt[k]
-                if s is not None and url in s:
-                    fmt[k] = s.replace(url, tok, 1)
+        if not refs:
+            continue
+        s = fmt[i - 1]
+        if s is None:
+            continue
+        it = iter(refs)
+        j = 0
+
+        def _repl(_m: Any, _i: int = i, _it: Any = it) -> str:
+            nonlocal j
+            j += 1
+            url = next(_it)
+            tokens[(str(_i), str(j))] = url.replace("{{DOT}}", ".")
+            return f"{{{{ref{_i}-{j}}}}}"
+
+        fmt[i - 1] = regex.sub(_REF_RX, _repl, s)
 
     # unnest_sentences(): one row per sentence, other columns repeated
     names = list(cols)
@@ -287,7 +353,9 @@ def _pull_and_split(cols: dict[str, list[Any]]) -> dict[str, list[Any]]:
         sentences = _tokenize_sentences(f)
         for c in names:
             if c == "formatted":
-                out[c].extend(sentences)
+                out[c].extend(
+                    [s.replace("{{DOT}}", ".") if isinstance(s, str) else s for s in sentences]
+                )
             else:
                 out[c].extend([cols[c][k]] * len(sentences))
 
@@ -665,6 +733,7 @@ def _tei_authors(xml: Any, all_affiliations: bool = False) -> pd.DataFrame:
                 _xml_find1_text(a, ".//surname"),
                 _xml_find1_text(a, ".//affiliation"),
                 _xml_find1_text(a, ".//email"),
+                xml_attr(a, "role") == "corresp",
                 _xml_find1_text(a, ".//idno[@type='ORCID']"),
             )
         )
@@ -675,8 +744,8 @@ def _tei_authors(xml: Any, all_affiliations: bool = False) -> pd.DataFrame:
             "family": _column([r[2] for r in rows], "string"),
             "affiliation": _column([r[3] for r in rows], "string"),
             "email": _column([r[4] for r in rows], "string"),
-            "corresponding": _column([False] * len(rows), "boolean"),
-            "orcid": _column([r[5] for r in rows], "string"),
+            "corresponding": _column([r[5] for r in rows], "boolean"),
+            "orcid": _column([r[6] for r in rows], "string"),
             "role": pd.Series([[] for _ in rows], dtype=object),
         }
     )

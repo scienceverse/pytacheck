@@ -59,7 +59,9 @@ def test_generalized_eta_has_the_same_name_in_both_script_orders(markup):
 
 
 def test_word_order_variants_do_not_collapse_other_effects_or_comparisons():
-    p = pc.test_paper("F(1, 20) = 5, ηp² = .20, η² = .20, ηG² = .20, ωp² = .20, ηp² < .20.")
+    p = pc.test_paper(
+        "F(1, 20) = 5, ηp² = .20, η² = .20, ηG² = .20, ωp² = .20; F(1, 20) = 6, ηp² < .20."
+    )
     p["stat"] = pd.DataFrame(
         [
             _stat("η2 p", ".20"),
@@ -70,11 +72,14 @@ def test_word_order_variants_do_not_collapse_other_effects_or_comparisons():
         ]
     )
     assert _effect_table(p)["es"].tolist() == [
-        "ηp² = .20; η² = .20; ηG² = .20; ωp² = .20; ηp² < .20"
+        "ηp² = .20; η² = .20; ηG² = .20; ωp² = .20",
+        "ηp² < .20",
     ]
 
 
 def test_same_value_at_different_positions_counts_twice_but_a_repeated_offset_counts_once():
+    from metacheck.modules.stat_effect_size import _merge_structured_stats
+
     p = pc.test_paper("F(1, 20) = 5, ηp² = .20, and F(2, 40) = 5, ηp² = .20.")
     p["stat"] = pd.DataFrame(
         [
@@ -84,9 +89,10 @@ def test_same_value_at_different_positions_counts_twice_but_a_repeated_offset_co
         ]
     )
     assert _effect_table(p)["es"].tolist() == ["ηp² = .20", "ηp² = .20"]
-    # A third, separate printed occurrence must survive.
+    # A third, separate printed occurrence survives structured-row deduplication.
     p["stat"] = pd.concat([p["stat"], pd.DataFrame([_stat("η2p", ".20", start=60)])])
-    assert _effect_table(p)["es"].tolist() == ["ηp² = .20; ηp² = .20; ηp² = .20"] * 2
+    merged = _merge_structured_stats(p, pc.extract_eq(p), pc.text_search(p, "[0-9]"))
+    assert (merged["lhs"] == "ηp²").sum() == 3
 
 
 @pytest.mark.parametrize("symbol", ["𝜂", "η"])
@@ -180,13 +186,16 @@ def test_a_stale_offset_never_reorders_already_parsed_effects():
 
 
 def test_exponent_markup_deduplication_preserves_sign_and_scale():
+    from metacheck.modules.stat_effect_size import _merge_structured_stats
+
     p = pc.test_paper("β = −2.71 × 10−2, t = −3.21.")
     p.text["formatted"] = ["<i>β</i> = −2.71 × 10<sup>−2</sup>, <i>t</i> = −3.21."]
     p["stat"] = pd.DataFrame([_stat("β", "−2.71 × 10−2")])
     assert _effect_table(p)["es"].tolist() == ["β = -2.71 × 10^-2"]
     # These are other values, even after folding presentation differences.
     p["stat"] = pd.DataFrame([_stat("β", "−2.71 × 10+2"), _stat("β", "−2.71 × 102")])
-    assert _effect_table(p)["es"].iloc[0].count("β =") == 3
+    merged = _merge_structured_stats(p, pc.extract_eq(p), pc.text_search(p, "[0-9]"))
+    assert (merged["lhs"] == "β").sum() == 3
 
 
 def test_a_number_after_a_decimal_needs_printed_superscript_evidence_to_be_a_note():

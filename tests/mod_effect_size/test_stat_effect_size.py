@@ -298,15 +298,15 @@ def test_output_structure(demo) -> None:
     assert list(t.columns[8 + n_d :]) == list(ses._F_COLUMNS)
     assert t["test_text"].tolist() == ["t(97.7) = 2.9", "t(97.2) = -1.96"]
     assert t["d_coherence_note"].tolist() == [
-        "Non-integer df indicates Welch's t-test (unequal variances); sample sizes cannot be "
-        "determined.",
+        "Non-integer df, as in Welch's t-test (unequal variances) or a mixed-effects model; "
+        "sample sizes cannot be determined.",
         "No parseable d effect size found.",
     ]
     assert out.extras["na_replace"] == 0
-    # U125: with the full stop metacheck leaves out
     assert out.summary_text == (
-        "We found 1 t-test and/or F-test where effect sizes are not reported. Check these tests "
-        "in the table below, and consider adding effect sizes."
+        "We found 1 t-test or F-test without an effect size in the same sentence. "
+        "Check this test in the table below, and consider adding effect sizes that are not "
+        "given elsewhere."
     )
 
 
@@ -319,10 +319,11 @@ def test_all_reported_but_inconsistent() -> None:
         "All tests had effect sizes, but some effect sizes do not match the reported test "
         "statistic."
     )
-    assert prose[1] == "For t-tests with a reported d, coherence checks yielded 1 no match."
+    assert prose[1] == (
+        "For t-tests with a reported effect size, coherence checks yielded 1 no match."
+    )
     assert prose[2] == (
-        "For F-tests with a reported eta-squared or R-squared effect size, coherence checks "
-        "yielded 1 no match."
+        "For F-tests with a reported effect size, coherence checks yielded 1 no match."
     )
 
 
@@ -333,8 +334,8 @@ def test_green_report() -> None:
         "All detected t-tests and F-tests had an effect size reported in the same sentence."
     )
     assert out.report[1] == (
-        "For t-tests with a reported d, coherence checks yielded 2 matches under assumptions, "
-        "1 indeterminate case."
+        "For t-tests with a reported effect size, coherence checks yielded 2 matches under "
+        "assumptions, 1 indeterminate case."
     )
 
 
@@ -487,9 +488,14 @@ def test_label_lhs() -> None:
     assert ses._label_lhs(lhs, df) == [
         "t-test",
         "F-test",
+        "F-test",  # decimal df accepted for sphericity / mixed models (metacheck 0.6.1.34)
         None,
-        None,
-        *["es"] * 15,
+        *["es_d"] * 6,
+        *["es_eta"] * 5,
+        "es",
+        "es_b",
+        "es_b",
+        "es",
         None,
         None,
         None,
@@ -914,7 +920,10 @@ def test_structured_merge_deduplicates_truncated_rhs_extensions() -> None:
         ]
     )
     res = module_run(p, MODULE).table
-    assert res[res["text_id"] == 1]["test_text"].tolist() == ["t = 1.0"]
+    # t = 1.0 × 10^7 generations is a time count, excluded as a non-test (metacheck 0.6.1.34)
+    assert res[res["text_id"] == 1].empty
+    merged = ses._merge_structured_stats(p, pc.extract_eq(p), pc.text_search(p, "[0-9]"))
+    assert merged[merged["text_id"] == 1]["rhs"].tolist() == ["1.0"]
     assert res[res["text_id"] == 2]["es"].tolist() == ["d = 0.55"]
     assert res[res["text_id"] == 3]["test_text"].tolist() == ["t(20) = 1.0", "t(20) = 1.05"]
 

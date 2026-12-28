@@ -241,17 +241,17 @@
       {
         "t": "chr",
         "v": [
-          "This module assesses whether the paper's code could be run on its data, and — because `execute = TRUE` — **actually ran it**. We examined 1 R code file.",
+          "This module assesses whether the paper's code could be run on its data, and — because `execute = TRUE` — **also tried to run it**. We examined 1 R code file.",
           "#### Run order",
           "The scripts were ordered by their data dependencies (a script writing a file another reads runs first), `source()` calls, and numeric filename prefixes.",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>fake_dep.R<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### File paths",
-          "Every data path in the code works in the repository as deposited.",
+          "Every data path written out in the code works in the repository as deposited.",
           "#### Execution",
           "**The code was run.** Each script ran in an isolated subprocess against a throwaway copy of the repository, in the run order above, with a 60-second per-script timeout. Of 1 script: 0 ran without error, 0 errored, 0 timed out, 1 could not run because one of its own dependencies is unavailable, 0 did not parse. Running against current package versions: a break can reflect version drift, which argues for pinning versions.",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Outcome<\/th><th>Detail<\/th><th class=\"dt-right\">Time (s)<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>fake_dep.R<\/td><td>dependency_unavailable<\/td><td>dependency_unavailable<\/td><td class=\"dt-right\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "**Dependency-unavailable errors**",
-          "**1 script could not run because its own dependency is unavailable** — the package failed to install from both live CRAN and the CRAN Archive (or a GitHub/URL source could not be resolved). This is an infrastructure limitation, not a defect in the paper's code, so it does **not** force the traffic light red.",
+          "**1 script could not run because its own dependency is unavailable** — the package is not installed where the code ran, or it failed to install from both live CRAN and the CRAN Archive (or a GitHub/URL source could not be resolved). This is an infrastructure limitation, not a defect in the paper's code, so it does **not** force the traffic light red.",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>fake_dep.R<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "*Expand a row below to see the output each script produced.*",
           "::: {.callout-tip title=\"Output — fake_dep.R (dependency_unavailable)\" collapse=\"true\"}\n\n**Output (stdout):**\n<pre class=\"repro-output\">&gt; x &lt;- 1\n&gt; stop(\"there is no package called 'oddpkg'\")<\/pre>\n**Messages / errors (stderr):**\n<pre class=\"repro-output\">Error in eval(e, envir = env) : there is no package called 'oddpkg'<\/pre>\n\n:::\n",
@@ -849,7 +849,7 @@
           {
             "t": "chr",
             "v": [
-              "0.6.1.24"
+              "0.6.1.35"
             ]
           },
           {
@@ -933,7 +933,7 @@
       {
         "t": "chr",
         "v": [
-          "We ran the paper's 1 R script in the order they depend on each other, each in a separate R or Python session, for at most 1 minute per script.\n\n**0 of 1 script ran to the end**: 1 could not run because a package or program was not available.\n\n| Script | Result | What happened |\n|---|---|---|\n| fake&#95;dep.R | Could not run on our server | It needs the R package oddpkg, which we could not install. This is not an error in the script. |\n\n### How to make your code run on another computer\n\nWe ran your code on a clean computer, the way a reader or reviewer would. Below is each problem we found, the scripts it affects, and how to fix it. Fix them in the order given: a problem near the top can cause the ones below it.\n\n**A package could not be installed.**\n\n- <code>fake&#95;dep.R<\/code> needs <code>oddpkg<\/code>.\n\n<code>oddpkg<\/code> could not be installed in our run. Record the versions you used (in R, <code>renv::init()<\/code> writes them to a <code>renv.lock<\/code> file) and your R version, and say in the README where any package that is not on CRAN comes from.\n\n### Comparison with the paper\n\nWe found no statistical tests in the paper to compare with the output of the code."
+          "We ran the paper's 1 R script in the order they depend on each other, each in a separate R or Python session, for at most 1 minute per script.\n\n**0 of 1 script ran to the end**: 1 could not run because a package or program was not available.\n\n| Script | Result | What happened |\n|---|---|---|\n| fake&#95;dep.R | Could not run on our server | It needs the R package oddpkg, which we could not install. This is not an error in the script. |\n\n### How to make your code run on another computer\n\nWe ran your code on a clean computer, the way a reader or reviewer would. Below is each problem we found, the scripts it affects, and how to fix it. Fix them in the order given: a problem near the top can cause the ones below it.\n\n**A package was not available.**\n\n- <code>fake&#95;dep.R<\/code> needs <code>oddpkg<\/code>.\n\n<code>oddpkg<\/code> could not be installed in our run. Record the versions you used (in R, <code>renv::init()<\/code> writes them to a <code>renv.lock<\/code> file) and your R version, and say in the README where any package that is not on CRAN comes from.\n\n### Comparison with the paper\n\nThe code gave no statistical results that we could read, so there was nothing to compare with the paper."
         ]
       },
       {
@@ -944,6 +944,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

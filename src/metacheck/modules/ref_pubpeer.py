@@ -13,8 +13,8 @@ __all__ = ["ref_pubpeer"]
 
 _NO_REFS = {"traffic_light": "na", "summary_text": "We found no references with DOIs"}
 _FAILED = (
-    "PubPeer could not be reached (the request failed), so the references were not checked "
-    "for comments."
+    "PubPeer could not be reached, or it answered with an error, so the references were not "
+    "checked for comments."
 )
 
 
@@ -155,7 +155,10 @@ def ref_pubpeer(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa:
     checked_text = _ref_checked_text(n_doi, n_refs)
     report: Any
     if len(table) == 0:
-        summary_text = "No references with comments in PubPeer were found."
+        summary_text = (
+            "No references with comments in PubPeer were found "
+            "(comments by 'Statcheck' are not counted)."
+        )
         report = f"{checked_text} {summary_text}"
     else:
         ## summary_text ----
@@ -169,9 +172,8 @@ def ref_pubpeer(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa:
         ## report_text ----
         report_text = (
             f"{checked_text} {summary_text}\n\n"
-            "Pubpeer is a platform for post-publication peer review. We have filtered out "
-            "Pubpeer comments by 'Statcheck'. You can check out the comments by visiting the "
-            "URLs below:"
+            "PubPeer is a platform for post-publication peer review. We have filtered out "
+            "PubPeer comments by 'Statcheck'. The table below links to the comments:"
         )
 
         ## report_table ----

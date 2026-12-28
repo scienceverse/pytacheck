@@ -41,8 +41,9 @@ _COMPLIANT_TEXT = "This repository already contains the files required for a Psy
 _MISSING_SPAN = '<span style="color:#c0392b">'
 _TREE_INTRO = (
     "The tree below shows the Psych-DS layout this repository should have. Files in "
-    f"{_MISSING_SPAN}red</span> are required but missing; files annotated "
-    "*(move from ...)* exist but need relocating."
+    f"{_MISSING_SPAN}red</span> are missing (`dataset_description.json` is required, `README` "
+    "and `CHANGES` are recommended); files annotated *(move from ...)* or *(save as CSV from "
+    "...)* exist but are in another place or format."
 )
 # (item, detail) of the required / recommended Psych-DS items, in R's order
 _REQUIRED = (
@@ -56,7 +57,9 @@ _REQUIRED = (
     ),
     (
         "describable variables (variableMeasured)",
-        "Data files must have extractable, typed columns to populate variableMeasured (required).",
+        "Data files must have columns that can be read, so that variableMeasured can list them "
+        "(required). This check does not read dataset_description.json, so it cannot say whether "
+        "they are listed there.",
     ),
 )
 _RECOMMENDED = (
@@ -441,7 +444,7 @@ def _check_one(
         a["n_req_missing"], a["n_rec_missing"], a["n_misplaced"]
     )  # fmt: skip
     has_dataset_desc, describable = a["has_dataset_desc"], a["describable"]
-    n_columns, n_documented = a["n_columns"], a["n_documented"]
+    n_documented = a["n_documented"]
     study_groups, multi_study = a["study_groups"], a["multi_study"]
     target_path, current_path, misplaced = a["target_path"], a["current_path"], a["misplaced"]
     is_excluded = a["is_excluded"]
@@ -450,12 +453,16 @@ def _check_one(
     node_path: list[str | None] = []
     node_status: list[str | None] = []
     node_note: list[str | None] = []
-    for ex, tp, m, c in zip(is_excluded, target_path, misplaced, current_path, strict=True):
+    to_csv = a["to_csv"]
+    for ex, tp, m, c, csv in zip(
+        is_excluded, target_path, misplaced, current_path, to_csv, strict=True
+    ):
         if ex:  # a file with no name has no place in the tree
             continue
         node_path.append(tp)
         node_status.append("move" if m else "present")
-        node_note.append(f"move from {_paste(c)}" if m else "")
+        prefix_note = "save as CSV from " if csv else "move from "
+        node_note.append(f"{prefix_note}{_paste(c)}" if m else "")
 
     def scaffold(prefix: str = "", is_dataset: bool = True) -> list[tuple[str, bool]]:
         rows = [
@@ -463,7 +470,8 @@ def _check_one(
             (f"{prefix}CHANGES", not a["has_changes"]),
         ]
         if is_dataset:
-            rows.insert(0, (f"{prefix}dataset_description.json", not has_dataset_desc))
+            lacks = a["lacks_desc"](prefix) if multi_study else not has_dataset_desc
+            rows.insert(0, (f"{prefix}dataset_description.json", lacks))
         return rows
 
     if multi_study:
@@ -487,32 +495,41 @@ def _check_one(
     tree_html = psychds_tree_html(tree_nodes)
 
     # 7. Suggestions ------------------------------------------------------------
+    req_status = a["req_status"]
+    rec_items = a["rec_items"]
     suggestions: list[str] = [
         f"**Add** {item} — {detail}"
-        for (item, detail), met in zip(_REQUIRED, req_met, strict=True)
-        if not met
+        for (item, detail), st in zip(_REQUIRED, req_status, strict=True)
+        if st == "missing"
     ]
     if n_misplaced > 0:
         mv = [i for i, m in enumerate(misplaced) if m]
-        suggestions += [
-            f"**Move** `{_paste(current_path[i])}` → `{_paste(target_path[i])}`." for i in mv[:5]
-        ]
+        for i in mv[:5]:
+            if to_csv[i]:
+                suggestions.append(
+                    f"**Save** the table in `{_paste(current_path[i])}` as a CSV file, "
+                    f"`{_paste(target_path[i])}`, and keep the original next to it."
+                )
+            else:
+                suggestions.append(
+                    f"**Move** `{_paste(current_path[i])}` → `{_paste(target_path[i])}`."
+                )
         if len(mv) > 5:
             more = len(mv) - 5
             suggestions.append(f"...and {more:d} more file{plural(more)} to relocate.")
-    if describable and n_documented < n_columns:
+    if a["labels_known"] and describable and n_documented < a["n_counted"]:
         suggestions.append(
-            f"**Document** the {n_columns - n_documented:d} of {n_columns:d} data "
-            f"column{plural(n_columns)} without a codebook description (see codebook_check)."
+            f"**Document** the {a['n_counted'] - n_documented:d} of {a['n_counted']:d} data "
+            f"column{plural(a['n_counted'])} without a codebook description (see codebook_check)."
         )
     suggestions += [
         f"**Add** {item} — {detail}"
-        for (item, detail), met in zip(_RECOMMENDED, rec_met, strict=True)
+        for (item, detail), met in zip(rec_items, rec_met, strict=True)
         if not met
     ]
 
     # 8. Report -------------------------------------------------------------------
-    if has_dataset_desc and n_req_missing == 0:
+    if a["compliant"]:
         summary_text = _COMPLIANT_TEXT
     else:
         n_req = len(req_met)
@@ -522,8 +539,9 @@ def _check_one(
         ]
         if n_misplaced > 0:
             parts.append(
-                f"{n_misplaced:d} file{plural(n_misplaced)} would need to move to a "
-                "Psych-DS location."
+                f"{n_misplaced:d} file{plural(n_misplaced)} "
+                f"{plural(n_misplaced, 'is', 'are')} not where the suggested Psych-DS layout "
+                f"puts {plural(n_misplaced, 'it', 'them')}."
             )
         if n_rec_missing > 0:
             parts.append(f"{n_rec_missing:d} recommended item{plural(n_rec_missing)} missing.")
@@ -542,10 +560,10 @@ def _check_one(
 
     checklist = pd.DataFrame(
         {
-            "Requirement": [item for item, _ in (*_REQUIRED, *_RECOMMENDED)],
-            "Level": ["required"] * len(_REQUIRED) + ["recommended"] * len(_RECOMMENDED),
-            "Status": ["present" if m else "missing" for m in (*req_met, *rec_met)],
-            "Detail": [detail for _, detail in (*_REQUIRED, *_RECOMMENDED)],
+            "Requirement": [item for item, _ in (*_REQUIRED, *rec_items)],
+            "Level": ["required"] * len(_REQUIRED) + ["recommended"] * len(rec_items),
+            "Status": [*req_status, *("present" if m else "missing" for m in rec_met)],
+            "Detail": [detail for _, detail in (*_REQUIRED, *rec_items)],
         }
     )
     report += ["#### Compliance Checklist", scroll_table(checklist, maxrows=10)]
@@ -565,7 +583,7 @@ def _check_one(
             + ". Every file was placed in a single default study (`ex1`) rather "
             "than from real evidence. If this repository contains multiple "
             "studies, name the study in the file or folder names "
-            "(`study1/`, `experiment2_data.csv`)"
+            "(`study1/`, `study-2_data.csv`)"
             + (" or run with `llm_use(TRUE)`" if show_llm else "")
             + " so a multi-study Psych-DS layout can be modelled.*"
         )
@@ -574,9 +592,7 @@ def _check_one(
         report += ["#### Suggestions", "\n".join(f"- {s}" for s in suggestions)]
 
     # 9. Summary table + return ----------------------------------------------------
-    # the plan as psychds_file_plan() gave it, with its repair of a missing file name (the
-    # module built the table a second time, which undid that repair)
-    table = plan_table(structure_df, a["plan"])
+    table = a["table"]
     return {
         "table": table,
         "summary_table": _summary([(pid, a["counts"])]),
@@ -587,73 +603,236 @@ def _check_one(
     }
 
 
+def _make_unique_r(items: list[str]) -> list[str]:
+    """Port of R ``make.unique(x, sep = "")``."""
+    seen: dict[str, int] = {}
+    out: list[str] = []
+    for s in items:
+        if s not in seen:
+            seen[s] = 0
+            out.append(s)
+        else:
+            n = seen[s] + 1
+            cand = f"{s}{n}"
+            while cand in seen:
+                n += 1
+                cand = f"{s}{n}"
+            seen[s] = n
+            seen[cand] = 0
+            out.append(cand)
+    return out
+
+
 def _assess(structure_df: pd.DataFrame, columns_df: Any, labels_df: Any) -> dict[str, Any]:
     """Target paths, compliance items and counts of one set of repository files."""
+    from metacheck.datacheck.psychds import _plan_relative_paths, _plan_strip_archive
+
     # 2.-3. Each file's current and target path (psychds_file_plan())
     plan = file_plan(structure_df)
+    pt = plan_table(structure_df, plan)
     n_files = len(structure_df)
     names, doc_role, is_data = plan.names, plan.doc_role, plan.is_data
-    misplaced = plan.misplaced
+    current_path = list(plan.current_path)
+    orig_target = list(plan.target_path)
+    target_path: list[str | None] = []
+    for dt, cp, tp in zip(plan.data_type, current_path, orig_target, strict=True):
+        if tp is None:
+            target_path.append(None)
+            continue
+        tp2 = re.sub(r"^((?:study-[^/]+/)?)outputs/", r"\1results/", tp)
+        stays = dt in ("unknown", None) or (
+            tp2.startswith("results/") and bool(re.match(r"^results/", cp or "", re.IGNORECASE))
+        )
+        target_path.append(cp if stays else tp2)
+
+    # Collision numbering (make.unique) matching R psychds_check.R
+    keys = [f"{_paste(c)} {_paste(t)}" for c, t in zip(current_path, target_path, strict=True)]
+    seen_k: set[str] = set()
+    at: list[int] = []
+    for i, (t, k) in enumerate(zip(target_path, keys, strict=True)):
+        if t is not None and k not in seen_k:
+            seen_k.add(k)
+            at.append(i)
+    at.sort(key=lambda i: current_path[i] != target_path[i])
+    stems = [re.sub(r"(_data)?(\.[^./]*)?$", "", target_path[i] or "") for i in at]
+    tails = [(target_path[i] or "")[len(st) :] for i, st in zip(at, stems, strict=True)]
+    uniq = _make_unique_r([f"{tl}|{st}" for tl, st in zip(tails, stems, strict=True)])
+    numbered = [u[len(tl) + 1 :] + tl for u, tl in zip(uniq, tails, strict=True)]
+    key_to_tp: dict[str, str | None] = {}
+    for idx_pos, i in enumerate(at):
+        tp_i = target_path[i] or ""
+        num_i = numbered[idx_pos]
+        for_top = bool(re.match(r"^(?:study-[^/]+/)?[^/]+$", tp_i))
+        new_tp = current_path[i] if (num_i != tp_i and for_top) else num_i
+        target_path[i] = new_tp
+        key_to_tp[keys[i]] = new_tp
+    target_path = [key_to_tp.get(k, t) for k, t in zip(keys, target_path, strict=True)]
+    misplaced = [
+        (c != t) and (st == "move" or t != ot)
+        for c, t, st, ot in zip(
+            current_path, target_path, pt["status"].tolist(), orig_target, strict=True
+        )
+    ]
 
     # 4. Required / recommended compliance items ---------------------------------
     file_names_lc = [_tolower(n) for n in names]
-    has_dataset_desc = any(f == "dataset_description.json" for f in file_names_lc)
     has_data_files = any(is_data)
-    # The standard's data/ folder: a data file under "data/" at the top of the dataset, which may
-    # sit in one folder (a study's folder, or the folder a zip of the deposit unpacks into). Any
-    # data file anywhere met it, so 56 of 64 Meta-Psychology papers with data files met it with
-    # none under data/ (#695, point 33).
-    in_data_dir = [
-        re.match(r"^(?:[^/]+/)?data/", str(_tolower((c or "").replace("\\", "/")))) is not None
-        for c in plan.current_path
+    full_lc = [(_tolower((c or "").replace("\\", "/")) or "") for c in current_path]
+    in_archive: list[str] = []
+    path_lc: list[str] = []
+    for fl in full_lc:
+        stripped = _plan_strip_archive(fl) or ""
+        arch = fl[: len(fl) - len(stripped)]
+        if re.match(r"^(?:[^/]+/)?data/", arch):
+            arch = ""
+        in_archive.append(arch)
+        path_lc.append(fl[len(arch) :])
+    in_data_dir = [bool(re.match(r"^(?:[^/]+/)?data/", pl)) for pl in path_lc]
+    has_data_dir = any(d and ind for d, ind in zip(is_data, in_data_dir, strict=True))
+
+    repo_urls = (
+        [as_str(v) or "" for v in structure_df["repo_url"].tolist()]
+        if "repo_url" in structure_df.columns
+        else [""] * n_files
+    )
+    place = [f"{r} {a}" for r, a in zip(repo_urls, in_archive, strict=True)]
+    own_folder = [f"{p} {re.sub(r'[^/]*$', '', pl)}" for p, pl in zip(place, path_lc, strict=True)]
+    data_top = [
+        p + " " + re.sub(r"^((?:[^/]+/)??)data/.*$", r"\1", pl)
+        for p, pl in zip(place, path_lc, strict=True)
     ]
-    has_data_dir = any(d and i for d, i in zip(is_data, in_data_dir, strict=True))
-    has_readme = any(r == "readme" for r in doc_role)
+    data_top_set = {
+        dt for dt, d, ind in zip(data_top, is_data, in_data_dir, strict=True) if d and ind
+    }
+    rel_cur = _plan_relative_paths(current_path)
+    at_top = [
+        (rc is not None and "/" not in rc)
+        or (tp is not None and bool(re.match(r"^(?:study-[^/]+/)?[^/]+$", tp)))
+        or (of in data_top_set)
+        for rc, tp, of in zip(rel_cur, target_path, own_folder, strict=True)
+    ]
+    is_desc = [top and fn == "dataset_description.json" for top, fn in zip(at_top, file_names_lc, strict=True)]
+    has_dataset_desc = any(is_desc)
+    has_readme = any(
+        top and r == "readme" and fn not in ("dataset_description.json", "ro-crate-metadata.json")
+        for top, r, fn in zip(at_top, doc_role, file_names_lc, strict=True)
+    )
     has_changes = any(f is not None and re.match(r"^changes(\.|$)", f) for f in file_names_lc)
 
     n_columns = len(columns_df) if isinstance(columns_df, pd.DataFrame) else 0
     describable = n_columns > 0
+    n_not_read = (
+        0
+        if describable or "file_location" not in structure_df.columns
+        else sum(
+            1
+            for d, fl in zip(is_data, structure_df["file_location"].tolist(), strict=True)
+            if d and as_str(fl) is None
+        )
+    )
+    not_read = n_not_read > 0
+
+    labels_known = labels_df is not None
+    n_software = (
+        sum(as_str(m) == "paradata_rule" for m in labels_df["label_method"].tolist())
+        if isinstance(labels_df, pd.DataFrame) and "label_method" in labels_df.columns
+        else 0
+    )
+    n_counted = n_columns - n_software
     if isinstance(labels_df, pd.DataFrame) and "label_status" in labels_df.columns:
-        n_documented = sum(
-            as_str(s) in ("labelled", "llm") for s in labels_df["label_status"].tolist()
+        n_documented = (
+            sum(as_str(s) in ("labelled", "llm") for s in labels_df["label_status"].tolist())
+            - n_software
         )
     else:
         n_documented = 0
 
+    rec_items = list(_RECOMMENDED[:2])
+    if labels_known:
+        rec_items.append(_RECOMMENDED[2])
     req_met = [has_dataset_desc, has_data_dir, describable]
-    rec_met = [has_readme, has_changes, n_documented > 0]
-    n_req_missing = sum(not m for m in req_met)
+    rec_met = [has_readme, has_changes, *([n_documented > 0] if labels_known else [])]
+    req_status = ["present" if m else "missing" for m in req_met]
+    if not_read:
+        req_status[2] = "not checked"
+    n_req_missing = sum(s == "missing" for s in req_status)
     n_rec_missing = sum(not m for m in rec_met)
     n_misplaced = sum(1 for m in misplaced if m)
 
     # 5. Traffic light ----------------------------------------------------------
-    if has_dataset_desc and n_req_missing == 0:
-        tl = "green"  # already compliant
-    elif has_data_files and describable:
-        tl = "yellow"  # convertible
+    desc_folders = {of for of, dsc in zip(own_folder, is_desc, strict=True) if dsc}
+    valid = [
+        d
+        and ind
+        and (dt in desc_folders)
+        and (pl == (_plan_strip_archive(pl) or ""))
+        and (nm is not None and bool(re.match(r"^([a-z]+-[a-zA-Z0-9]+_)+data\.(csv|tsv)$", nm)))
+        for d, ind, dt, pl, nm in zip(is_data, in_data_dir, data_top, path_lc, names, strict=True)
+    ]
+    valid_tops = {dt for dt, v in zip(data_top, valid, strict=True) if v}
+    in_complete = [
+        d and ind and (dt in valid_tops)
+        for d, ind, dt in zip(is_data, in_data_dir, data_top, strict=True)
+    ]
+    groups_in_complete = {g for g, ic in zip(plan.groups, in_complete, strict=True) if ic}
+    with_data = (
+        [g for g, d in zip(plan.groups, is_data, strict=True) if d and g is not None]
+        if plan.multi_study
+        else []
+    )
+    compliant = all(req_met) and any(valid) and all(g in groups_in_complete for g in with_data)
+    if compliant:
+        tl = "green"
+    elif has_data_files and (describable or not_read):
+        tl = "yellow"
     else:
-        tl = "red"  # not convertible yet
+        tl = "red"
+
+    to_csv = [
+        bool(conv) and bool(tp is not None and tp.endswith(".csv"))
+        for conv, tp in zip(plan.needs_convert, target_path, strict=True)
+    ]
+
+    def lacks_desc(prefix: str) -> bool:
+        own = [g is not None and f"study-{g}/" == prefix for g in plan.groups]
+        own_data_tops = {
+            dt
+            for dt, d, ind, o in zip(data_top, is_data, in_data_dir, own, strict=True)
+            if d and ind and o
+        }
+        return not any(
+            dsc and (o or of in own_data_tops)
+            for dsc, o, of in zip(is_desc, own, own_folder, strict=True)
+        )
 
     return {
         "plan": plan,
+        "table": pt,
         "n_files": n_files,
         "study_groups": plan.study_groups,
         "multi_study": plan.multi_study,
-        "current_path": plan.current_path,
-        "target_path": plan.target_path,
+        "current_path": current_path,
+        "target_path": target_path,
         "is_excluded": plan.is_excluded,
         "misplaced": misplaced,
+        "to_csv": to_csv,
         "has_dataset_desc": has_dataset_desc,
         "has_readme": has_readme,
         "has_changes": has_changes,
         "describable": describable,
         "n_columns": n_columns,
+        "n_counted": n_counted,
         "n_documented": n_documented,
+        "labels_known": labels_known,
+        "rec_items": rec_items,
         "req_met": req_met,
         "rec_met": rec_met,
+        "req_status": req_status,
         "n_req_missing": n_req_missing,
         "n_rec_missing": n_rec_missing,
         "n_misplaced": n_misplaced,
+        "compliant": compliant,
+        "lacks_desc": lacks_desc,
         "counts": [sum(req_met), n_req_missing, sum(rec_met), n_rec_missing, n_misplaced],
         "traffic_light": tl,
     }

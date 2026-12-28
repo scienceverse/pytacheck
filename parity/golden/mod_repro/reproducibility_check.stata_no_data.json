@@ -55,7 +55,7 @@
       {
         "t": "chr",
         "v": [
-          "#### Stata code without data or output",
+          "#### Stata code without an output log (.smcl)",
           "1 Stata syntax file (`.do`) is present, but no output log (`.smcl`) was found. Without output, we cannot compare the results from the software against those reported in the manuscript to check whether all results can be reproduced based on the shared data, code, and results. Consider depositing a `.smcl` output file."
         ]
       },
@@ -68,7 +68,7 @@
       {
         "t": "chr",
         "v": [
-          "\n-  We found no R code to run, but did find other code with no reproducible output to check it against — see below."
+          "\n-  We found no R or Python code to run, but did find other code with no reproducible output to check it against — see below."
         ]
       },
       {
@@ -372,6 +372,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

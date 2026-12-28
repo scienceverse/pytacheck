@@ -37,7 +37,7 @@ REFERENCES = (
     "<https://github.com/serghiou/rtransparent>.",
 )
 
-_FOUND_INTRO = "The following funding statement was detected:"
+_FOUND_INTRO = "The following text about funding was detected:"
 _FOUND_SUMMARY = "A funding statement was detected."
 _NONE_REPORT = "No funding statement was detected. Consider adding one."
 _NONE_SUMMARY = "No funding statement was detected."
@@ -578,7 +578,12 @@ PATTERN_FUND = (
     "funding(?! acquisition)",
     "financed",
     "supported (in part |partly |partially |jointly |financially |generously )?(by|from|through)",
-    "support (from|of|for|through)",
+    "support (from|through)",
+    # "the support of the city", not "in support of the hypothesis"; "support
+    # for" only with the work or money ("support for MP was provided by a grant")
+    "(?<!in )support of",
+    "support (of|for) (this|the|our|the present|the current) (work|study|studies|research|project|manuscript|paper|article)",
+    r"support for ([^.;]|\b[A-Z][.]){0,100}\b(funds?|funding|grants?|awards?|fellowships?|scholarships?|stipends?)\b",
     "financial(ly)? support",
     "(fellowship|scholarship|grant) support",
     "sponsored by",
@@ -630,8 +635,11 @@ def _funders_block(funders: pd.DataFrame) -> list[Any]:
             "Award numbers": [", ".join(a) for a in funders["award_ids"].tolist()],
         }
     )
-    n = len(funders)
-    return [f"The article's metadata names {n} funder{plural(n)}:", scroll_table(shown, maxrows=10)]
+    n = int(funders["funder"].nunique())
+    return [
+        f"{n} funder{plural(n)} named in the article's metadata or read from its text:",
+        scroll_table(shown, maxrows=10),
+    ]
 
 
 @module(
@@ -789,7 +797,19 @@ def funding_check(
                 ],
                 dtype=_STRING_DTYPE,
             ),
-            "funder_n": pd.Series([fid.count(i) for i in ids], dtype=_INT64_DTYPE),
+            "funder_n": pd.Series(
+                [
+                    len(
+                        {
+                            f
+                            for p, f in zip(fid, funders["funder"].tolist(), strict=True)
+                            if p == i
+                        }
+                    )
+                    for i in ids
+                ],
+                dtype=_INT64_DTYPE,
+            ),
             "award_n": pd.Series(
                 [sum(len(a) for p, a in zip(fid, awards, strict=True) if p == i) for i in ids],
                 dtype=_INT64_DTYPE,
@@ -813,7 +833,12 @@ def funding_check(
     report_funders = _funders_block(funders_shown) if len(funders_shown) else []
     if len(table_shown):
         report: Any = [_FOUND_INTRO, scroll_table(table_shown["text"].tolist()), *report_funders]
-        summary_text = _FOUND_SUMMARY
+        summary_text = (
+            _FOUND_SUMMARY
+            if len(counted) == 1
+            else f"A funding statement was detected in "
+            f"{table_shown['paper_id'].nunique()} of {len(counted)} papers."
+        )
     elif len(funders_shown):
         report = [
             "No funding statement was detected in the text, but the article's metadata names its funders.",

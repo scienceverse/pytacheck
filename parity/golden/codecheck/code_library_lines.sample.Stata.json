@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 2,
+    "nrow": 1,
     "names": [
       "code",
       "line"
@@ -14,19 +14,17 @@
       {
         "t": "chr",
         "v": [
-          "do other.do",
           "net install x"
         ]
       },
       {
         "t": "int",
         "v": [
-          2,
           3
         ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

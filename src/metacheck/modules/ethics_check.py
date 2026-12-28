@@ -574,9 +574,11 @@ def ethics_check(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa
         summary_text = " ".join(parts_text)
     elif n_check > 0:
         summary_text = (
-            "All papers that appeared to report data about people or animals that need an "
-            "ethics statement contained one."
+            "All papers that appeared to report, or may report, data about people or animals "
+            "that need an ethics statement contained one."
         )
+    elif n_papers > 0 and all(s == "no_text" for s in summary_table["data_source"].tolist()):
+        summary_text = "We found no text to check for an ethics statement."
     else:
         summary_text = (
             "No papers appeared to report data about people or animals that need an ethics "
@@ -627,14 +629,15 @@ def _report(
     main: str
     if src == "own":
         main = (
-            "The paper appears to report data that the authors collected from people or animals, "
-            "and it has an ethics statement."
+            "The paper appears to report data that the authors plan to collect or have "
+            "collected from people or animals, and it has an ethics statement."
             if is_approved
-            else "The paper appears to report data that the authors collected from people or "
-            "animals, but we found no ethics statement. Such data need one: approval by an "
-            "ethics committee, or a reason why none was needed. We based this on the sentences "
-            "below. A paper can describe someone else's study in the same words; if these data "
-            "are not the authors' own, no statement is needed."
+            else "The paper appears to report data that the authors plan to collect or have "
+            "collected from people or animals, but we found no ethics statement. Such data "
+            "need one: approval by an ethics committee, or a reason why none was needed. A "
+            "paper can describe someone else's study in the same words as its own; if the "
+            "authors only describe that study and did not analyse its data, no statement is "
+            "needed."
         )
     elif src == "existing_records":
         main = (
@@ -648,24 +651,25 @@ def _report(
         )
     elif src == "existing_unclear":
         main = (
-            "The paper appears to analyse data about people, from a source we could not "
-            "identify, and it has an ethics statement."
+            "The paper appears to analyse existing data about people, and it has an ethics "
+            "statement."
             if is_approved
-            else "The paper appears to analyse data about people, but we could not tell where "
-            "the data came from. If the authors collected them, or obtained records for this "
-            "study, an ethics statement is needed. If they come from an open resource such as "
-            "UK Biobank or NHANES, it is not. We found no ethics statement."
+            else "The paper appears to analyse existing data about people, but we could not "
+            "tell whether these data need an ethics statement. If the authors collected them, "
+            "or obtained records for this study, an ethics statement is needed. If they come "
+            "from an open resource such as UK Biobank or NHANES, it usually is not. We found "
+            "no ethics statement."
         )
     elif src == "open_resource":
         main = (
-            "The paper appears to analyse an open resource, which needs no ethics statement "
-            "of its own."
+            "The paper appears to analyse an open resource, which usually needs no ethics "
+            "statement of its own."
         )
     elif src == "none":
         basis = (
             f"we found: {signs}"
             if signs
-            else "we found no method part, no sample description and no statistical results, "
+            else "we found no method part, no sample description and no p-values, "
             "and at most one sign that the authors collected data"
         )
         main = (
@@ -678,8 +682,9 @@ def _report(
             "has an ethics statement."
             if is_approved
             else "We could not tell whether this paper reports data about people or animals: the "
-            "signs we look for were missing or pointed both ways. If it does, it needs an ethics "
-            "statement, and we found none."
+            "signs we look for were missing or pointed both ways. If the authors collected such "
+            "data, or obtained records for this study, it needs an ethics statement, and we "
+            "found none."
         )
     else:  # no_text
         main = "The paper has too little text to check."

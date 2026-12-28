@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 45,
+    "nrow": 46,
     "names": [
       "test_type",
       "df1",
@@ -79,7 +79,8 @@
           "F",
           "F",
           "F",
-          "t"
+          "t",
+          "Chi2"
         ]
       },
       {
@@ -129,7 +130,8 @@
           1,
           3,
           3,
-          null
+          null,
+          1
         ]
       },
       {
@@ -179,12 +181,14 @@
           26,
           78,
           78,
-          26
+          26,
+          null
         ]
       },
       {
         "t": "chr",
         "v": [
+          "=",
           "=",
           "=",
           "=",
@@ -279,7 +283,8 @@
           1.122,
           20.836,
           4.869,
-          1.735
+          1.735,
+          5.24
         ]
       },
       {
@@ -328,6 +333,7 @@
           "=",
           "=",
           "<",
+          "=",
           "=",
           "="
         ]
@@ -379,7 +385,8 @@
           0.299,
           0.001,
           0.004,
-          0.094
+          0.094,
+          0.022
         ]
       },
       {
@@ -429,7 +436,8 @@
           0.299230075945559,
           5.17866979575035e-10,
           0.0037172307058351,
-          0.0945819285964357
+          0.0945819285964357,
+          0.0220732739712431
         ]
       },
       {
@@ -479,12 +487,14 @@
           "F(1, 26) = 1.122, p = .299",
           "F(3, 78) = 20.836, p < .001",
           "F(3, 78) = 4.869, p = .004",
-          "t(26) = 1.735, p = .094"
+          "t(26) = 1.735, p = .094",
+          "χ² (1, N = 32) = 5.24, p = .022"
         ]
       },
       {
         "t": "lgl",
         "v": [
+          false,
           false,
           false,
           false,
@@ -579,12 +589,14 @@
           false,
           false,
           false,
+          false,
           false
         ]
       },
       {
         "t": "lgl",
         "v": [
+          false,
           false,
           false,
           false,
@@ -635,6 +647,7 @@
       {
         "t": "dbl",
         "v": [
+          1,
           1,
           1,
           1,
@@ -729,7 +742,8 @@
           "No main effect of saccade amplitude on judgment appeared, F(1, 26) = 1.122, p = .299, ηp² = .041, but there was an effect of stimuli type, F(3, 78) = 20.836, p < .001, ηp² = .445 (Ms = 4.06°, 3.33°, 4.31°, and 3.44° for classrooms, pools, restaurants, and roads, respectively), and an interaction, F(3, 78) = 4.869, p = .004, ηp² = .158, with restaurants having a trend for longer saccades during subordinate categorizations (M = 4.62°) than during basic categorizations (M = 3.99°), t(26) = 1.735, p = .094.",
           "No main effect of saccade amplitude on judgment appeared, F(1, 26) = 1.122, p = .299, ηp² = .041, but there was an effect of stimuli type, F(3, 78) = 20.836, p < .001, ηp² = .445 (Ms = 4.06°, 3.33°, 4.31°, and 3.44° for classrooms, pools, restaurants, and roads, respectively), and an interaction, F(3, 78) = 4.869, p = .004, ηp² = .158, with restaurants having a trend for longer saccades during subordinate categorizations (M = 4.62°) than during basic categorizations (M = 3.99°), t(26) = 1.735, p = .094.",
           "No main effect of saccade amplitude on judgment appeared, F(1, 26) = 1.122, p = .299, ηp² = .041, but there was an effect of stimuli type, F(3, 78) = 20.836, p < .001, ηp² = .445 (Ms = 4.06°, 3.33°, 4.31°, and 3.44° for classrooms, pools, restaurants, and roads, respectively), and an interaction, F(3, 78) = 4.869, p = .004, ηp² = .158, with restaurants having a trend for longer saccades during subordinate categorizations (M = 4.62°) than during basic categorizations (M = 3.99°), t(26) = 1.735, p = .094.",
-          "No main effect of saccade amplitude on judgment appeared, F(1, 26) = 1.122, p = .299, ηp² = .041, but there was an effect of stimuli type, F(3, 78) = 20.836, p < .001, ηp² = .445 (Ms = 4.06°, 3.33°, 4.31°, and 3.44° for classrooms, pools, restaurants, and roads, respectively), and an interaction, F(3, 78) = 4.869, p = .004, ηp² = .158, with restaurants having a trend for longer saccades during subordinate categorizations (M = 4.62°) than during basic categorizations (M = 3.99°), t(26) = 1.735, p = .094."
+          "No main effect of saccade amplitude on judgment appeared, F(1, 26) = 1.122, p = .299, ηp² = .041, but there was an effect of stimuli type, F(3, 78) = 20.836, p < .001, ηp² = .445 (Ms = 4.06°, 3.33°, 4.31°, and 3.44° for classrooms, pools, restaurants, and roads, respectively), and an interaction, F(3, 78) = 4.869, p = .004, ηp² = .158, with restaurants having a trend for longer saccades during subordinate categorizations (M = 4.62°) than during basic categorizations (M = 3.99°), t(26) = 1.735, p = .094.",
+          "Eight of the T-participants (50% of the group) exhausted the resource completely, compared with only 2 of the T+ participants (12.5%), χ² (1, N = 32) = 5.24, p = .022."
         ]
       },
       {
@@ -779,12 +793,14 @@
           115,
           115,
           115,
-          115
+          115,
+          108
         ]
       },
       {
         "t": "int",
         "v": [
+          1,
           1,
           1,
           1,
@@ -879,12 +895,14 @@
           14,
           14,
           14,
-          14
+          14,
+          7
         ]
       },
       {
         "t": "int",
         "v": [
+          null,
           null,
           null,
           null,
@@ -979,12 +997,14 @@
           "No main effect of saccade amplitude on judgment appeared, F(1, 26) = 1.122, p = .299, ηp² = .041, but there was an effect of stimuli type, F(3, 78) = 20.836, p &lt; .001, ηp² = .445 (Ms = 4.06°, 3.33°, 4.31°, and 3.44° for classrooms, pools, restaurants, and roads, respectively), and an interaction, F(3, 78) = 4.869, p = .004, ηp² = .158, with restaurants having a trend for longer saccades during subordinate categorizations (M = 4.62°) than during basic categorizations (M = 3.99°), t(26) = 1.735, p = .094.",
           "No main effect of saccade amplitude on judgment appeared, F(1, 26) = 1.122, p = .299, ηp² = .041, but there was an effect of stimuli type, F(3, 78) = 20.836, p &lt; .001, ηp² = .445 (Ms = 4.06°, 3.33°, 4.31°, and 3.44° for classrooms, pools, restaurants, and roads, respectively), and an interaction, F(3, 78) = 4.869, p = .004, ηp² = .158, with restaurants having a trend for longer saccades during subordinate categorizations (M = 4.62°) than during basic categorizations (M = 3.99°), t(26) = 1.735, p = .094.",
           "No main effect of saccade amplitude on judgment appeared, F(1, 26) = 1.122, p = .299, ηp² = .041, but there was an effect of stimuli type, F(3, 78) = 20.836, p &lt; .001, ηp² = .445 (Ms = 4.06°, 3.33°, 4.31°, and 3.44° for classrooms, pools, restaurants, and roads, respectively), and an interaction, F(3, 78) = 4.869, p = .004, ηp² = .158, with restaurants having a trend for longer saccades during subordinate categorizations (M = 4.62°) than during basic categorizations (M = 3.99°), t(26) = 1.735, p = .094.",
-          "No main effect of saccade amplitude on judgment appeared, F(1, 26) = 1.122, p = .299, ηp² = .041, but there was an effect of stimuli type, F(3, 78) = 20.836, p &lt; .001, ηp² = .445 (Ms = 4.06°, 3.33°, 4.31°, and 3.44° for classrooms, pools, restaurants, and roads, respectively), and an interaction, F(3, 78) = 4.869, p = .004, ηp² = .158, with restaurants having a trend for longer saccades during subordinate categorizations (M = 4.62°) than during basic categorizations (M = 3.99°), t(26) = 1.735, p = .094."
+          "No main effect of saccade amplitude on judgment appeared, F(1, 26) = 1.122, p = .299, ηp² = .041, but there was an effect of stimuli type, F(3, 78) = 20.836, p &lt; .001, ηp² = .445 (Ms = 4.06°, 3.33°, 4.31°, and 3.44° for classrooms, pools, restaurants, and roads, respectively), and an interaction, F(3, 78) = 4.869, p = .004, ηp² = .158, with restaurants having a trend for longer saccades during subordinate categorizations (M = 4.62°) than during basic categorizations (M = 3.99°), t(26) = 1.735, p = .094.",
+          null
         ]
       },
       {
         "t": "chr",
         "v": [
+          null,
           null,
           null,
           null,
@@ -1079,7 +1099,8 @@
           "0956797614522816",
           "0956797614522816",
           "0956797614522816",
-          "0956797614522816"
+          "0956797614522816",
+          "0956797614527830"
         ]
       },
       {
@@ -1129,12 +1150,14 @@
           "Behavior verification",
           "Behavior verification",
           "Behavior verification",
-          "Behavior verification"
+          "Behavior verification",
+          "Tryptophan depletion and resourcedilemma outcomes"
         ]
       },
       {
         "t": "chr",
         "v": [
+          "results",
           "results",
           "results",
           "results",
@@ -1184,6 +1207,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

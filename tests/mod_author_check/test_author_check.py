@@ -88,9 +88,9 @@ def test_missing_information() -> None:
     assert out.table["affiliations"].tolist() == [1, 0, 1]
     assert out.summary_text == (
         "The ORCID of Ada L has an invalid check digit. "
-        "1 of 2 authors have no ORCID: Bo K. "
-        "1 of 3 authors have no affiliation: Bo K. "
-        "No corresponding author is marked."
+        "No ORCID was found in the paper for 1 of 2 authors: Bo K. "
+        "No affiliation was found in the paper for 1 of 2 authors: Bo K. "
+        "No corresponding author was found in the paper."
     )
 
 
@@ -115,4 +115,7 @@ def test_paper_list() -> None:
     bad = _paper([{"given": "Bo", "family": "K"}], [[1]])
     out = pc.module_run(pc.PaperList([good, bad]), MODULE)
     assert out.traffic_light == "info"
-    assert out.summary_text == "1 of 2 papers lack some author information."
+    assert out.summary_text == (
+        "Authors were found in 2 of 2 papers. For 1 of these, some author information was not "
+        "found or is not valid."
+    )

@@ -235,7 +235,7 @@
       {
         "t": "chr",
         "v": [
-          "2 of 2 papers lack some author information."
+          "Authors were found in 2 of 2 papers. For 2 of these, some author information was not found or is not valid."
         ]
       },
       {
@@ -314,6 +314,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

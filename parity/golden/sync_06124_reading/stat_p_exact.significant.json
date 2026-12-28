@@ -78,8 +78,8 @@
           {
             "t": "int",
             "v": [
-              null,
-              null
+              1,
+              1
             ]
           },
           {
@@ -162,8 +162,8 @@
           {
             "t": "chr",
             "v": [
-              "p = .018",
-              "p < .001"
+              "Table 2. Comparisons",
+              "Table 2. Comparisons"
             ]
           },
           {
@@ -264,6 +264,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

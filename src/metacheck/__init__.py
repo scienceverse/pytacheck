@@ -188,6 +188,7 @@ _EXPORTS: dict[str, str] = {
     "llm_cache": "metacheck.llm.cache",
     "llm_cache_clear": "metacheck.llm.cache",
     "llm": "metacheck.llm.core",
+    "llm_max_active": "metacheck.llm.core",
     "llm_max_calls": "metacheck.llm.core",
     "llm_max_tokens": "metacheck.llm.core",
     "llm_model": "metacheck.llm.core",
@@ -840,6 +841,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from metacheck.llm.cache import llm_cache, llm_cache_clear
     from metacheck.llm.core import (
         llm,
+        llm_max_active,
         llm_max_calls,
         llm_max_tokens,
         llm_model,

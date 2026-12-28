@@ -19,7 +19,7 @@
           "We found 2 experimental tasks in the trial-level data files (one row per trial, with a response time or an accuracy column):",
           "- **n-back task** (`nback-L1`, from the column expName): `03_nback-L1.csv`; response time `rt`, accuracy `correct`",
           "- **n-back task** (`nback-R1`, from the column expName): `03_nback-R1.csv`; response time `rt`, accuracy `correct`",
-          "**These files lie in one folder and have the same columns, but their names differ, so we describe them as separate tasks (each name with its first file).**",
+          "**These files lie in one folder and have the same response time and accuracy columns, but their names differ, so we describe them as separate tasks (each name with its first file).**",
           "If they are one task (for example its blocks, its conditions, or the versions of the program that ran it), give them one shared name and put what differs behind it: `nback_block-1_sub-01.csv`, `nback_block-2_sub-01.csv`. If they are different tasks, give each the name of its task.",
           "- `nback-L1` (03_nback-L1.csv); `nback-R1` (03_nback-R1.csv)"
         ]
@@ -189,6 +189,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

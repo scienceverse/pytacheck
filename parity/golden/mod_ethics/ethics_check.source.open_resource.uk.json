@@ -151,7 +151,7 @@
       {
         "t": "chr",
         "v": [
-          "The paper appears to analyse an open resource, which needs no ethics statement of its own.\n\nWe based this on:\n\n> We analysed data from the UK Biobank .\n\n> Data were obtained from the UK Biobank resource."
+          "The paper appears to analyse an open resource, which usually needs no ethics statement of its own.\n\nWe based this on:\n\n> We analysed data from the UK Biobank .\n\n> Data were obtained from the UK Biobank resource."
         ]
       },
       {
@@ -265,6 +265,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

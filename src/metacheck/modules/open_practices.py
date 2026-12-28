@@ -1178,11 +1178,23 @@ def open_practices(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # no
                 "journal awarded; we did not find a sentence that says where."
             ]
         else:
-            first = any(data_flag[i] and sharing[i] in _KINDS[:2] for i in range(n))
-            wanted = _KINDS[:2] if first else ("supplement",)
-            shared = list(
-                dict.fromkeys(texts[i] for i in range(n) if data_flag[i] and sharing[i] in wanted)
-            )
+            def _said(ks: Sequence[str]) -> list[str]:
+                return list(
+                    dict.fromkeys(
+                        re.sub(r"\s+", " ", str(t)).strip()
+                        for k, t in zip(st_kind, st_texts, strict=True)
+                        if k in ks and not _missing(t) and str(t).strip()
+                    )
+                )
+
+            cands = [
+                [texts[i] for i in range(n) if data_flag[i] and sharing[i] in _KINDS[:2]],
+                _said(_KINDS[:2]),
+                [texts[i] for i in range(n) if data_flag[i] and sharing[i] == "supplement"],
+                _said(("supplement",)),
+            ]
+            picked = next((c for c in cands if c), [""])
+            shared = list(dict.fromkeys(picked))
             data_report = [
                 "Data was openly shared for this article, based on the following text:\n\n> "
                 + "\n\n> ".join(shared)

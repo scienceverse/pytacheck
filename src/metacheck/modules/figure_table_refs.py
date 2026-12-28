@@ -1,7 +1,11 @@
-"""Figure and Table References: every figure and table is referred to in the text.
+"""Figure and Table References (port of ``inst/modules/figure_table_refs.R`` / ``R/mod-bibr-extras.R``).
 
-A pytacheck module (metacheck has no counterpart). It reads bibr's cross-reference
-table first and falls back to searching the text for the float's label.
+Checks that every figure and table is referred to in the text. Reads bibr's
+``xref`` cross-reference table first and falls back to searching the running
+text outside captions and placement notes for the float's label, including
+Scheme/Chart/Plate/Box captions and range expressions ("Figures 1-3"). Also
+checks figure alt-text coverage, declared float count completeness, and
+cross-references for supplements, footnotes, and labeled display equations.
 """
 
 from __future__ import annotations
@@ -11,12 +15,58 @@ from typing import Any
 
 import pandas as pd
 
+from metacheck._r.regex import compile_r
 from metacheck.module import module
 from metacheck.papers.model import Paper
 
 _KINDS = (("figure", "figure_id", "Figure"), ("table", "table_id", "Table"))
-# how the text names a figure or table: "Figure 2", "Fig. 2a", "Figs. 1 and 2", "Table S1"
-_WORDS = {"figure": r"fig(?:ure)?s?\.?", "table": r"tables?"}
+# how the text names a figure or table: "Figure 2", "Fig. 2a", "Figs. 1 and 2", "Table S1", "Tab. 1"
+_WORDS = {"figure": r"fig(?:ure)?s?\.?", "table": r"(?:tables?|tabs?\.)"}
+_CAPTION_ALT_KIND = re.compile(r"^(scheme|chart|plate|box)\.?\s*([A-Z]?[0-9]+)\b", re.IGNORECASE)
+_LABEL_WORDS_RX = compile_r(
+    r"^((?:(?!(?:fig(?:ure)?|table)(?!\p{L}))[\p{L} .])*)(fig(?:ure)?|table|)\.?\s*"
+    r"([A-Z]?[0-9][0-9A-Z.-]*|)$",
+    ignore_case=True,
+    perl=True,
+)
+_RANGE_RX = compile_r(
+    r"(?<![\w.])([A-Z]?)[0-9]{1,2}[a-z]?\s*(?:\p{Pd}|\u2212|(?:to|through)\b)\s*"
+    r"\1?[0-9]{1,2}(?![0-9%]|[A-Za-z]{2}|\.[0-9])",
+    perl=True,
+)
+_PLACE_NOTE_RX = re.compile(
+    r"^\W*(?:please\s+)?(?:(?:insert|place)\s+"
+    r"(?:fig(?:ure)?s?\.?|tables?)\s*\w+(?:\s*(?:,|and|&)\s*\w+)*"
+    r"(?:\s+(?:goes\s+)?(?:(?:about|near|around|approximately)\s+)?here)?"
+    r"|(?:fig(?:ure)?s?\.?|tables?)\s*\w+(?:\s*(?:,|and|&)\s*\w+)*"
+    r"\s+(?:goes\s+)?(?:(?:about|near|around|approximately)\s+)?here)\W*$",
+    re.IGNORECASE,
+)
+
+
+def _label_words(label: str) -> tuple[str, str, str] | None:
+    """Port of ``R/mod-bibr-extras.R::.ftr_label_words()``."""
+    m = _LABEL_WORDS_RX.search(label)
+    if m is None:
+        return None
+    pre, word, num = m.group(1), m.group(2), m.group(3)
+    if word or (compile_r(r"\p{L}{3}", perl=True).search(pre) and num):
+        return pre, word, num
+    return None
+
+
+def _spell_ranges(text: str) -> str:
+    """Port of ``R/mod-bibr-extras.R::.ftr_spell_ranges()``: '1-3' -> '1, 2, 3'."""
+
+    def _repl(m: Any) -> str:
+        rng = m.group(0)
+        nums = [int(n) for n in re.findall(r"[0-9]+", rng)]
+        if len(nums) >= 2 and nums[0] < nums[1]:
+            prefix = re.sub(r"[0-9].*$", "", rng)
+            return ", ".join(f"{prefix}{k}" for k in range(nums[0], nums[1] + 1))
+        return rng
+
+    return _RANGE_RX.sub(_repl, text)
 
 
 def _floats(paper: Paper) -> pd.DataFrame:
@@ -214,24 +264,42 @@ def _extra_elements_and_completeness(
     return extra_df, completeness, notes
 
 
-def _mention(kind: str, label: str) -> re.Pattern[str]:
-    """A mention of the float in running text: its word, then its label as a whole token,
-    alone or in a list or range ("Figures 1 and 2", "Tables 2-4" mention 2)."""
-    lab = re.escape(label)
-    return re.compile(
-        # Each step of the list is read in one way: "standard," is a word, not "st" and "ard".
-        rf"\b{_WORDS[kind]}\s*(?>[\w.]+\s*(?:,|and|&|-|–|to)\s*)*{lab}(?!\d)(?![.,]\d)",
-        re.IGNORECASE,
+def _mention(kind: str, label: str) -> Any:
+    """Port of ``R/mod-bibr-extras.R::.ftr_mention_pattern()``."""
+    word = _WORDS[kind]
+    own = _label_words(label)
+    if own is not None:
+        pre, mid, num = own
+        if mid:
+            word = _WORDS["figure" if mid.lower().startswith("fig") else "table"]
+        else:
+            word = r"(?:e?s\b)?"
+        before = re.sub(r"[ .]", "", pre)
+        if before:
+            word = "".join(f"{re.escape(ch)}[\\s.]*" for ch in before) + word
+        label = num
+    end = r"(?!\d)(?!\.\d)" if re.search(r"[0-9]$", label) else r"(?!\w)"
+    pat = (
+        rf"(?<![\p{{L}}\p{{N}}_]){word}"
+        rf"\s*(?:[\w.]+\s*(?:,\s*(?:and\b|&)|,|\band\b|&|-|\u2013|\bto\b)\s*)*"
+        rf"{re.escape(label)}{end}"
     )
+    return compile_r(pat, ignore_case=True, perl=True)
 
 
-def _text_mentions(sentences: pd.DataFrame, kind: str, label: str, skip: set[Any]) -> list[Any]:
-    """The sentences outside the captions (*skip*) that mention the float by its label."""
+def _text_mentions(
+    sentences: pd.DataFrame, spelled: list[str], kind: str, label: str, skip: set[Any]
+) -> list[Any]:
+    """The sentences outside captions and placement notes (*skip*) that mention the float."""
     pattern = _mention(kind, label)
     return [
         tid
-        for tid, text in zip(sentences["text_id"], sentences["text"], strict=True)
-        if tid not in skip and isinstance(text, str) and pattern.search(text)
+        for tid, text, sp in zip(
+            sentences["text_id"], sentences["text"], spelled, strict=True
+        )
+        if tid not in skip
+        and isinstance(text, str)
+        and (pattern.search(text) or pattern.search(sp))
     ]
 
 
@@ -245,24 +313,41 @@ def _paper_rows(paper: Paper) -> pd.DataFrame:
             first_text_id=pd.Series([], dtype="Int64"),
             found_by=pd.Series([], dtype="string"),
         )
+    # Upgrade "1" -> "Scheme 1" / "Chart 1" / "Plate 1" / "Box 1" when the caption names it
+    labels_fixed = floats["label"].tolist()
+    for i, (cap, lab) in enumerate(zip(floats["caption"], labels_fixed, strict=True)):
+        if isinstance(cap, str) and isinstance(lab, str):
+            m = _CAPTION_ALT_KIND.match(cap.strip())
+            if m is not None and m.group(2) == lab:
+                labels_fixed[i] = f"{m.group(1)} {m.group(2)}"
+    floats = floats.assign(label=labels_fixed)
+
     xrefs = _xref_counts(paper)
     sentences = text_search(paper)
-    captions = {c for c in floats["caption_text_id"] if c is not None and not pd.isna(c)}
+    spelled = [_spell_ranges(t) if isinstance(t, str) else "" for t in sentences["text"]]
+    place_notes = {
+        tid
+        for tid, txt in zip(sentences["text_id"], sentences["text"], strict=True)
+        if isinstance(txt, str) and _PLACE_NOTE_RX.match(txt) is not None
+    }
+    captions = {
+        c for c in floats["caption_text_id"] if c is not None and not pd.isna(c)
+    } | place_notes
     first: list[Any] = []
     found_by: list[str | None] = []
     refs: list[int | None] = []
     for kind, float_id, label in zip(
         floats["kind"], floats["float_id"], floats["label"], strict=True
     ):
-        hits = xrefs.get((str(kind), float_id), [])
+        hits = [h for h in xrefs.get((str(kind), float_id), []) if h not in captions]
         how: str | None = "xref" if hits else None
-        if not hits and isinstance(label, str):
+        if not hits and isinstance(label, str) and label:
             # cascade: the reference was not linked to its target, so look for the label
-            hits = _text_mentions(sentences, str(kind), label, captions)
+            hits = _text_mentions(sentences, spelled, str(kind), label, captions)
             how = "text" if hits else None
         known = [h for h in hits if h is not None and not pd.isna(h)]
         # without a reference or a label (an older export), it cannot be decided
-        refs.append(len(hits) if hits or isinstance(label, str) else None)
+        refs.append(len(hits) if hits or (isinstance(label, str) and label) else None)
         first.append(min(known) if known else None)
         found_by.append(how)
     out = floats.assign(
@@ -353,14 +438,24 @@ def figure_table_refs(paper: Any, llm: bool | None = None) -> dict[str, Any]:  #
         }
     )
 
+    from metacheck._r.base import plural
+
     missing = table.loc[(table["references"] == 0).fillna(False).to_numpy(dtype=bool)]
     checked = int(table["references"].notna().sum())
     names = [_name(k, str(lab)) for k, lab in zip(missing["kind"], missing["label"], strict=True)]
+    left_out = len(table) - checked
+    left_text = (
+        f" {left_out} more {plural(left_out, 'has', 'have')} no label and no linked reference, "
+        f"so {plural(left_out, 'it', 'they')} could not be checked."
+        if left_out > 0
+        else ""
+    )
     report: Any = ""
     if len(papers) > 1:
         tl = "info" if len(table) else "na"
+        n_papers = int((summary_table["unreferenced"] > 0).sum())
         summary_text = (
-            f"{int((summary_table['unreferenced'] > 0).sum())} of {len(ids)} papers have a "
+            f"{n_papers} of {len(ids)} papers {plural(n_papers, 'has', 'have')} a "
             "figure or table that is not referred to in the text."
         )
     elif not len(table):
@@ -373,14 +468,16 @@ def figure_table_refs(paper: Any, llm: bool | None = None) -> dict[str, Any]:  #
         )
     elif not names:
         tl = "green"
-        summary_text = f"All {checked} figures and tables are referred to in the text."
+        head = "The only figure or table" if checked == 1 else f"All {checked} figures and tables"
+        qual = " that could be checked" if left_out > 0 else ""
+        summary_text = f"{head}{qual}{plural(checked, ' is', ' are')} referred to in the text.{left_text}"
         report = summary_text
     else:
         tl = "yellow"
         summary_text = (
             f"{len(names)} of {checked} figures and tables "
             f"{'is' if len(names) == 1 else 'are'} not referred to in the text: "
-            f"{', '.join(names)}."
+            f"{', '.join(names)}.{left_text}"
         )
         report = (
             summary_text + " Refer to every figure and table in the text, so readers know "

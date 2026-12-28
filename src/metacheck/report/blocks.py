@@ -290,7 +290,9 @@ def _report_cut_cell(x: str, keys: Sequence[Any], max_chars: int) -> str:
     return x[:max_chars] + "\u2026"
 
 
-def _report_table_limits(table: pd.DataFrame) -> tuple[pd.DataFrame, str | None]:
+def _report_table_limits(
+    table: pd.DataFrame, *, max_chars_override: int | float | None = None
+) -> tuple[pd.DataFrame, str | None]:
     """Port of ``.report_table_limits()``: what a report shows of a table.
 
     At most ``metacheck.report_max_rows`` (100) rows and ``metacheck.report_max_cols`` (100)
@@ -307,7 +309,12 @@ def _report_table_limits(table: pd.DataFrame) -> tuple[pd.DataFrame, str | None]
     """
     max_rows = _report_limit_option("metacheck.report_max_rows", 100)
     max_cols = _report_limit_option("metacheck.report_max_cols", 100)
-    max_chars = _report_limit_option("metacheck.report_max_cell_chars", 300)
+    if max_chars_override is None:
+        max_chars: int | float = _report_limit_option("metacheck.report_max_cell_chars", 300)
+    elif isinstance(max_chars_override, float) and math.isinf(max_chars_override):
+        max_chars = math.inf
+    else:
+        max_chars = int(max_chars_override)
     n_rows, n_cols = table.shape
     if n_cols > max_cols:
         table = table.iloc[:, :max_cols]
@@ -341,14 +348,14 @@ def _report_table_limits(table: pd.DataFrame) -> tuple[pd.DataFrame, str | None]
             if _LINK.search(v):
                 continue
             if _HTML_OR_ENT.search(v):
-                new_v, did_cut = _report_cut_html(v, max_chars)
+                new_v, did_cut = _report_cut_html(v, int(max_chars))
                 if did_cut:
                     values[i] = new_v
                     changed = True
                     cut = True
             else:
                 keys = [uncut[o][i] for o in text_cols if o != j]
-                values[i] = _report_cut_cell(v, keys, max_chars)
+                values[i] = _report_cut_cell(v, keys, int(max_chars))
                 changed = True
                 cut = True
         if changed:
@@ -360,7 +367,7 @@ def _report_table_limits(table: pd.DataFrame) -> tuple[pd.DataFrame, str | None]
     ]
     note = [
         *([f"Showing {' and '.join(shown)}."] if shown else []),
-        *([f"Cells longer than {max_chars:d} characters are cut (\u2026)."] if cut else []),
+        *([f"Cells longer than {int(max_chars):d} characters are cut (\u2026)."] if cut else []),
     ]
     return table, (f"*{' '.join(note)}*" if note else None)
 
@@ -371,6 +378,7 @@ def scroll_table(
     maxrows: int = 2,
     escape: bool = False,
     column: str = "body",
+    maxchars: int | float | None = None,
 ) -> ReportTable | str:
     """A scrollable/paginated table block for a report.
 
@@ -389,7 +397,7 @@ def scroll_table(
     # the rows, columns and characters the report shows (_report_table_limits()); cut before
     # line breaks become <br>, so no <br> is cut in two
     n_cols = table.shape[1]
-    table, note = _report_table_limits(table)
+    table, note = _report_table_limits(table, max_chars_override=maxchars)
     # widths for columns left out are dropped with them
     if (
         table.shape[1] < n_cols
@@ -596,7 +604,10 @@ def _ref_checked_text(n_doi: int, n_all: int) -> str:
     n_doi_i = int(n_doi)
     n_all_i = max(int(n_all), n_doi_i)
     if n_all_i == n_doi_i:
-        return f"We checked {n_doi_i:d} reference{plural(n_doi_i)} with DOIs."
+        return (
+            f"We checked {n_doi_i:d} reference{plural(n_doi_i)} with "
+            f"{plural(n_doi_i, 'a DOI', 'DOIs')}."
+        )
     return f"We checked {n_doi_i:d} of {n_all_i:d} references; {n_all_i - n_doi_i:d} had no DOI."
 
 

@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 22,
+        "nrow": 20,
         "names": [
           "text",
           "text_id",
@@ -61,7 +61,6 @@
               "https://researchbox.org/4377",
               "https://osf.io/5tbm9",
               "https://osf.io/629bx",
-              "pwr.t.test",
               "https://orcid.org/0000-0002-5375-3247",
               "https://orcid.org/0000-0001-6939-8174",
               "https://orcid.org/0000-0003-0823-7654",
@@ -72,7 +71,6 @@
               "https://osf.io/n9uvj",
               "AsPredicted.org",
               "https://aspredicted.org/3tq2y.pdf",
-              "1.9.12.31",
               "AsPredicted.org",
               "https://aspredicted.org/i9vw6.pdf",
               "AsPredicted.org",
@@ -88,7 +86,6 @@
               20,
               21,
               21,
-              28,
               2,
               3,
               4,
@@ -99,7 +96,6 @@
               135,
               146,
               146,
-              176,
               248,
               248,
               353,
@@ -115,7 +111,6 @@
               8,
               9,
               9,
-              14,
               1,
               1,
               1,
@@ -126,7 +121,6 @@
               25,
               26,
               26,
-              33,
               45,
               45,
               61,
@@ -142,7 +136,6 @@
               6,
               6,
               6,
-              9,
               5,
               5,
               5,
@@ -153,7 +146,6 @@
               10,
               11,
               11,
-              14,
               17,
               17,
               25,
@@ -169,7 +161,6 @@
               null,
               null,
               null,
-              null,
               1,
               1,
               1,
@@ -180,7 +171,6 @@
               11,
               12,
               12,
-              14,
               19,
               19,
               26,
@@ -209,8 +199,6 @@
               null,
               null,
               null,
-              null,
-              null,
               null
             ]
           },
@@ -236,8 +224,6 @@
               null,
               null,
               null,
-              null,
-              null,
               null
             ]
           },
@@ -250,8 +236,6 @@
               "to_err_is_human",
               "to_err_is_human",
               "to_err_is_human",
-              "to_err_is_human",
-              "preprint",
               "preprint",
               "preprint",
               "preprint",
@@ -277,7 +261,6 @@
               "Data Availability",
               "Data Availability",
               "Data Availability",
-              "Results",
               "manuscript before copyediting in press at Emotion",
               "manuscript before copyediting in press at Emotion",
               "manuscript before copyediting in press at Emotion",
@@ -288,7 +271,6 @@
               "The Current Research",
               "Study 1",
               "Study 1",
-              "Materials and Procedure",
               "Discussion",
               "Discussion",
               "Study 3",
@@ -304,7 +286,6 @@
               "data_availability",
               "data_availability",
               "data_availability",
-              "appendix",
               "unknown",
               "unknown",
               "unknown",
@@ -313,7 +294,6 @@
               "abstract",
               "abstract",
               "intro",
-              "method",
               "method",
               "method",
               "discussion",
@@ -327,7 +307,7 @@
       {
         "t": "chr",
         "v": [
-          ""
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\" data-escape=\"1\"><thead><tr><th>URL<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>https://osf.io/48ncu<\/td><\/tr><tr class=\"even\"><td>https://aspredicted.org/by8i8v.pdf<\/td><\/tr><tr class=\"odd\"><td>https://github.com/Lak-ens/to_err_is_human<\/td><\/tr><tr class=\"even\"><td>https://researchbox.org/4377<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/5tbm9<\/td><\/tr><tr class=\"even\"><td>https://osf.io/629bx<\/td><\/tr><tr class=\"odd\"><td>https://orcid.org/0000-0002-5375-3247<\/td><\/tr><tr class=\"even\"><td>https://orcid.org/0000-0001-6939-8174<\/td><\/tr><tr class=\"odd\"><td>https://orcid.org/0000-0003-0823-7654<\/td><\/tr><tr class=\"even\"><td>https://osf.io/n9uvj<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/3tq2y.pdf<\/td><\/tr><tr class=\"even\"><td>https://aspredicted.org/i9vw6.pdf<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/ej26f.pdf<\/td><\/tr><tr class=\"even\"><td>https://osf.io/n9uvj<\/td><\/tr><tr class=\"odd\"><td>AsPredicted.org<\/td><\/tr><tr class=\"even\"><td>https://aspredicted.org/3tq2y.pdf<\/td><\/tr><tr class=\"odd\"><td>AsPredicted.org<\/td><\/tr><tr class=\"even\"><td>https://aspredicted.org/i9vw6.pdf<\/td><\/tr><tr class=\"odd\"><td>AsPredicted.org<\/td><\/tr><tr class=\"even\"><td>https://aspredicted.org/ej26f.pdf<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -337,7 +317,10 @@
         ]
       },
       {
-        "t": "null"
+        "t": "chr",
+        "v": [
+          "We found 20 possible URLs."
+        ]
       },
       {
         "t": "df",
@@ -358,9 +341,9 @@
           {
             "t": "dbl",
             "v": [
-              7,
+              6,
               0,
-              15
+              14
             ]
           }
         ]
@@ -379,6 +362,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

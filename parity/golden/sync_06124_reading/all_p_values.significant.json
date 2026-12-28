@@ -73,8 +73,8 @@
           {
             "t": "int",
             "v": [
-              null,
-              null
+              1,
+              1
             ]
           },
           {
@@ -159,7 +159,7 @@
       {
         "t": "chr",
         "v": [
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:5em\"/><col/><\/colgroup><thead><tr><th>Text<\/th><th>Sentence<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>p = .018<\/td><td>p = .018<\/td><\/tr><tr class=\"even\"><td>p &lt; .001<\/td><td>p &lt; .001<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:5em\"/><col/><\/colgroup><thead><tr><th>Text<\/th><th>Sentence<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>p = .018<\/td><td>Table 2. Comparisons<\/td><\/tr><tr class=\"even\"><td>p &lt; .001<\/td><td>Table 2. Comparisons<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "This will catch most comparators like =<>~≈≠≤≥≪≫ and most versions of scientific notation like 5.0 x 10^-2, 5.0e-2, 5E-2 or 10^-15, and a p with a correction name such as pFWE or p adj. If you find any formats that are not correctly handled by this function, please contact debruine@gmail.com."
         ]
       },
@@ -211,6 +211,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -733,9 +733,19 @@ def all_urls(paper: Any, scope: str = "main", llm: bool | None = None) -> dict[s
     columns = [c for c in found.columns if c not in _ADDED] + _ADDED
     table = table.loc[:, columns]
 
+    from metacheck.report import scroll_table
+
+    n_urls = len(table)
+    summary_text = (
+        "We found no URLs."
+        if n_urls == 0
+        else f"We found {n_urls} possible URL{'' if n_urls == 1 else 's'}."
+    )
     return {
         "table": table,
         "summary_table": count(table, "paper_id", name="urls"),
         "na_replace": 0,
-        "traffic_light": "info" if len(table) else "na",
+        "traffic_light": "info" if n_urls else "na",
+        "summary_text": summary_text,
+        "report": scroll_table(pd.DataFrame({"URL": table["url"]}), escape=True),
     }

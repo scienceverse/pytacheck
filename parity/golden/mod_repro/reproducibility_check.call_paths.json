@@ -248,9 +248,9 @@
           "The scripts were ordered by their data dependencies (a script writing a file another reads runs first), `source()` calls, and numeric filename prefixes.",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>sprintf_paths.R<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### File paths",
-          "Every data path in the code works in the repository as deposited. **1 data path was built at runtime** with `sprintf()`/`paste()`/`file.path()` instead of written as a literal path — this is fragile authoring practice (it silently breaks if the code is run from a different working directory than the author's own). We resolved all of these on a best-effort basis.",
+          "Every data path written out in the code works in the repository as deposited. **1 data path was built at runtime** with `sprintf()`/`paste()`/`file.path()` instead of written as a literal path — so which file is read may be known only when the code runs. We matched 0 of 1 to a file in the repository; the others are left as written, and we did not check whether the files they name exist.",
           "#### Missing inputs",
-          "Every data file the code reads is either produced by an earlier script or present in the repository.",
+          "Every data file whose name is written out in the code is either produced by a script or present in the repository. Names built while the code runs, and web addresses, were not checked.",
           "*Executing the code is a separate, opt-in phase (run with `execute = TRUE`). This report describes what a run would involve; it did not run anything.*"
         ]
       },
@@ -567,6 +567,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

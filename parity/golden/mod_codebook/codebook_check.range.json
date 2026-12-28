@@ -21,6 +21,7 @@
       "scales_extracted",
       "scale_groups",
       "scale_report",
+      "outlined_files",
       "scale_groups_dropped",
       "scale_unassigned",
       "task_files_n",
@@ -202,7 +203,7 @@
           "#### Column Documentation",
           "::: {.panel-tabset}\n\n## s.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Documented<\/th><th>Label<\/th><th>Codebook Variable<\/th><th>Source<\/th><th>Status<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>q1<\/td><td>yes<\/td><td>Agreement<\/td><td>q1<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "#### Values Outside the Documented Range",
-          "1 column contains 2 values the codebook does not list. Each is either an unrecoded missing code (a stray -99 or 999), a keying error (a 55 where 5 was meant), or unexplained — the `Kind` column says which. Only columns whose codebook documents a value range are checked, so every row here is a discrepancy between what the authors declared and what the data contains.",
+          "1 column contains 2 values the codebook does not list. The `Kind` column gives the likely causes: a missing code that was not recoded (a stray -99 or 999), a keying error (`typo:5`: a 55 where 5 may have been meant), or unexplained. A value can also be an answer that the codebook leaves out. Only columns whose codebook documents a value range are checked, so every row here is a discrepancy between what the authors declared and what the data contains.",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Column<\/th><th>Codebook range<\/th><th class=\"dt-right\">N values<\/th><th>Values found<\/th><th>Kind<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>s.csv<\/td><td>q1<\/td><td>[1, 5]<\/td><td class=\"dt-right\">2<\/td><td>-99, 55<\/td><td>missing, typo:5<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
@@ -215,7 +216,7 @@
       {
         "t": "chr",
         "v": [
-          "\n-  We parsed 1 variable definition from codebook/README files.\n-  1 of 2 data columns (50%) is documented in a codebook; 1 is not."
+          "\n-  We read 1 variable definition from codebook files, README files or the labels in the data files.\n-  1 of 2 data columns (50%) is documented in a codebook; 1 is not."
         ]
       },
       {
@@ -494,6 +495,9 @@
         "t": "null"
       },
       {
+        "t": "null"
+      },
+      {
         "t": "df",
         "nrow": 0,
         "names": [
@@ -684,6 +688,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

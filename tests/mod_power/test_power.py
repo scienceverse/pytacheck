@@ -133,9 +133,9 @@ def test_power_no_llm_output_shape(llm_off: None) -> None:
     assert list(mo.table.columns)[-3:] == ["power_type", "complete", "power_id"]
     assert mo.table["power_type"].tolist() == ["unknown", "sensitivity", "unknown"]
     assert mo.table["power_id"].tolist() == [1, 2, 3]
-    assert mo.summary_text == "We detected 3 potential power analyses."
+    assert mo.summary_text == "We detected 3 paragraphs that may contain a power analysis."
     assert list(mo.summary_table.columns) == ["paper_id", "power_n", "power_complete"]
-    assert mo.report[0].startswith("You chose to not use an LLM")
+    assert mo.report[0].startswith("No LLM was used")
     info, text = pc.report.blocks.ReportTable, None
     tables = [b.data for b in mo.report if isinstance(b, info)]
     assert list(tables[0].columns) == ["power_id", "power_type"]

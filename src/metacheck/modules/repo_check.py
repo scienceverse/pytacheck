@@ -130,7 +130,7 @@ _NAMING_SEVERITY_LABEL = {"bad": "Required", "suggestion": "Suggestion"}
     title="Repository Check",
     description="This module retrieves information from repositories.",
     details="""
-        The Repository Check module lists files on the OSF, GitHub, ResearchBox, DSpace (PsychArchives and other legacy- and DSpace 7-based installations), Zenodo, Dataverse, Figshare, Dryad, ReShare, 4TU.ResearchData, Mendeley Data, DataONE (Arctic Data Center, KNB, and other member nodes), and LDbase based on links in the manuscript.
+        The Repository Check module lists files on the OSF, GitHub, GitLab, ResearchBox, DSpace (PsychArchives and other legacy- and DSpace 7-based installations), Zenodo and other Invenio repositories, Dataverse, Figshare, Dryad, ReShare and other EPrints repositories, 4TU.ResearchData, Mendeley Data, DataONE (Arctic Data Center, KNB, and other member nodes), LDbase, and CKAN data portals based on links in the manuscript. Deposits at ICPSR and openICPSR, and in other repositories registered at re3data.org, are named in the report, but their files cannot be read.
 
         A link to a file-sharing service (Google Drive, Dropbox, OneDrive, Box,
         WeTransfer, MEGA, iCloud Drive, Baidu Netdisk, SURFdrive; see
@@ -150,7 +150,8 @@ _NAMING_SEVERITY_LABEL = {"bad": "Required", "suggestion": "Suggestion"}
         the files are not counted among the repositories' files, get no advice
         about READMEs, zip files or file names, and do not change the traffic
         light. A supplementary file that is also in a repository the paper links
-        to (the same name and size) is marked as a copy. The others that can be
+        to (the same name, and the same size where both sizes are known) is marked
+        as a copy. The others that can be
         downloaded (a file with its own DOI, or Europe PMC's zip of the
         supplementary files of an article in PubMed Central) are added to `table`,
         so that data_check and code_check read them; all are in
@@ -178,10 +179,10 @@ _NAMING_SEVERITY_LABEL = {"bad": "Required", "suggestion": "Suggestion"}
         `cache` below). Dryad is a special case beyond rate limits: listing a
         Dryad dataset's files works without a key, but actually downloading file
         CONTENTS from Dryad fails with HTTP 401 unless a key is set, even for a
-        fully public dataset (see [dryad_pat()] or [dryad_auth()]). Since this
-        module only lists files and never downloads their contents itself, that
-        limitation applies to `data_check` and `code_check` (which do download
-        content), not here -- see their own documentation.
+        fully public dataset (see [dryad_pat()] or [dryad_auth()]). Without a
+        key, this module can list a Dryad dataset's files but cannot look inside its
+        `.zip` and `.tar` files; `data_check` and `code_check`, which download the
+        files, need the key too -- see their own documentation.
 
         When a linked OSF page is a registration, its `registered_from` project (the
         one it was registered from, which the manuscript itself may never link
@@ -231,8 +232,8 @@ _NAMING_SEVERITY_LABEL = {"bad": "Required", "suggestion": "Suggestion"}
         Open-Ended Registration, which is also used to keep a fixed copy of files,
         unless the sentence calls it a preregistration. When every linked deposit
         is set aside, the traffic light is "na". A deposit that is the paper's own
-        is counted as such when its README, title or description names the paper
-        (its title or DOI).
+        is counted as such when its title or description, or its README on GitHub
+        and GitLab, names the paper (its title or DOI).
 
         If you want to extend the package to be able to download files from additional data repositories reach out to the Metacheck development team.
 

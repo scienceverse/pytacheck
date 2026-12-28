@@ -1760,7 +1760,6 @@ def _assess_r(
     candidate_missing = [x for x, w in zip(unres_lower, in_written, strict=True) if not w]
     missing_inputs = repro_missing_inputs(candidate_missing, plan, structure_df)
     n_missing_inputs = len(missing_inputs)
-    n_withheld = sum(s == "withheld_size" for s in h._chr_col(missing_inputs, "status"))
 
     parse_error_raw = (
         [h._is_true(v) for v in h._col(r_files, "parse_error")]
@@ -2115,7 +2114,7 @@ def _assess_r(
     if execute:
         intro = (
             "This module assesses whether the paper's code could be run on its data, and — "
-            "because `execute = TRUE` — **actually ran it**. "
+            "because `execute = TRUE` — **also tried to run it**. "
         )
     else:
         intro = (
@@ -2163,9 +2162,9 @@ def _assess_r(
     else:
         report_missing = (
             f"{n_missing_inputs:d} input file{plural(n_missing_inputs)} the code reads "
-            f"{plural(n_missing_inputs, 'is', 'are')} not available. Files withheld only because "
-            "of their size are distinguished from files absent from the repository — the former "
-            "are a size-cap issue, not a reproducibility failure."
+            f"{plural(n_missing_inputs, 'is', 'are')} not available. The table says of each "
+            "whether it is absent from the repository, only inside an archive there, or listed "
+            "there but not downloaded."
         )
         missing_table = _missing_frame(missing_inputs)
     report += ["#### Run order", report_order, scroll_table(order_table, maxrows=10)]
@@ -2287,10 +2286,7 @@ def _assess_r(
             lines.append(groups_sentence)
     if len(reported_inputs) > 0:
         nr = len(reported_inputs)
-        lines.append(
-            f"{nr:d} referenced input{plural(nr)} unavailable ({n_withheld:d} withheld due to "
-            "size)."
-        )
+        lines.append(f"{nr:d} referenced input{plural(nr)} unavailable.")
     lines.append(f"{n_deps:d} installable dependenc{'y' if n_deps == 1 else 'ies'} detected.")
     lines += _as_lines(
         _repro_recorded_summary(

@@ -142,38 +142,9 @@
             ]
           }
         ]
-      },
-      {
-        "t": "df",
-        "nrow": 1,
-        "names": [
-          "Variable",
-          "Label",
-          "Source"
-        ],
-        "v": [
-          {
-            "t": "chr",
-            "v": [
-              "q1"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "labelled.dta"
-            ]
-          }
-        ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

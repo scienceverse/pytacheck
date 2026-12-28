@@ -30,7 +30,15 @@ import pandas as pd
 
 from metacheck._values import is_missing
 from metacheck.module import module
-from metacheck.stats.helpers import _stat_eta_lookalike_text, _stat_numeric_text, _zero_counts
+from metacheck.stats.helpers import (
+    _df_brackets,
+    _stat_chi_join_text,
+    _stat_decimal_point_text,
+    _stat_eta_lookalike_text,
+    _stat_formatted_text,
+    _stat_numeric_text,
+    _zero_counts,
+)
 
 # ---------------------------------------------------------------------------
 # Patterns (R string literals translated to regexes; see docs/PORTING.md)
@@ -45,58 +53,49 @@ _T_PATTERN = r"\bt\s*\(\s*([0-9]+(?:\.[0-9]+)?)\s*\)\s*=\s*" + _NUM
 # "d_z"), as in metacheck since afda8a2 (U218)
 _D_PATTERN = (
     r"(?i)\b"
-    r"(hedge(?:'|’)?s\s+g[\s_]*(?:av|z|rm)?|cohen(?:'|’)?s\s+d[\s_]*z|cohen(?:'|’)?s\s+d|"
-    r"d[\s_]*z|d|ds|g[\s_]*(?:av|z|rm)?|gs)"
+    r"(hedge(?:'|’)?s\s+g[\s_]*(?:av|z|rm|s)?|cohen(?:'|’)?s\s+d[\s_]*[zs]|cohen(?:'|’)?s\s+d|"
+    r"d[\s_]*[zs]|d|g[\s_]*(?:av|z|rm|s)?)"
     r"\b\s*([=≈<>≤≥]{1,3})\s*" + _NUM
 )
 
-# A subscripted Hedges' g (g_av, g z, grm, gs), whatever word comes before it:
-# without an apostrophe ("Hedges g av") the label is the whole phrase. Differs
-# from metacheck (D87): "gav" and "grm" written together count too (g_z is checked,
-# as in metacheck since 0.4.4.35)
-_D_PREFIX = re.compile(r"^(?:hedge.{0,3}s|cohen.{0,2}s)\s+")
-_SUBSCRIPTED_G = re.compile(r"g[ _]?(?:av|rm)$|gs$")
+_D_PREFIX = re.compile(r"^(?:hedge.{0,3}s|cohen.{0,2}s)\s+", re.I)
+_SUBSCRIPTED_G = re.compile(r"^(?:g[ _]?(?:av|rm|s)|gs)$")
 
-# "eta squared" / "partial omega-squared" written in words (the sentence's own wording)
-_SQUARED_WORDS = re.compile(r"\b(?:partial\s+)?(?:eta|omega)[\s-]+squared\b", re.I)
+# "eta squared" / "partial omega-squared" / "adjusted R-squared" written in words
+_SQUARED_WORDS = re.compile(
+    r"\b(?:(?:partial\s+)?(?:eta|omega)|(?:adjusted\s+)?R)[\s-]+squared\b", re.I
+)
 # what follows "t = 3" when it counts: "t = 1, ..., T", "t = 1, 2,", "t = 1...", "t = 1 to T"
-_T_COUNTER_TAIL = r"\s*(?:,\s*(?:\.\.\.|…|[0-9]+\s*,)|\.\.\.|…|to\s+[A-Z]\b)"
+_T_COUNTER_TAIL = r",\s*(?:\.\.\.|…|\d+\s*,)|\.\.\.|…|to\s+[A-Z]\b"
+_T_TIME_TAIL = (
+    r"(?:ms|s|secs?|seconds?|mins?|minutes?|h|hrs?|hours?|days?|weeks?|months?|years?)\b"
+    r"|[×x*]\s*10"
+)
 
 # parse_f_stats(): perl = TRUE
 _F_PATTERN = r"\bF\s*\(\s*([0-9]+(?:\.[0-9]+)?)\s*,\s*([0-9]+(?:\.[0-9]+)?)\s*\)\s*=\s*" + _NUM
 
 # parse_eta_stats(): perl = TRUE
 _ETA_SPLIT = r"\s*;\s*"
-_ETA_PATTERN = r"(?i)^\s*" r"([^=≈<>≤≥;]+?)" r"\s*([=≈<>≤≥]{1,3})\s*" + _NUM + r"\s*$"
+_ETA_PATTERN = r"(?i)^\s*" r"([^=≈<>≤≥;]+?)" r"\s*([=≈<>≤≥]{1,3})\s*" + _NUM + r"(%?)\s*$"
 
-# An effect size reported as an inequality ("d > 0.4", "ηp2 < .001") is a bound:
-# metacheck checks it as if it were "=" (U126); see _fits()
-
-# label_lhs(): TRE (perl = FALSE)
-_F_DF_PATTERN = r"^\(\s*[0-9]+\s*,\s*[0-9]+\s*\)$"
-_ES_PATTERNS = (
-    r"^(cohen.{0,3})?d(_?(z|s|av|rm))?$",  # Cohen's d / dz / ds / dav / drm
-    r"^(hedge.{0,3})?g(_?(z|s|av|rm))?$",  # Hedges' g / gz / gs / gav / grm (U212)
-    r"^f2?$",  # Cohen's f
-    r"cohen",
-    r"ω|omega",  # omega
-    r"η|eta",  # eta family
-    r"^ξ$|^β$|^b$|^r$",  # xi, beta, b, r
-)
+# label_lhs(): F-tests accept decimal degrees of freedom (sphericity / mixed models)
+_F_DF_PATTERN = r"^\(\s*[0-9]+(?:\.[0-9]+)?\s*,\s*[0-9]+(?:\.[0-9]+)?\s*\)$"
 
 _TOL = 0.01
 
 # a change in R-squared or an adjusted one, written next to an R-squared (#748)
-_R2_CHANGE = re.compile("(?i)(\u0394|\u03b4|delta|adj(usted)?)\\s*r")
-# an R-squared, adjusted or its change (label_lhs(), TRE): the effect size of a regression's F test
-_ES_R2 = "^(adj(usted)?)?(δ|Δ|delta)?r\\^?2(_?adj(usted)?)?$"
+_R2_CHANGE = re.compile(r"(?i)(\u0394|\u03b4|delta|adj(usted)?)\s*r|additional variance")
 # eta written as the letter n ("np2", "n2p", "np²", "n_p^2"; #748), without spaces, "_" and "^"
 _N_ETA = re.compile(r"^n(p2|2p)$")
 # a test value's thousands separator ("F(1, 473) = 3,193"; #748)
 _THOUSANDS = r"(?<=\d),(?=\d{3}(?!\d))"
 # the share of variance a model explains, in words ("accounting for 42% of the variance")
 _PCT_VARIANCE = re.compile(
-    r"(?i)\b\d+(?:\.\d+)?(?=\s*%\s+of\s+(?:the\s+)?(?:total\s+)?variance\b)", re.ASCII
+    r"(?i)(?:\b(?:additional|further|extra|incremental|unique|uniquely\s+\w+)\s+)?"
+    r"\b\d+(?:\.\d+)?\s*%\s+of\s+(?:the\s+)?(?:total\s+)?variance\b"
+    r"(?:[^.,;(]*\b(?:above|beyond)\b)?",
+    re.ASCII,
 )
 
 # R's largest integer (.Machine$integer.max)
@@ -434,22 +433,30 @@ def _any(values: Iterable[bool | None]) -> bool | None:
     return None if na else False
 
 
-def _fits(reported: float, comp: str, lo: float, hi: float, tol: float) -> bool | None:
+def _fits(
+    reported: float,
+    comp: str,
+    lo: float,
+    hi: float,
+    tol: float,
+    *,
+    signed: bool = False,
+) -> bool | None:
     """Whether a reported effect size agrees with the implied values ``lo``..``hi``.
 
-    Sizes are compared as absolute values. "=" (and "≈") agrees within *tol*;
-    a reported bound agrees when some implied value is on its side ("d > 0.4"
-    with an implied 0.55, "ηp2 < .001" with an implied .0002). metacheck
-    compares every reported value as if it were "=" (U126). A negative bound
-    flips its direction ("d < -0.4" is |d| > 0.4).
+    Sizes are compared as absolute values unless *signed* is True (adjusted R²).
+    "=" (and "≈") agrees within *tol*; a reported bound agrees when some implied
+    value is on its side ("d > 0.4" with an implied 0.55, "ηp2 < .001" with an
+    implied .0002). A negative bound flips its direction ("d < -0.4" is |d| > 0.4)
+    when compared as an absolute value.
     """
     if math.isnan(reported) or math.isnan(lo) or math.isnan(hi):
         return None
     upper = any(c in comp for c in "<≤≪")
     lower = any(c in comp for c in ">≥≫")
-    if reported < 0 and upper != lower:
+    if not signed and reported < 0 and upper != lower:
         upper, lower = lower, upper
-    value = abs(reported)
+    value = reported if signed else abs(reported)
     if upper and not lower:
         return lo <= value + tol
     if lower and not upper:
@@ -457,6 +464,12 @@ def _fits(reported: float, comp: str, lo: float, hi: float, tol: float) -> bool 
     if lo == hi:  # R: abs(a - implied) <= tol
         return abs(value - lo) <= tol
     return lo - tol <= value <= hi + tol  # R: a >= min - tol & a <= max + tol
+
+
+def _exact_first(stats: list[Any]) -> list[Any]:
+    """A bound ("all ds < 0.20") next to an exact effect size is mostly that of other tests."""
+    exact = [s for s in stats if not any(c in s.comp for c in "<>≤≥")]
+    return exact if exact else stats
 
 
 def _cond(x: bool | None) -> bool:
@@ -549,6 +562,20 @@ def _parse_f_stats(test_text: str | None) -> list[_FStat]:
 
 
 @functools.lru_cache(maxsize=4096)
+def _es_name(x: str) -> str:
+    """Port of ``stat_effect_size.R::es_name()``: canonical effect-size name."""
+    from metacheck._r.regex import compile_r
+
+    s = compile_r(r"[^\p{L}\p{N}]", perl=True).sub("", (_tolower(x) or "").replace("²", "2"))
+    s = compile_r(r"^(?:cohen|hedge)s{0,2}(?=[dfg])", perl=True).sub("", s)
+    s = re.sub(r"^betas?$", "β", s)
+    s = re.sub(r"^(partial)?eta", r"\1η", s)
+    s = compile_r(r"(?<=r)sq$|squared$", perl=True).sub("2", s)
+    s = re.sub(r"^([dg]|ηp?2)s$", r"\1", s)
+    return re.sub(r"^(?:partialηp?2|η2p)$", "ηp2", s)
+
+
+@functools.lru_cache(maxsize=4096)
 def _eta_label(raw_label: str) -> str:
     """The effect-size type of a ``parse_eta_stats()`` label."""
     from metacheck._r.regex import grepl
@@ -556,48 +583,33 @@ def _eta_label(raw_label: str) -> str:
     def has(pattern: str) -> bool:
         return bool(grepl(pattern, raw_label))
 
+    es = _es_name(raw_label)
     if has("^ξ|^bf"):
         return "non_checkable"
-    if has("^f2?$") or has("cohen.{0,3}f"):
-        # metacheck's `has("cohen")` also took "Cohen's d" for Cohen's f (U126)
+    if bool(grepl("^f2?$", es)):
         return "cohens_f"
     if has("ω") or has("omega"):
         # Omega squared (partial or not) depends on the total sample size N which
         # cannot yet be recovered.
         return "non_checkable"
-    if has("^(r\\^?2|varianceexplained)$"):
+    if es in ("r2", "varianceexplained"):
         # R-squared of a regression model, checked against its F test (metacheck #748); an
         # adjusted R-squared or a change in R-squared is not checkable
         return "r_squared"
-    # "eta" as a word of its own: "beta", "theta" and "zeta" are not an eta
-    # (labels have no spaces, so "partial eta" is "partialeta")
-    if has("η") or has("(^|[^a-z]|partial|generali[sz]ed)eta"):
-        return "partial_eta_squared" if has("partial") or has("p") else "eta_squared"
-    # d, g, r, R2, beta, ... next to an F-test: not an eta-squared (metacheck
-    # labels them "eta_squared" and says "Eta-squared reported", U126)
-    return "non_checkable"
+    if has("beta|theta|zeta") or not (has("\u03b7") or has("eta")):
+        return "non_checkable"
+    return "partial_eta_squared" if has("partial") or has("p") else "eta_squared"
 
 
 def _after_partial(sentence: str | None, lhs: str, comp: str, value: str) -> bool:
-    """Whether this value follows the word "partial" in *sentence* ("partial η2 = .12").
-
-    The whole "<lhs> <comp> <value>" is looked up, so a plain "η2 = .05" in a
-    sentence that also has a "partial η2 = .20" stays an eta-squared.
-    """
+    """Whether this value follows the word "partial" in *sentence* ("partial η2 = .12")."""
     if not isinstance(sentence, str) or not lhs or not value:
         return False
-    # When a plain and a partial value coincide, the module has already
-    # labelled the partial occurrence. Never qualify its plain neighbour.
     return set(_qualifiers(sentence, "partial", lhs, comp, value)) == {True}
 
 
 def _parse_eta_stats(es_text: str | None, sentence: str | None = None) -> list[_EtaStat]:
-    """Port of ``stat_effect_size.R::parse_eta_stats()``: labelled eta-family values.
-
-    ``extract_eq()`` gives "η2" as the name in "partial η2 = .12"; with the
-    *sentence*, such a value is a partial eta-squared (metacheck reads it as
-    eta-squared, U126).
-    """
+    """Port of ``stat_effect_size.R::parse_eta_stats()``: labelled eta-family values."""
     from metacheck._r.base import trimws
     from metacheck._r.regex import gsub, regexec, strsplit
 
@@ -616,7 +628,8 @@ def _parse_eta_stats(es_text: str | None, sentence: str | None = None) -> list[_
         label = _eta_label(raw_label)
         if label == "eta_squared" and _after_partial(sentence, lhs, g[2], g[3]):
             label = "partial_eta_squared"
-        out.append(_EtaStat(label, _num(g[3]), x, g[2]))
+        val = _num(g[3]) / (100.0 if g[4] == "%" else 1.0)
+        out.append(_EtaStat(label, val, x, g[2]))
     return out
 
 
@@ -669,7 +682,7 @@ def _classify_d_coherence(
         out["d_coherence_note"] = "No parseable t(df)=value found."
         return out
 
-    d_stats = _parse_d_stats(es_text)
+    d_stats = _exact_first(_parse_d_stats(es_text))
     if len(d_stats) == 0:
         out["d_coherence"] = "indeterminate"
         out["d_coherence_assumption"] = "none"
@@ -692,8 +705,8 @@ def _classify_d_coherence(
         out["d_coherence"] = "indeterminate"
         out["d_coherence_assumption"] = "none"
         out["d_coherence_note"] = (
-            "Non-integer df indicates Welch's t-test (unequal variances); "
-            "sample sizes cannot be determined."
+            "Non-integer df, as in Welch's t-test (unequal variances) or a mixed-effects "
+            "model; sample sizes cannot be determined."
         )
         return out
 
@@ -702,9 +715,9 @@ def _classify_d_coherence(
     # Paired-samples dz
     d_paired_dz = abs_t / math.sqrt(df + 1)
 
-    # Paired-samples drm assuming r = 0.5
+    # Paired-samples drm assuming r = 0.5 (and then equal to dz)
     r_assumed = 0.5
-    d_paired_drm = d_paired_dz / math.sqrt(1 - r_assumed)
+    d_paired_drm = d_paired_dz * math.sqrt(2 * (1 - r_assumed))
 
     # Independent-samples equal-n
     d_equal = 2 * abs_t / math.sqrt(df + 2)
@@ -767,6 +780,13 @@ def _classify_d_coherence(
                 for d in d_stats
             )
 
+    # two groups as equal as an odd total allows
+    n_equal = (
+        f"n1 = n2 = {_format((df + 2) / 2)}"
+        if df % 2 == 0
+        else f"n1 = {_format((df + 1) / 2)}, n2 = {_format((df + 3) / 2)}"
+    )
+
     if _cond(paired_match):
         # Within-subjects design: n = df + 1. This is obvious from the df, so it
         # is recorded but not spelled out in the note.
@@ -778,12 +798,9 @@ def _classify_d_coherence(
         # Two equal-sized independent groups: N = df + 2, so n1 = n2 = (df + 2) / 2.
         out["d_coherence"] = "match_under_assumptions"
         out["d_coherence_assumption"] = "independent_equal_n"
-        n_total_eq = df + 2
-        n_each = n_total_eq / 2
-        out["d_implied_n"] = f"n1 = n2 = {_format(n_each)}, N = {_format(n_total_eq)}"
+        out["d_implied_n"] = f"{n_equal}, N = {_format(df + 2)}"
         out["d_coherence_note"] = (
-            "Match under independent-samples equal-n assumption "
-            f"(n1 = n2 = {_format(n_each)}, N = {_format(n_total_eq)})."
+            f"Match under independent-samples equal-n assumption ({out['d_implied_n']})."
         )
     elif _cond(unequal_match):
         # Report the single group-size split whose implied d is closest to the
@@ -813,10 +830,10 @@ def _classify_d_coherence(
     elif _cond(equal_g_match):
         out["d_coherence"] = "match_under_assumptions"
         out["d_coherence_assumption"] = "independent_equal_n_g"
-        out["d_implied_n"] = f"n1 = n2 = {_format((df + 2) / 2)}, N = {_format(df + 2)}"
+        out["d_implied_n"] = f"{n_equal}, N = {_format(df + 2)}"
         out["d_coherence_note"] = (
             "Match under independent-samples Hedges' g_s, equal n (d with the small-sample "
-            f"correction; n1 = n2 = {_format((df + 2) / 2)})."
+            f"correction; {n_equal})."
         )
     elif _cond(unequal_g_match):
         out["d_coherence"] = "match_under_assumptions"
@@ -834,7 +851,7 @@ def _classify_d_coherence(
         out["d_coherence"] = "indeterminate"
         out["d_coherence_assumption"] = "none"
         out["d_coherence_note"] = (
-            "Hedges' g (subscripted) reported; not checked against the tested formulas. "
+            "Hedges' g (subscripted) reported; no match under the tested formulas. "
             "g_av depends on the individual condition SDs and the true observed correlation, "
             "neither of which t(df) preserves, so a correctly-computed g_av can differ from "
             "the implied d_z/d_rm/equal-n/unequal-n values without being an error."
@@ -941,17 +958,33 @@ def _classify_f_coherence(
 
     # Evaluate coherence for partial eta squared (omega squared is labelled "non_checkable" in
     # _parse_eta_stats() and was removed above)
-    eta_partial = [e for e in eta_stats if e.label == "partial_eta_squared"]
-    r_sq = [e for e in eta_stats if e.label == "r_squared"]
+    eta_partial = _exact_first([e for e in eta_stats if e.label == "partial_eta_squared"])
+    r_sq = _exact_first([e for e in eta_stats if e.label == "r_squared"])
 
     # R-squared of a regression model, when no partial eta-squared is given: for the F test of
-    # the whole model it is df1 F / (df1 F + df2), the formula of partial eta-squared (#748)
+    # the whole model it is df1 F / (df1 F + df2), the formula of partial eta-squared (#748).
+    # Some authors give the adjusted one without saying so, which follows from it and the dfs.
     if len(eta_partial) == 0 and len(r_sq) > 0:
+        adjusted = 1.0 - _fdiv((1.0 - eta_implied) * (df1 + df2), df2)
         out["eta_coherence_assumption"] = "r_squared"
-        fits = (_fits(e.eta_value, e.comp, eta_implied, eta_implied, tol) for e in r_sq)
-        if _cond(_any(fits)):
+        fits_raw = (_fits(e.eta_value, e.comp, eta_implied, eta_implied, tol) for e in r_sq)
+        fits_adj = (
+            _fits(e.eta_value, e.comp, adjusted, adjusted, tol, signed=True) for e in r_sq
+        )
+        if _cond(_any(fits_raw)):
             out["eta_coherence"] = "match_under_assumptions"
             out["eta_coherence_note"] = "Match under R-squared of the whole model from F and dfs."
+        elif _any(fits_adj) is True:
+            out["eta_coherence"] = "match_under_assumptions"
+            out["eta_coherence_note"] = (
+                "Match under adjusted R-squared of the whole model from F and dfs, "
+                "although it is not called adjusted."
+            )
+        elif any(e.eta_value < 0 for e in r_sq):
+            out["eta_coherence"] = "indeterminate"
+            out["eta_coherence_note"] = (
+                "An R-squared below 0 is an adjusted one, which cannot be checked from F and dfs."
+            )
         elif r2_change:
             out["eta_coherence"] = "indeterminate"
             out["eta_coherence_note"] = (
@@ -998,6 +1031,15 @@ def _classify_f_coherence(
             out["eta_coherence"] = "match_under_assumptions"
             out["eta_coherence_assumption"] = "partial_eta_squared"
             out["eta_coherence_note"] = "Match under partial eta-squared formula from F and dfs."
+        elif abs(df1 - _round0(df1)) < 1e-8 and abs(df2 - _round0(df2)) > 1e-8:
+            # a correction for sphericity gives both of them decimals and cancels
+            # out of the formula
+            out["eta_coherence"] = "indeterminate"
+            out["eta_coherence_assumption"] = "none"
+            out["eta_coherence_note"] = (
+                "Whole df1 and non-integer df2 indicate Welch's ANOVA or a mixed model; "
+                "partial eta-squared cannot be computed from its F and dfs."
+            )
         else:
             out["eta_coherence"] = "no_match"
             out["eta_coherence_assumption"] = "partial_eta_squared"
@@ -1011,42 +1053,49 @@ def _classify_f_coherence(
 
 
 # ---------------------------------------------------------------------------
-# Detecting tests and effect sizes (R: label_lhs(), build_rows())
+# Detecting tests and effect sizes (R: label_lhs(), assign_es(), build_rows())
 # ---------------------------------------------------------------------------
+
+_R2_KIND_RX = re.compile(r"^(?:adj(?:usted)?)?(?:δ|Δ|delta)?r2(?:adj(?:usted)?)?$")
+_ETA_KIND_RX = re.compile(r"^f2?$|ω|omega|η")
+_D_KIND_RX = re.compile(r"^[dg](?:z|av|rm)?$")
+_OTHER_ES_RX = re.compile(r"beta|theta|zeta")
 
 
 def _lhs_kind(lhs: list[str | None]) -> list[str | None]:
-    """``label_lhs()`` for unique ``lhs`` values, before the F-test df check.
+    """``label_lhs()`` for unique ``lhs`` values, before the F-test df check."""
+    from metacheck._r.regex import compile_r
 
-    ``"t-test"``, ``"F"`` (an F-test if its df is two integers), ``"es"`` or
-    ``None``.
-    """
-    from metacheck._r.regex import grepl, gsub
-
-    is_t = grepl("^t$", lhs)
-    is_f = grepl("^F$", lhs)
-    raw = gsub("[[:space:]]+", "", [_tolower(x) for x in lhs])
-    raw = gsub("²", "2", raw)  # squared symbol to 2
-    # R-squared, adjusted or its change: the effect size of a regression's F test, and only of
-    # an F test (_build_rows(); metacheck #748)
-    is_r2 = grepl(_ES_R2, raw)
-    is_es = [False] * len(lhs)
-    for pattern in _ES_PATTERNS:
-        is_es = [a or bool(b) for a, b in zip(is_es, grepl(pattern, raw), strict=True)]
-    return [
-        "t-test" if t else "F" if f else "es_r2" if r2 else "es" if e else None
-        for t, f, r2, e in zip(is_t, is_f, is_r2, is_es, strict=True)
-    ]
+    eta_word = compile_r(r"(?<!b|th|z)eta", perl=True)
+    out: list[str | None] = []
+    for x in lhs:
+        if x is None:
+            out.append(None)
+            continue
+        if x == "t":
+            out.append("t-test")
+            continue
+        if x == "F":
+            out.append("F")
+            continue
+        name = _es_name(x)
+        if _R2_KIND_RX.search(name):
+            out.append("es_r2")
+        elif _ETA_KIND_RX.search(name) or eta_word.search(name):
+            out.append("es_eta")
+        elif _D_KIND_RX.search(name):
+            out.append("es_d")
+        elif name in ("β", "b"):
+            out.append("es_b")
+        elif name in ("ξ", "r") or _OTHER_ES_RX.search(name) or "cohen" in x.lower():
+            out.append("es")
+        else:
+            out.append(None)
+    return out
 
 
 def _label_lhs(lhs: Sequence[str | None], df: Sequence[str | None]) -> list[str | None]:
-    """Port of ``stat_effect_size.R::label_lhs()``, vectorised over ``extract_eq()`` rows.
-
-    ``"t-test"``, ``"F-test"`` (only with a two-integer ``(df1, df2)``), ``"es"``
-    for an effect size (Cohen's d, Hedges' g, Cohen's f, the eta and omega
-    families, xi, beta, b, r), or ``None`` (``NA``) for anything else (p, df,
-    ...). Each distinct ``lhs`` is classified once.
-    """
+    """Port of ``stat_effect_size.R::label_lhs()``, vectorised over ``extract_eq()`` rows."""
     from metacheck._r.regex import grepl
 
     lhs = [None if is_missing(x) else str(x) for x in lhs]
@@ -1057,28 +1106,234 @@ def _label_lhs(lhs: Sequence[str | None], df: Sequence[str | None]) -> list[str 
     f_rows = [i for i, k in enumerate(kinds) if k == "F"]
     if f_rows:
         f_dfs = [df[i] for i in f_rows]
-        ok = grepl(_F_DF_PATTERN, f_dfs)
+        ok = grepl(_F_DF_PATTERN, f_dfs, perl=True)
         for i, d, good in zip(f_rows, f_dfs, ok, strict=True):
             kinds[i] = "F-test" if d is not None and good else None
     return kinds
 
 
+def _rx_esc(x: str) -> str:
+    return re.sub(r"([][\\^$.|?*+(){}])", r"\\\1", x)
+
+
+_HAS_WORDS_IGNORE: Any = None
+_HAS_WORDS_TWO: Any = None
+
+
+def _has_words(x: str) -> bool:
+    """Port of ``stat_effect_size.R::has_words()``."""
+    global _HAS_WORDS_IGNORE, _HAS_WORDS_TWO
+    if _HAS_WORDS_IGNORE is None:
+        from metacheck._r.regex import compile_r
+
+        _HAS_WORDS_IGNORE = compile_r(
+            r"(?i)\b(?:and|with|or|all|both|an|of|to|ms|se|cr?i|hdi|"
+            r"(?:confidence|credible) intervals?|n\.?s|"
+            r"(?:one|two)[- ]?(?:tailed|sided)|bonferroni|corrected|adj(?:usted)?|"
+            r"partial|generali[sz]ed|std|(?:un)?standardi[sz]ed|cohen|hedges?|eta|"
+            r"omega|squared|effect sizes?)(?!\p{L})",
+            perl=True,
+        )
+        _HAS_WORDS_TWO = compile_r(r"\p{L}{2}", perl=True)
+    cleaned = _HAS_WORDS_IGNORE.sub(" ", x)
+    return _HAS_WORDS_TWO.search(cleaned) is not None
+
+
+def _text_before(
+    sentence: str,
+    kinds: list[str | None],
+    printed: list[str],
+    comps: list[str],
+    rhss: list[str],
+) -> list[str]:
+    """Port of ``stat_effect_size.R::text_before()``."""
+    from metacheck._r.regex import compile_r
+
+    rest = sentence
+    out: list[str] = []
+
+    def rx_ws(x: str) -> str:
+        return re.sub(r"\s+", r"\\s+", _rx_esc(x))
+
+    for kind, pr, comp, rhs in zip(kinds, printed, comps, rhss, strict=True):
+        prefix = r"(?:[\p{L}-]+\s+)?" if kind is None else ""
+        q = rf"{prefix}{rx_ws(pr)}\s*(?:\([^)]*\)\s*)?{rx_ws(comp)}\s*{rx_ws(rhs)}"
+        m = compile_r(q, perl=True).search(rest)
+        if m is None and pr in ("\u03b7p\u00b2", "\u03c9p\u00b2"):
+            # Structured-only bibr rows can normalise literal-subscript "η2 ₚ" to "ηp²".
+            q_alt = (
+                rf"[\u03b7\u03c9]\s*[2\u00b2]?\s*[pP\u209a]\s*[2\u00b2]?"
+                rf"\s*{rx_ws(comp)}\s*{rx_ws(rhs)}"
+            )
+            m = compile_r(q_alt, perl=True).search(rest)
+        if m is None:
+            out.append("not found")
+        else:
+            out.append(rest[: m.start()])
+            rest = rest[m.end() :]
+    return out
+
+
+def _find_interval(xs: Sequence[int], vec: Sequence[int]) -> list[int]:
+    """R ``findInterval(xs, vec)`` (0-based count of elements in *vec* ``<= x``)."""
+    import bisect
+
+    return [bisect.bisect_right(vec, x) for x in xs]
+
+
+_ALL_BOTH_GAP_RX = re.compile(r"(?i)\b(all|both)\s*$")
+
+
+def _assign_es(
+    sentence: str,
+    kinds: list[str | None],
+    lhs: list[str],
+    printed: list[str],
+    comps: list[str],
+    rhss: list[str],
+) -> list[list[int]]:
+    """Port of ``stat_effect_size.R::assign_es()`` (0-based row indices within sentence)."""
+    n_rows = len(kinds)
+    gap = _text_before(sentence, kinds, printed, comps, rhss)
+    name: list[str | None] = [
+        _es_name(l_v) if (k is not None and k.startswith("es")) else None
+        for k, l_v in zip(kinds, lhs, strict=True)
+    ]
+    own: list[list[int]] = [[] for _ in range(n_rows)]
+
+    def apart(e_idx: int, t_idx: int | None) -> bool:
+        if t_idx is None:
+            return True
+        lo, hi = min(e_idx, t_idx), max(e_idx, t_idx)
+        if _has_words(" ".join(gap[lo + 1 : hi + 1])):
+            return True
+        en = name[e_idx]
+        between = range(e_idx, t_idx + 1) if e_idx <= t_idx else range(t_idx, e_idx + 1)
+        return any(name[j] == en for j in between if j != e_idx)
+
+    def in_turn(a: list[int], b: list[int]) -> bool:
+        return (
+            len(a) == len(b)
+            and all(x < y for x, y in zip(a, b, strict=True))
+            and all(b[i] < a[i + 1] for i in range(len(b) - 1))
+        )
+
+    def bundles(e_list: list[int]) -> list[list[int]]:
+        out: list[list[int]] = []
+        for idx in e_list:
+            if out and name[idx] not in [name[j] for j in out[-1]]:
+                out[-1].append(idx)
+            else:
+                out.append([idx])
+        return out
+
+    def share(t_list: list[int], e_list: list[int]) -> None:
+        if not t_list or not e_list:
+            return
+        f_flags = [kinds[i] == "F-test" for i in t_list]
+        if any(f_flags) and not all(f_flags):
+            t_f = [i for i, fl in zip(t_list, f_flags, strict=True) if fl]
+            t_not = [i for i, fl in zip(t_list, f_flags, strict=True) if not fl]
+            e_eta = [i for i in e_list if kinds[i] == "es_eta"]
+            e_not = [i for i in e_list if kinds[i] != "es_eta"]
+            share(t_f, e_eta)
+            share(t_not, e_not)
+            return
+        b = bundles([i for i in e_list if i < t_list[0]])
+        a = bundles([i for i in e_list if i > t_list[0]])
+        none_n = len(t_list) - len(b) - len(a)
+        for_all = len(e_list) == 1 and (
+            (
+                any(c in comps[e_list[0]] for c in "<>\u2264\u2265")
+                and printed[e_list[0]].endswith("s")
+            )
+            or _ALL_BOTH_GAP_RX.search(gap[e_list[0]]) is not None
+        )
+        if none_n < 0 or for_all:
+            at = [list(e_list) for _ in range(len(t_list))]
+        else:
+            at = b + [[] for _ in range(none_n)] + a
+        for ti, items in zip(t_list, at, strict=True):
+            own[ti].extend(items)
+
+    p_rows = [i for i, l_v in enumerate(lhs) if l_v.lower() == "p"]
+
+    for es_set in (("es_r2",), ("es_eta", "es_d", "es"), ("es_b",)):
+        if es_set[0] == "es_r2":
+            of: tuple[str, ...] = ("F-test",)
+        elif es_set[0] == "es_b" and "t-test" in kinds:
+            of = ("t-test",)
+        else:
+            of = ("t-test", "F-test")
+        t_idx = [i for i, k in enumerate(kinds) if k in of]
+        e_idx = [i for i, k in enumerate(kinds) if k in es_set]
+        if not t_idx or not e_idx:
+            continue
+
+        def last_in(xs: list[int], es: list[int] = e_idx) -> list[int | None]:
+            table: list[int | None] = [None, *xs]
+            return [table[pos] for pos in _find_interval(es, xs)]
+
+        last_t = last_in(t_idx)
+        last_p = last_in(p_rows)
+        before = [a if a is not None else b for a, b in zip(last_t, last_p, strict=True)]
+        after_tbl: list[int | None] = [*t_idx, None]
+        after = [after_tbl[pos] for pos in _find_interval(e_idx, t_idx)]
+        far_before = [apart(e, b) for e, b in zip(e_idx, before, strict=True)]
+        far_after = [apart(e, a) for e, a in zip(e_idx, after, strict=True)]
+        to_next: list[bool | None] = [
+            None if fb == fa else fb for fb, fa in zip(far_before, far_after, strict=True)
+        ]
+
+        seen_names = list(dict.fromkeys(name[i] for i in e_idx))
+        for nm in seen_names:
+            pos_i = [idx for idx, ei in enumerate(e_idx) if name[ei] == nm]
+            es_n = [e_idx[idx] for idx in pos_i]
+            if in_turn(t_idx, es_n):
+                for idx in pos_i:
+                    to_next[idx] = False
+            if in_turn(es_n, t_idx):
+                for idx in pos_i:
+                    if to_next[idx] is None:
+                        to_next[idx] = True
+
+        known = [idx for idx, val in enumerate(to_next) if val is not None]
+        if known:
+            positions = _find_interval(list(range(len(e_idx))), known)
+            resolved = [bool(to_next[known[max(1, p) - 1]]) for p in positions]
+        else:
+            default_next = e_idx[0] < t_idx[0] and max(t_idx) > max(e_idx)
+            resolved = [default_next] * len(e_idx)
+
+        to = [
+            a if nxt else b for nxt, a, b in zip(resolved, after, before, strict=True)
+        ]
+        # split t_idx by findInterval(t_idx, e_idx)
+        buckets: dict[int, list[int]] = {}
+        for ti, bucket in zip(t_idx, _find_interval(t_idx, e_idx), strict=True):
+            buckets.setdefault(bucket, []).append(ti)
+        for row_t in buckets.values():
+            row_set = set(row_t)
+            mine = [t_val in row_set for t_val in to]
+            take = [
+                m and not (fb and fa)
+                for m, fb, fa in zip(mine, far_before, far_after, strict=True)
+            ]
+            if len(bundles([ei for ei, ok in zip(e_idx, take, strict=True) if ok])) < len(row_t):
+                take = mine
+            share(row_t, [ei for ei, ok in zip(e_idx, take, strict=True) if ok])
+
+    return [sorted(items) for items in own]
+
+
 def _build_rows(
-    eq: pd.DataFrame, kinds: list[str | None], sentences: Sequence[str | None]
+    eq: pd.DataFrame,
+    kinds: list[str | None],
+    printed: Sequence[str | None],
+    percent: Sequence[str],
+    sentences: Sequence[str | None],
 ) -> pd.DataFrame | None:
-    """Port of ``stat_effect_size.R::build_rows()`` applied to every sentence.
-
-    One row per t/F test. When a sentence lists several tests and the same
-    number of effect sizes they are paired by position; otherwise every test
-    carries all the sentence's effect sizes (``"; "``-separated), or ``NA``.
-    Rows come grouped by sentence (``split(~ paper_id + text_id)``), in
-    ``extract_eq()`` order within a sentence; the caller restores paper order.
-
-    An R-squared, and "42% of the variance" in the sentence (*sentences*, one per row of
-    *eq*), is the effect size of an F test only: next to a t test it belongs to another
-    result (metacheck #748). A test value's thousands separator is dropped ("F(1, 473) =
-    3,193" was read as F = 3).
-    """
+    """Port of ``stat_effect_size.R::build_rows()`` applied to every sentence."""
     from metacheck._r.regex import gsub
 
     paper_ids = eq["paper_id"].tolist()
@@ -1091,54 +1346,78 @@ def _build_rows(
     def s(x: Any) -> str:
         return "NA" if is_missing(x) else str(x)
 
-    groups: dict[tuple[Any, Any], tuple[list[int], list[int], list[int]]] = {}
-    for i, kind in enumerate(kinds):
+    groups: dict[tuple[Any, Any], list[int]] = {}
+    for i in range(len(kinds)):
         if is_missing(paper_ids[i]) or is_missing(text_ids[i]):
             continue  # split() drops NA groups
-        tests, es, rows = groups.setdefault((paper_ids[i], text_ids[i]), ([], [], []))
-        rows.append(i)
-        if kind is not None:
-            (tests if kind in _TEST_KINDS else es).append(i)
+        groups.setdefault((paper_ids[i], text_ids[i]), []).append(i)
 
     out_pid: list[Any] = []
     out_tid: list[Any] = []
     out_test: list[str | None] = []
     out_text: list[str] = []
     out_es: list[str | None] = []
-    for (pid, tid), (tests, es, rows) in groups.items():
-        if len(tests) == 0:
+    for (pid, tid), rows in groups.items():
+        test_pos = [pos for pos, j in enumerate(rows) if kinds[j] in _TEST_KINDS]
+        if not test_pos:
             continue
-        es_text = [f"{s(lhs[j])} {s(comps[j])} {s(rhs[j])}" for j in es]
-        is_r2 = [kinds[j] == "es_r2" for j in es]
-        is_f = [kinds[j] == "F-test" for j in tests]
-        paired = len(tests) > 1 and len(tests) == len(es_text)
-        if paired:
-            es_col: list[str | None] = [
-                None if r2 and not f else e for e, r2, f in zip(es_text, is_r2, is_f, strict=True)
-            ]
-        elif len(es_text) == 0:
-            es_col = [None] * len(tests)
-        else:
-            others = [e for e, r2 in zip(es_text, is_r2, strict=True) if not r2]
-            not_r2 = "; ".join(others) if others else None
-            es_col = ["; ".join(es_text) if f else not_r2 for f in is_f]
-        # the share of variance a model explains, in words ("F(3, 40) = 9.83, p < 0.001,
-        # accounting for 42% of the variance")
-        sentence = sentences[rows[0]]
-        pct = None if sentence is None else _PCT_VARIANCE.search(sentence)
-        if pct is not None and any(is_f):
-            ve = f"variance explained = {_format(float(pct.group(0)) / 100)}"
-            es_col = [
-                (ve if e is None else f"{e}; {ve}") if f else e
-                for e, f in zip(es_col, is_f, strict=True)
-            ]
-        for j in tests:
+        r_kinds = [kinds[j] for j in rows]
+        r_lhs = [s(lhs[j]) for j in rows]
+        r_printed = [s(printed[j]) for j in rows]
+        r_comps = [s(comps[j]) for j in rows]
+        r_rhs = [s(rhs[j]) for j in rows]
+        r_text = [f"{s(lhs[j])} {s(comps[j])} {s(rhs[j])}{percent[j]}" for j in rows]
+        sentence = sentences[rows[0]] or ""
+        assigned = _assign_es(sentence, r_kinds, r_lhs, r_printed, r_comps, r_rhs)
+        es_col: list[str | None] = [
+            "; ".join(r_text[idx] for idx in assigned[pos]) if assigned[pos] else None
+            for pos in test_pos
+        ]
+        is_f = [kinds[rows[pos]] == "F-test" for pos in test_pos]
+        n_f = sum(is_f)
+        # the share of variance a model explains, in words
+        pct = _PCT_VARIANCE.findall(sentence)
+        if pct and n_f > 0:
+            ve_items: list[str] = []
+            for p_str in pct:
+                is_add = bool(re.match(r"^\D", p_str)) or bool(
+                    re.search(r"above|beyond", p_str, re.I)
+                )
+                num_m = re.search(r"(\d+(?:\.\d+)?)", p_str)
+                assert num_m is not None
+                val = _chr(float(num_m.group(1)) / 100.0)
+                prefix = "additional " if is_add else ""
+                ve_items.append(f"{prefix}variance explained = {val}")
+            if n_f > 1 and len(ve_items) != n_f:
+                ve_items = [
+                    v.replace("explained", "explained (by one of these tests)", 1)
+                    for v in ve_items
+                ]
+            if len(ve_items) == n_f:
+                ve_iter = iter(ve_items)
+                new_es: list[str | None] = []
+                for e, f in zip(es_col, is_f, strict=True):
+                    if f:
+                        v = next(ve_iter)
+                        new_es.append(v if e is None else f"{e}; {v}")
+                    else:
+                        new_es.append(e)
+                es_col = new_es
+            else:
+                ve_joined = "; ".join(ve_items)
+                es_col = [
+                    (ve_joined if e is None else f"{e}; {ve_joined}") if f else e
+                    for e, f in zip(es_col, is_f, strict=True)
+                ]
+
+        for pos in test_pos:
+            j = rows[pos]
             df_part = "" if is_missing(dfs[j]) else str(dfs[j])
             value = gsub(_THOUSANDS, "", s(rhs[j]), perl=True)
             out_text.append(f"{s(lhs[j])}{df_part} {s(comps[j])} {value}")
             out_test.append(kinds[j])
-        out_pid.extend([pid] * len(tests))
-        out_tid.extend([tid] * len(tests))
+        out_pid.extend([pid] * len(test_pos))
+        out_tid.extend([tid] * len(test_pos))
         out_es.extend(es_col)
 
     if len(out_pid) == 0:
@@ -1245,7 +1524,7 @@ def _string_frame(rows: list[dict[str, str | None]], columns: Sequence[str]) -> 
         "F-tests."
     ),
     details="""
-        The Effect Size check searches for regular expressions that match typical ways in which effect sizes are reported. It subsequently checks different ways in which Cohen's d, g, and ηp2 can be computed against the reported value, and the R² of a regression model against its F test. Omega squared (ω2, ωp2) is found but not checked, because it depends on the total sample size. R² (or "42% of the variance") counts as the effect size of an F test only, not of a t test in the same sentence; an adjusted R² or a change in R² is not checked. Partial eta-squared is also read when it is written with a letter that looks like η (ƞ, Ƞ, ɳ) or as "np2" or "n2p". If effects are missing, or might be incorrect, the module provides a warning. The module was validated on APA reported statistical tests, and might miss effect sizes that were reported in other reporting styles. It was validated by the Metacheck team on papers published in Psychological Science.
+        The Effect Size check searches for regular expressions that match typical ways in which effect sizes are reported. It subsequently checks different ways in which Cohen's d, g, and ηp2 can be computed against the reported value, and the R² of a regression model against its F test. Omega squared (ω2, ωp2) is found but not checked, because it depends on the total sample size. Eta-squared that is not partial, Cohen's f, r, b and β are also found but not checked. An effect size is found only when it is in the same sentence as the test. R² (or "42% of the variance") counts as the effect size of an F test only, not of a t test in the same sentence; an adjusted R² or a change in R² ("an additional 5% of the variance") is not checked, and neither is a percentage of the variance when it is not clear which of several F tests it belongs to. An R² that fits as an adjusted R² counts as a match. An effect size belongs to the test it stands next to, after it ("t(20) = 2.3, p = .03, d = 0.5") or before it ("b = 0.19, SE = 0.06, t(166) = 3.29"). Between two tests, it is of the one that no words separate from it, or of the first one when each test of the sentence is followed by an effect size. In a row of tests, η², ω² and Cohen's f go to the F tests and d and g to the t tests, as many effect sizes as tests go by their order, and one for all of them ("all ds < 0.20") counts for each. A test without an effect size next to it is listed as having none, and one that words separate from every test counts only for a test that has no other. Partial eta-squared that does not fit an F test with a whole first and a decimal second number of degrees of freedom is not called a mismatch, because Welch's ANOVA and mixed models do not follow the formula. An effect size given as a bound ("ηp² < .05") matches when a value computed from the test is on its side of the bound. Partial eta-squared is also read when it is written with a letter that looks like η (ƞ, Ƞ, ɳ) or as "np2" or "n2p". Degrees of freedom are also read as a subscript ("F1,97 = 7.80, p = .006") or after the value ("F = 11.12, df = 1/87, p = .001"), and a t that is a time ("t = 30 min") is no test. If effect sizes are missing, or might be incorrect, the module provides a warning. The module was validated on APA reported statistical tests, and might miss effect sizes that were reported in other reporting styles. It was validated by the Metacheck team on papers published in Psychological Science.
 
         This module only checks statistical results reported in the running text of the manuscript. It cannot (yet) process statistics reported only in tables.
 
@@ -1273,7 +1552,8 @@ def stat_effect_size(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # 
     # so tests (t, F) and effect sizes are read from there rather than re-scanned.
     by = ["paper_id", "section_id", "paragraph_id", "text_id"]
     searched = text_search(paper, "[0-9]")
-    text_tbl = searched.loc[:, [*by, "text"]]
+    formatted_searched = _stat_formatted_text(searched)
+    text_tbl = formatted_searched.loc[:, [*by, "text"]]
     eq = _merge_structured_stats(paper, extract_eq(paper), searched)
 
     table: pd.DataFrame
@@ -1291,12 +1571,21 @@ def stat_effect_size(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # 
             for pid, tid in zip(eq["paper_id"], eq["text_id"], strict=True)
         ]
         eq_text = [None if is_missing(x) else str(x) for x in eq_text]
-        # with a letter that looks like eta read as eta, as extract_eq() reads it (#748)
-        eq_text = _stat_eta_lookalike_text(eq_text)
-        # "eta squared" written in words: extract_eq() names the value "squared"
-        # only, so it was no effect size (metacheck #695, point 10). The words
-        # before it are taken from the sentence ("partial eta squared").
+        # changed as extract_eq() changes it before reading equations, plus minus normalisation
+        eq_text = _df_brackets(
+            _stat_eta_lookalike_text(
+                _stat_chi_join_text(_stat_decimal_point_text(eq_text))
+            )
+        )
+        en_minus_rx = re.compile(r"(?<=[=<>~\u2248\u2260\u2264\u2265\u226a\u226b])(\s*)\u2013\s?(?=[\d.,])")
+        eq_text = [
+            en_minus_rx.sub(r"\1-", re.sub("\u2212\\s?", "-", s)) if isinstance(s, str) else s
+            for s in eq_text
+        ]
+        # the names as printed, which are changed below
         lhs_col = [None if is_missing(x) else str(x) for x in eq["lhs"]]
+        printed_col = list(lhs_col)
+        # "eta squared" / "adjusted R-squared" written in words
         for k, name in enumerate(lhs_col):
             if name is not None and name.lower() == "squared" and eq_text[k] is not None:
                 w = _SQUARED_WORDS.search(cast(str, eq_text[k]))
@@ -1309,61 +1598,76 @@ def stat_effect_size(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # 
                 re.sub(r"[ \t\n\r\f\v_^]", "", name.lower().replace("\u00b2", "2"))
             ):
                 lhs_col[k] = "\u03b7p2"
-        # "partial η2 = 0.53", "adjusted R² = 0.54": extract_eq() names the value by its letters
-        # only, so the word before them is taken from the sentence, where it stands before this
-        # name, comparison and value (#748). Without it, an adjusted R-squared would be checked
-        # as R-squared.
         comps = [None if is_missing(x) else str(x) for x in eq["comp"]]
         rhss = [None if is_missing(x) else str(x) for x in eq["rhs"]]
         pids_eq = eq["paper_id"].tolist()
         tids_eq = eq["text_id"].tolist()
+
+        def word_before(k: int, word: str) -> bool:
+            sent = eq_text[k] or ""
+            nm, cp, rv = lhs_col[k], comps[k], rhss[k]
+            if not nm or not cp or not rv:
+                return False
+            pat = rf"(?i)\b{word}\s+{_rx_esc(nm)}\s*{_rx_esc(cp)}\s*{_rx_esc(rv)}(?!\d|\.\d)"
+            return re.search(pat, sent) is not None
+
+        r2_rx = r"R(?:\s*\^?[2\u00b2]|-?sq(?:uared)?)"
+        eta_word_rx = re.compile(r"^(?:\u03b7|eta)[-\s^]*(?:2|\u00b2|squared)$", re.I)
+        r2_exact_rx = re.compile(rf"^{r2_rx}$")
+        r2_change_lhs_rx = re.compile(rf"^{r2_rx}[\W_]*change$", re.I)
         qualifiers: dict[tuple[Any, ...], Iterator[bool]] = {}
+
+        def next_qualifier(k: int, word: str, name: str) -> bool:
+            sent, cp, rv = eq_text[k], comps[k], rhss[k]
+            if not sent or not cp or not rv:
+                return False
+            key = (pids_eq[k], tids_eq[k], word, name.lower().replace("²", "2"), cp, rv)
+            if key not in qualifiers:
+                qualifiers[key] = _qualifiers(sent, word, name, cp, rv)
+            return next(qualifiers[key], False)
+
         for k, name in enumerate(lhs_col):
             if name is None:
                 continue
             if adjusted := _ADJUSTED_R2.fullmatch(name):
                 lhs_col[k] = f"adjusted R{adjusted[1] or adjusted[2]}"
                 continue
-            if _ETA2_NAME.match(name):
-                word, label = "partial", "partial"
-            elif _R2_NAME.match(name):
-                word, label = _ADJ_WORD, "adjusted"
-            else:
-                continue
-            sentence, comp, rhs = eq_text[k], comps[k], rhss[k]
-            if not sentence or not comp or not rhs:
-                continue
-            key = (pids_eq[k], tids_eq[k], name.lower().replace("²", "2"), comp, rhs)
-            if key not in qualifiers:
-                qualifiers[key] = _qualifiers(sentence, word, name, comp, rhs)
-            if next(qualifiers[key], False):
-                lhs_col[k] = f"{label} {name}"
+            if eta_word_rx.match(name) and next_qualifier(k, "partial", name):
+                lhs_col[k] = f"partial {name}"
+            elif r2_exact_rx.match(name):
+                if word_before(k, "(?:change|increase) in"):
+                    lhs_col[k] = "\u0394R\u00b2"
+                elif next_qualifier(k, _ADJ_WORD, name):
+                    lhs_col[k] = f"adjusted {name}"
+            elif (name.lower() == "change" and word_before(k, r2_rx)) or r2_change_lhs_rx.match(
+                name
+            ):
+                lhs_col[k] = "\u0394R\u00b2"
+
         eq = eq.assign(lhs=pd.Series(lhs_col, index=eq.index, dtype=eq["lhs"].dtype))
         kinds = _label_lhs(eq["lhs"].tolist(), eq["df"].tolist())
-        # "t = 1, ..., T" counts, it reports no test: a t without degrees of
-        # freedom and with a whole number, followed by a list
+        # "t = 1, ..., T" counts; "t = 30 min", "t = 1.0 × 10^7" are times
+        no_df = [kind == "t-test" and is_missing(eq["df"].iloc[k]) for k, kind in enumerate(kinds)]
         whole_t = [
-            kind == "t-test"
-            and is_missing(eq["df"].iloc[k])
-            and (rhs_k := rhss[k]) is not None
-            and re.fullmatch(r"[0-9]+", rhs_k) is not None
-            for k, kind in enumerate(kinds)
+            no_df[k] and (rhs_k := rhss[k]) is not None and re.fullmatch(r"\d+", rhs_k) is not None
+            for k in range(len(kinds))
         ]
+
+        def followed_by(k: int, after: str) -> bool:
+            rv = rhss[k]
+            sent = eq_text[k] or ""
+            if not rv or not sent:
+                return False
+            return (
+                re.search(rf"(?i)\bt\s*=\s*{_rx_esc(rv)}\s*(?:{after})", sent) is not None
+            )
+
         for k in range(len(kinds)):
-            if (
-                whole_t[k]
-                and eq_text[k] is not None
-                and re.search(
-                    r"\bt\s*=\s*" + cast(str, rhss[k]) + _T_COUNTER_TAIL,
-                    cast(str, eq_text[k]),
-                    re.I,
-                )
+            if no_df[k] and (
+                (whole_t[k] and followed_by(k, _T_COUNTER_TAIL)) or followed_by(k, _T_TIME_TAIL)
             ):
                 kinds[k] = None
         # nor is a t with a whole number, without degrees of freedom, in a sentence without a p
-        # value: a time point or a count ("(t = 0)", "(t = 697)", "∀t ≥ 1"; #748). "t = 3, p =
-        # .01" stays a test, and so does "t < 1", the usual way to report a t test that is far
-        # from significant.
         with_p = {
             (_key(pids_eq[k]), _key(tids_eq[k]))
             for k, name in enumerate(lhs_col)
@@ -1376,7 +1680,17 @@ def stat_effect_size(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # 
                 and comps[k] not in ("<", "\u2264")
             ):
                 kinds[k] = None
-        built = _build_rows(eq, kinds, eq_text)
+        # an effect size in percent ("R² = 46%")
+        percent = [""] * len(kinds)
+        for k, kind in enumerate(kinds):
+            if kind is not None and kind.startswith("es"):
+                pr, cp, rv, sent = printed_col[k], comps[k], rhss[k], eq_text[k] or ""
+                if pr and cp and rv and re.search(
+                    rf"{_rx_esc(pr)}\s*{_rx_esc(cp)}\s*{_rx_esc(rv)}\s?%", sent
+                ):
+                    percent[k] = "%"
+
+        built = _build_rows(eq, kinds, printed_col, percent, eq_text)
         if built is None:
             table = pd.DataFrame()
         else:
@@ -1481,9 +1795,11 @@ def stat_effect_size(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # 
         f_match = _count_coh(f_rows["eta_coherence"].tolist(), "match_under_assumptions")
         f_indet = _count_coh(f_rows["eta_coherence"].tolist(), "indeterminate")
 
-        coherence_text = _format_coherence_text(t_match, t_nomatch, t_indet, "t-tests", "d")
+        coherence_text = _format_coherence_text(
+            t_match, t_nomatch, t_indet, "t-tests", "effect size"
+        )
         f_coherence_text = _format_coherence_text(
-            f_match, f_nomatch, f_indet, "F-tests", "eta-squared or R-squared effect size"
+            f_match, f_nomatch, f_indet, "F-tests", "effect size"
         )
 
         n_missing = len(table_missing)
@@ -1506,21 +1822,28 @@ def stat_effect_size(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # 
         else:
             if has_missing:
                 s = "" if n_missing == 1 else "s"
-                # metacheck leaves out the full stop (U125)
+                conj = "or" if n_missing == 1 else "and/or"
+                noun = "this test" if n_missing == 1 else "these tests"
                 summary_text = (
-                    f"We found {n_missing:d} t-test{s} and/or F-test{s} where effect sizes are "
-                    "not reported. Check these tests in the table below, and consider adding "
-                    "effect sizes."
+                    f"We found {n_missing:d} t-test{s} {conj} F-test{s} without an effect size "
+                    f"in the same sentence. Check {noun} in the table below, and consider adding "
+                    "effect sizes that are not given elsewhere."
                 )
+                if has_nomatch:
+                    summary_text += (
+                        " Some reported effect sizes also appear inconsistent with the test "
+                        "statistic."
+                    )
                 report_text = (
-                    "We recommend checking the sentences below, and add any missing effect sizes."
+                    "We recommend checking the sentences below, and adding any missing effect "
+                    "sizes."
                 )
             else:
                 summary_text = (
                     "All effect sizes were reported, but some appear inconsistent with the test "
                     "statistic. This can be because the effect size is not clearly labeled (e.g., "
-                    "d, instead of d_rm), because the effect sizes is not reported with enough "
-                    "precisions (e.g., 0.3 instead of 0.32), or because the effect size is "
+                    "d, instead of d_rm), because the effect size is not reported with enough "
+                    "precision (e.g., 0.3 instead of 0.32), or because the effect size is "
                     "incorrectly reported."
                 )
                 report_text = (

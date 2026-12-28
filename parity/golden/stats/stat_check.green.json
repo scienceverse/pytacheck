@@ -64,7 +64,9 @@
           "header",
           "section_type",
           "one_sided_fit",
-          "bound_or_variance_fit"
+          "bound_or_variance_fit",
+          "corrected_fit",
+          "note"
         ],
         "v": [
           {
@@ -241,6 +243,20 @@
               false,
               false
             ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null
+            ]
           }
         ]
       },
@@ -312,6 +328,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -17,6 +17,7 @@
       "llm",
       "structure",
       "gated_repos",
+      "partial_repos",
       "count_refused",
       "manifest_path"
     ],
@@ -278,6 +279,34 @@
       },
       {
         "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "repo_url",
+          "files_listed",
+          "reason"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "lgl",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
         "nrow": 1,
         "names": [
           "repo_url",
@@ -310,6 +339,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

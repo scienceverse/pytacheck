@@ -307,7 +307,7 @@
       {
         "t": "chr",
         "v": [
-          "The paper appears to report data that the authors collected from people or animals, and it has an ethics statement.\n\nWe based this on:\n\n> Eighteen individuals with a current diagnosis of PTSD (11 females; mean age = 34 years, SD = 13) and a control group of 18 trauma-exposed individuals with no current or past history of PTSD (11 females; mean age = 37 years, SD = 14) were recruited from the local community and departmental participant panels through print advertisements.\n\n> We recruited a heterogeneous trauma group because our hypothesis was that a key symptom of the disorder-intrusive, difficult-to-control memories-reflects at least a partial deficit in retrieval suppression, which ought to transcend trauma type.\n\n> All participants provided written informed consent.\n\nEthics statement:\n\n> This study received ethical approval from the Cambridgeshire and Peterborough Research Ethics Committee."
+          "The paper appears to report data that the authors plan to collect or have collected from people or animals, and it has an ethics statement.\n\nWe based this on:\n\n> Eighteen individuals with a current diagnosis of PTSD (11 females; mean age = 34 years, SD = 13) and a control group of 18 trauma-exposed individuals with no current or past history of PTSD (11 females; mean age = 37 years, SD = 14) were recruited from the local community and departmental participant panels through print advertisements.\n\n> We recruited a heterogeneous trauma group because our hypothesis was that a key symptom of the disorder-intrusive, difficult-to-control memories-reflects at least a partial deficit in retrieval suppression, which ought to transcend trauma type.\n\n> All participants provided written informed consent.\n\nEthics statement:\n\n> This study received ethical approval from the Cambridgeshire and Peterborough Research Ethics Committee."
         ]
       },
       {
@@ -319,7 +319,7 @@
       {
         "t": "chr",
         "v": [
-          "All papers that appeared to report data about people or animals that need an ethics statement contained one."
+          "All papers that appeared to report, or may report, data about people or animals that need an ethics statement contained one."
         ]
       },
       {
@@ -432,6 +432,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

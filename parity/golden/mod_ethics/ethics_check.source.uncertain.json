@@ -112,7 +112,7 @@
       {
         "t": "chr",
         "v": [
-          "We could not tell whether this paper reports data about people or animals: the signs we look for were missing or pointed both ways. If it does, it needs an ethics statement, and we found none."
+          "We could not tell whether this paper reports data about people or animals: the signs we look for were missing or pointed both ways. If the authors collected such data, or obtained records for this study, it needs an ethics statement, and we found none."
         ]
       },
       {
@@ -225,6 +225,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

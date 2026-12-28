@@ -44,7 +44,7 @@
       {
         "t": "chr",
         "v": [
-          "No t-tests or F-tests detected.\n\nThe accuracy of StatCheck has only been validated for *t*-tests and *F*-tests."
+          "No t-tests or F-tests to check were detected.\n\nThe accuracy of StatCheck has only been validated for *t*-tests and *F*-tests. Tests in a sentence about equivalence testing or permutation tests are left out."
         ]
       },
       {
@@ -56,7 +56,7 @@
       {
         "t": "chr",
         "v": [
-          "No t-tests or F-tests detected"
+          "No t-tests or F-tests to check were detected"
         ]
       },
       {
@@ -103,6 +103,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

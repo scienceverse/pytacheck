@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 0,
+    "nrow": 1,
     "names": [
       "text",
       "text_id",
@@ -25,62 +25,90 @@
     "v": [
       {
         "t": "chr",
-        "v": []
+        "v": [
+          "p-value = 0.03"
+        ]
       },
       {
         "t": "int",
-        "v": []
+        "v": [
+          2
+        ]
       },
       {
         "t": "int",
-        "v": []
+        "v": [
+          1
+        ]
       },
       {
         "t": "int",
-        "v": []
+        "v": [
+          1
+        ]
       },
       {
         "t": "int",
-        "v": []
+        "v": [
+          null
+        ]
       },
       {
         "t": "chr",
-        "v": []
+        "v": [
+          "The p-value is 0.03."
+        ]
       },
       {
         "t": "chr",
-        "v": []
+        "v": [
+          null
+        ]
       },
       {
         "t": "chr",
-        "v": []
+        "v": [
+          "6c4258abe0fec3"
+        ]
       },
       {
         "t": "chr",
-        "v": []
+        "v": [
+          "Test"
+        ]
       },
       {
         "t": "chr",
-        "v": []
+        "v": [
+          "unknown"
+        ]
       },
       {
         "t": "chr",
-        "v": []
+        "v": [
+          "body"
+        ]
       },
       {
         "t": "chr",
-        "v": []
+        "v": [
+          "="
+        ]
       },
       {
         "t": "dbl",
-        "v": []
+        "v": [
+          0.03
+        ]
       },
       {
         "t": "chr",
-        "v": []
+        "v": [
+          null
+        ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

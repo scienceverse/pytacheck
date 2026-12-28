@@ -53,8 +53,13 @@ def test_stats_checks_scientific_p_values_at_printed_precision() -> None:
     assert tab["reported_p"].tolist() == [1.09e-4, 1.09e-4, 1.32e-5, 0.001]
     assert tab["error"].tolist() == [False, False, True, False]
     assert _statcheck_text("p = 1.20e−4")[0] == "p = 0.000120"
-    for s in ["p = 2e−9999999", "p = 2e−999", "p = 1e0", "t = 2.4e−4"]:
-        assert _statcheck_text(s)[0] == s
+    for s, want in [
+        ("p = 2e−9999999", "p = 2e-9999999"),
+        ("p = 2e−999", "p = 2e-999"),
+        ("p = 1e0", "p = 1e0"),
+        ("t = 2.4e−4", "t = 2.4e-4"),
+    ]:
+        assert _statcheck_text(s)[0] == want
 
 
 def sc(texts, **kwargs):

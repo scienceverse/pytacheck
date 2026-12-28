@@ -124,19 +124,22 @@ _PII_NOTE = (
     "rather than miss something. Expect false positives:\n\n"
     "- **Column names** are matched against identifying words in English "
     "and other European languages (`email`, `telefoonnummer`, "
-    "`geboortedatum`, ...). A column called `phone_number` flags whether "
-    "or not it holds one, and an empty or already-anonymised column flags "
-    "on its name alone.\n"
+    "`geboortedatum`, ...). A column called `email` or `surname` flags "
+    "whatever it holds, also when it is empty or already anonymised; a word "
+    "for a phone number, an IP address or a date of birth flags only when a "
+    "value looks like one.\n"
     "- **Values** are matched against the shape of an identifier. An IP "
     "address pattern also matches a version string or a dotted numeric "
     "code; a card-number pattern requires both a real issuer prefix and a "
     "checksum, but a long numeric ID can still coincide.\n"
     "- **Free text** is flagged when a column holds long, mostly-distinct "
-    "prose — the shape open-ended answers take. Most such columns contain "
-    "no names at all.\n\n"
+    "prose and at least 10% of its values are in the first person — the "
+    "shape open-ended answers take — or at least five such answers stand "
+    'among short ones like "no", half of them in the first person. Most '
+    "such columns contain no names at all.\n\n"
     "A flag means *look at this column*. Where the data is already "
-    "de-identified (an `ip` column reading `Anonymized`, a `name` column "
-    "the authors emptied), no action is needed."
+    "de-identified (an `email` or `surname` column reading `Anonymized`), "
+    "no action is needed."
 )
 
 _ID_COL_RE = r"(?i)(^id$|\bparticipant|\bsubject\b|\brespond|_id$|\bprolific|\bmturk|\bworker)"
@@ -317,28 +320,31 @@ def _sample_values(df: pd.DataFrame, j: int) -> str:
     title="Data Check",
     description="""
         This module classifies the files in a repository into semantic types
-        (data, codebook, code, software, output, supplemental, readme, asset,
-        other) and, for tabular data files, extracts each column's type and summary
+        (data, code, documentation, materials, output, unknown) and, for tabular data files, extracts each column's type and summary
         statistics.
     """,
     details="""
         The Data Check module consumes the file list produced by `repo_check` (or
         any files added via `local_path`). Each file is classified with rule-based
-        heuristics layered over metacheck's `file_category()` and `file_types`: file
-        names matching README / codebook patterns win first, then an extension
-        crosswalk, then format-locked extension overrides. For every file classified
-        as tabular `data` that is available locally, the module reads the file head,
+        heuristics layered over metacheck's `file_category()` and `file_types`: a
+        fixed extension (such as `.sav` or `.R`) wins first, then a README /
+        codebook file name, then any other data or code extension (such as `.csv`),
+        then a word in the name or folder (such as `Materials/`), then an extension
+        crosswalk. For every file classified
+        as tabular `data` that is available locally, the module reads the whole file,
         describes each column with `data_col_facets()` and computes summary statistics
         for numeric columns. Every sheet of a spreadsheet that holds a table is read:
         a file with several such sheets has its columns under `source_file =
         "file.xlsx [sheet]"`, and the `sheet` column names the sheet of any
         spreadsheet with several sheets; a sheet of notes or a codebook is treated
-        as documentation when the file has another table.
+        as documentation when the file has another table. A column whose name or
+        values point to personal information (coordinates aside) or open answers is
+        described and counted, but the table holds no values or statistics of it.
         Following DDI, a column is described by orthogonal facets
-        rather than a single type: `representation` (numeric/text/datetime/code — how
+        rather than a single type: `representation` (numeric/text/datetime/code/empty — how
         it is stored), `measurement_level` (nominal/ordinal/interval/ratio, "continuous" for interval or ratio, "empty", "constant" and "unknown"),
         `concept` (what it measures: reaction_time/age/gender/likert/id/…), `role`
-        (identifier/measure/condition/timestamp), `unit`, and a `quality` state
+        (identifier/measure/condition/timestamp/design), `unit`, and a `quality` state
         (ok/empty/constant). Concepts are detected by name+value rules (the demographic
         concepts via `data_check_demographic()`); when `llm_use(TRUE)` the model fills
         concepts and measurement levels the rules left blank. Qualtrics
@@ -352,19 +358,21 @@ def _sample_values(df: pd.DataFrame, j: int) -> str:
         (#893), so everything described below as done with `llm_use(TRUE)` is done
         by the rules alone.
 
-        The module defaults to **rules-only** when `llm_use(FALSE)`: columns the
-        rules cannot resolve (ambiguous 3–20-unique integers, ambiguous character
-        columns) fall back to `continuous` / `text` respectively. When
-        `llm_use(TRUE)`, ambiguous columns and unresolved file types (`other`) are
-        sent to `llm()` for optional refinement, and every file is assigned a study
-        group (`ex1`, `pilot2`, `shared`, ...) so that multi-study repositories can
-        be recognised (used by `psychds_check`). Without an LLM the study `group` is
-        left `NA` (unknown).
+        The module defaults to **rules-only** when `llm_use(FALSE)`: a column
+        whose level the rules cannot tell (a few whole numbers, say, which can be a
+        rating, a category code or a count) has `measurement_level` `unknown`. When
+        `llm_use(TRUE)`, ambiguous columns and unresolved file types (`unknown`) are
+        sent to `llm()` for optional refinement. Data, code, documentation and
+        materials files are assigned a study group (`ex1`, `pilot2`, ...), also
+        without an LLM, so that multi-study repositories can be recognised (used by
+        `psychds_check`); a README or licence for the whole repository has none
+        (`NA`), and an output or a file of unknown type may have none.
 
-        Column extraction requires files to be readable from disk. Files fetched by
-        `repo_check` from OSF/GitHub/etc. without a local copy (`file_location` is
-        `NA`) are classified but not column-extracted; pass `local_path` to point at
-        a downloaded copy of the repository.
+        Column extraction requires files to be readable from disk. Data files
+        that `repo_check` lists on OSF/GitHub/etc. are downloaded first (see
+        `download`). A file that was not downloaded (`file_location` is `NA`) is
+        classified but not column-extracted; pass `local_path` to point at a
+        downloaded copy of the repository.
 
         For a paper whose repository is on Dryad, this means column extraction
         never happens unless a Dryad API key is set: Dryad requires one to
@@ -732,6 +740,7 @@ def _data_check_body(
                 )
             ),
             "gated_repos": listing_gated,
+            "partial_repos": listing_partial,
             "count_refused": count_refused,
             "manifest_path": manifest_path,
             "summary_table": pd.DataFrame(
@@ -805,8 +814,10 @@ def _data_check_body(
             "structure": all_files,
             "previews": file_previews,
             "previews_partial": previews_partial,
+            "outlined_tables": _empty_outlined_tables(),
             "memory_stopped": memory_stopped,
             "gated_repos": listing_gated,
+            "partial_repos": listing_partial,
             "count_refused": count_refused,
             "group_no_evidence": state["group_no_evidence"],
             "doc_sheets": ex["doc_sheets"],
@@ -976,8 +987,8 @@ def _data_check_body(
         summary_workspace = [
             f"{n_ws:d} R workspace file{plural(n_ws)} (`.RData`/`.rda`/`.rds`) contain"
             f"{'s' if n_ws == 1 else ''} no reusable tabular data — only fitted models or "
-            "saved session objects. Such files need R (and the exact packages used) to open "
-            "and are not machine-readable. Share the underlying data as CSV (or a documented "
+            "saved session objects. Opening such files usually needs R, and often the packages "
+            "that made the objects. Share the underlying data as CSV (or a documented "
             "`.sav`/`.dta`) with a codebook so it can be reused without R: "
             f"{', '.join(h._dquote_free(w) for w in workspace)}."
         ]
@@ -989,7 +1000,7 @@ def _data_check_body(
             f"{n_nt:d} file{plural(n_nt)} read as a table but {'is' if n_nt == 1 else 'are'} "
             "not a usable rectangular dataset ("
             + "; ".join(f"{k}: {h._dquote_free(v)}" for k, v in non_tab.items())
-            + "). No columns were extracted and they were not sent to the LLM. Share the "
+            + "). No columns were extracted. Share the "
             "underlying data as a plain rectangular table (one header row, one column per "
             "variable) with a codebook: " + ", ".join(non_tab) + "."
         ]
@@ -1016,7 +1027,7 @@ def _data_check_body(
             f"{n_tl:d} trial-level data file{plural(n_tl)} (E-Prime / Inquisit / jsPsych / "
             f"Behaverse) {'was' if n_tl == 1 else 'were'} recognised. These are "
             "per-participant records of a behavioural task; they are checked like other "
-            "data files."
+            "data files when we can read them as a table."
             + (
                 f" {n_unread:d} of them {'is' if n_unread == 1 else 'are'} in a format we "
                 f"cannot read as a table, so {'it was' if n_unread == 1 else 'they were'} "
@@ -1226,9 +1237,12 @@ def _data_check_body(
         "previews": file_previews,
         # tables kept with their first rows only (max_previews_size, #733)
         "previews_partial": previews_partial,
+        # tables described only in outline (metacheck.data_max_cols, #908)
+        "outlined_tables": _empty_outlined_tables(),
         # files whose reading was stopped before the computer ran out of memory
         "memory_stopped": memory_stopped,
         "gated_repos": listing_gated,
+        "partial_repos": listing_partial,
         # repos refused for their number of files (max_files_per_repo), whose rows `structure`
         # no longer has: the later checks name them (#706)
         "count_refused": count_refused,
@@ -1248,6 +1262,22 @@ def _data_check_body(
     }
     res_out.update(res_fields)
     return res_out
+
+
+def _empty_outlined_tables() -> pd.DataFrame:
+    """Empty ``outlined_tables`` frame matching R's 0.6.1.35 schema (#908)."""
+    return pd.DataFrame(
+        {
+            "paper_id": pd.Series([], dtype="string"),
+            "source_file": pd.Series([], dtype="string"),
+            "n_rows": pd.Series([], dtype="int64"),
+            "n_cols": pd.Series([], dtype="int64"),
+            "found_cols": pd.Series([], dtype="int64"),
+            "described_cols": pd.Series([], dtype="int64"),
+            "column_types": pd.Series([], dtype="string"),
+            "column_names": pd.Series([], dtype=object),
+        }
+    )
 
 
 def _count_by_paper(pids: Sequence[Any], paper_ids: list[Any]) -> pd.Series:
@@ -2328,7 +2358,32 @@ def _file_columns(
     data["is_numeric"] = pd.Series(is_numeric, dtype="boolean")
     data["is_qualtrics"] = pd.Series([file_is_qualtrics] * p, dtype="boolean")
     data["qualtrics_display_order"] = pd.Series(qdo, dtype="boolean")
-    data["sample_values"] = _str_series([_sample_values(df, j) for j in range(p)])
+    from metacheck.datacheck._checks_pii import (
+        data_check_pii_freetext,
+        data_check_pii_name,
+        data_check_pii_values,
+    )
+
+    def _is_personal(col_name: str, col: pd.Series) -> bool:
+        try:
+            if is_true(data_check_pii_values(col).get("problem")):
+                return True
+            if is_true(data_check_pii_freetext(col).get("problem")):
+                return True
+            if is_true(data_check_pii_name(col_name, col).get("problem")):
+                vals = [str(v) for v in col.dropna().tolist() if str(v).strip()]
+                return any(
+                    any(ch.isalpha() for ch in v) or sum(ch.isdigit() for ch in v) >= 5
+                    for v in vals
+                )
+        except Exception:
+            return False
+        return False
+
+    personal = [_is_personal(names[j], df.iloc[:, j]) for j in range(p)]
+    data["sample_values"] = _str_series(
+        ["" if personal[j] else _sample_values(df, j) for j in range(p)]
+    )
     data["utf8_repaired"] = pd.Series(utf8_fixed, dtype="Int64")
     # columns data_read_head could only read as their plain stored values, because their
     # values need an R package ("Period, from the R package lubridate")
@@ -3450,8 +3505,13 @@ def _validate(
         dv_text += (
             f" {n_q:d} file{plural(n_q)} {'is' if n_q == 1 else 'are'} a Qualtrics survey export"
             + (
-                f" ({n_drop:d} row{plural(n_drop)} look{'s' if n_drop == 1 else ''} like "
-                "previews/unfinished responses to review)"
+                f" ({n_drop:d} row{plural(n_drop)} "
+                + (
+                    "looks like a preview or unfinished response"
+                    if n_drop == 1
+                    else "look like previews or unfinished responses"
+                )
+                + " to review)"
                 if n_drop > 0
                 else ""
             )
@@ -3469,7 +3529,7 @@ def _validate(
     report: list[Any] = [
         _dv_intro(is_true(careless)),
         f"We examined {n_columns:d} column{plural(n_columns)} across {len(previews):d} data "
-        f"file{plural(len(previews))}.",
+        f"table{plural(len(previews))}.",
     ]
     if n_sampled_out > 0:
         report.append(

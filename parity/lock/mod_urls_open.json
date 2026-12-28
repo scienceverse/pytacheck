@@ -1,10 +1,10 @@
 {
-"all_urls.debruine": {"r": "042bfd86e2fdfc37", "py": "8316f41b7d2acf0a", "diff": ["summary_table.urls[]", "table"]},
-"all_urls.demo": {"r": "07d904122ba2d040", "py": "b3bbb0d611542e8b", "diff": ["summary_table.urls[]", "table"]},
-"all_urls.empty_paper": {"r": "7aac42671f4983fc", "py": "5e5c81b5c1c3e818", "diff": ["table"]},
-"all_urls.none": {"r": "7aac42671f4983fc", "py": "5e5c81b5c1c3e818", "diff": ["table"]},
-"all_urls.paperlist": {"r": "e05ec4921d3d6a97", "py": "2ec58a20db6bbccf", "diff": ["table"]},
-"all_urls.problem_203020": {"r": "ccb4c7c18b879528", "py": "4ad75a6311d36bac", "diff": ["table"]},
-"all_urls.psychsci": {"r": "949a85b0a1a420b5", "py": "3d1514395a8504cb", "diff": ["summary_table.urls[]", "table"]},
-"all_urls.synthetic": {"r": "cb2f53ba2ab50602", "py": "8804014a8fae259f", "diff": ["summary_table.urls[]", "table"]}
+"all_urls.debruine": {"r": "a830f78ce1457bdb", "py": "cb0980566d72a1f3", "diff": ["table"]},
+"all_urls.demo": {"r": "78cfb39da29c5936", "py": "f649e45da20a5e6f", "diff": ["table"]},
+"all_urls.empty_paper": {"r": "c05e53e8fe5ed41e", "py": "4d4feb0023db79ff", "diff": ["table"]},
+"all_urls.none": {"r": "c05e53e8fe5ed41e", "py": "4d4feb0023db79ff", "diff": ["table"]},
+"all_urls.paperlist": {"r": "c2fd42235a4532b4", "py": "478e1e00f8819e7e", "diff": ["table"]},
+"all_urls.problem_203020": {"r": "0cc97fbea3ec65bf", "py": "947a7c808a6217c7", "diff": ["table"]},
+"all_urls.psychsci": {"r": "8ba29547165b910f", "py": "b6c328a0452af739", "diff": ["table"]},
+"all_urls.synthetic": {"r": "5f92a46ccf48c805", "py": "d106c1b0d644a552", "diff": ["summary_table.urls[]", "summary_text[]", "table"]}
 }

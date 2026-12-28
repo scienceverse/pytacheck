@@ -21,6 +21,7 @@
       "scales_extracted",
       "scale_groups",
       "scale_report",
+      "outlined_files",
       "scale_groups_dropped",
       "scale_unassigned",
       "task_files_n",
@@ -522,8 +523,7 @@
         "v": [
           "This module checks whether each extracted data column is documented in a codebook or README, and flags documented variables that never appear in the data.",
           "We examined 0 codebook/README/label sources and 21 data columns across 1 file.",
-          "No codebook or README documentation was found, so no data columns could be matched to variable definitions.",
-          "LLM reviewed ambiguous cases (parsed 0 files, matched 0 columns, merged 0 labels)."
+          "No codebook or README documentation was found, so no data columns could be matched to variable definitions."
         ]
       },
       {
@@ -782,6 +782,9 @@
         "t": "null"
       },
       {
+        "t": "null"
+      },
+      {
         "t": "df",
         "nrow": 0,
         "names": [
@@ -972,6 +975,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

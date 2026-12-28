@@ -634,7 +634,7 @@
               "The effect was rp² = .05 and ηp² = .10 and ηG² = .2, with R²M = .3, χ 2 ( 12 ) = 4.5, r( 45) = .30, dz = 0.4 and BF10 = 3.2.",
               "Prior work by J. K. Rowling (p. 45) and Smith (2020) found effects1. see also results reported earlier.",
               "This one ends without a stop and continues in the next paragraph.",
-              "Data are at https://osf.io/abcde and https://github.com/a/b.",
+              "Data are at https://osf.io/abcde and the GitHub repo (https://github.com/a/b).",
               "Participants (N = 40) were tested.",
               "A second sentence?",
               "Yes!",
@@ -996,7 +996,8 @@
           "text_id",
           "start",
           "end",
-          "table_id"
+          "table_id",
+          "where"
         ],
         "v": [
           {
@@ -1035,7 +1036,7 @@
             "t": "int",
             "v": [
               12,
-              37,
+              54,
               16
             ]
           },
@@ -1043,12 +1044,20 @@
             "t": "int",
             "v": [
               32,
-              59,
+              76,
               38
             ]
           },
           {
             "t": "int",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
             "v": [
               null,
               null,
@@ -2628,7 +2637,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "0.6.1.24"
+                  "0.6.1.35"
                 ]
               },
               {
@@ -2721,6 +2730,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -24,8 +24,10 @@
       "structure",
       "previews",
       "previews_partial",
+      "outlined_tables",
       "memory_stopped",
       "gated_repos",
+      "partial_repos",
       "count_refused",
       "manifest_path",
       "group_no_evidence",
@@ -105,6 +107,7 @@
           "unit_column",
           "rows_per_unit",
           "unit_evidence",
+          "table_columns",
           "answer_set",
           "answer_order",
           "shape",
@@ -374,10 +377,10 @@
               "12 | 13 | n/a | 15 | 16",
               "",
               "1 | 1 | 1 | 1 | 0",
-              "person01@example.org | person02@example.org | person03@example.org | person04@example.org | person05@example.org",
+              "",
               "52.1 | 52.2 | 51.9 | 52 | 52.3",
               "4.3 | 4.4 | 4.2 | 4.5 | 4.1",
-              "I found the task quite hard because the letters moved too quickly for me | The second block was easier than the first one and I enjoyed it a lot more | My neighbour Jan helped me set up the laptop before I started the session | I was a bit tired today since I had to work late at the hospital yesterday | Everything went fine, although the room was rather noisy during block three",
+              "",
               "-0.395836027095826 | 0.619648670891013 | -0.0846293125066132 | 0.0263976116173211 | -1.32798063744909",
               "-0.891335142307256 | 0.141393843324655 | 0.22491938952134 | -0.25709661229311 | 1.71214684090207",
               "300 | 432 | 512 | 272 | 683"
@@ -962,6 +965,23 @@
             ]
           },
           {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
             "t": "chr",
             "v": [
               null,
@@ -1027,10 +1047,10 @@
           "#### Descriptives Overview\n\nWe found 2 columns with at least one missing value. 1 column is empty (no values in any row); store data without empty columns.",
           "::: {.panel-tabset}\n\n## messy.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>empty_col<\/td><td>empty<\/td><td>empty<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">100<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>score_txt<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">8.3<\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">17.818<\/td><td class=\"dt-right\">3.601<\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">23<\/td><\/tr><tr class=\"odd\"><td>Gender<\/td><td>text<\/td><td>nominal<\/td><td>gender<\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>a b<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">0.05<\/td><td class=\"dt-right\">1.049<\/td><td class=\"dt-right\">-1.479<\/td><td class=\"dt-right\">1.731<\/td><\/tr><tr class=\"odd\"><td>a_b<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">0.244<\/td><td class=\"dt-right\">1.136<\/td><td class=\"dt-right\">-1.699<\/td><td class=\"dt-right\">1.77<\/td><\/tr><tr class=\"even\"><td>comments<\/td><td>text<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>email<\/td><td>text<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>filter_$<\/td><td>numeric<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">0.833<\/td><td class=\"dt-right\">0.389<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td>id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>latitude<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">8<\/td><td class=\"dt-right\">52.083<\/td><td class=\"dt-right\">0.212<\/td><td class=\"dt-right\">51.7<\/td><td class=\"dt-right\">52.4<\/td><\/tr><tr class=\"odd\"><td>longitude<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">4.35<\/td><td class=\"dt-right\">0.145<\/td><td class=\"dt-right\">4.1<\/td><td class=\"dt-right\">4.6<\/td><\/tr><tr class=\"even\"><td>rt<\/td><td>numeric<\/td><td>ratio<\/td><td>reaction_time<\/td><td>measure<\/td><td>milliseconds<\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">422.5<\/td><td class=\"dt-right\">158.61<\/td><td class=\"dt-right\">220<\/td><td class=\"dt-right\">683<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, and spreadsheet formatting) on the extracted data files.",
-          "We examined 12 columns across 1 data file.",
+          "We examined 12 columns across 1 data table.",
           "#### Issues Identified",
-          "10 file/column combinations have at least one issue.\n\n**About the personal-information flags.** These are pattern matches, not confirmed disclosures, and they are tuned to over-report rather than miss something. Expect false positives:\n\n- **Column names** are matched against identifying words in English and other European languages (`email`, `telefoonnummer`, `geboortedatum`, ...). A column called `phone_number` flags whether or not it holds one, and an empty or already-anonymised column flags on its name alone.\n- **Values** are matched against the shape of an identifier. An IP address pattern also matches a version string or a dotted numeric code; a card-number pattern requires both a real issuer prefix and a checksum, but a long numeric ID can still coincide.\n- **Free text** is flagged when a column holds long, mostly-distinct prose — the shape open-ended answers take. Most such columns contain no names at all.\n\nA flag means *look at this column*. Where the data is already de-identified (an `ip` column reading `Anonymized`, a `name` column the authors emptied), no action is needed.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Column<\/th><th>Issues<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>messy.csv<\/td><td>Gender<\/td><td><span title='Categories differing only by case: Female/female; male/Male'>🔤 Case issues — Categories differing only by case: Female/female<\/span><br><span title='1 value with leading/trailing whitespace: \"Male \"'>↔️ Whitespace — 1 value with leading/trailing whitespace: \"Male \"<\/span><\/td><\/tr><tr class=\"even\"><td>messy.csv<\/td><td>a b<\/td><td><span title='Column name becomes \"a_b\" when special characters are replaced, the same as \"a_b\": tools that sanitize names (R&#39;s make.names(), SPSS/SAS/Stata import, codebook section links) cannot tell these columns apart.'>👥 Colliding column names — Column name becomes \"a_b\" when special characters are replaced, the...<\/span><\/td><\/tr><tr class=\"odd\"><td>messy.csv<\/td><td>a_b<\/td><td><span title='Column name becomes \"a_b\" when special characters are replaced, the same as \"a b\": tools that sanitize names (R&#39;s make.names(), SPSS/SAS/Stata import, codebook section links) cannot tell these columns apart.'>👥 Colliding column names — Column name becomes \"a_b\" when special characters are replaced, the...<\/span><\/td><\/tr><tr class=\"even\"><td>messy.csv<\/td><td>comments<\/td><td><span title='Free-text column (median 73 characters, 100% distinct, 83% written in the first person) may contain names or other personal detail. Review before sharing.'>🔒 Personally Identifying Information — Free-text column (median 73 characters, 100% distinct, 83% written ...<\/span><\/td><\/tr><tr class=\"odd\"><td>messy.csv<\/td><td>email<\/td><td><span title='Values look like personal information: email (12 values, 100%). Review before sharing. Column name suggests personal information (matched: email). Review before sharing.'>🔒 Personally Identifying Information — Values look like personal information: email (12 values, 100%); Column name suggests personal information (matched: email)<\/span><\/td><\/tr><tr class=\"even\"><td>messy.csv<\/td><td>empty_col<\/td><td><span title='Column is empty: all 12 values are missing.'>⬜ Empty column — Column is empty: all 12 values are missing<\/span><\/td><\/tr><tr class=\"odd\"><td>messy.csv<\/td><td>filter_$<\/td><td><span title='SPSS \"Select Cases\" filter variable: 10 of 12 rows are selected (value 1). The reported analyses likely used only the selected rows; re-apply this filter to reproduce them.'>🧮 SPSS filter variable — SPSS \"Select Cases\" filter variable: 10 of 12 rows are selected (va...<\/span><\/td><\/tr><tr class=\"even\"><td>messy.csv<\/td><td>latitude<\/td><td><span title='Column name suggests geographic coordinates. Review before sharing.'>🌍 Geographic coordinates — Column name suggests geographic coordinates<\/span><\/td><\/tr><tr class=\"odd\"><td>messy.csv<\/td><td>longitude<\/td><td><span title='Column name suggests geographic coordinates. Review before sharing.'>🌍 Geographic coordinates — Column name suggests geographic coordinates<\/span><\/td><\/tr><tr class=\"even\"><td>messy.csv<\/td><td>score_txt<\/td><td><span title='Column is 92% numeric but 1 value cannot be parsed: \"n/a\"'>#️⃣ Numeric as text — Column is 92% numeric but 1 value cannot be parsed: \"n/a\"<\/span><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "10 file/column combinations have at least one issue.\n\n**About the personal-information flags.** These are pattern matches, not confirmed disclosures, and they are tuned to over-report rather than miss something. Expect false positives:\n\n- **Column names** are matched against identifying words in English and other European languages (`email`, `telefoonnummer`, `geboortedatum`, ...). A column called `email` or `surname` flags whatever it holds, also when it is empty or already anonymised; a word for a phone number, an IP address or a date of birth flags only when a value looks like one.\n- **Values** are matched against the shape of an identifier. An IP address pattern also matches a version string or a dotted numeric code; a card-number pattern requires both a real issuer prefix and a checksum, but a long numeric ID can still coincide.\n- **Free text** is flagged when a column holds long, mostly-distinct prose and at least 10% of its values are in the first person — the shape open-ended answers take — or at least five such answers stand among short ones like \"no\", half of them in the first person. Most such columns contain no names at all.\n\nA flag means *look at this column*. Where the data is already de-identified (an `email` or `surname` column reading `Anonymized`), no action is needed.",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Column<\/th><th>Issues<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>messy.csv<\/td><td>Gender<\/td><td><span title='Categories differing only by case: Female/female; male/Male'>🔤 Case issues — Categories differing only by case: Female/female<\/span><br><span title='1 value with leading/trailing whitespace: \"Male \"'>↔️ Whitespace — 1 value with leading/trailing whitespace: \"Male \"<\/span><\/td><\/tr><tr class=\"even\"><td>messy.csv<\/td><td>a b<\/td><td><span title='Column name becomes \"a_b\" when special characters are replaced, the same as \"a_b\": tools that sanitize names (R&#39;s make.names(), SPSS/SAS/Stata import, codebook section links) cannot tell these columns apart.'>👥 Colliding column names — Column name becomes \"a_b\" when special characters are replaced, the...<\/span><\/td><\/tr><tr class=\"odd\"><td>messy.csv<\/td><td>a_b<\/td><td><span title='Column name becomes \"a_b\" when special characters are replaced, the same as \"a b\": tools that sanitize names (R&#39;s make.names(), SPSS/SAS/Stata import, codebook section links) cannot tell these columns apart.'>👥 Colliding column names — Column name becomes \"a_b\" when special characters are replaced, the...<\/span><\/td><\/tr><tr class=\"even\"><td>messy.csv<\/td><td>comments<\/td><td><span title='Free-text column (median 73 characters, 100% distinct, 83% written in the first person) may contain names or other personal detail. Review before sharing.'>🔒 Personally Identifying Information — Free-text column (median 73 characters, 100% distinct, 83% written ...<\/span><\/td><\/tr><tr class=\"odd\"><td>messy.csv<\/td><td>email<\/td><td><span title='Values look like personal information: email (12 values, 100%). Review before sharing. Column name suggests personal information (matched: email). Review before sharing.'>🔒 Personally Identifying Information — Values look like personal information: email (12 values, 100%); Column name suggests personal information (matched: email)<\/span><\/td><\/tr><tr class=\"even\"><td>messy.csv<\/td><td>empty_col<\/td><td><span title='Column is empty: all 12 values are missing.'>⬜ Empty column — Column is empty: all 12 values are missing<\/span><\/td><\/tr><tr class=\"odd\"><td>messy.csv<\/td><td>filter_$<\/td><td><span title='SPSS \"Select Cases\" filter variable: 10 of 12 rows are selected (value 1). The reported analyses likely used only the selected rows; re-apply this filter to reproduce them.'>🧮 SPSS filter variable — SPSS \"Select Cases\" filter variable: 10 of 12 rows are selected (va...<\/span><\/td><\/tr><tr class=\"even\"><td>messy.csv<\/td><td>latitude<\/td><td><span title='Column name suggests geographic coordinates. Review before sharing.'>🌍 Geographic coordinates — Column name suggests geographic coordinates<\/span><\/td><\/tr><tr class=\"odd\"><td>messy.csv<\/td><td>longitude<\/td><td><span title='Column name suggests geographic coordinates. Review before sharing.'>🌍 Geographic coordinates — Column name suggests geographic coordinates<\/span><\/td><\/tr><tr class=\"even\"><td>messy.csv<\/td><td>score_txt<\/td><td><span title='Column is 91% numeric but 1 value cannot be parsed: \"n/a\"'>#️⃣ Numeric as text — Column is 91% numeric but 1 value cannot be parsed: \"n/a\"<\/span><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -1247,7 +1267,7 @@
             "v": [
               "Categories differing only by case: Female/female; male/Male",
               "1 value with leading/trailing whitespace: \"Male \"",
-              "Column is 92% numeric but 1 value cannot be parsed: \"n/a\"",
+              "Column is 91% numeric but 1 value cannot be parsed: \"n/a\"",
               "Column is empty: all 12 values are missing.",
               "SPSS \"Select Cases\" filter variable: 10 of 12 rows are selected (value 1). The reported analyses likely used only the selected rows; re-apply this filter to reproduce them.",
               "Values look like personal information: email (12 values, 100%). Review before sharing.",
@@ -1752,6 +1772,55 @@
         "names": [
           "paper_id",
           "source_file",
+          "n_rows",
+          "n_cols",
+          "found_cols",
+          "described_cols",
+          "column_types",
+          "column_names"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "source_file",
           "reason"
         ],
         "v": [
@@ -1768,6 +1837,9 @@
             "v": []
           }
         ]
+      },
+      {
+        "t": "null"
       },
       {
         "t": "null"
@@ -1908,6 +1980,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

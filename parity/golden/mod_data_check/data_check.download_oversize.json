@@ -22,9 +22,13 @@
       "structure",
       "previews",
       "previews_partial",
+      "outlined_tables",
       "memory_stopped",
       "gated_repos",
+      "partial_repos",
       "count_refused",
+      "download_failed",
+      "download_oversize",
       "manifest_path",
       "group_no_evidence"
     ],
@@ -72,7 +76,7 @@
       {
         "t": "chr",
         "v": [
-          "\n-  We classified 4 files: 1 data, 1 code, 1 documentation, 1 materials.\n-  We found 1 tabular data file and extracted 0 columns from 0 of them.\n-  We grouped the files into 1 study group (ex1), plus 1 collection-level file (README/ro-crate metadata).\n-  1 tabular data file could not be read because it was not downloaded. This can happen for private repositories or failed downloads; you can also pass `local_path` to point at a local copy. We found no readable tabular data files to validate."
+          "\n-  We classified 4 files: 1 data, 1 code, 1 documentation, 1 materials.\n-  We found 1 tabular data file and extracted 0 columns from 0 of them.\n-  We grouped the files into 1 study group (ex1), plus 1 collection-level file (README/ro-crate metadata).\n-  1 tabular data file could not be read because it was not downloaded. This can happen for private repositories, failed downloads or files over the size limits (`max_file_size`, `max_download_size`); you can also pass `local_path` to point at a local copy. We found no readable tabular data files to validate."
         ]
       },
       {
@@ -537,6 +541,55 @@
         "names": [
           "paper_id",
           "source_file",
+          "n_rows",
+          "n_cols",
+          "found_cols",
+          "described_cols",
+          "column_types",
+          "column_names"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "source_file",
           "reason"
         ],
         "v": [
@@ -553,6 +606,9 @@
             "v": []
           }
         ]
+      },
+      {
+        "t": "null"
       },
       {
         "t": "null"
@@ -581,6 +637,71 @@
         ]
       },
       {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "repo_url",
+          "file_name",
+          "file_url",
+          "paper_id",
+          "error"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 2,
+        "names": [
+          "repo_url",
+          "file_name",
+          "file_size"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "https://osf.io/capped",
+              "https://osf.io/capped"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "README.md",
+              "study.csv"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              48,
+              360
+            ]
+          }
+        ]
+      },
+      {
         "t": "null"
       },
       {
@@ -591,6 +712,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -1,9 +1,5 @@
 # Marks of the generated cases of the readers area (lane L2-readers: publishers' XML,
 # Word and other document readers). See docs/PARITY.md, "Marks".
-"readers/read.jats_cases":
-  kind: r_bug_fixed
-  ref: U28
-  reason: "the link words 'the project page' are kept with the DOI address printed after them; metacheck replaces them with the address"
 "readers_review/read.docbook":
   kind: r_bug_fixed
   ref: U28

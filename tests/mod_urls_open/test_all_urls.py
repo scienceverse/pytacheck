@@ -35,8 +35,8 @@ def test_all_urls_demo(demo: pc.Paper) -> None:
     assert urls.traffic_light == "info"
     assert "https://osf.io/48ncu" in urls.table["text"].tolist()
     assert urls.module == MODULE
-    assert urls.summary_text is None
-    assert urls.report == ""
+    assert urls.summary_text == f"We found {len(urls.table)} possible URLs."
+    assert urls.report != ""
     assert urls.na_replace == 0
     st = urls.summary_table
     assert st.columns.tolist() == ["paper_id", "urls"]

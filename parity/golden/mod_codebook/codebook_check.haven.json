@@ -21,6 +21,7 @@
       "scales_extracted",
       "scale_groups",
       "scale_report",
+      "outlined_files",
       "scale_groups_dropped",
       "scale_unassigned",
       "task_files_n",
@@ -302,9 +303,7 @@
           "This module checks whether each extracted data column is documented in a codebook or README, and flags documented variables that never appear in the data.",
           "We examined 2 codebook/README/label sources and 8 data columns across 2 files.",
           "#### Column Documentation",
-          "::: {.panel-tabset}\n\n## labelled.dta\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Documented<\/th><th>Label<\/th><th>Codebook Variable<\/th><th>Source<\/th><th>Status<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>q1<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"odd\"><td>age<\/td><td>yes<\/td><td>Age in years<\/td><td>age<\/td><td>labelled.dta<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>sex<\/td><td>yes<\/td><td>Sex<\/td><td>sex<\/td><td>labelled.dta<\/td><td>labelled<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## labelled.sav\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Documented<\/th><th>Label<\/th><th>Codebook Variable<\/th><th>Source<\/th><th>Status<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>q1<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"odd\"><td>age<\/td><td>yes<\/td><td>Age in years<\/td><td>age<\/td><td>labelled.dta<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>sex<\/td><td>yes<\/td><td>Sex<\/td><td>sex<\/td><td>labelled.dta<\/td><td>labelled<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
-          "#### Documented but Unused Variables\n\n1 documented variable was not matched to any data column.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Variable<\/th><th>Label<\/th><th>Source<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>q1<\/td><td data-na=\"1\"><\/td><td>labelled.dta<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "::: {.panel-tabset}\n\n## labelled.dta\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Documented<\/th><th>Label<\/th><th>Codebook Variable<\/th><th>Source<\/th><th>Status<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>q1<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"odd\"><td>age<\/td><td>yes<\/td><td>Age in years<\/td><td>age<\/td><td>labelled.dta<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>sex<\/td><td>yes<\/td><td>Sex<\/td><td>sex<\/td><td>labelled.dta<\/td><td>labelled<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## labelled.sav\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Documented<\/th><th>Label<\/th><th>Codebook Variable<\/th><th>Source<\/th><th>Status<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>q1<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"odd\"><td>age<\/td><td>yes<\/td><td>Age in years<\/td><td>age<\/td><td>labelled.dta<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>sex<\/td><td>yes<\/td><td>Sex<\/td><td>sex<\/td><td>labelled.dta<\/td><td>labelled<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::"
         ]
       },
       {
@@ -316,7 +315,7 @@
       {
         "t": "chr",
         "v": [
-          "\n-  We parsed 3 variable definitions from codebook/README files.\n-  4 of 8 data columns (50%) are documented in a codebook; 4 are not."
+          "\n-  We read 3 variable definitions from codebook files, README files or the labels in the data files.\n-  4 of 8 data columns (50%) are documented in a codebook; 4 are not."
         ]
       },
       {
@@ -386,7 +385,7 @@
           {
             "t": "int",
             "v": [
-              1
+              0
             ]
           },
           {
@@ -603,6 +602,9 @@
         "t": "null"
       },
       {
+        "t": "null"
+      },
+      {
         "t": "df",
         "nrow": 0,
         "names": [
@@ -793,6 +795,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

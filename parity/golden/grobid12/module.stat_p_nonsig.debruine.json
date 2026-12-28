@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 13,
+        "nrow": 20,
         "names": [
           "text",
           "text_id",
@@ -74,7 +74,14 @@
               "p = 0.38",
               "p = 0.73",
               "p > 0.50",
-              "p = 0.5 "
+              "p = 0.5 ",
+              "p = 0.92",
+              "p = 0.70",
+              "p = 0.48",
+              "p = 0.092",
+              "p > 0.15",
+              "p = 0.165",
+              "p ≥ 0.001"
             ]
           },
           {
@@ -92,7 +99,14 @@
               90,
               90,
               90,
-              111
+              111,
+              113,
+              113,
+              116,
+              120,
+              120,
+              121,
+              52
             ]
           },
           {
@@ -110,7 +124,14 @@
               20,
               20,
               20,
-              27
+              27,
+              31,
+              31,
+              32,
+              34,
+              34,
+              35,
+              12
             ]
           },
           {
@@ -128,7 +149,14 @@
               7,
               7,
               7,
-              8
+              8,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              5
             ]
           },
           {
@@ -146,17 +174,6 @@
               null,
               null,
               null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null,
-              null,
-              null,
-              null,
-              null,
               null,
               null,
               null,
@@ -182,6 +199,38 @@
               null,
               null,
               null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null
             ]
           },
@@ -200,7 +249,14 @@
               "debruine-fret",
               "debruine-fret",
               "debruine-fret",
-              "debruine-fret"
+              "debruine-fret",
+              "debruine-sex",
+              "debruine-sex",
+              "debruine-sex",
+              "debruine-sex",
+              "debruine-sex",
+              "debruine-sex",
+              "debruine-tnl"
             ]
           },
           {
@@ -218,7 +274,14 @@
               "3. RESULTS",
               "3. RESULTS",
               "3. RESULTS",
-              "4. DISCUSSION"
+              "4. DISCUSSION",
+              "3. RESULTS",
+              "3. RESULTS",
+              "3. RESULTS",
+              "3. RESULTS",
+              "3. RESULTS",
+              "3. RESULTS",
+              "2. RESULTS"
             ]
           },
           {
@@ -236,12 +299,26 @@
               "results",
               "results",
               "results",
-              "discussion"
+              "discussion",
+              "results",
+              "results",
+              "results",
+              "results",
+              "results",
+              "results",
+              "results"
             ]
           },
           {
             "t": "chr",
             "v": [
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
               "body",
               "body",
               "body",
@@ -272,7 +349,14 @@
               "=",
               "=",
               ">",
-              "="
+              "=",
+              "=",
+              "=",
+              "=",
+              "=",
+              ">",
+              "=",
+              "≥"
             ]
           },
           {
@@ -290,12 +374,26 @@
               0.38,
               0.73,
               0.5,
-              0.5
+              0.5,
+              0.92,
+              0.7,
+              0.48,
+              0.092,
+              0.15,
+              0.165,
+              0.001
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null,
               null,
               null,
@@ -314,6 +412,13 @@
           {
             "t": "chr",
             "v": [
+              "nonsignificant",
+              "nonsignificant",
+              "nonsignificant",
+              "nonsignificant",
+              "nonsignificant",
+              "nonsignificant",
+              "nonsignificant",
               "nonsignificant",
               "nonsignificant",
               "nonsignificant",
@@ -344,12 +449,26 @@
               "Combining the data for all 24 subjects and using a difference score for number of prosocial plays to self-morphs minus non-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs versus shape-only morphs; F 1,23 = 0.13, p = 0.73), nor were there any statistically signif icant interactions (all p > 0.50).",
               "Combining the data for all 24 subjects and using a difference score for number of prosocial plays to self-morphs minus non-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs versus shape-only morphs; F 1,23 = 0.13, p = 0.73), nor were there any statistically signif icant interactions (all p > 0.50).",
               "Combining the data for all 24 subjects and using a difference score for number of prosocial plays to self-morphs minus non-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs versus shape-only morphs; F 1,23 = 0.13, p = 0.73), nor were there any statistically signif icant interactions (all p > 0.50).",
-              "Following the logic of inclusive fitness theory (Hamilton 1964), P1 is expected to be indifferent between trusting and not trusting if the coeff icient of relatedness between the players is zero (r = 0) and P2's probability of a self ish betrayal of trust is equal to the probability of reciprocating trust (that is, if p = 0.5 for both moves), because the expected pay-off is the same in each case."
+              "Following the logic of inclusive fitness theory (Hamilton 1964), P1 is expected to be indifferent between trusting and not trusting if the coeff icient of relatedness between the players is zero (r = 0) and P2's probability of a self ish betrayal of trust is equal to the probability of reciprocating trust (that is, if p = 0.5 for both moves), because the expected pay-off is the same in each case.",
+              "There was no main effect of participant sex (F 1, 106 ¼ 0:01, p = 0.92) or face sex (F 1, 106 ¼ 0:15, p = 0.70).",
+              "There was no main effect of participant sex (F 1, 106 ¼ 0:01, p = 0.92) or face sex (F 1, 106 ¼ 0:15, p = 0.70).",
+              "Neither men nor women judged their own other-sex transformed faces as significantly more attractive than other participants judged them (men: t52 = 0.71, p = 0.48, women: t54 = 2.06, p = 0.044; Bonferroni-corrected critical p = 0.0125).",
+              "Face sex was not a statistically significant main effect (F 1, 76 ¼ 2:92, p = 0.092), nor were there any significant main effects of participant sex or interactions among any of the main factors (all F 1, 76 < 2.0, p > 0.15).",
+              "Face sex was not a statistically significant main effect (F 1, 76 ¼ 2:92, p = 0.092), nor were there any significant main effects of participant sex or interactions among any of the main factors (all F 1, 76 < 2.0, p > 0.15).",
+              "Contrary to the results expected if people form male and female mental face prototypes and if resemblance to self affects only the perceived averageness or typicality of samesex faces, there was no interaction among participant sex, face sex and resemblance (F 1, 76 ¼ 1:97, p = 0.165, figure 2b).",
+              "As predicted, attributions of trustworthiness increased more than attractiveness for long-term (t 143 Z2.10, pZ0.019) or short-term relationships (t 143 Z3.49, p ≥ 0.001) and preferences for self-resemblance were lower in the context of short-term than long-term relationships (t 143 Z1.69, pZ0.047)."
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null,
               null,
               null,
@@ -370,7 +489,7 @@
       {
         "t": "chr",
         "v": [
-          "Meta-scientific research has shown nonsignificant p values are commonly misinterpreted. It is incorrect to infer that there is 'no effect', 'no difference', or that groups are 'the same' after p > 0.05.\n\nIt is possible that there is a true non-zero effect, but that the study did not detect it. Make sure your inference acknowledges that it is possible that there is a non-zero effect. It is correct to include the effect is 'not significantly' different, although this just restates that p > 0.05.\n\nMetacheck does not yet analyze automatically whether sentences which include non-significant p-values are correct, but we recommend manually checking the sentences below for possible misinterpreted non-significant p values.\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:10%\"/><col style=\"width:90%\"/><\/colgroup><thead><tr><th>Text<\/th><th>Sentence<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>P > .19<\/td><td>Composite scores were normally distributed (all Kolmogorov-Smirnov Z &lt; 1.1, P > .19), so a factorial repeated measures ANOVA was used to determine the within-subjects effect of ''resemblance'' (self vs. control composite scores) and the between-subjects effect of participant sex.<\/td><\/tr><tr class=\"even\"><td>P > .28<\/td><td>Resemblance assessments by independent judges were also normally distributed (all Z &lt; 1.0, P > .28), so these data were analyzed using a factorial repeated measures ANOVA with ''morphing technique'' (using Platek et al.'s method or the new method) and ''judge sex'' (the sex of the participant in the…<\/td><\/tr><tr class=\"odd\"><td>P = .48<\/td><td>Analysis of the composite scores revealed that participants chose their own self-morphs more often than other participants did [ F(1,51) = 7.24, P = .01] and there was no statistically significant interaction with sex [ F(1,51) = 0.52, P = .48], although men chose slightly fewer self-morphs (M = 1.2…<\/td><\/tr><tr class=\"even\"><td>P &lt; .06<\/td><td>Judges matched images of female participants to their self-morphs somewhat more accurately than they matched male participants to their self-morphs [ F(1,16) = 4.16, P &lt; .06], and female judges were no better than male judges at matching participants with their self-morphs [ F(1,16) = 2.60, P = .13]…<\/td><\/tr><tr class=\"odd\"><td>P = .13<\/td><td>Judges matched images of female participants to their self-morphs somewhat more accurately than they matched male participants to their self-morphs [ F(1,16) = 4.16, P &lt; .06], and female judges were no better than male judges at matching participants with their self-morphs [ F(1,16) = 2.60, P = .13]…<\/td><\/tr><tr class=\"even\"><td>P &lt; .10<\/td><td>Judges were slightly, but not significantly, better at matching participants to self-morphs made using my morphing method than those made using Platek et al.'s method [ F(1,16) = 3.12, P &lt; .10].<\/td><\/tr><tr class=\"odd\"><td>P > .10<\/td><td>No interactions were significant (all F(1,16) &lt; 2.9, all P > .10).<\/td><\/tr><tr class=\"even\"><td>P = .54<\/td><td>The correlation between independent judges' accuracy of matching and the composite difference score (self minus control composite score) was significant (r = .27, n = 53, P = .023) and this correlation was not significantly different between men and women (Z = 0.62, P = .54, men: r = .35, women: r =…<\/td><\/tr><tr class=\"odd\"><td>p = 0.73<\/td><td>Combining the data for all 24 subjects and using a difference score for number of prosocial plays to self-morphs minus non-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs vers…<\/td><\/tr><tr class=\"even\"><td>p = 0.38<\/td><td>Combining the data for all 24 subjects and using a difference score for number of prosocial plays to self-morphs minus non-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs vers…<\/td><\/tr><tr class=\"odd\"><td>p = 0.73<\/td><td>Combining the data for all 24 subjects and using a difference score for number of prosocial plays to self-morphs minus non-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs vers…<\/td><\/tr><tr class=\"even\"><td>p > 0.50<\/td><td>…-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs versus shape-only morphs; F 1,23 = 0.13, p = 0.73), nor were there any statistically signif icant interactions (all p > 0.50).<\/td><\/tr><tr class=\"odd\"><td>p = 0.5 <\/td><td>…etween trusting and not trusting if the coeff icient of relatedness between the players is zero (r = 0) and P2's probability of a self ish betrayal of trust is equal to the probability of reciprocating trust (that is, if p = 0.5 for both moves), because the expected pay-off is the same in each case.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n\n\n::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nFor metascientific articles demonstrating the rate of misinterpretations of non-significant results is high, see:\n\nAczel B, Palfi B, Szollosi A, Kovacs M, Szaszi B, Szecsi P, Zrubka M, Gronau Q, van den Bergh D, Wagenmakers E (2018). &ldquo;Quantifying Support for the Null Hypothesis in Psychology: An Empirical Investigation.&rdquo; <em>Advances in Methods and Practices in Psychological Science<\/em>, <b>1<\/b>(3), 357&ndash;366. <a href=\"https://doi.org/10.1177/2515245918773742\">doi:10.1177/2515245918773742<\/a>.\n\nMurphy S, Merz R, Reimann L, Fernández A (2025). &ldquo;Nonsignificance misinterpreted as an effect’s absence in psychology: Prevalence and temporal analyses.&rdquo; <em>Royal Society Open Science<\/em>, <b>12<\/b>(3), 242167. <a href=\"https://doi.org/10.1098/rsos.242167\">doi:10.1098/rsos.242167<\/a>.\n\nFor educational material on preventing the misinterpretation of p values, see [Improving Your Statistical Inferences](https://lakens.github.io/statistical_inferences/01-pvalue.html#sec-misconception1).\n\n:::\n"
+          "Meta-scientific research has shown nonsignificant p values are commonly misinterpreted. It is incorrect to infer that there is 'no effect', 'no difference', or that groups are 'the same' after p > 0.05.\n\nIt is possible that there is a true non-zero effect, but that the study did not detect it. Make sure your inference acknowledges that it is possible that there is a non-zero effect. It is correct to conclude that the effect is 'not significantly' different from zero, although this just restates that p > 0.05.\n\nMetacheck can check with a large language model whether these sentences interpret the p-values correctly (see `llm_use()`). It was not used here, so we recommend manually checking the sentences below for possibly misinterpreted non-significant p values.\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:10%\"/><col style=\"width:90%\"/><\/colgroup><thead><tr><th>Text<\/th><th>Sentence<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>P > .19<\/td><td>Composite scores were normally distributed (all Kolmogorov-Smirnov Z &lt; 1.1, P > .19), so a factorial repeated measures ANOVA was used to determine the within-subjects effect of ''resemblance'' (self vs. control composite scores) and the between-subjects effect of participant sex.<\/td><\/tr><tr class=\"even\"><td>P > .28<\/td><td>Resemblance assessments by independent judges were also normally distributed (all Z &lt; 1.0, P > .28), so these data were analyzed using a factorial repeated measures ANOVA with ''morphing technique'' (using Platek et al.'s method or the new method) and ''judge sex'' (the sex of the participant in the…<\/td><\/tr><tr class=\"odd\"><td>P = .48<\/td><td>Analysis of the composite scores revealed that participants chose their own self-morphs more often than other participants did [ F(1,51) = 7.24, P = .01] and there was no statistically significant interaction with sex [ F(1,51) = 0.52, P = .48], although men chose slightly fewer self-morphs (M = 1.2…<\/td><\/tr><tr class=\"even\"><td>P &lt; .06<\/td><td>Judges matched images of female participants to their self-morphs somewhat more accurately than they matched male participants to their self-morphs [ F(1,16) = 4.16, P &lt; .06], and female judges were no better than male judges at matching participants with their self-morphs [ F(1,16) = 2.60, P = .13]…<\/td><\/tr><tr class=\"odd\"><td>P = .13<\/td><td>Judges matched images of female participants to their self-morphs somewhat more accurately than they matched male participants to their self-morphs [ F(1,16) = 4.16, P &lt; .06], and female judges were no better than male judges at matching participants with their self-morphs [ F(1,16) = 2.60, P = .13]…<\/td><\/tr><tr class=\"even\"><td>P &lt; .10<\/td><td>Judges were slightly, but not significantly, better at matching participants to self-morphs made using my morphing method than those made using Platek et al.'s method [ F(1,16) = 3.12, P &lt; .10].<\/td><\/tr><tr class=\"odd\"><td>P > .10<\/td><td>No interactions were significant (all F(1,16) &lt; 2.9, all P > .10).<\/td><\/tr><tr class=\"even\"><td>P = .54<\/td><td>The correlation between independent judges' accuracy of matching and the composite difference score (self minus control composite score) was significant (r = .27, n = 53, P = .023) and this correlation was not significantly different between men and women (Z = 0.62, P = .54, men: r = .35, women: r =…<\/td><\/tr><tr class=\"odd\"><td>p = 0.73<\/td><td>Combining the data for all 24 subjects and using a difference score for number of prosocial plays to self-morphs minus non-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs vers…<\/td><\/tr><tr class=\"even\"><td>p = 0.38<\/td><td>Combining the data for all 24 subjects and using a difference score for number of prosocial plays to self-morphs minus non-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs vers…<\/td><\/tr><tr class=\"odd\"><td>p = 0.73<\/td><td>Combining the data for all 24 subjects and using a difference score for number of prosocial plays to self-morphs minus non-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs vers…<\/td><\/tr><tr class=\"even\"><td>p > 0.50<\/td><td>…-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs versus shape-only morphs; F 1,23 = 0.13, p = 0.73), nor were there any statistically signif icant interactions (all p > 0.50).<\/td><\/tr><tr class=\"odd\"><td>p = 0.5 <\/td><td>…etween trusting and not trusting if the coeff icient of relatedness between the players is zero (r = 0) and P2's probability of a self ish betrayal of trust is equal to the probability of reciprocating trust (that is, if p = 0.5 for both moves), because the expected pay-off is the same in each case.<\/td><\/tr><tr class=\"even\"><td>p = 0.92<\/td><td>There was no main effect of participant sex (F 1, 106 ¼ 0:01, p = 0.92) or face sex (F 1, 106 ¼ 0:15, p = 0.70).<\/td><\/tr><tr class=\"odd\"><td>p = 0.70<\/td><td>There was no main effect of participant sex (F 1, 106 ¼ 0:01, p = 0.92) or face sex (F 1, 106 ¼ 0:15, p = 0.70).<\/td><\/tr><tr class=\"even\"><td>p = 0.48<\/td><td>Neither men nor women judged their own other-sex transformed faces as significantly more attractive than other participants judged them (men: t52 = 0.71, p = 0.48, women: t54 = 2.06, p = 0.044; Bonferroni-corrected critical p = 0.0125).<\/td><\/tr><tr class=\"odd\"><td>p = 0.092<\/td><td>Face sex was not a statistically significant main effect (F 1, 76 ¼ 2:92, p = 0.092), nor were there any significant main effects of participant sex or interactions among any of the main factors (all F 1, 76 &lt; 2.0, p > 0.15).<\/td><\/tr><tr class=\"even\"><td>p > 0.15<\/td><td>Face sex was not a statistically significant main effect (F 1, 76 ¼ 2:92, p = 0.092), nor were there any significant main effects of participant sex or interactions among any of the main factors (all F 1, 76 &lt; 2.0, p > 0.15).<\/td><\/tr><tr class=\"odd\"><td>p = 0.165<\/td><td>Contrary to the results expected if people form male and female mental face prototypes and if resemblance to self affects only the perceived averageness or typicality of samesex faces, there was no interaction among participant sex, face sex and resemblance (F 1, 76 ¼ 1:97, p = 0.165, figure 2b).<\/td><\/tr><tr class=\"even\"><td>p ≥ 0.001<\/td><td>As predicted, attributions of trustworthiness increased more than attractiveness for long-term (t 143 Z2.10, pZ0.019) or short-term relationships (t 143 Z3.49, p ≥ 0.001) and preferences for self-resemblance were lower in the context of short-term than long-term relationships (t 143 Z1.69, pZ0.047).<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n\n\n::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nFor metascientific articles demonstrating the rate of misinterpretations of non-significant results is high, see:\n\nAczel B, Palfi B, Szollosi A, Kovacs M, Szaszi B, Szecsi P, Zrubka M, Gronau Q, van den Bergh D, Wagenmakers E (2018). &ldquo;Quantifying Support for the Null Hypothesis in Psychology: An Empirical Investigation.&rdquo; <em>Advances in Methods and Practices in Psychological Science<\/em>, <b>1<\/b>(3), 357&ndash;366. <a href=\"https://doi.org/10.1177/2515245918773742\">doi:10.1177/2515245918773742<\/a>.\n\nMurphy S, Merz R, Reimann L, Fernández A (2025). &ldquo;Nonsignificance misinterpreted as an effect’s absence in psychology: Prevalence and temporal analyses.&rdquo; <em>Royal Society Open Science<\/em>, <b>12<\/b>(3), 242167. <a href=\"https://doi.org/10.1098/rsos.242167\">doi:10.1098/rsos.242167<\/a>.\n\nFor educational material on preventing the misinterpretation of p values, see [Improving Your Statistical Inferences](https://lakens.github.io/statistical_inferences/01-pvalue.html#sec-misconception1).\n\n:::\n"
         ]
       },
       {
@@ -382,7 +501,7 @@
       {
         "t": "chr",
         "v": [
-          "We found 13 non-significant p values that should be checked for appropriate interpretation."
+          "We found 20 non-significant p values that should be checked for appropriate interpretation."
         ]
       },
       {
@@ -403,12 +522,12 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
               8,
               5,
-              0,
-              0
+              6,
+              1
             ]
           }
         ]
@@ -427,6 +546,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

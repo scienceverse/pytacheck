@@ -21,6 +21,7 @@
       "scales_extracted",
       "scale_groups",
       "scale_report",
+      "outlined_files",
       "scale_groups_dropped",
       "scale_unassigned",
       "task_files_n",
@@ -176,50 +177,50 @@
           {
             "t": "chr",
             "v": [
-              "Export machinery / paradata column (not a measured variable).",
-              "Export machinery / paradata column (not a measured variable).",
-              "Export machinery / paradata column (not a measured variable).",
-              "Export machinery / paradata column (not a measured variable).",
-              "Export machinery / paradata column (not a measured variable).",
-              "Export machinery / paradata column (not a measured variable).",
-              "Export machinery / paradata column (not a measured variable).",
-              "Export machinery / paradata column (not a measured variable).",
+              "Column that the survey or experiment software probably added.",
+              "Column that the survey or experiment software probably added.",
+              "Column that the survey or experiment software probably added.",
+              "Column that the survey or experiment software probably added.",
+              "Column that the survey or experiment software probably added.",
+              "Column that the survey or experiment software probably added.",
+              "Column that the survey or experiment software probably added.",
+              "Column that the survey or experiment software probably added.",
               "Extraverted enthusiastic",
               null,
               null,
               null,
               null,
-              "Export machinery / paradata column (not a measured variable).",
+              "Column that the survey or experiment software probably added.",
               "Other please specify",
-              "Export machinery / paradata column (not a measured variable).",
-              "Export machinery / paradata column (not a measured variable).",
-              "Export machinery / paradata column (not a measured variable).",
-              "Export machinery / paradata column (not a measured variable).",
+              "Column that the survey or experiment software probably added.",
+              "Column that the survey or experiment software probably added.",
+              "Column that the survey or experiment software probably added.",
+              "Column that the survey or experiment software probably added.",
               "Age in years"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "StartDate",
-              "EndDate",
-              "Status",
-              "Progress",
-              "Duration (in seconds)",
-              "Finished",
-              "RecordedDate",
-              "ResponseId",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               "TIPI_1",
               null,
               null,
               null,
               null,
-              "Q1_DO_order",
+              null,
               "Q2_TEXT",
-              "Q8timing_First.Click",
-              "Q8timing_Last.Click",
-              "Q8timing_Page.Submit",
-              "Q8timing_Click.Count",
+              null,
+              null,
+              null,
+              null,
               "age"
             ]
           },
@@ -506,7 +507,7 @@
           "This module checks whether each extracted data column is documented in a codebook or README, and flags documented variables that never appear in the data.",
           "We examined 1 codebook/README/label source and 20 data columns across 1 file.",
           "#### Column Documentation",
-          "::: {.panel-tabset}\n\n## survey.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Documented<\/th><th>Label<\/th><th>Codebook Variable<\/th><th>Source<\/th><th>Status<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>TIPI_2<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>TIPI_3<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"odd\"><td>TIPI_4<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>TIPI_5<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"odd\"><td>Duration (in seconds)<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>Duration (in seconds)<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>EndDate<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>EndDate<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>Finished<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>Finished<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>Progress<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>Progress<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>Q1_DO_order<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>Q1_DO_order<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>Q2_TEXT<\/td><td>yes<\/td><td>Other please specify<\/td><td>Q2_TEXT<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>Q8timing_Click.Count<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>Q8timing_Click.Count<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>Q8timing_First.Click<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>Q8timing_First.Click<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>Q8timing_Last.Click<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>Q8timing_Last.Click<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>Q8timing_Page.Submit<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>Q8timing_Page.Submit<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>RecordedDate<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>RecordedDate<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>ResponseId<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>ResponseId<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>StartDate<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>StartDate<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>Status<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>Status<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>TIPI_1<\/td><td>yes<\/td><td>Extraverted enthusiastic<\/td><td>TIPI_1<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>age<\/td><td>yes<\/td><td>Age in years<\/td><td>age<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::"
+          "::: {.panel-tabset}\n\n## survey.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Documented<\/th><th>Label<\/th><th>Codebook Variable<\/th><th>Source<\/th><th>Status<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>TIPI_2<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>TIPI_3<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"odd\"><td>TIPI_4<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>TIPI_5<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"odd\"><td>Duration (in seconds)<\/td><td>not counted<\/td><td>Column that the survey or experiment software probably added.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>EndDate<\/td><td>not counted<\/td><td>Column that the survey or experiment software probably added.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>Finished<\/td><td>not counted<\/td><td>Column that the survey or experiment software probably added.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>Progress<\/td><td>not counted<\/td><td>Column that the survey or experiment software probably added.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>Q1_DO_order<\/td><td>not counted<\/td><td>Column that the survey or experiment software probably added.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>Q8timing_Click.Count<\/td><td>not counted<\/td><td>Column that the survey or experiment software probably added.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>Q8timing_First.Click<\/td><td>not counted<\/td><td>Column that the survey or experiment software probably added.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>Q8timing_Last.Click<\/td><td>not counted<\/td><td>Column that the survey or experiment software probably added.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>Q8timing_Page.Submit<\/td><td>not counted<\/td><td>Column that the survey or experiment software probably added.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>RecordedDate<\/td><td>not counted<\/td><td>Column that the survey or experiment software probably added.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>ResponseId<\/td><td>not counted<\/td><td>Column that the survey or experiment software probably added.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>StartDate<\/td><td>not counted<\/td><td>Column that the survey or experiment software probably added.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>Status<\/td><td>not counted<\/td><td>Column that the survey or experiment software probably added.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>Q2_TEXT<\/td><td>yes<\/td><td>Other please specify<\/td><td>Q2_TEXT<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>TIPI_1<\/td><td>yes<\/td><td>Extraverted enthusiastic<\/td><td>TIPI_1<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>age<\/td><td>yes<\/td><td>Age in years<\/td><td>age<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::"
         ]
       },
       {
@@ -518,7 +519,7 @@
       {
         "t": "chr",
         "v": [
-          "\n-  We parsed 3 variable definitions from codebook/README files.\n-  16 of 20 data columns (80%) are documented in a codebook; 4 are not."
+          "\n-  We read 3 variable definitions from codebook files, README files or the labels in the data files.\n-  3 of 7 data columns (43%) are documented in a codebook; 4 are not.\n-  13 columns that survey or experiment software probably added are not counted."
         ]
       },
       {
@@ -558,7 +559,7 @@
           {
             "t": "int",
             "v": [
-              16
+              3
             ]
           },
           {
@@ -570,7 +571,7 @@
           {
             "t": "int",
             "v": [
-              16
+              3
             ]
           },
           {
@@ -805,6 +806,9 @@
         "t": "null"
       },
       {
+        "t": "null"
+      },
+      {
         "t": "df",
         "nrow": 0,
         "names": [
@@ -995,6 +999,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

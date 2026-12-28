@@ -811,7 +811,7 @@ def coi_check(paper: Any, overinclusive: bool = False, llm: bool | None = None) 
     if tl == "green":
         report: Any = [
             "The following conflict of interest statement was detected.",
-            scroll_table(_coi_short_text(table["text"].tolist())),
+            scroll_table(_coi_short_text(table["text"].tolist()), maxchars=1000),
         ]
         summary_text = "A conflict of interest statement was detected."
     else:
@@ -839,6 +839,15 @@ def coi_check(paper: Any, overinclusive: bool = False, llm: bool | None = None) 
             "notice": pd.Series([notice.get(pid) for pid in all_ids], dtype="string"),
         }
     )
+    if tl == "green" and len(summary_table) > 1:
+        n_found = int(summary_table["coi_found"].fillna(False).sum())
+        n_denom = int(
+            (summary_table["coi_found"].fillna(False) | summary_table["notice"].isna()).sum()
+        )
+        summary_text = (
+            f"A conflict of interest statement was detected in {n_found:d} of {n_denom:d} papers."
+        )
+        report[0] = summary_text
     kinds = list(notice.values())
     if tl == "red" and kinds and all(k is not None for k in kinds):
         tl = "na"

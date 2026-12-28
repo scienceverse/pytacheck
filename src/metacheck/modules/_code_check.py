@@ -12,6 +12,7 @@ from __future__ import annotations
 import contextlib
 import math
 import os
+import re
 from collections.abc import Mapping, Sequence
 from itertools import pairwise
 from typing import Any, cast
@@ -371,7 +372,27 @@ def analyse_files(
             ]
             row["library_lines"] = len(library_lines)
             if len(library_lines) > 1:
-                row["library_max_between"] = max(b - a for a, b in pairwise(library_lines))
+                # lines over which a multi-line library/import call continues belong to it
+                open_rx = (
+                    r"\b(?:library|require|p_load)\s*\("
+                    if lang == "R"
+                    else r"^\s*from\s+[A-Za-z_][A-Za-z0-9_.]*\s+import\s*\("
+                    if lang == "Python"
+                    else None
+                )
+                extra_lines: set[int] = set(library_lines)
+                if open_rx is not None:
+                    rx = re.compile(open_rx)
+                    for ln in library_lines:
+                        if 1 <= ln <= len(file_nc) and rx.search(file_nc[ln - 1]):
+                            depth = file_nc[ln - 1].count("(") - file_nc[ln - 1].count(")")
+                            cur = ln + 1
+                            while depth > 0 and cur <= len(file_nc) and cur - ln < 100:
+                                extra_lines.add(cur)
+                                depth += file_nc[cur - 1].count("(") - file_nc[cur - 1].count(")")
+                                cur += 1
+                sorted_lines = sorted(extra_lines)
+                row["library_max_between"] = max(b - a for a, b in pairwise(sorted_lines)) - 1
             else:
                 row["library_max_between"] = None
 
@@ -602,10 +623,10 @@ _MECH_LABELS = {
 REPORT_NO_PIN = (
     "No `renv.lock` file, `sessionInfo()`/`session_info()` record, or "
     "`groundhog`/`checkpoint` date-pin call was found anywhere in the repository. Without "
-    "one of these, the exact R and package versions used for the analysis are not "
+    "one of these, the exact R and package versions used for the analysis may not be "
     "recoverable, and package versions may drift between when this analysis was run and any "
     "later reproduction attempt. Consider depositing an `renv.lock` (via the `renv` package), "
-    "a `sessionInfo()` text dump, or a `groundhog`/`checkpoint` date-pin alongside the code."
+    "a `sessionInfo()` text dump, or a `groundhog` date-pin alongside the code."
 )
 _SUMMARY_NO_PIN = (
     "No pinned R/package environment (renv.lock, sessionInfo(), or "
@@ -615,7 +636,7 @@ _SUMMARY_NO_PIN = (
 _REPORT_NO_PY = (
     "No list of the Python packages the code needs (a `requirements.txt`, `environment.yml`, "
     "`Pipfile.lock`, `poetry.lock`, `uv.lock` or `pyproject.toml`) was found anywhere in the "
-    "repository. Without one, the package versions used for the analysis are not recoverable, "
+    "repository. Without one, the package versions used for the analysis may not be recoverable, "
     "and they may drift between when this analysis was run and any later reproduction attempt. "
     "Consider depositing a `requirements.txt` that lists each package with its version (for "
     "example the output of `pip freeze`)."

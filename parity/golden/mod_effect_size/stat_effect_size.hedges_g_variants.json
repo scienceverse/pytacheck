@@ -207,11 +207,11 @@
           {
             "t": "chr",
             "v": [
-              "0.64050285123411",
-              "0.64050285123411",
-              "0.64050285123411",
-              "0.64050285123411",
-              "0.64050285123411"
+              "0.452903909476958",
+              "0.452903909476958",
+              "0.452903909476958",
+              "0.452903909476958",
+              "0.452903909476958"
             ]
           },
           {
@@ -400,7 +400,7 @@
         "t": "chr",
         "v": [
           "All detected t-tests and F-tests had an effect size reported in the same sentence.",
-          "For t-tests with a reported d, coherence checks yielded 5 matches under assumptions.",
+          "For t-tests with a reported effect size, coherence checks yielded 5 matches under assumptions.",
           "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Sentence<\/th><th>Effect Size<\/th><th>Reported Test<\/th><th>Test Type<\/th><th>d Coherence<\/th><th>d Assumption<\/th><th>d Coherence Note<\/th><th>eta Coherence<\/th><th>eta Assumption<\/th><th>eta Coherence Note<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>gav, t(40) = 2.9, gav = 0.45.<\/td><td>gav = 0.45<\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>gz, t(40) = 2.9, g z = 0.45.<\/td><td>g z = 0.45<\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>grm, t(40) = 2.9, Hedges' grm = 0.45.<\/td><td>Hedges' grm = 0.45<\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>gs, t(40) = 2.9, gs = 0.45.<\/td><td>gs = 0.45<\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>Hedges' g av, t(40) = 2.9, Hedges' g av = 0.45.<\/td><td>Hedges' g av = 0.45<\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
         ]
       },
@@ -473,6 +473,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

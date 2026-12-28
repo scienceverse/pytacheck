@@ -493,6 +493,7 @@ def peer_review(paper: Any, lookup: bool = True, llm: bool | None = None) -> dic
     # PubPeer takes all DOIs in one request, so it is asked once for the whole list and not
     # once per paper (each request that gets no answer waits). Overlap the single PubPeer
     # batch with per-paper Crossref + Europe PMC lookups.
+    dois: list[str] = []
     with http._request_session():
         if lookup is True:
             dois = []
@@ -534,7 +535,9 @@ def peer_review(paper: Any, lookup: bool = True, llm: bool | None = None) -> dic
     # table: one row per document
     table = pd.concat([f["docs"] for f in found], ignore_index=True)
     texts = pd.concat([f["texts"] for f in found], ignore_index=True)
-    not_asked = [s for f in found for s in f["not_asked"]]
+    not_asked = list(dict.fromkeys(s for f in found for s in f["not_asked"]))
+    if len(not_asked) > 2:
+        not_asked = [", ".join(not_asked[:2]), *not_asked[2:]]
 
     # summary_table
     rows = []
@@ -588,10 +591,20 @@ def peer_review(paper: Any, lookup: bool = True, llm: bool | None = None) -> dic
                 f"We could not ask {' and '.join(not_asked)}, and the paper itself shows no "
                 "public peer review."
             )
+        elif lookup is True and not dois:
+            summary_text = (
+                "The paper has no DOI, so we could not look up its peer review; "
+                "the paper itself shows none."
+            )
         else:
             summary_text = "We found no public peer review for this article."
     else:
         summary_text = f"{n_open} of {n} papers have public peer review."
+        if not_asked:
+            summary_text += (
+                f" We could not ask {' and '.join(not_asked)} for every paper, so reviews or "
+                "comments may be missing."
+            )
     pp_n = sum(pp_counts)
     if pp_n > 0:
         on = "it" if n == 1 else "these papers"
@@ -624,7 +637,7 @@ def peer_review(paper: Any, lookup: bool = True, llm: bool | None = None) -> dic
                         "Documents": _count(d["review_type"].tolist()),
                         "Round": span(d["round"].tolist()),
                         "Date": span(d["date"].tolist()),
-                        "Reviewer": "; ".join(reviewers),
+                        "Reviewer or editor": "; ".join(reviewers),
                         "Where": (
                             f"<a href='{w}' target='_blank'>{re_sub_scheme(w)}</a>"
                             if w.startswith(("http://", "https://"))
@@ -663,7 +676,8 @@ def peer_review(paper: Any, lookup: bool = True, llm: bool | None = None) -> dic
             )
         if not_asked and n_open:
             report.append(
-                f"We could not ask {' and '.join(not_asked)}, so documents may be missing."
+                f"We could not ask {' and '.join(not_asked)}, so documents, their text or "
+                "comments may be missing."
             )
 
     return {

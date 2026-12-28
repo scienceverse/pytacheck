@@ -209,7 +209,7 @@ def _normalize_formatted_stat_str(plain: str, formatted: str) -> str:
     # Strip italic/bold wrappers first so e.g. <i>R</i><sup>2</sup>, η<i><sub>p</sub></i><sup>2</sup>,
     # and <i>g</i><sub>av</sub> expose the bare symbol right before <sup>/<sub>.
     # Read mathematical eta before joining its squared sign and subscript.
-    s = _FMT_STYLE_TAGS.sub("", _html.unescape(formatted)).translate(_ETA_LOOKALIKE)
+    s = _stat_plain_eta(_FMT_STYLE_TAGS.sub("", _html.unescape(formatted)))
     changed = False
 
     def _ten_repl(m: re.Match[str]) -> str:
@@ -476,23 +476,88 @@ def _stat_text_apply(paper: Any, fix: Any, quick: Any = None) -> Any:
     return out
 
 
+def _stat_plain_eta(x: str) -> str:
+    """Translate eta look-alike characters to Greek ``η`` (``.stat_plain_eta()``)."""
+    return x.translate(_ETA_LOOKALIKE)
+
+
+_ETA_2PH_RX = re.compile(r"(?<![\w.,])2\s?p\s?h(?=\s*[=<>]\s*0?\.\d)")
+_ETA_SPACE_RX = re.compile(r"([\u03b7\u03c9])\s*([pP]?)\s*([2\u00b2])(?=\s*[=<>\u2248\u2264\u2265])")
+_DELTA_JOIN_RX = re.compile(r"[\u2206\u0394]\s?(?=(?:R|t)\b|R2)")
+
+
 def _stat_eta_lookalike(paper: Any) -> Any:
     """A paper's text with the letters that look like eta read as eta (``.stat_eta_lookalike()``).
 
     Latin n with a long right leg (U+019E, its capital U+0220) and n with a retroflex hook
     (U+0273) are put in for the Greek letter by authors or typesetters ("\u019ep2 = .03",
     "partial \u02732 = 0.53"; #748), so extract_eq() dropped them or did not read the
-    equation. In a result they are never anything else.
+    equation. In a result they are never anything else. Also normalises ``2 p h = .32``,
+    spaced ``η p 2`` / ``ω p 2``, and ``∆ R`` / ``Δ t``.
     """
-    return _stat_text_apply(paper, _stat_eta_lookalike_text, f"[{_ETA_VARIANTS}]")
+    return _stat_text_apply(
+        paper,
+        _stat_eta_lookalike_text,
+        rf"[{_ETA_VARIANTS}\u03b7\u03c9\u2206\u0394]|2\s?p\s?h",
+    )
 
 
 def _stat_eta_lookalike_text(x: Any) -> Any:
     """The eta look-alikes of strings read as eta (for :func:`_stat_eta_lookalike`)."""
-    return [s.translate(_ETA_LOOKALIKE) if isinstance(s, str) else s for s in x]
+    out = []
+    for s in x:
+        if isinstance(s, str):
+            s = _stat_plain_eta(s)
+            s = _ETA_2PH_RX.sub("\u03b7p2", s)
+            s = _ETA_SPACE_RX.sub(r"\1\2\3", s)
+            s = _DELTA_JOIN_RX.sub("\u0394", s)
+        out.append(s)
+    return out
 
 
 _ETA_LOOKALIKE = str.maketrans(dict.fromkeys(_ETA_VARIANTS, "η"))
+
+_DF_NUM = r"([1-9]\d{0,4}(?:\.\d+)?)"
+_DF_OP = r"(?=\s*[=<>\u2264\u2265])"
+_DF_VALUE = r"\s*[=<>]\s*[-\u2212\u2013]?\s*[\d.,]*\d"
+_DF_SEP = r"\s*[,;]\s*d\.?f\.?\s*=\s*"
+_DF_P = r"(?=\s*[,;]?\s*[pP]\s*[<>=\u2264\u2265])"
+_DF_F_NAME = r"(?<![\w.])(?<!pseudo[- ])F"
+_DF_COUNTED_RX = compile_r(r"(?<![\w.])t\s?1\s*[=<>]", perl=True)
+_DF_T_SUB_RX = compile_r(
+    rf"(?<![\w.])t\s?(?![12]\s*[=<>]){_DF_NUM}({_DF_VALUE}{_DF_P})", perl=True
+)
+_DF_T_BRACK_RX = compile_r(rf"(?<![\w.])t\s?\[\s*{_DF_NUM}\s*\]{_DF_OP}", perl=True)
+_DF_F_SUB_RX = compile_r(
+    rf"{_DF_F_NAME}\s*\[?\s*{_DF_NUM}\s*[,;]\s*{_DF_NUM}\s*\]?{_DF_OP}", perl=True
+)
+_DF_F_AFTER_RX = compile_r(
+    rf"{_DF_F_NAME}({_DF_VALUE}){_DF_SEP}{_DF_NUM}\s*[/,]\s*{_DF_NUM}{_DF_P}", perl=True
+)
+_DF_CHI_SUB_RX = compile_r(rf"\u03c7\s*([\u00b22])\s*\[?(\d{{1,3}})\]?{_DF_OP}", perl=True)
+_DF_QUICK = r"(?:(?<![\w.])t\s?(?:\[|[1-9])|(?<![\w.])F\s*(?:\[|[1-9]|[=<>])|\u03c7\s*[²2]\s*\[?\d)"
+
+
+def _df_brackets_one(s: str) -> str:
+    """Port of ``.df_brackets()`` for a single string."""
+    if not _DF_COUNTED_RX.search(s):
+        s = _DF_T_SUB_RX.sub(r"t(\1)\2", s)
+    s = _DF_T_BRACK_RX.sub(r"t(\1)", s)
+    s = _DF_F_SUB_RX.sub(r"F(\1, \2)", s)
+    s = _DF_F_AFTER_RX.sub(r"F(\2, \3)\1", s)
+    return _DF_CHI_SUB_RX.sub("\u03c7\\1(\\2)", s)
+
+
+def _df_brackets(x: Any) -> Any:
+    """Port of ``.df_brackets()``: put subscript/bracketed/trailing df into ``(...)``."""
+    if isinstance(x, str):
+        return _df_brackets_one(x)
+    return [_df_brackets_one(s) if isinstance(s, str) else s for s in x]
+
+
+def _stat_df_brackets(paper: Any) -> Any:
+    """Apply :func:`_df_brackets` to a paper, paper list or text table."""
+    return _stat_text_apply(paper, _df_brackets, _DF_QUICK)
 
 
 def _stat_decimal_point(paper: Any) -> Any:

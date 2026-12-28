@@ -52,7 +52,7 @@
       "      \"suffix\": null,",
       "      \"literal\": null,",
       "      \"email\": \"debruilm@mcmaster.ca\",",
-      "      \"corresponding\": false,",
+      "      \"corresponding\": true,",
       "      \"orcid\": null,",
       "      \"role\": [],",
       "      \"credit_roles\": []",
@@ -1408,7 +1408,7 @@
       "      \"formatted\": null",
       "    },",
       "    {",
-      "      \"text\": \"Table 1 Percentage of men and women who chose the self-morph from a choice of five child faces in response to the following questions\",",
+      "      \"text\": \"Table 1 Percentage of men and women who chose the self-morph from a choice of five child faces in response to the following questions P values were calculated using an exact binomial test with a chance value of 20%. L.M. DeBruine / Evolution and Human Behavior 25 (2004) 142-154\",",
       "      \"text_id\": 168,",
       "      \"paragraph_id\": 68,",
       "      \"section_id\": null,",
@@ -2838,7 +2838,7 @@
       "        [\"$50 on if you could only spend it on one child?\", \"\", \"\", \"\"],",
       "        [\"Which one of these children would you rather baby-sit?\", \"26% (.31)\", \"33% (.06)\", \"30% (.05)\"]",
       "      ],",
-      "      \"caption\": \"Table 1 Percentage of men and women who chose the self-morph from a choice of five child faces in response to the following questions\",",
+      "      \"caption\": \"Table 1 Percentage of men and women who chose the self-morph from a choice of five child faces in response to the following questions P values were calculated using an exact binomial test with a chance value of 20%. L.M. DeBruine / Evolution and Human Behavior 25 (2004) 142-154\",",
       "      \"page_number\": null",
       "    }",
       "  ],",
@@ -3305,6 +3305,6 @@
       "}"
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

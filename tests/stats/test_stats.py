@@ -193,7 +193,7 @@ def test_stat_check_module_lights() -> None:
 
     not_validated = module_run(pc.test_paper("Correlated r(28) = .22, p = .24."), "stat_check")
     assert not_validated.traffic_light == "na"
-    assert not_validated.summary_text == "No t-tests or F-tests detected"
+    assert not_validated.summary_text == "No t-tests or F-tests to check were detected"
 
     green = module_run(pc.test_paper("Fine: t(28) = 2.20, p = .036."), "stat_check")
     assert green.traffic_light == "green"

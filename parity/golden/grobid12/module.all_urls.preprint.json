@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 12,
+        "nrow": 11,
         "names": [
           "text",
           "text_id",
@@ -58,7 +58,6 @@
               "https://osf.io/n9uvj",
               "AsPredicted.org",
               "https://aspredicted.org/3tq2y.pdf",
-              "1.9.12.31",
               "AsPredicted.org",
               "https://aspredicted.org/i9vw6.pdf",
               "AsPredicted.org",
@@ -72,18 +71,17 @@
           {
             "t": "int",
             "v": [
-              103,
-              114,
-              114,
-              143,
-              214,
-              214,
-              321,
-              321,
-              490,
+              104,
+              115,
+              115,
+              215,
+              215,
+              322,
+              322,
               491,
-              491,
-              491
+              492,
+              492,
+              492
             ]
           },
           {
@@ -92,7 +90,6 @@
               19,
               20,
               20,
-              28,
               45,
               45,
               68,
@@ -109,7 +106,6 @@
               5,
               6,
               6,
-              10,
               14,
               14,
               22,
@@ -133,6 +129,21 @@
               null,
               null,
               null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null,
               null
             ]
@@ -150,31 +161,12 @@
               null,
               null,
               null,
-              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "preprint",
               "preprint",
               "preprint",
               "preprint",
@@ -194,7 +186,6 @@
               "The Current Research",
               "Study 1",
               "Study 1",
-              "Results",
               "Study 2",
               "Study 2",
               "Study 3",
@@ -211,7 +202,6 @@
               "intro",
               "intro",
               "intro",
-              "results",
               "discussion",
               "discussion",
               "discussion",
@@ -227,7 +217,7 @@
       {
         "t": "chr",
         "v": [
-          ""
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\" data-escape=\"1\"><thead><tr><th>URL<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>https://osf.io/n9uvj<\/td><\/tr><tr class=\"even\"><td>AsPredicted.org<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/3tq2y.pdf<\/td><\/tr><tr class=\"even\"><td>AsPredicted.org<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/i9vw6.pdf<\/td><\/tr><tr class=\"even\"><td>AsPredicted.org<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/ej26f.pdf<\/td><\/tr><tr class=\"even\"><td>https://osf.io/n9uvj<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/3tq2y.pdf<\/td><\/tr><tr class=\"even\"><td>https://aspredicted.org/i9vw6.pdf<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/ej26f.pdf<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -237,7 +227,10 @@
         ]
       },
       {
-        "t": "null"
+        "t": "chr",
+        "v": [
+          "We found 11 possible URLs."
+        ]
       },
       {
         "t": "df",
@@ -256,7 +249,7 @@
           {
             "t": "int",
             "v": [
-              12
+              11
             ]
           }
         ]
@@ -275,6 +268,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

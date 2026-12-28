@@ -669,17 +669,30 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
         return None
     cell_rx = compile_r(_CELL_VALUE_NEGATIVE if negative else _CELL_VALUE, perl=True)
     hit_rx = compile_r(pattern, perl=True)
+    tx = paper_table(paper, "text")
+    tx_lookup: dict[tuple[Any, Any], tuple[Any, Any]] = {}
+    if len(tx) and {"paper_id", "text_id"} <= set(tx.columns):
+        tx_sids = tx["section_id"].tolist() if "section_id" in tx.columns else [None] * len(tx)
+        tx_pids = tx["paragraph_id"].tolist() if "paragraph_id" in tx.columns else [None] * len(tx)
+        for p_v, t_v, s_v, par_v in zip(
+            tx["paper_id"].tolist(), tx["text_id"].tolist(), tx_sids, tx_pids, strict=True
+        ):
+            if not is_missing(t_v):
+                tx_lookup.setdefault((str(p_v), t_v), (s_v, par_v))
     sids = tb["section_id"].tolist() if "section_id" in tb.columns else [None] * len(tb)
     tids = tb["text_id"].tolist()
     pids = tb["paper_id"].tolist()
     depths = _table_contents_depths(paper)
-    rows: list[tuple[Any, Any, Any, str]] = []
+    rows: list[tuple[Any, Any, Any, Any, str]] = []
     for i in range(len(tb)):
         eff = _table_effective_contents(tb, i, depths[i])
         if eff is None:
             continue
         ct, depth = eff
         tid, sid, pid = tids[i], sids[i], pids[i]
+        tx_info = None if is_missing(tid) else tx_lookup.get((str(pid), tid))
+        sec_id = tx_info[0] if tx_info is not None else sid
+        para_id = tx_info[1] if tx_info is not None else None
         hdr_cells, data_rows = _table_split_header([_cells(r) for r in ct], depth)
         if not data_rows:
             continue
@@ -710,9 +723,11 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
                 m = cell_rx.search(cell) if k in p_col else None
                 if m is not None:
                     op = m.group(1) or ("=" if m.group(2)[0] in "nN" else previous.get(k, "="))
-                    rows.append((pid, sid, tid, f"p {op} {m.group(2)}"))
+                    rows.append((pid, sec_id, para_id, tid, f"p {op} {m.group(2)}"))
                 else:
-                    rows.extend((pid, sid, tid, h.group(0)) for h in hit_rx.finditer(cell))
+                    rows.extend(
+                        (pid, sec_id, para_id, tid, h.group(0)) for h in hit_rx.finditer(cell)
+                    )
             previous = pending
     if not rows:
         return None
@@ -720,8 +735,9 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
         {
             "paper_id": pd.Series([r[0] for r in rows], dtype="string"),
             "section_id": pd.Series([r[1] for r in rows], dtype="Int64"),
-            "text_id": pd.Series([r[2] for r in rows], dtype="Int64"),
-            "text": pd.Series([r[3] for r in rows], dtype="string"),
+            "paragraph_id": pd.Series([r[2] for r in rows], dtype="Int64"),
+            "text_id": pd.Series([r[3] for r in rows], dtype="Int64"),
+            "text": pd.Series([r[4] for r in rows], dtype="string"),
             "place": pd.Series(["table_cell"] * len(rows), dtype="string"),
         }
     )
@@ -802,6 +818,7 @@ def extract_eq(paper: Any) -> pd.DataFrame:
     from metacheck.stats.helpers import (
         _stat_chi_join,
         _stat_decimal_point,
+        _stat_df_brackets,
         _stat_eta_lookalike,
         _stat_formatted_text,
     )
@@ -810,8 +827,11 @@ def extract_eq(paper: Any) -> pd.DataFrame:
     # "p = 0·0079" in the style of The Lancet (#648), and "χ 2 (10) = 9.61": the chi joined to
     # its 2 (#351)
     # "ƞp2 = .03": a letter that looks like eta read as eta (#748)
+    # "F1,97 = 393.17" read as "F(1, 97) = 393.17" (#569)
     # plus bibr text.formatted superscripts/subscripts (10^-4, ηp², R², g_av)
-    table = _stat_eta_lookalike(_stat_chi_join(_stat_decimal_point(_stat_formatted_text(table))))
+    table = _stat_df_brackets(
+        _stat_eta_lookalike(_stat_chi_join(_stat_decimal_point(_stat_formatted_text(table))))
+    )
     if isinstance(table, pd.DataFrame):
         doc = Doc.from_frame(table.copy(deep=False))
     else:
@@ -821,7 +841,7 @@ def extract_eq(paper: Any) -> pd.DataFrame:
     return eq_table(doc)
 
 
-def eq_table(doc: Doc) -> pd.DataFrame:
+def eq_table(doc: Doc, *, normalise: bool = False) -> pd.DataFrame:
     """:func:`extract_eq` of the sentences of *doc* (a paper's, or a table's).
 
     metacheck searches the sentences that have an operator (``text_search()``
@@ -845,7 +865,19 @@ def eq_table(doc: Doc) -> pd.DataFrame:
     rows = [i for bucket in by_op for i in bucket]
     if not rows:
         return _empty_eq()
-    hits = regextract_all(_EQ_PATTERN, doc.stage_text(rows, 1), True, True)
+    stage = doc.stage_text(rows, 1)
+    if normalise:
+        from metacheck.stats.helpers import (
+            _df_brackets,
+            _stat_chi_join_text,
+            _stat_decimal_point_text,
+            _stat_eta_lookalike_text,
+        )
+
+        stage = _df_brackets(
+            _stat_eta_lookalike_text(_stat_chi_join_text(_stat_decimal_point_text(stage)))
+        )
+    hits = regextract_all(_EQ_PATTERN, stage, True, True)
     source = [i for i, h in zip(rows, hits, strict=True) for _ in h]
     if not source:
         return _empty_eq()
