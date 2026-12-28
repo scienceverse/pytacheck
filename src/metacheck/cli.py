@@ -748,6 +748,7 @@ def cmd_validate(args: argparse.Namespace) -> int:
             args.module,
             args.ground_truth,
             papers_dir=args.papers_dir,
+            mode=args.mode,
             unit_key=args.unit_key,
             compare=args.compare,
             positive_col=args.positive_col,
@@ -1517,6 +1518,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("module", help="module name or pack::name")
     p.add_argument("ground_truth", help="CSV, TSV, JSON, or JSONL ground-truth file")
     p.add_argument("--papers-dir", default=None, help="directory containing paper JSON/XML files")
+    p.add_argument(
+        "--mode",
+        choices=["full_paper", "sentence"],
+        default=None,
+        help="validation input mode: full_paper (requires real paper files) or sentence (explicit opt-in for text-only tables)",
+    )
     p.add_argument("--unit-key", default="text", help="matching key column (default: text)")
     p.add_argument("--compare", default="table", help="module output table key (default: table)")
     p.add_argument(

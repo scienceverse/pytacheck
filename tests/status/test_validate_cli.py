@@ -10,7 +10,7 @@ import pytest
 
 from metacheck.cli import main
 from metacheck.status import validate_registry
-from metacheck.val_runner import run_ground_truth, wilson_interval
+from metacheck.val_runner import ValidationResult, check_gate, run_ground_truth, wilson_interval
 
 
 def test_wilson_interval_bounds() -> None:
@@ -123,3 +123,81 @@ def test_cli_validate_command_pass_and_fail(
     )
     rc_fail = main(["validate", "marginal", str(gt_bad), "--gate", "--min-sensitivity", "0.8"])
     assert rc_fail == 1
+
+
+@pytest.mark.parametrize(
+    "module_name",
+    ["stat_check", "all_p_values", "open_practices", "coi_check"],
+)
+def test_check_gate_fails_closed_when_thresholds_are_empty(module_name: str) -> None:
+    """Astra B5: check_gate() must never pass vacuously when a module lacks baseline thresholds."""
+    zero_res = ValidationResult(
+        module=module_name,
+        papers=1,
+        unit="paper",
+        counts={"tp": 0, "fp": 1, "fn": 1, "tn": 0},
+        metrics={"ppv": 0.0, "sensitivity": 0.0},
+        by_field={},
+        evidence={},
+        mode="full_paper",
+    )
+    gate = check_gate(zero_res)
+    assert gate.passed is False
+    assert gate.status == "insufficient_thresholds"
+    assert gate.thresholds == {}
+    assert gate.reasons and "No applicable gate thresholds" in gate.reasons[0]
+    assert gate.to_dict()["status"] == "insufficient_thresholds"
+
+    # Explicit floors evaluate normally (and fail here since PPV=0, sensitivity=0).
+    explicit = check_gate(zero_res, min_ppv=0.8)
+    assert explicit.passed is False
+    assert explicit.status == "failed"
+    assert explicit.thresholds == {"ppv": 0.8}
+
+
+def test_cli_validate_gate_fails_closed_without_thresholds(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    gt_path = tmp_path / "coi.jsonl"
+    gt_path.write_text(
+        json.dumps({"paper_id": "p1", "text": "No disclosures here.", "expected": True}) + "\n",
+        encoding="utf-8",
+    )
+    rc = main(["validate", "coi_check", str(gt_path), "--mode", "sentence", "--gate", "--json"])
+    assert rc == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["mode"] == "sentence"
+    assert payload["gate"]["passed"] is False
+    assert payload["gate"]["status"] == "insufficient_thresholds"
+
+
+def test_full_paper_mode_refuses_synthetic_fallback_on_missing_paper(tmp_path: Path) -> None:
+    """Astra B5: missing paper files in papers_dir must fail loudly, not fabricate synthetic papers."""
+    papers_dir = tmp_path / "papers"
+    papers_dir.mkdir()
+    gt = pd.DataFrame(
+        {
+            "paper_id": ["missing_paper_001"],
+            "text": ["The difference was marginally significant (p = .07)."],
+            "expected": [True],
+        }
+    )
+    # Implicit full_paper mode when papers_dir is given
+    with pytest.raises(FileNotFoundError, match="missing_paper_001"):
+        run_ground_truth("marginal", gt, papers_dir=papers_dir)
+
+    # Explicit full_paper mode
+    with pytest.raises(FileNotFoundError, match="refusing to fabricate"):
+        run_ground_truth("marginal", gt, papers_dir=papers_dir, mode="full_paper")
+
+    # Explicit sentence mode opt-in succeeds without papers_dir, but rejects papers_dir
+    res = run_ground_truth("marginal", gt, mode="sentence")
+    assert res.mode == "sentence"
+    assert res.counts["tp"] == 1
+
+    with pytest.raises(ValueError, match="Cannot combine mode='sentence' with papers_dir"):
+        run_ground_truth("marginal", gt, papers_dir=papers_dir, mode="sentence")
+
+    # Ground truth with neither papers_dir/paper_path nor text column fails cleanly
+    with pytest.raises(ValueError, match="Cannot determine validation mode"):
+        run_ground_truth("marginal", pd.DataFrame({"paper_id": ["p1"], "expected": [True]}))

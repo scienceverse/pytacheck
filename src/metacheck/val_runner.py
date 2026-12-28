@@ -95,12 +95,14 @@ class GateResult:
     """Outcome of a ground-truth gate check (``GT-GATE``)."""
 
     passed: bool
+    status: str = "passed"
     reasons: tuple[str, ...] = ()
     thresholds: Mapping[str, float] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "passed": self.passed,
+            "status": self.status,
             "reasons": list(self.reasons),
             "thresholds": dict(self.thresholds),
         }
@@ -118,10 +120,12 @@ class ValidationResult:
     by_field: Mapping[str, Mapping[str, Any]]
     evidence: Mapping[str, Any]
     gate: GateResult | None = None
+    mode: str = "sentence"
 
     def to_dict(self) -> dict[str, Any]:
         out: dict[str, Any] = {
             "module": self.module,
+            "mode": self.mode,
             "papers": self.papers,
             "unit": self.unit,
             "counts": dict(self.counts),
@@ -166,6 +170,37 @@ def load_ground_truth(path: str | Path) -> pd.DataFrame:
     return df
 
 
+_VALID_MODES = ("full_paper", "sentence")
+
+
+def _resolve_mode(gt: pd.DataFrame, *, papers_dir: Path | None, mode: str | None) -> str:
+    has_path = "paper_path" in gt.columns and gt["paper_path"].notna().any()
+    has_text = "text" in gt.columns
+    if mode is not None:
+        if mode not in _VALID_MODES:
+            raise ValueError(f"mode must be one of {_VALID_MODES!r}, got {mode!r}")
+        if mode == "full_paper" and papers_dir is None and not has_path:
+            raise ValueError(
+                "mode='full_paper' requires papers_dir or a populated 'paper_path' column"
+            )
+        if mode == "sentence":
+            if papers_dir is not None:
+                raise ValueError(
+                    "Cannot combine mode='sentence' with papers_dir; use mode='full_paper' or omit papers_dir"
+                )
+            if not has_text:
+                raise ValueError("mode='sentence' requires a 'text' column in ground truth")
+        return mode
+    if papers_dir is not None or has_path:
+        return "full_paper"
+    if has_text:
+        return "sentence"
+    raise ValueError(
+        "Cannot determine validation mode: pass papers_dir / 'paper_path' for full_paper "
+        "validation, or provide a 'text' column for sentence-level validation"
+    )
+
+
 def _resolve_paper_file(
     paper_id: str, paper_path: Any, papers_dir: Path | None
 ) -> Path | None:
@@ -186,7 +221,7 @@ def _resolve_paper_file(
 
 
 def _build_papers(
-    gt: pd.DataFrame, *, papers_dir: Path | None
+    gt: pd.DataFrame, *, papers_dir: Path | None, mode: str
 ) -> tuple[list[Any], dict[str, str | None]]:
     from metacheck.io.read import read
     from metacheck.papers.io import test_paper
@@ -215,12 +250,23 @@ def _build_papers(
 
     papers: list[Any] = []
     for pid in paper_order:
-        pfile = _resolve_paper_file(pid, path_by_pid[pid], papers_dir)
-        if pfile is not None:
+        if mode == "full_paper":
+            pfile = _resolve_paper_file(pid, path_by_pid[pid], papers_dir)
+            if pfile is None:
+                loc = f" in {papers_dir}" if papers_dir is not None else " (no paper_path given)"
+                raise FileNotFoundError(
+                    f"Paper file for {pid!r} not found{loc}; refusing to fabricate a synthetic "
+                    f"sentence paper in mode='full_paper' (pass mode='sentence' explicitly for "
+                    f"sentence-only ground truth)"
+                )
             p = read(pfile)
             p.paper_id = pid
         else:
-            sents = texts_by_pid[pid] or [""]
+            sents = texts_by_pid[pid]
+            if not sents:
+                raise ValueError(
+                    f"Sentence-mode ground truth for paper_id={pid!r} has no non-empty 'text' rows"
+                )
             p = test_paper(sents)
             p.paper_id = pid
         papers.append(p)
@@ -277,6 +323,18 @@ def check_gate(
         except (KeyError, ValueError, TypeError, LookupError):
             thresholds = {}
 
+    if not thresholds:
+        return GateResult(
+            passed=False,
+            status="insufficient_thresholds",
+            reasons=(
+                f"No applicable gate thresholds for module {result.module!r} "
+                "(no explicit floors and no published baseline metrics); "
+                "supply explicit min_ppv/min_sensitivity floors.",
+            ),
+            thresholds={},
+        )
+
     reasons: list[str] = []
     ppv = result.metrics.get("ppv")
     sens = result.metrics.get("sensitivity")
@@ -292,7 +350,13 @@ def check_gate(
             )
         elif float(sens) < thresholds["sensitivity"]:
             reasons.append(f"Sensitivity {float(sens):.3f} < floor {thresholds['sensitivity']:.3f}")
-    return GateResult(passed=not reasons, reasons=tuple(reasons), thresholds=thresholds)
+    passed = not reasons
+    return GateResult(
+        passed=passed,
+        status="passed" if passed else "failed",
+        reasons=tuple(reasons),
+        thresholds=thresholds,
+    )
 
 
 def run_ground_truth(
@@ -300,6 +364,7 @@ def run_ground_truth(
     gt: pd.DataFrame | str | Path,
     *,
     papers_dir: str | Path | None = None,
+    mode: str | None = None,
     unit_key: str = "text",
     compare: str = "table",
     positive_col: str | None = None,
@@ -321,7 +386,8 @@ def run_ground_truth(
         raise ValueError("Ground-truth DataFrame must have an 'expected' boolean column")
 
     pdir = Path(papers_dir) if papers_dir is not None else None
-    papers, field_by_pid = _build_papers(df, papers_dir=pdir)
+    effective_mode = _resolve_mode(df, papers_dir=pdir, mode=mode)
+    papers, field_by_pid = _build_papers(df, papers_dir=pdir, mode=effective_mode)
     paper_arg = papers[0] if len(papers) == 1 else PaperList(papers)
     mo = module_run(paper_arg, module, **dict(module_args or {}))
     out_table = mo.get(compare)
@@ -421,6 +487,7 @@ def run_ground_truth(
         metrics=metrics,
         by_field=by_field,
         evidence=evidence,
+        mode=effective_mode,
     )
     if gate or min_ppv is not None or min_sensitivity is not None:
         g = check_gate(
@@ -438,5 +505,6 @@ def run_ground_truth(
             by_field=res.by_field,
             evidence=res.evidence,
             gate=g,
+            mode=res.mode,
         )
     return res

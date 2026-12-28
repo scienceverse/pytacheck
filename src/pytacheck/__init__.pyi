@@ -247,6 +247,7 @@ from metacheck.io.read import read as read
 from metacheck.llm.cache import llm_cache as llm_cache
 from metacheck.llm.cache import llm_cache_clear as llm_cache_clear
 from metacheck.llm.core import llm as llm
+from metacheck.llm.core import llm_max_active as llm_max_active
 from metacheck.llm.core import llm_max_calls as llm_max_calls
 from metacheck.llm.core import llm_max_tokens as llm_max_tokens
 from metacheck.llm.core import llm_model as llm_model
