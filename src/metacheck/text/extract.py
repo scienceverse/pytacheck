@@ -635,11 +635,58 @@ _CELL_SIGNS = str.maketrans("﹤﹥＜＞", "<><>")
 _CELL_COMP = "[<>=~\u2248\u2264\u2265]{1,2}"
 # A whole numeric cell can have a space after the sign in "1.3e− 04".
 _CELL_E = rf"[eE]\s*{_SCI_MINUS}\s*{_SCI_DIGITS}"
-_CELL_NUMBER = rf"(?:0?\.\d+|1\.0+|\d\.?\d*\s*(?:{_CELL_E}|{_P_SCI_X})|{_P_SCI_TEN}|(?i:n\.?s\.?))"
+_CELL_NUMBER = (
+    rf"(?:0?\.\d+|0,\d+|1\.0+|\d\.?\d*\s*(?:{_CELL_E}|{_P_SCI_X})|{_P_SCI_TEN}|(?i:n\.?s\.?))"
+)
 _CELL_VALUE = rf"^\s*({_CELL_COMP})?\s*({_CELL_NUMBER})\s*[*∗†‡§a-z\p{{Lm}}]*\s*$"
 
 
 _CELL_VALUE_NEGATIVE = f"^\\s*({_CELL_COMP})?\\s*({_P_SIGN}\\s*(?:0?\\.\\d+|1\\.0+))\\s*[*\u2217\u2020\u2021\u00a7a-z]*\\s*$"
+
+_HYPHEN_BREAK = re.compile(r"(?<=[a-z])- (?=[a-z])")
+_P_ENDS_TEST = compile_r(
+    rf"[A-Za-z]{{2}}[.)]?\s+(?:\d+\s+)?p$|"
+    rf"(?:^|[\s-])(?:(?i:raw|exact|unadjusted|b?lrt)|{_P_SUBSCRIPTS})[\s-]*[pP]$",
+    perl=True,
+)
+_P_ENDS_EXCLUDE = compile_r(
+    r"\b(?:log(?:10|2)?|eta|omega|epsilon|difficulty|proportion)\b|(?:grou|shi|ste)\s+p$",
+    ignore_case=True,
+    perl=True,
+)
+_ALPHA2_START = re.compile(r"^[A-Za-z]{2}")
+_NON_NUM_STRIP = re.compile("[^\\d.,eE\u2212\u2013-]")
+_WORDS3_RX = re.compile(r"[A-Za-z]{3}")
+
+
+def _p_ends_name(name: Any) -> bool:
+    """Whether a column or row label ends in a ``p`` that names p-values (port of ``.p_ends_name()``)."""
+    if is_missing(name):
+        return False
+    s = _HYPHEN_BREAK.sub("", sub("^.* / ", "", str(name)))
+    return _P_ENDS_TEST.search(s) is not None and _P_ENDS_EXCLUDE.search(s) is None
+
+
+def _no_p(cells: list[str], cell_value_rx: Any) -> bool:
+    """Whether *cells* contains a number outside [0, 1] that cannot be a p-value (port of R ``no_p``)."""
+    for c in cells:
+        if cell_value_rx.search(c) is not None or _ALPHA2_START.search(c) is not None:
+            continue
+        cleaned = (
+            _NON_NUM_STRIP.sub("", c)
+            .replace("\u2212", "-")
+            .replace("\u2013", "-")
+            .replace(",", ".")
+        )
+        if not cleaned:
+            continue
+        try:
+            val = float(cleaned)
+        except ValueError:
+            continue
+        if val < 0.0 or val > 1.0:
+            return True
+    return False
 
 
 def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.DataFrame | None:
@@ -667,7 +714,8 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
     # (a paper read before 12.x has no contents/html or no line for its tables)
     if not len(tb) or "text_id" not in tb.columns or not ({"contents", "html"} & set(tb.columns)):
         return None
-    cell_rx = compile_r(_CELL_VALUE_NEGATIVE if negative else _CELL_VALUE, perl=True)
+    cell_value_rx = compile_r(_CELL_VALUE, perl=True)
+    cell_rx = compile_r(_CELL_VALUE_NEGATIVE, perl=True) if negative else cell_value_rx
     hit_rx = compile_r(pattern, perl=True)
     tx = paper_table(paper, "text")
     tx_lookup: dict[tuple[Any, Any], tuple[Any, Any]] = {}
@@ -696,38 +744,93 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
         hdr_cells, data_rows = _table_split_header([_cells(r) for r in ct], depth)
         if not data_rows:
             continue
+        # Normalise Lancet raised dots, fullwidth/small comparators and whitespace once per row.
+        norm_rows = [
+            [
+                _stat_numeric_text(
+                    ("" if is_missing(v) else str(v)).strip(" \t\r\n").translate(_CELL_SIGNS)
+                )
+                for v in row
+            ]
+            for row in data_rows
+        ]
         last_hdr = [sub("^.* / ", "", h) if isinstance(h, str) else h for h in hdr_cells]
         # A PDF can break the heading at the hyphen ("P- value"). Without
         # a caption, require an explicit p-value heading, since a bare "p"
         # can instead label a probability. Leave the absent text_id missing.
-        p_col = {k for k, h in enumerate(last_hdr) if isinstance(h, str) and _P_VALUE_HEADER.match(h)}
+        p_col = {
+            k for k, h in enumerate(last_hdr) if isinstance(h, str) and _P_VALUE_HEADER.match(h)
+        }
         no_caption = is_missing(tid)
         if not no_caption:
-            p_col.update(k for k, fam in enumerate(_table_header_family(hdr_cells)) if fam == "p")
+            fam = _table_header_family(hdr_cells)
+            p_col.update(k for k, f in enumerate(fam) if f == "p")
+            for k, (f, h) in enumerate(zip(fam, hdr_cells, strict=True)):
+                if f is None and _p_ends_name(h):
+                    col_cells = [r[k] if k < len(r) else "" for r in norm_rows]
+                    if not _no_p(col_cells, cell_value_rx):
+                        p_col.add(k)
+        above: list[str] = []
         previous: dict[int, str] = {}
-        for row in data_rows:
+        for row in norm_rows:
             pending: dict[int, str] = {}
-            for k, value in enumerate(row):
-                if no_caption and k not in p_col:
-                    continue
-                cell = "" if is_missing(value) else str(value).strip(" \t\r\n")
+            # Row-oriented p-values ("p | .92 | .80 | .41", "2. SM | p | 0.000",
+            # "Anxiety | Sig. | .02 | .31"). Exclude bare "P" (phosphorus) and a
+            # bare "p" followed by text cells ("p | Dropout rate | 0.3").
+            label = row[:2]
+            lbl_fam = _table_header_family(label)
+            at_lbl: int | None = None
+            for idx, (lbl, f) in enumerate(zip(label, lbl_fam, strict=True)):
+                if lbl != "P" and (f == "p" or _p_ends_name(lbl)):
+                    at_lbl = idx
+                    break
+            if not no_caption and at_lbl is not None:
+                rest = row[at_lbl + 1 :]
+                p_row = not _no_p(rest, cell_value_rx) and not (
+                    label[at_lbl] == "p" and any(_WORDS3_RX.search(c) for c in rest)
+                )
+            else:
+                p_row = False
+            for k, cell in enumerate(row):
                 if not cell:
                     continue
-                if k in p_col:
-                    cell = _stat_numeric_text(cell.translate(_CELL_SIGNS))
-                    # In a narrow column the comparison can wrap above its
-                    # value. Only carry it to the very next row of that column.
-                    if tail := _TRAILING_COMP.search(cell):
-                        pending[k] = tail[1]
-                        cell = cell[: tail.start()]
-                m = cell_rx.search(cell) if k in p_col else None
+                if no_caption and k not in p_col:
+                    continue
+                # A cell spanning several columns or rows is repeated in the export:
+                # skip a cell whose prefix from col 0 through k duplicates the row above.
+                same_row = (
+                    k > 0
+                    and k < len(above)
+                    and any(row[:k])
+                    and row[: k + 1] == above[: k + 1]
+                )
+                if same_row:
+                    continue
+                # In a narrow column the comparison can wrap above its value.
+                # Only carry it to the very next row of that column.
+                if k in p_col and (tail := _TRAILING_COMP.search(cell)):
+                    pending[k] = tail[1]
+                    cell = cell[: tail.start()].strip(" \t\r\n")
+                    if not cell:
+                        continue
+                in_p_pos = k in p_col or (p_row and at_lbl is not None and k > at_lbl)
+                m = cell_rx.search(cell) if in_p_pos else None
                 if m is not None:
-                    op = m.group(1) or ("=" if m.group(2)[0] in "nN" else previous.get(k, "="))
-                    rows.append((pid, sec_id, para_id, tid, f"p {op} {m.group(2)}"))
-                else:
-                    rows.extend(
-                        (pid, sec_id, para_id, tid, h.group(0)) for h in hit_rx.finditer(cell)
+                    op = m.group(1) or (
+                        "="
+                        if m.group(2)[0] in "nN"
+                        else (previous.get(k, "=") if k in p_col else "=")
                     )
+                    rows.append((pid, sec_id, para_id, tid, f"p {op} {m.group(2)}"))
+                elif not no_caption:
+                    hits = [h.group(0) for h in hit_rx.finditer(cell)]
+                    if hits:
+                        left_same = k > 0 and cell == row[k - 1]
+                        above_same = k < len(above) and cell == above[k]
+                        if (left_same or above_same) and len(cell) > len(hits[0]) + 10:
+                            continue
+                        rows.extend((pid, sec_id, para_id, tid, h) for h in hits)
+            above = row
             previous = pending
     if not rows:
         return None
