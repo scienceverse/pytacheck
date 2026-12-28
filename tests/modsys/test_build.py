@@ -207,3 +207,33 @@ def test_install_from_a_local_store_folder(ms, monkeypatch, tmp_path) -> None:
     assert [m for m, _ in expand("registry::only")] == ["registry::nct_ids"]
     default = [m for m, _ in expand("registry::default")]
     assert default[-1] == "registry::nct_ids" and "marginal" in default
+
+
+def test_check_fails_on_unindexed_pack_and_stale_index(ms) -> None:
+    root = make_store(ms, ms.root / "store_stale")
+    _, issues = store_build(root)
+    assert not [i for i in issues if i.level == "error"], issues
+    # Clean store passes --check
+    assert main(["store", "build", str(root), "--check"]) == 0
+    # Adding a pack directory without rebuilding index.json must fail --check
+    ms.pack(
+        root / "packs" / "unindexed_pack",
+        "unindexed_pack",
+        {"extra_check": mod_src("extra_check")},
+    )
+    _, issues = store_build(root, check=True)
+    errs = [i for i in issues if i.level == "error" and i.where == "index.json"]
+    assert errs and "unindexed_pack" in errs[0].message
+    assert main(["store", "build", str(root), "--check"]) == 1
+
+
+def test_check_catches_broken_import_in_in_repo_pack(ms) -> None:
+    root = make_store(ms, ms.root / "store_bad_import")
+    (root / "packs" / "alpha" / "_helper.py").write_text(
+        "def bad():\n    from metacheck.datapackage.files import no_such_symbol_abc\n",
+        encoding="utf-8",
+    )
+    _, issues = store_build(root, check=True)
+    errs = [i for i in issues if i.level == "error" and i.code == "import"]
+    assert errs and "no_such_symbol_abc" in errs[0].message
+    assert main(["store", "build", str(root), "--check"]) == 1
