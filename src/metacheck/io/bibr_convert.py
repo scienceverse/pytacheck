@@ -22,10 +22,12 @@ from __future__ import annotations
 import contextlib
 import email.utils
 import importlib
+import json
 import math
 import os
 import re
 import time
+import uuid
 import warnings
 from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -48,6 +50,10 @@ __all__ = ["BibrRequestError", "convert_bibr", "format_bib_authors"]
 PathLikeStr = str | PathLike[str]
 
 _BACKENDS = ("auto", "surf", "scivrs", "selfhosted", "bibr")
+_OUTPUT_FORMATS = ("json", "parquet", "bibr")
+_ARCHIVE_MEDIA_TYPE = "application/vnd.bibr.archive+zip"
+_ARCHIVE_ACCEPT = f"{_ARCHIVE_MEDIA_TYPE}, application/json;q=0.9"
+_PARQUET_ACCEPT = "application/vnd.apache.parquet"
 
 #: metacheck's API on SURF Research Cloud (``SURF_API_URL`` overrides it)
 SURF_API_URL = "https://metacheckserve.metacheck.src.surf-hosted.nl/api"
@@ -369,17 +375,45 @@ def _zstd_available() -> bool:
 
 
 def _decode_response_bytes(resp: Any) -> bytes:
-    """Return response body bytes, transparently decoding Zstd when httpx left it encoded."""
+    """Return response body bytes, transparently decoding Zstd only when still Zstd-framed."""
     body = bytes(resp.content)
-    enc = ""
-    headers = getattr(resp, "headers", None)
-    if headers is not None:
-        enc = str(headers.get("content-encoding", "")).strip().lower()
-    if enc == "zstd" or body[:4] == b"\x28\xb5\x2f\xfd":
+    # Check actual Zstd frame magic rather than Content-Encoding alone: when optional
+    # ``zstandard`` is installed, httpx already decompresses while preserving the header.
+    if body[:4] == b"\x28\xb5\x2f\xfd":
         from metacheck.papers.io import _decompress_zstd_bytes
 
         return _decompress_zstd_bytes(body)
     return body
+
+
+def _output_filename(file_path: PathLikeStr, output_format: str) -> str:
+    """Derive the output filename for *file_path* in *output_format*."""
+    bn = Path(file_path).name
+    if output_format == "bibr":
+        # Strip only the final extension when preceded by at least one character so
+        # .xhtml, a..pdf, dotfiles, and extensionless names are handled without collisions.
+        if "." in bn[1:]:
+            stem = bn.rsplit(".", 1)[0]
+        else:
+            stem = bn
+        return f"{stem}.bibr"
+    ext = r"\.parquet" if output_format == "parquet" else r"\.json"
+    return str(gsub(r"\..{1,4}$", ext, bn))
+
+
+def _check_output_collisions(paths: Sequence[str], output_format: str) -> None:
+    if output_format != "bibr" or len(paths) <= 1:
+        return
+    seen: dict[str, str] = {}
+    for fp in paths:
+        out_name = _output_filename(fp, output_format)
+        key = out_name.lower()
+        if key in seen:
+            raise ValueError(
+                f"Filename collision for output_format='bibr': {seen[key]!r} and {fp!r} "
+                f"both map to {out_name!r}"
+            )
+        seen[key] = fp
 
 
 def _normalize_tables(tables: Sequence[str] | str | None) -> list[str] | None:
@@ -399,7 +433,13 @@ def _result_query_url(
     tables: Sequence[str] | str | None = None,
     output_format: str = "json",
 ) -> str:
-    """Append ``?tables=...`` and/or ``?format=parquet`` query parameters when requested."""
+    """Append ``?tables=...`` and/or ``?format=parquet`` query parameters when requested.
+
+    For ``output_format="bibr"``, negotiation uses the ``Accept`` header
+    (``application/vnd.bibr.archive+zip, application/json;q=0.9``) so older
+    ``bibr serve`` releases that reject ``?format=bibr`` with 400 transparently
+    return JSON for lossless local archiving.
+    """
     params: list[str] = []
     tbls = _normalize_tables(tables)
     if tbls:
@@ -448,20 +488,26 @@ class _Session:
     waited: float = 0.0
     started: float = field(default_factory=time.monotonic)
 
-    @property
-    def headers(self) -> dict[str, str]:
-        accept = (
-            "application/vnd.apache.parquet"
-            if self.output_format == "parquet"
-            else "application/json"
-        )
+    def headers_for(self, accept: str | None = None) -> dict[str, str]:
         headers = {
-            "Accept": accept,
+            "Accept": accept or "application/json",
             "Accept-Encoding": "zstd, gzip" if _zstd_available() else "gzip",
         }
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
         return headers
+
+    @property
+    def headers(self) -> dict[str, str]:
+        return self.headers_for("application/json")
+
+    @property
+    def result_accept(self) -> str:
+        if self.output_format == "parquet":
+            return _PARQUET_ACCEPT
+        if self.output_format == "bibr":
+            return _ARCHIVE_ACCEPT
+        return "application/json"
 
     @property
     def elapsed(self) -> float:
@@ -507,6 +553,7 @@ def _bibr_call(
     doing: str,
     *,
     allow_no_response: bool = False,
+    accept: str | None = None,
     **kwargs: Any,
 ) -> Any:
     """One request to a bibr server.
@@ -521,6 +568,7 @@ def _bibr_call(
     """
     from metacheck import http
 
+    req_headers = sess.headers_for(accept)
     retries = 0
     while True:
         _honour_host_reset(sess, url, doing)
@@ -529,7 +577,7 @@ def _bibr_call(
             url,
             max_tries=1,
             retry_statuses=(),
-            headers=sess.headers,
+            headers=req_headers,
             follow_redirects=sess.follow_redirects,
             **kwargs,
         )
@@ -625,6 +673,21 @@ def _bibr_result(resp: Any, *, output_format: str = "json") -> bytes:
                 "The bibr server answered the Parquet result request with non-Parquet bytes."
             )
         return body
+    if output_format == "bibr":
+        from metacheck.io.bibr_archive import is_bibr_archive
+
+        if is_bibr_archive(body):
+            return body
+        try:
+            parsed = orjson.loads(body)
+        except Exception:
+            parsed = None
+        if isinstance(parsed, dict) and parsed:
+            return body
+        raise RuntimeError(
+            "The bibr server answered the .bibr result request with neither a .bibr archive "
+            "nor a paper JSON object."
+        )
     try:
         parsed = orjson.loads(body)
     except Exception:
@@ -712,6 +775,7 @@ def _bibr_await_result(
                         result_url,
                         fetching,
                         allow_no_response=True,
+                        accept=sess.result_accept,
                         timeout=300,
                     )
                     if rresp is not None and rresp.status_code == 200:
@@ -922,24 +986,31 @@ def _bibr_bulk_convert(
     try:
         while pending:
             if use_bulk_status:
-                resp = _bibr_call(
-                    sess,
-                    "POST",
-                    status_url,
-                    "polling bulk job statuses",
-                    allow_no_response=True,
-                    json={"job_ids": pending[:500]},
-                    timeout=30,
-                )
-                if resp is not None and resp.status_code in (404, 405):
-                    use_bulk_status = False
-                elif resp is not None and resp.status_code == 200:
-                    jobs_map = _json_object(resp).get("jobs") or {}
-                    statuses.update(
-                        {jid: st for jid, st in jobs_map.items() if isinstance(st, dict)}
+                for start in range(0, len(pending), 500):
+                    chunk = pending[start : start + 500]
+                    resp = _bibr_call(
+                        sess,
+                        "POST",
+                        status_url,
+                        "polling bulk job statuses",
+                        allow_no_response=True,
+                        json={"job_ids": chunk},
+                        timeout=30,
                     )
-                elif resp is not None and resp.status_code >= 400 and not _unavailable(resp):
-                    raise _bibr_error(resp, "polling bulk job statuses", sess.api_key)
+                    if resp is not None and resp.status_code in (404, 405):
+                        use_bulk_status = False
+                        break
+                    if resp is not None and resp.status_code == 200:
+                        st_body = _json_object(resp)
+                        jobs_map = st_body.get("jobs") or {}
+                        statuses.update(
+                            {jid: st for jid, st in jobs_map.items() if isinstance(st, dict)}
+                        )
+                        for missing_id in st_body.get("missing") or ():
+                            if isinstance(missing_id, str):
+                                statuses[missing_id] = {"status": "missing"}
+                    elif resp is not None and resp.status_code >= 400 and not _unavailable(resp):
+                        raise _bibr_error(resp, "polling bulk job statuses", sess.api_key)
             if not use_bulk_status:
                 for jid in list(pending):
                     resp = _bibr_call(
@@ -952,6 +1023,8 @@ def _bibr_bulk_convert(
                     )
                     if resp is not None and resp.status_code == 200:
                         statuses[jid] = _json_object(resp)
+                    elif resp is not None and resp.status_code == 404:
+                        statuses[jid] = {"status": "missing"}
             pending = [
                 jid
                 for jid in pending
@@ -979,7 +1052,7 @@ def _bibr_bulk_convert(
     if len(succeeded) > 1 and output_format == "json":
         results_url = _url_append(api_url, "papers", "jobs", "results")
         for i in range(0, len(succeeded), 500):
-            chunk = succeeded[i : i + 500]
+            chunk = list(dict.fromkeys(succeeded[i : i + 500]))
             body: dict[str, Any] = {
                 "job_ids": chunk,
                 "format": "jsonl-zst" if _zstd_available() else "jsonl",
@@ -998,11 +1071,12 @@ def _bibr_bulk_convert(
             if rresp is not None and rresp.status_code == 200:
                 raw = _decode_response_bytes(rresp)
                 non_empty = [line for line in raw.splitlines() if line.strip()]
+                positional_ok = len(non_empty) == len(chunk)
                 for idx, line in enumerate(non_empty):
                     rec = orjson.loads(line)
                     if isinstance(rec, dict) and "job_id" in rec and "result" in rec:
                         fetched[str(rec["job_id"])] = orjson.dumps(rec["result"])
-                    elif isinstance(rec, dict) and idx < len(chunk):
+                    elif positional_ok and isinstance(rec, dict):
                         fetched[chunk[idx]] = line
 
     out: list[str | None] = []
@@ -1010,19 +1084,37 @@ def _bibr_bulk_convert(
         if opt_jid is None or statuses.get(opt_jid, {}).get("status") != "succeeded":
             out.append(None)
             continue
-        payload = fetched.get(opt_jid)
-        if payload is None:
-            rurl = _result_query_url(
-                _url_append(api_url, "papers", "jobs", quote(opt_jid, safe=""), "result"),
-                tables=tables,
-                output_format=output_format,
-            )
-            rresp = _bibr_call(sess, "GET", rurl, f"fetching job {opt_jid}", timeout=300)
-            if rresp.status_code != 200:
-                out.append(None)
-                continue
-            payload = _bibr_result(rresp, output_format=output_format)
-        out.append(_bibr_save_result(payload, fp, save_path, output_format=output_format))
+        try:
+            payload = fetched.get(opt_jid)
+            if payload is None:
+                rurl = _result_query_url(
+                    _url_append(api_url, "papers", "jobs", quote(opt_jid, safe=""), "result"),
+                    tables=tables,
+                    output_format=output_format,
+                )
+                rresp = _bibr_call(
+                    sess,
+                    "GET",
+                    rurl,
+                    f"fetching job {opt_jid}",
+                    accept=sess.result_accept,
+                    timeout=300,
+                )
+                if rresp.status_code in (401, 403):
+                    raise _bibr_error(rresp, f"fetching job {opt_jid}", sess.api_key)
+                if rresp.status_code != 200:
+                    out.append(None)
+                    continue
+                payload = _bibr_result(rresp, output_format=output_format)
+            out.append(_bibr_save_result(payload, fp, save_path, output_format=output_format))
+        except BibrRequestError as exc:
+            if exc.status_code in (401, 403):
+                raise
+            logger("convert_bibr", str(exc))
+            out.append(None)
+        except Exception as exc:
+            logger("convert_bibr", str(exc))
+            out.append(None)
     return out
 
 
@@ -1101,6 +1193,9 @@ def convert_bibr(
     a 401 or 403 (a token every later file would be refused with) stops a list at once.
     """
     backend = _match_arg(backend, _BACKENDS)
+    output_format = _match_arg(output_format, _OUTPUT_FORMATS)
+    if output_format == "bibr" and _normalize_tables(tables):
+        raise ValueError("tables projection cannot be combined with output_format='bibr'")
     # before any file is sent to a server: there is no default folder
     require_save_path(save_path)
     env_key = os.environ.get("SCIVRS_API_KEY", "")
@@ -1141,6 +1236,11 @@ def convert_bibr(
             "poll_interval must be a positive number of seconds (0 would poll the server in "
             f"a tight loop), not {poll_interval!r}."
         )
+    if output_format == "bibr" and backend in ("surf", "scivrs") and not _zstd_available():
+        raise RuntimeError(
+            "output_format='bibr' with this backend requires local Zstandard compression "
+            "(Python 3.14 stdlib compression.zstd, zstandard, or pyarrow)."
+        )
 
     paths: list[str] = (
         [os.fspath(file_path)]
@@ -1156,6 +1256,8 @@ def convert_bibr(
             else r"\.(docx?|pdf)$"
         )
         paths = list_files(paths[0], pat, ignore_case=True)
+
+    _check_output_collisions(paths, output_format)
 
     if len(paths) > 1:
         zb_start_b: float | None = start_page - 1 if start_page > 1 else None
@@ -1479,6 +1581,7 @@ def _bibr_request_selfhosted(
         "POST",
         url,
         "extracting the paper",
+        accept=sess.result_accept,
         files=_form(
             file_path,
             include_figures,
@@ -1501,6 +1604,8 @@ def _bibr_request_selfhosted(
     if resp.status_code != 200:
         msg = _status_desc(resp.status_code) or "NA"
         raise RuntimeError(f"Bibr request failed with status code: {resp.status_code}\n{msg}")
+    if output_format in ("parquet", "bibr"):
+        return _bibr_result(resp, output_format=output_format)
     return _decode_response_bytes(resp)
 
 
@@ -1598,6 +1703,21 @@ def _bibr_request_surf(file_path: str, api_url: str, timeout: float = 600) -> by
     return bytes(resp.content).replace(b'"file_name":"input.pdf"', b'"file_name":' + real_name, 1)
 
 
+def _atomic_write_bytes(dest: Path, data: bytes) -> None:
+    tmp = dest.parent / f".bibr-{uuid.uuid4().hex[:12]}.tmp"
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+    flags |= getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
+    try:
+        fd = os.open(tmp, flags, 0o666)
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+            fh.flush()
+        os.replace(tmp, dest)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+
+
 def _bibr_save_result(
     contents: bytes,
     file_path: PathLikeStr,
@@ -1605,10 +1725,44 @@ def _bibr_save_result(
     *,
     output_format: str = "json",
 ) -> str:
-    """Port of ``R/import-bibr.R::.bibr_save_result()``: write the JSON or Parquet, return its path."""
+    """Port of ``R/import-bibr.R::.bibr_save_result()``: write JSON, Parquet, or ``.bibr``."""
     Path(save_path).mkdir(parents=True, exist_ok=True)
-    ext = r"\.parquet" if output_format == "parquet" else r"\.json"
-    name = gsub(r"\..{1,4}$", ext, Path(file_path).name)
+    if output_format == "bibr":
+        from metacheck.io.bibr_archive import (
+            is_bibr_archive,
+            verify_single_paper_archive_bytes,
+            write_bibr_archive,
+        )
+
+        name = _output_filename(file_path, "bibr")
+        out_path = f"{os.fspath(save_path)}/{name}"
+        dest = Path(out_path)
+        if is_bibr_archive(contents):
+            verify_single_paper_archive_bytes(contents)
+            _atomic_write_bytes(dest, contents)
+            return out_path
+        try:
+            payload = json.loads(contents.decode("utf-8"))
+        except Exception as exc:
+            raise ValueError(
+                "Cannot save as .bibr archive: response is neither a .bibr archive nor valid JSON."
+            ) from exc
+        sv = payload.get("schema_version") if isinstance(payload, dict) else None
+        pid = payload.get("paper_id") if isinstance(payload, dict) else None
+        if (
+            not isinstance(payload, dict)
+            or not isinstance(sv, str)
+            or not sv.startswith(("12.", "13."))
+            or not isinstance(pid, str)
+            or not pid
+        ):
+            raise ValueError(
+                "Cannot save as .bibr archive: server did not return a .bibr archive or a "
+                "bibr 12.x/13.x JSON export."
+            )
+        write_bibr_archive(payload, dest)
+        return out_path
+    name = _output_filename(file_path, output_format)
     out_path = f"{os.fspath(save_path)}/{name}"
     Path(out_path).write_bytes(contents)
     return out_path

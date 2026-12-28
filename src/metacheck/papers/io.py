@@ -429,15 +429,82 @@ def paper_to_json(p: Paper) -> dict[str, Any]:
     return out
 
 
+_WINDOWS_RESERVED_STEMS = frozenset(
+    {
+        "con",
+        "prn",
+        "aux",
+        "nul",
+        *(f"com{i}" for i in range(1, 10)),
+        *(f"lpt{i}" for i in range(1, 10)),
+    }
+)
+
+
+def _strip_paper_suffix(name: str, *, include_bibr: bool = False) -> str:
+    if not include_bibr:
+        # Preserve exact case-sensitive JSON-mode behavior (R: gsub("\\.(json|zip)$", "", ...))
+        for suffix in (".json", ".zip"):
+            if name.endswith(suffix):
+                return name.removesuffix(suffix)
+        return name
+    lower = name.lower()
+    for suffix in (".bibr", ".json", ".zip"):
+        if lower.endswith(suffix):
+            return name[: -len(suffix)]
+    return name
+
+
+def _validate_single_stem(stem: str, *, label: str = "file_name") -> str:
+    """Validate *stem* as a safe single-component filename stem (no traversal or separators)."""
+    if (
+        not stem
+        or "/" in stem
+        or "\\" in stem
+        or "\x00" in stem
+        or ":" in stem
+        or any(ord(ch) < 32 for ch in stem)
+        or stem in (".", "..")
+        or stem.startswith(".")
+        or stem.endswith((".", " "))
+        or stem.split(".", 1)[0].lower() in _WINDOWS_RESERVED_STEMS
+    ):
+        raise ValueError(
+            f"Invalid {label} {stem!r}: must be a single safe filename without path separators "
+            "or traversal components"
+        )
+    return stem
+
+
+def _safe_child_path(save_dir: Path, stem: str, ext: str, *, label: str = "file_name") -> Path:
+    safe_stem = _validate_single_stem(stem, label=label)
+    dest = (save_dir / f"{safe_stem}{ext}").resolve()
+    if dest.parent != save_dir:
+        raise ValueError(f"Destination path for {label} {stem!r} escapes save_path {save_dir}")
+    return dest
+
+
 def paper_write(
     paper: Paper | PaperList,
     file_name: str | Sequence[str] | None = None,
     save_path: str | PathLike[str] = NO_SAVE_PATH,
     schema_version: str | None = "auto",
+    format: str | None = None,
 ) -> Path | list[Path]:
-    """``paper_write()``: save paper(s) as pretty-printed JSON; returns the path(s).
+    """``paper_write()``: save paper(s) as pretty-printed JSON or ``.bibr``; returns path(s).
 
-    ``schema_version`` chooses the format:
+    ``format`` chooses the container:
+
+    * ``None`` (default): writes ``.bibr`` when *file_name* ends with ``.bibr``,
+      otherwise pretty-printed ``.json``.
+    * ``"json"``: pretty-printed JSON (one file per paper).
+    * ``"bibr"``: Zstd-compressed ``.bibr`` v1 archive. For a :class:`PaperList`,
+      passing a single *file_name* (e.g. ``"corpus.bibr"`` or ``["corpus.bibr"]``)
+      writes all papers into one multi-paper ``.bibr`` archive; omitting
+      *file_name* or passing one name per paper writes one ``.bibr`` file per
+      paper (refusing collisions or mismatched name counts).
+
+    ``schema_version`` chooses the schema projection:
 
     * ``"12.0"``: a bibr export schema 12.0 file, as metacheck's
       ``paper_write(schema_version = "12.0")`` writes it, for a paper read from
@@ -445,23 +512,104 @@ def paper_write(
       paper's extraction block (a bibr export keeps bibr as its producer and
       the time bibr extracted it) and names pytacheck as the converter. A paper
       in the older format, or read from a later 12.x, is refused.
-    * ``None``: metacheck's default: the paper object as it is.
+    * ``"13.0"``: a bibr export schema 13.0 file.
+    * ``None``: metacheck's default: the paper object as it is (in JSON mode;
+      in ``"bibr"`` mode projects each paper independently using its schema).
     * ``"auto"`` (the default, a deliberate pytacheck difference: metacheck's
-      default is ``NULL``): ``"12.0"`` for a 12.x paper and ``None`` for a
-      paper in the older format, so a paper read from a bibr export is saved
-      as one. (A paper read from a later 12.x, e.g. 12.1, is refused, as with
-      ``"12.0"``; pass ``None`` to save it as a paper object.)
+      default is ``NULL``): projects each paper according to its own schema
+      (``"13.0"`` for 13.x, ``"12.0"``/``"12.6"`` for 12.x, and ``None`` for
+      older papers in JSON mode).
 
-    A :class:`PaperList` is written paper by paper with the same setting; its
-    file names default to the paper IDs and are recycled as ``mapply()`` does
-    (one name writes every paper to the same file, as in metacheck). One
-    ``.json`` or ``.zip`` suffix is dropped from a file name.
+    In JSON mode, a :class:`PaperList` is written paper by paper with the same
+    setting; its file names default to the paper IDs and are recycled as
+    ``mapply()`` does (one name writes every paper to the same file, as in
+    metacheck). One ``.json`` or ``.zip`` (and ``.bibr`` in ``"bibr"`` mode)
+    suffix is dropped from a file name.
     """
     if schema_version not in ("auto", None, "12.0", "13.0"):
         raise ValueError('schema_version must be "auto", None, "12.0", or "13.0"')
+    if format is not None and format not in ("json", "bibr"):
+        raise ValueError('format must be "json" or "bibr"')
+    resolved_format = format
+    if resolved_format is None:
+        is_bibr_name = (
+            isinstance(file_name, str | PathLike) and str(file_name).lower().endswith(".bibr")
+        ) or (
+            isinstance(file_name, Sequence)
+            and not isinstance(file_name, str | bytes)
+            and len(file_name) > 0
+            and all(str(f).lower().endswith(".bibr") for f in file_name)
+        )
+        resolved_format = "bibr" if is_bibr_name else "json"
+
     require_save_path(save_path)  # there is no default folder
     save_dir = Path(save_path).resolve()
     save_dir.mkdir(parents=True, exist_ok=True)
+
+    if resolved_format == "bibr":
+        from metacheck.io.bibr_archive import write_bibr_archive
+
+        target_sv = "auto" if schema_version in ("auto", None) else schema_version
+        if isinstance(paper, PaperList):
+            single_name: str | None = None
+            if isinstance(file_name, str | PathLike):
+                single_name = str(file_name)
+            elif (
+                isinstance(file_name, Sequence)
+                and not isinstance(file_name, str | bytes)
+                and len(file_name) == 1
+                and len(paper) != 1
+            ):
+                single_name = str(file_name[0])
+
+            if single_name is not None:
+                stem = _strip_paper_suffix(single_name, include_bibr=True)
+                out_path = _safe_child_path(save_dir, stem, ".bibr")
+                out = write_bibr_archive(paper, out_path, schema_version=target_sv)
+                assert isinstance(out, Path)
+                return out
+
+            names = (
+                [str(n) for n in paper.names] if file_name is None else [str(f) for f in file_name]
+            )
+            if len(names) != len(paper):
+                raise ValueError(
+                    f"paper_write(format='bibr') expects either 1 file_name (for a single "
+                    f"corpus archive) or {len(paper)} names (got {len(names)})"
+                )
+            destinations: list[Path] = []
+            seen_dests: dict[str, int] = {}
+            for idx, nm in enumerate(names):
+                stem = _strip_paper_suffix(nm, include_bibr=True)
+                dest = _safe_child_path(
+                    save_dir, stem, ".bibr", label="paper_id" if file_name is None else "file_name"
+                )
+                key = str(dest).lower()
+                if key in seen_dests:
+                    raise ValueError(
+                        f"Filename collision in paper_write(format='bibr'): entries "
+                        f"{seen_dests[key]} and {idx} both map to {dest.name!r}"
+                    )
+                seen_dests[key] = idx
+                destinations.append(dest)
+
+            written: list[Path] = []
+            for q, dest in zip(paper, destinations, strict=True):
+                res = write_bibr_archive(q, dest, schema_version=target_sv)
+                assert isinstance(res, Path)
+                written.append(res)
+            return written
+
+        p = paper
+        raw_name = str(file_name) if file_name is not None else str(p.paper_id)
+        stem = _strip_paper_suffix(raw_name, include_bibr=True)
+        out_path = _safe_child_path(
+            save_dir, stem, ".bibr", label="paper_id" if file_name is None else "file_name"
+        )
+        out = write_bibr_archive(p, out_path, schema_version=target_sv)
+        assert isinstance(out, Path)
+        return out
+
     if isinstance(paper, PaperList):
         if file_name is None:
             names = [str(n) for n in paper.names]
@@ -473,17 +621,16 @@ def paper_write(
             raise ValueError("zero-length inputs cannot be mixed with those of non-zero length")
         # R: mapply() recycles the file names over the papers
         return [
-            Path(paper_write(q, names[i % len(names)], save_dir, schema_version))  # type: ignore[arg-type]
+            Path(paper_write(q, names[i % len(names)], save_dir, schema_version, format="json"))  # type: ignore[arg-type]
             for i, q in enumerate(paper)
         ]
     p = paper
     name = str(file_name) if file_name is not None else str(p.paper_id)
-    # R: gsub("\\.(json|zip)$", "", file_name) drops one suffix
-    for suffix in (".json", ".zip"):
-        if name.endswith(suffix):
-            name = name.removesuffix(suffix)
-            break
-    path = save_dir / f"{name}.json"
+    # R: gsub("\\.(json|zip)$", "", file_name) drops one suffix (case-sensitive)
+    name = _strip_paper_suffix(name, include_bibr=False)
+    path = _safe_child_path(
+        save_dir, name, ".json", label="paper_id" if file_name is None else "file_name"
+    )
     allow_minor = False
     if schema_version == "auto":
         from metacheck.io.bibr12 import is_bibr12

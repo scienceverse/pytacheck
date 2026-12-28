@@ -632,6 +632,272 @@ def test_hostile_decode_bounds_duplicate_zip_recursive_read_and_api_precheck(
         _mcp_read_paper(str(multi_path))
 
 
+def test_paper_write_and_cli_bibr_opt_in(tmp_path: Path) -> None:
+    p1 = pc.read(V13_FULL)
+    p2 = pc.read(V13_XML)
+    demo12 = pc.demopaper()
+    assert isinstance(p1, pc.Paper) and isinstance(p2, pc.Paper)
+
+    # 1. Default format stays JSON with case-sensitive suffix stripping preserved
+    json_path = pc.paper_write(p1, "default_paper", tmp_path)
+    assert isinstance(json_path, Path) and json_path.suffix == ".json"
+    assert not is_bibr_archive(json_path)
+    upper_json = pc.paper_write(p1, "report.JSON", tmp_path)
+    assert isinstance(upper_json, Path) and upper_json.name == "report.JSON.json"
+
+    # 2. Explicit format="bibr" on single Paper
+    b_single = pc.paper_write(p1, "single_out", tmp_path, format="bibr")
+    assert isinstance(b_single, Path) and b_single.name == "single_out.bibr"
+    assert is_bibr_archive(b_single)
+    assert pc.read(b_single).info["title"].iloc[0] == p1.info["title"].iloc[0]
+
+    # 3. Inferred format="bibr" from .bibr extension
+    b_inferred = pc.paper_write(p1, "inferred.bibr", tmp_path)
+    assert isinstance(b_inferred, Path) and b_inferred.name == "inferred.bibr"
+    assert is_bibr_archive(b_inferred)
+
+    # 4. PaperList + single file_name (str OR 1-element list) writes ONE multi-paper .bibr archive
+    #    and preserves each paper's native schema version independently (12.0 + 13.0 mixed!)
+    mixed_list = pc.PaperList([demo12, p1])
+    b_corpus = pc.paper_write(mixed_list, ["corpus.bibr"], tmp_path)
+    assert isinstance(b_corpus, Path) and b_corpus.name == "corpus.bibr"
+    insp_mixed = inspect_bibr_archive(b_corpus)
+    assert insp_mixed.papers == 2
+    assert [e.schema_version for e in insp_mixed.entries] == ["12.0", "13.0"]
+    reloaded = pc.read(b_corpus)
+    assert isinstance(reloaded, pc.PaperList) and len(reloaded) == 2
+
+    # 5. PaperList + format="bibr" with file_name=None writes per-paper .bibr files
+    plist = pc.PaperList([p1, p2])
+    per_dir = tmp_path / "per_paper"
+    b_list = pc.paper_write(plist, save_path=per_dir, format="bibr")
+    assert isinstance(b_list, list) and len(b_list) == 2
+    assert all(p.suffix == ".bibr" and is_bibr_archive(p) for p in b_list)
+
+    # 6. Path traversal, Windows reserved names, filename collisions, and mismatched counts refused
+    for bad_name in ("../outside", "/tmp/abs", "sub/nested", "CON", "trailing.", ".hidden"):
+        with pytest.raises(ValueError, match="Invalid"):
+            pc.paper_write(p1, bad_name, tmp_path, format="bibr")
+    bad_paper = copy.deepcopy(p1)
+    bad_paper.paper_id = "../escape"
+    with pytest.raises(ValueError, match="Invalid paper_id"):
+        pc.paper_write(bad_paper, save_path=tmp_path, format="bibr")
+    with pytest.raises(ValueError, match="Filename collision"):
+        pc.paper_write(plist, ["same", "same.json"], tmp_path, format="bibr")
+    with pytest.raises(ValueError, match="expects either 1 file_name"):
+        pc.paper_write(plist, ["a", "b", "c"], tmp_path, format="bibr")
+
+    # 7. Arbitrary-precision >64-bit integer survives archive write + verified read
+    bigint_doc = _load_v13_payload(V13_FULL, paper_id="bigint-paper")
+    bigint_doc["bigint_ext"] = 18446744073709551617
+    bigint_path = tmp_path / "bigint.bibr"
+    write_bibr_archive(bigint_doc, bigint_path, compression_level=3)
+    decoded_bigint = next(iter(iter_bibr_archive_payloads(bigint_path, verify=True)))
+    assert decoded_bigint["bigint_ext"] == 18446744073709551617
+
+    # 8. CLI `pytacheck read --format bibr`, conflict detection, and existing .bibr directory
+    from metacheck.cli import main as cli_main
+
+    cli_dir = tmp_path / "cli_bibr_dir"
+    rc = cli_main(["read", str(V13_FULL), "-o", str(cli_dir), "--format", "bibr"])
+    assert rc == 0
+    written = list(cli_dir.glob("*.bibr"))
+    assert len(written) == 1 and is_bibr_archive(written[0])
+    assert (
+        cli_main(["read", str(V13_FULL), "-o", str(tmp_path / "x.bibr"), "--format", "json"]) != 0
+    )
+    assert (
+        cli_main(["read", str(V13_FULL), "-o", str(tmp_path / "x.json"), "--format", "bibr"]) != 0
+    )
+    dir_dot_bibr = tmp_path / "folder.bibr"
+    dir_dot_bibr.mkdir()
+    assert cli_main(["read", str(V13_FULL), "-o", str(dir_dot_bibr), "--format", "bibr"]) == 0
+    assert len(list(dir_dot_bibr.glob("*.bibr"))) == 1
+
+
+def test_convert_bibr_output_format_bibr(tmp_path: Path) -> None:
+    import io
+    import re
+    import shutil
+
+    import httpx
+
+    from metacheck.io.bibr_archive import ARCHIVE_MIMETYPE
+    from metacheck.io.bibr_convert import (
+        _ARCHIVE_ACCEPT,
+        _bibr_save_result,
+        _decode_response_bytes,
+        _output_filename,
+        convert_bibr,
+    )
+    from tests.io.conftest import api
+
+    # Final-extension handling preserves .xhtml, a..pdf, dotfiles
+    assert _output_filename("paper.xhtml", "bibr") == "paper.bibr"
+    assert _output_filename("a..pdf", "bibr") == "a..bibr"
+    assert _output_filename("a.pdf", "bibr") == "a.bibr"
+
+    # Already-decoded JSON with Content-Encoding: zstd is NOT double-decompressed
+    fake_already_decoded = httpx.Response(
+        200,
+        content=b'{"paper_id":"x"}',
+        headers={"Content-Encoding": "zstd", "Content-Type": "application/json"},
+    )
+    assert _decode_response_bytes(fake_already_decoded) == b'{"paper_id":"x"}'
+
+    p1 = _load_v13_payload(V13_FULL, paper_id="srv-p1")
+    p2 = _load_v13_payload(V13_XML, paper_id="srv-p2")
+    arch1_path = tmp_path / "srv1.bibr"
+    arch2_path = tmp_path / "srv2.bibr"
+    write_bibr_archive(p1, arch1_path, compression_level=3)
+    write_bibr_archive(p2, arch2_path, compression_level=3)
+    arch1_bytes = arch1_path.read_bytes()
+    arch2_bytes = arch2_path.read_bytes()
+
+    pdf1 = tmp_path / "one.pdf"
+    pdf2 = tmp_path / "two.pdf"
+    pdf1.write_bytes(b"%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n")
+    shutil.copy(pdf1, pdf2)
+
+    seen_reqs: list[httpx.Request] = []
+    job_counter = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal job_counter
+        seen_reqs.append(request)
+        path = request.url.path
+        if request.method == "POST" and path == "/papers/extract":
+            # Reject ?format=bibr just like preceding bibr serve releases!
+            if request.url.params.get("format") == "bibr":
+                return httpx.Response(400, json={"detail": "format must be 'json' or 'parquet'"})
+            if request.url.host == "legacy.example":
+                return httpx.Response(
+                    200, content=orjson.dumps(p1), headers={"Content-Type": "application/json"}
+                )
+            return httpx.Response(
+                200,
+                content=arch1_bytes,
+                headers={"Content-Type": ARCHIVE_MIMETYPE},
+            )
+        if request.method == "POST" and path == "/papers/jobs":
+            assert request.headers.get("accept") == "application/json"
+            job_counter += 1
+            return httpx.Response(202, json={"job_id": f"j{job_counter}", "status": "queued"})
+        if request.method == "POST" and path == "/papers/jobs/status":
+            assert request.headers.get("accept") == "application/json"
+            jids = orjson.loads(request.content)["job_ids"]
+            return httpx.Response(
+                200,
+                json={
+                    "jobs": {j: {"job_id": j, "status": "succeeded"} for j in jids},
+                    "missing": [],
+                },
+            )
+        if request.method == "GET" and path == "/papers/jobs/j1/result":
+            return httpx.Response(
+                200, content=arch1_bytes, headers={"Content-Type": ARCHIVE_MIMETYPE}
+            )
+        if request.method == "GET" and path == "/papers/jobs/j2/result":
+            return httpx.Response(
+                200, content=arch2_bytes, headers={"Content-Type": ARCHIVE_MIMETYPE}
+            )
+        if request.method == "POST" and path == "/api/convert":
+            return httpx.Response(
+                200, content=orjson.dumps(p1), headers={"Content-Type": "application/json"}
+            )
+        return httpx.Response(404)
+
+    # 1. tables + output_format="bibr" and colliding basenames rejected upfront
+    with pytest.raises(ValueError, match="tables projection"):
+        convert_bibr(
+            pdf1,
+            tmp_path / "bad",
+            backend="selfhosted",
+            tables=["metadata"],
+            output_format="bibr",
+        )
+    coll_docx = tmp_path / "one.docx"
+    coll_docx.write_bytes(b"PK")
+    with pytest.raises(ValueError, match="Filename collision"):
+        convert_bibr(
+            [pdf1, coll_docx], tmp_path / "coll", backend="selfhosted", output_format="bibr"
+        )
+
+    local = re.compile(r"http://localhost:8000/.*")
+    legacy_re = re.compile(r"https://legacy\.example/.*")
+    surf_re = re.compile(r"https://surf\.example/api/.*")
+    with api(
+        "apis",
+        routes={
+            ("GET", local): handler,
+            ("POST", local): handler,
+            ("POST", legacy_re): handler,
+            ("POST", surf_re): handler,
+        },
+    ):
+        # 2. selfhosted negotiates via Accept (no ?format=bibr) and writes verified raw .bibr
+        out_self = convert_bibr(pdf1, tmp_path / "self", backend="selfhosted", output_format="bibr")
+        assert out_self.endswith("one.bibr")
+        assert Path(out_self).read_bytes() == arch1_bytes
+        extract_req = next(r for r in seen_reqs if r.url.path == "/papers/extract")
+        assert "format" not in extract_req.url.params
+        assert extract_req.headers.get("accept") == _ARCHIVE_ACCEPT
+
+        # 2b. Preceding bibr serve release ignores unknown Accept, returns JSON, packed losslessly
+        out_legacy = convert_bibr(
+            pdf1,
+            tmp_path / "legacy_bibr",
+            backend="selfhosted",
+            api_url="https://legacy.example",
+            output_format="bibr",
+        )
+        assert out_legacy.endswith("one.bibr")
+        assert is_bibr_archive(out_legacy)
+        assert pc.read(out_legacy).paper_id == "srv-p1"
+
+        # 3. bibr async bulk backend sends JSON Accept on submit/status and archive Accept on result
+        out_bulk = convert_bibr(
+            [pdf1, pdf2],
+            tmp_path / "bulk_bibr",
+            backend="bibr",
+            api_url="http://localhost:8000",
+            output_format="bibr",
+        )
+        assert [Path(p).name for p in out_bulk] == ["one.bibr", "two.bibr"]
+        assert Path(out_bulk[0]).read_bytes() == arch1_bytes
+        assert Path(out_bulk[1]).read_bytes() == arch2_bytes
+        res_reqs = [r for r in seen_reqs if r.url.path.endswith("/result")]
+        assert all("format" not in r.url.params for r in res_reqs)
+        assert all(r.headers.get("accept") == _ARCHIVE_ACCEPT for r in res_reqs)
+
+        # 4. surf backend returns JSON and auto-packs losslessly into .bibr
+        out_surf = convert_bibr(
+            pdf1,
+            tmp_path / "surf_bibr",
+            backend="surf",
+            api_url="https://surf.example/api",
+            output_format="bibr",
+        )
+        assert out_surf.endswith("one.bibr")
+        assert is_bibr_archive(out_surf)
+        assert pc.read(out_surf).paper_id == "srv-p1"
+
+    # 5. Malformed .bibr (mimetype-only ZIP) and unsupported schema 11.0 JSON are refused
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_STORED) as zf:
+        zf.writestr("mimetype", ARCHIVE_MIMETYPE)
+    with pytest.raises(ArchiveError):
+        _bibr_save_result(buf.getvalue(), pdf1, tmp_path / "bad_zip", output_format="bibr")
+
+    with pytest.raises(ValueError, match=r"12\.x/13\.x"):
+        _bibr_save_result(
+            b'{"paper_id":"old","schema_version":"11.0"}',
+            pdf1,
+            tmp_path / "bad_v11",
+            output_format="bibr",
+        )
+
+
 def pd_isna(val: Any) -> bool:
     import pandas as pd
 

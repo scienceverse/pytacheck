@@ -318,6 +318,14 @@ def _compact_json_bytes(value: object) -> bytes:
     ).encode("utf-8")
 
 
+def _json_dumps_bytes(value: object) -> bytes:
+    """Fast compact UTF-8 JSON serializer preserving arbitrary-precision integers."""
+    try:
+        return orjson.dumps(value)
+    except TypeError:
+        return _compact_json_bytes(value)
+
+
 def compute_export_sha256(payload: Mapping[str, Any]) -> str:
     """SHA-256 of the exact canonical JSON export."""
     return hashlib.sha256(canonical_json_bytes(payload)).hexdigest()
@@ -1552,7 +1560,7 @@ def _decode_and_verify(
     verify: bool = True,
     include_images: bool = True,
 ) -> dict[str, Any]:
-    record = orjson.loads(line)
+    record = json.loads(line)
     if not isinstance(record, dict):
         raise ArchiveError(f"Malformed encoded paper record for {entry.paper_id!r}")
     need_blobs = verify or include_images
@@ -1886,6 +1894,29 @@ def read_bibr_archive_bytes(
     return PaperList([from_bibr(p, include_images=include_images) for p in payloads])
 
 
+def verify_single_paper_archive_bytes(data: bytes | bytearray | memoryview) -> ArchiveInspection:
+    """Verify container, manifest, index, single-paper count, and cryptographic paper digest."""
+    raw = bytes(data)
+    insp = inspect_bibr_archive_bytes(raw)
+    if insp.papers != 1:
+        raise ArchiveError(f"Expected a single-paper .bibr archive, got {insp.papers} papers")
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw), "r") as zf:
+            payloads = list(
+                _iter_single_zip_payloads(
+                    zf,
+                    wanted_set=None,
+                    verify=True,
+                    include_images=True,
+                )
+            )
+    except zipfile.BadZipFile as exc:
+        raise ArchiveError(f"Invalid .bibr archive bytes: {exc}") from exc
+    if len(payloads) != 1:
+        raise ArchiveIntegrityError(f"Archive declared 1 paper but decoded {len(payloads)} papers")
+    return insp
+
+
 # ---------------------------------------------------------------------------
 # Writer (atomic ZIP_STORED .bibr v1 container)
 # ---------------------------------------------------------------------------
@@ -1895,20 +1926,36 @@ def _paper_or_dict_to_payload(
     item: Paper | Mapping[str, Any], *, schema_version: str
 ) -> dict[str, Any]:
     if isinstance(item, Paper):
-        from metacheck.io.bibr12 import _json_default, _paper_to_bibr12
+        from metacheck.io.bibr12 import _json_default, _paper_to_bibr12, is_bibr12
 
-        raw = _paper_to_bibr12(item, target_version=schema_version, allow_minor=True)
-        # Round-trip through orjson so pandas/numpy/NA values become pure JSON scalars.
-        normalized: dict[str, Any] = orjson.loads(
-            orjson.dumps(
+        if schema_version == "auto":
+            if is_bibr12(item):
+                sv = str(item.info["schema_version"].iloc[0])
+                target = "12.0" if sv.startswith("12.") else "13.0"
+            else:
+                target = "13.0"
+            raw = _paper_to_bibr12(item, target_version=target, allow_minor=True)
+        else:
+            raw = _paper_to_bibr12(item, target_version=schema_version, allow_minor=True)
+        # Round-trip through JSON so pandas/numpy/NA values become pure JSON scalars.
+        try:
+            dumped = orjson.dumps(
                 raw,
                 default=_json_default,
                 option=orjson.OPT_SERIALIZE_NUMPY | orjson.OPT_NON_STR_KEYS,
             )
-        )
+        except TypeError:
+            dumped = json.dumps(
+                raw,
+                default=_json_default,
+                ensure_ascii=False,
+                separators=(",", ":"),
+                allow_nan=False,
+            ).encode("utf-8")
+        normalized: dict[str, Any] = json.loads(dumped)
         return normalized
     if isinstance(item, Mapping):
-        result: dict[str, Any] = orjson.loads(orjson.dumps(dict(item)))
+        result: dict[str, Any] = json.loads(_json_dumps_bytes(dict(item)))
         return result
     raise TypeError(f"Expected Paper or dict, got {type(item).__name__}")
 
@@ -1947,6 +1994,10 @@ def _write_single_archive(
         block_idx = len(blocks_meta)
         block_name = f"papers/{block_idx:05d}.jsonl.zst"
         raw = b"".join(block_lines)
+        if len(raw) > _MAX_BLOCK_RAW_BYTES:
+            raise ArchiveError(
+                f"Archive block {block_name!r} exceeds maximum block size ({_MAX_BLOCK_RAW_BYTES} bytes)"
+            )
         raw_sha256 = hashlib.sha256(raw).hexdigest()
         compressed = zstd_compress(raw, level=compression_level)
         zstd_sha256 = hashlib.sha256(compressed).hexdigest()
@@ -1982,13 +2033,13 @@ def _write_single_archive(
                     raise ValueError(f"Duplicate paper_id {paper_id!r} in archive {out_path}")
 
                 projected = project_paper(payload, profile=profile, drop_table_html=drop_table_html)
-                raw_json_len = len(orjson.dumps(projected))
+                raw_json_len = len(_json_dumps_bytes(projected))
                 export_sha256 = compute_export_sha256(projected)
                 content_sha256 = compute_content_sha256(projected)
 
                 paper_blobs: dict[str, bytes] = {}
                 encoded = encode_paper(projected, blobs=paper_blobs, verify_roundtrip=True)
-                line = orjson.dumps(encoded) + b"\n"
+                line = _json_dumps_bytes(encoded) + b"\n"
 
                 if block_lines and (
                     len(block_lines) >= block_papers
@@ -1998,6 +2049,10 @@ def _write_single_archive(
 
                 for blob_name, raw_bytes in sorted(paper_blobs.items()):
                     if blob_name not in written_blobs:
+                        if len(raw_bytes) > _MAX_FIGURE_BYTES:
+                            raise ArchiveError(
+                                f"Figure blob {blob_name!r} exceeds maximum size ({_MAX_FIGURE_BYTES} bytes)"
+                            )
                         blob_sha = hashlib.sha256(raw_bytes).hexdigest()
                         zf.writestr(_make_zipinfo(blob_name), raw_bytes)
                         written_blobs[blob_name] = (len(raw_bytes), blob_sha)
@@ -2035,7 +2090,7 @@ def _write_single_archive(
 
             flush_block(zf)
 
-            index_raw = b"".join(orjson.dumps(e.to_dict()) + b"\n" for e in entries)
+            index_raw = b"".join(_json_dumps_bytes(e.to_dict()) + b"\n" for e in entries)
             index_raw_sha256 = hashlib.sha256(index_raw).hexdigest()
             index_zstd = zstd_compress(index_raw, level=compression_level)
             index_zstd_sha256 = hashlib.sha256(index_zstd).hexdigest()
@@ -2104,8 +2159,8 @@ def write_bibr_archive(
     Produces deterministic, Zstd-compressed ``.bibr`` archives fully compatible
     with ``bibr`` 0.10.0+ and R ``metacheck``.
     """
-    if schema_version not in ("12.0", "13.0"):
-        raise ValueError('schema_version must be "12.0" or "13.0"')
+    if schema_version not in ("auto", "12.0", "13.0"):
+        raise ValueError('schema_version must be "auto", "12.0", or "13.0"')
     if profile not in ("full", "core"):
         raise ValueError(f"Unsupported archive profile {profile!r}; choose 'full' or 'core'")
     if type(compression_level) is not int or not 1 <= compression_level <= 22:

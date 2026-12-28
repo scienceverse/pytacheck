@@ -607,19 +607,35 @@ def cmd_read(ns: argparse.Namespace) -> int:
         bibr_opts["include_region_meta"] = True
     papers = _read(ns.papers, bibr_options=bibr_opts or None)
     out = Path(ns.output) if ns.output else Path(".")
-    if out.suffix.lower() == ".bibr":
-        from metacheck.io.bibr_archive import write_bibr_archive
+    fmt = getattr(ns, "format", None)
+    is_existing_dir = out.is_dir()
+    ext = "" if is_existing_dir else out.suffix.lower()
 
-        written = write_bibr_archive(papers, out)
-        print(written)
+    if fmt == "json" and ext == ".bibr":
+        return _err("--format json conflicts with a .bibr output file path")
+    if fmt == "bibr" and ext == ".json":
+        return _err("--format bibr conflicts with a .json output file path")
+
+    resolved_fmt = fmt or ("bibr" if ext == ".bibr" else "json")
+    if resolved_fmt == "bibr":
+        if ext == ".bibr":
+            written = paper_write(papers, out.name, out.parent, format="bibr")
+            print(written)
+            return 0
+        if isinstance(papers, PaperList):
+            paths = paper_write(papers, save_path=out, format="bibr")
+            print("\n".join(str(p) for p in paths))  # type: ignore[union-attr]
+        else:
+            print(paper_write(papers, None, out, format="bibr"))
         return 0
+
     if isinstance(papers, PaperList):
-        paths = paper_write(papers, save_path=out)
+        paths = paper_write(papers, save_path=out, format="json")
         print("\n".join(str(p) for p in paths))  # type: ignore[union-attr]
     else:
-        target_dir = out.parent if out.suffix == ".json" else out
-        name = out.stem if out.suffix == ".json" else None
-        print(paper_write(papers, name, target_dir))
+        target_dir = out.parent if ext == ".json" else out
+        name = out.stem if ext == ".json" else None
+        print(paper_write(papers, name, target_dir, format="json"))
     return 0
 
 
@@ -1348,9 +1364,16 @@ def build_parser() -> argparse.ArgumentParser:
     q.add_argument("--repo", default=None, help="OWNER/REPO of the store on GitHub")
     p.set_defaults(func=cmd_store)
 
-    p = sub.add_parser("read", help="read/extract papers and save bibr JSON")
+    p = sub.add_parser("read", help="read/extract papers and save bibr JSON or .bibr archives")
     p.add_argument("papers", nargs="+")
     p.add_argument("-o", "--output", default=None, help="output file or directory")
+    p.add_argument(
+        "-f",
+        "--format",
+        default=None,
+        choices=["json", "bibr"],
+        help="output format (default: infer from -o extension, else json)",
+    )
     p.add_argument(
         "--include-region-meta",
         action="store_true",
