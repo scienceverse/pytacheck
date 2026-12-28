@@ -16,6 +16,15 @@ from metacheck.module import module
 # what a URL's comparison key leaves out: the scheme, "www." and trailing punctuation
 _SCHEME = re.compile(r"^(?:doi:|[a-z][a-z0-9+.-]*://)", re.IGNORECASE)
 _TRAILING = ".,;:!?'\")]}>"
+_INVISIBLE = re.compile(r"[\u00ad\u200b-\u200d\u2060\ufeff]+")
+_WRAPPED_HOST = re.compile(r"\b(https?://[\w-]+)[\u00ad\u200b-\u200d\u2060\ufeff]+\s*$", re.I)
+_SCRIPT_CONTEXT = re.compile(
+    r"\b(?:scripts?|code|files?|python|perl|shell|programs?|software|github|workflows?|"
+    r"functions?|commands?|pipelines?)\b",
+    re.I,
+)
+_DOI_AS_HOST = re.compile(r"^(?:https?://)?(10\.\d{4,9}/\S+)$", re.I)
+_DOUBLE_RESOLVER = re.compile(r"^https?://(?:dx\.)?doi\.org/(?=https?://)", re.I)
 # a link's visible text that is a URL (a link to a local file stands for it)
 _LOOKS_LIKE_URL = re.compile(
     r"^(?:https?://|doi:|www\.)|^[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}(?:/|$)", re.IGNORECASE
@@ -28,7 +37,7 @@ _ADDED = ["link_text", "url", "domain", "source"]
 def _tlds() -> frozenset[str]:
     """The top-level domains a host name written without a scheme may end in."""
     raw = resources.files("metacheck.resources").joinpath("data/tlds.txt").read_text("utf-8")
-    return frozenset(t for t in raw.split() if not t.startswith("#") and t.isalnum())
+    return frozenset(line.strip().lower() for line in raw.splitlines() if line.strip().isalnum())
 
 
 def _strip_trailing(url: str) -> str:
@@ -93,7 +102,7 @@ def _is_bare_host(text: str) -> bool:
     )
 
 
-def _repair(text: str, sentence: str) -> str | None:
+def _repair(text: str, sentence: str, at: int) -> str | None:
     """A text match as the URL it is, or ``None`` when it is code or a dotted name.
 
     A host name that starts with a letter the regular expression does not read
@@ -104,8 +113,15 @@ def _repair(text: str, sentence: str) -> str | None:
     end of a path or DOI (``xyz.abc`` of ``doi:10.5555/xyz.abc``). A bare IPv4
     address is left out: in papers it is a version number (``1.9.12.31``).
     """
-    at = sentence.find(text)
     before = sentence[:at] if at > 0 else ""
+    after = sentence[at + len(text) :] if at >= 0 else ""
+    # A discretionary break can leave the match inside a hostname. Only
+    # restore the prefix when the text still carries both the scheme and
+    # the invisible line-break marker.
+    wrapped = _WRAPPED_HOST.search(before)
+    if wrapped and not _SCHEME.match(text):
+        text = wrapped[1] + text
+        before = before[: wrapped.start()]
     if before and (before[-1].isalnum() or before[-1] in "_-"):
         start = len(before)
         while start > 0 and (before[start - 1].isalnum() or before[start - 1] in "_-."):
@@ -116,19 +132,57 @@ def _repair(text: str, sentence: str) -> str | None:
     if scheme and not _SCHEME.match(text):  # a scheme the regular expression does not read (ftp)
         text = scheme.group(0) + text
         before = before[: scheme.start()]
-    after = sentence[at + len(text) :][:1] if at >= 0 else ""
-    text = _cut(text)
+    text = _cut(_INVISIBLE.sub("", text))
+    text = re.sub(r"^doi:\s*(?=https?://(?:dx\.)?doi\.org/)", "", text, flags=re.I)
+    if not before.strip():
+        text = re.sub(r"^\d{1,3}(?=www\.)", "", text, flags=re.I)
+    # A lost space after sentence punctuation can look like another TLD.
+    base, dot, last = text.rpartition(".")
+    if (
+        dot
+        and re.fullmatch(r"[A-Z][a-z]{2,}", last)
+        and last.lower() not in _tlds()
+        and base.rsplit(".", 1)[-1].lower() in _tlds()
+        and "." in base
+        and "/" not in _SCHEME.sub("", base)
+    ):
+        text = base
+    # A slash in a DOI suffix does not make the suffix a second URL
+    # (10.1234/OSF.IO/AB12). The reader already supplies the DOI itself.
+    if not _SCHEME.match(text) and re.search(r"\b10\.\d{4,9}/[^\s]*$", before):
+        return None
     if not _is_bare_host(text):
         return text
     host = text.rstrip("/").split(":", 1)[0]
-    if re.fullmatch(r"\d{1,3}(?:\.\d{1,3}){3}", host):
+    if "." not in host or ".." in host or re.fullmatch(r"\d{1,3}(?:\.\d{1,3}){3}", host):
         return None
-    if host.rsplit(".", 1)[-1].lower() not in _tlds() or after == "(" or before.endswith("/"):
+    if (
+        host.rsplit(".", 1)[-1].lower() not in _tlds()
+        or "_" in host
+        or host.lower() == "et.al"
+        or host in {"B.Sc", "M.Sc", "D.Sc", "Co.Ltd"}
+        or after.startswith("(")
+        or re.match(r"\.?[-−]\d|\s*<\s*-|\s*=\s*\w+\$", after)
+        or re.fullmatch(r"\d+[kmu]?[NWJ]\.(?:mm|cm|m|kg|s)", host)
+        or (
+            re.fullmatch(r"(?:[A-Z]\.)+[A-Z][a-zA-Z]*", host)
+            and re.search(r"\b[A-Z]\.(?:[A-Z]\.|,)", before + " " + after)
+        )
+        or before.endswith("/")
+        or re.search(r"@(?:[\w.-]+\.)?\s*$", before)
+        or (
+            host.lower().endswith((".py", ".pl", ".sh", ".md")) and _SCRIPT_CONTEXT.search(sentence)
+        )
+        or (
+            host.lower().endswith(".zip")
+            and re.search(r"\b(?:file|data)\s+\w+\s*:\s*$", before, re.I)
+        )
+    ):
         return None
     return text
 
 
-def _link_target(href: str, link_text: Any) -> str | None:
+def _link_target(href: str, link_text: Any, sentence: str = "") -> str | None:
     """The URL a link of bibr's ``url`` table points to, or ``None`` to leave it out.
 
     Line-wrap whitespace and a trailing period are removed, as bibr's own export
@@ -137,7 +191,15 @@ def _link_target(href: str, link_text: Any) -> str | None:
     visible text when that text is a URL. E-mail links are left out, as e-mail
     addresses in the text are.
     """
-    url = "".join(href.split()).rstrip(".")
+    url = _INVISIBLE.sub("", "".join(href.split())).rstrip(".")
+    # Some converters mechanically prepend http:// to a DOI or an email.
+    # Keep a literal URL the authors printed, even if it is broken.
+    if (doi := _DOI_AS_HOST.fullmatch(url)) and (not _SCHEME.match(url) or url not in sentence):
+        return "https://doi.org/" + doi[1]
+    if re.fullmatch(r"https?://[^/:@]+@[^/@]+/?", url, re.I):
+        return None
+    if url not in sentence:
+        url = _DOUBLE_RESOLVER.sub("", url)
     try:
         parts = urlsplit(url)
     except ValueError:
@@ -145,8 +207,10 @@ def _link_target(href: str, link_text: Any) -> str | None:
     scheme = parts.scheme.lower()
     if scheme in ("http", "https", "ftp"):
         return url if "." in parts.netloc else None
-    if scheme == "mailto":
+    if scheme in ("mailto", "javascript", "data", "vbscript"):
         return None
+    if not scheme and re.match(r"^www\.[^/]+\.[^/]+(?:/|$)", url, re.IGNORECASE):
+        return _absolute(url)
     if scheme in ("", "file"):
         shown = "".join(link_text.split()) if isinstance(link_text, str) else ""
         return _absolute(shown) if shown and _LOOKS_LIKE_URL.match(shown) else None
@@ -220,8 +284,14 @@ def _table_link_rows(
     )
 
 
-def _link_rows(paper: Any, sentences: pd.DataFrame) -> pd.DataFrame:
-    """bibr's links (the paper's ``url`` table) on main-text sentences and table cells."""
+def _link_rows(
+    paper: Any,
+    sentences: pd.DataFrame,
+    context: dict[tuple[Any, Any], Any],
+    *,
+    with_furniture: bool = False,
+) -> pd.DataFrame:
+    """Links on sentences and table cells, and optionally running headers and footers."""
     from metacheck.papers.tables import paper_table
 
     links = paper_table(paper, "url")
@@ -237,15 +307,24 @@ def _link_rows(paper: Any, sentences: pd.DataFrame) -> pd.DataFrame:
         if "table_id" in links.columns
         else pd.Series(False, index=links.index)
     )
-    links = links.loc[links["href"].notna() & (has_text | has_table)]
+    furniture = (
+        (links["where"] == "furniture").fillna(False) & ~has_text & ~has_table
+        if with_furniture and "where" in links.columns
+        else pd.Series(False, index=links.index)
+    )
+    links = links.loc[links["href"].notna() & (has_text | has_table | furniture)]
     if not len(links):
         return pd.DataFrame()
     for col in ("link_text", "start", "end"):
         if col not in links.columns:
             links = links.assign(**{col: pd.Series(pd.NA, index=links.index, dtype="object")})
     url = [
-        _link_target(str(h), t)
-        for h, t in zip(links["href"], links["link_text"].astype("object"), strict=True)
+        _link_target(
+            str(r.href),
+            r.link_text,
+            str(context.get((r.paper_id, getattr(r, "text_id", None)), "")),
+        )
+        for r in links.itertuples(index=False)
     ]
     links = links.assign(url=pd.Series(url, index=links.index, dtype="object")).loc[
         [u is not None for u in url]
@@ -263,7 +342,7 @@ def _link_rows(paper: Any, sentences: pd.DataFrame) -> pd.DataFrame:
         keep = ["paper_id", "text_id", "url", "link_text", "start", "end"]
         rows = links.loc[text_mask, keep].merge(sentences, on=["paper_id", "text_id"], how="inner")
         if len(rows):
-            rows = _whole_links(rows).drop(columns="end")
+            rows = _whole_links(rows)
             parts.append(rows.assign(text=rows["url"], source="link"))
 
     if "table_id" in links.columns:
@@ -271,6 +350,21 @@ def _link_rows(paper: Any, sentences: pd.DataFrame) -> pd.DataFrame:
         if table_mask.any():
             parts.append(_table_link_rows(paper, links.loc[table_mask], sentences))
 
+    if furniture.any():
+        extra = links.loc[furniture.reindex(links.index), ["paper_id", "url", "link_text", "start"]]
+        if len(extra):
+            blank = sentences.iloc[:0].reindex(extra.index)
+            parts.append(
+                blank.assign(
+                    paper_id=extra["paper_id"],
+                    url=extra["url"],
+                    link_text=extra["link_text"],
+                    start=extra["start"],
+                    text=extra["url"],
+                    source="link",
+                    section_type="furniture",
+                )
+            )
     if not parts:
         return pd.DataFrame()
     return parts[0] if len(parts) == 1 else pd.concat(parts, ignore_index=True)
@@ -322,15 +416,18 @@ def _whole_links(rows: pd.DataFrame) -> pd.DataFrame:
             drop.add(i)
             continue
         prev = i
-    rows = rows.assign(url=pd.Series(url, index=rows.index, dtype="object"))
+    rows = rows.assign(
+        url=pd.Series(url, index=rows.index, dtype="object"),
+        end=pd.Series(end, index=rows.index, dtype="Int64"),
+    )
     return rows.iloc[[i for i in range(len(url)) if i not in drop]]
 
 
-def _merge(links: pd.DataFrame, found: pd.DataFrame) -> pd.DataFrame:
+def _merge(links: pd.DataFrame, found: pd.DataFrame, positions: list[int]) -> pd.DataFrame:
     """bibr's links, and the text matches that are not one of them.
 
-    A text match is the same URL as a link in its sentence when their keys are
-    equal, or when one starts with the other (a URL cut by a line break or a
+    At the same position in a sentence a text match is the same URL as a link
+    when their keys are equal, or one starts with the other (a URL cut by a line break or a
     space), except that a bare host name (``AsPredicted.org``) is not the same
     URL as a link to a page on it. A link whose URL is printed takes the printed
     form as its ``text``; one printed longer than bibr read it (a line break
@@ -340,6 +437,8 @@ def _merge(links: pd.DataFrame, found: pd.DataFrame) -> pd.DataFrame:
     text = links["text"].astype("object").tolist()
     url = links["url"].astype("object").tolist()
     shown = links["link_text"].astype("object").tolist()
+    starts = links["start"].tolist()
+    ends = links["end"].tolist() if "end" in links.columns else [None] * len(links)
     by_sentence: dict[tuple[Any, Any], list[int]] = {}
     for i, (pid, tid) in enumerate(zip(links["paper_id"], links["text_id"], strict=True)):
         if not pd.isna(tid):
@@ -349,19 +448,42 @@ def _merge(links: pd.DataFrame, found: pd.DataFrame) -> pd.DataFrame:
         k = _key(written)
         same = None
         for i in by_sentence.get((row.paper_id, row.text_id), []):
+            # Compare the occupied text, not the length of the destination.
+            # A four-letter label can point at a long path also printed nearby.
+            if positions[j] >= 0 and not pd.isna(starts[i]):
+                start = int(starts[i])
+                label = shown[i] if isinstance(shown[i], str) and shown[i] else url[i]
+                end = int(ends[i]) if not pd.isna(ends[i]) else start + len(label)
+                if positions[j] + len(written) <= start or positions[j] >= end:
+                    continue
             lk = _key(url[i])
+            if k == lk or (
+                isinstance(shown[i], str)
+                and k == _key(shown[i])
+                and _LOOKS_LIKE_URL.match(shown[i])
+            ):
+                same = i
+                break
+            # A record and a file inside it can both occur in one sentence.
+            # Use prefix matching only as a fallback at the same occurrence.
+            if same is not None:
+                continue
             if (
-                k == lk
-                or k.startswith(lk)
+                k.startswith(lk)
                 or (lk.startswith(k) and not _is_bare_host(written))
                 or (k.startswith("-") and lk.endswith(k))  # the part after a joined line break
             ):
                 same = i
-                break
         if same is None:
             keep.append(j)
-        elif isinstance(shown[same], str) and _key(shown[same]) != k:
-            continue  # the link's visible text is not this URL
+        elif (
+            isinstance(shown[same], str)
+            and shown[same]
+            and (k != _key(url[same]) or k != _key(shown[same]))
+        ):
+            # A link with distinct visible text has an explicit target. The
+            # printed token can itself look like a different, broken address.
+            continue
         elif len(k) > len(_key(url[same])):
             text[same] = written
             url[same] = _absolute(written)
@@ -371,8 +493,135 @@ def _merge(links: pd.DataFrame, found: pd.DataFrame) -> pd.DataFrame:
         text=pd.Series(text, index=links.index, dtype="string"),
         url=pd.Series(url, index=links.index, dtype="string"),
     )
-    extra = found.iloc[keep]
+    extra = found.iloc[keep].assign(
+        start=pd.array([positions[i] if positions[i] >= 0 else None for i in keep], dtype="Int64")
+    )
     return pd.concat([x for x in (links, extra) if len(x)], ignore_index=True)
+
+
+_LICENSE_NOTICE = re.compile(
+    r"\b(?:to (?:view|see) a copy of (?:this|the) licen[cs]e"
+    r"|(?:this|the) (?:article|work|paper) is (?:distributed|licen[cs]ed)"
+    r"|open[ -]access article|distributed under the terms|licensee)\b",
+    re.I,
+)
+_CITATION_NOTICE = re.compile(
+    r"(?:citation\s*:|(?:(?:how to )?cite this (?:article|paper)|please cite as|originally published in"
+    r"|the complete bibliographic information|when linking to this article)\b)",
+    re.I,
+)
+_VERSION_HISTORY = re.compile(
+    r"\b(?:reviewed preprint|preprint posted|sent for review|version of record"
+    r"|editorial history of this (?:article|paper))\b",
+    re.I,
+)
+_AUTHOR_SECTION = re.compile(
+    r"^(?:author\s+)?orcid(?:s| i[dD]s?)?$|^(?:corresponding authors?|authors?"
+    r"(?: affiliations?)?|correspondence(?: to)?)$",
+    re.I,
+)
+_FIGURE_DOI = re.compile(r"(?:\.[gt]\d{3}|/(?:fig|table)-\d+)$")
+
+
+def _publication_link(
+    url: str, shown: Any, sentence: str, doi: str, kind: str, header: str
+) -> bool:
+    """Is this a publication credit or locator outside the article's main text?
+
+    PDF layouts can put a publisher's citation instructions, licensing
+    notice and figure permalinks in the same sections as the article.
+    Preserve links on descriptive words, including self links to supplements.
+    """
+    key = _key(_absolute(url))
+    if (
+        re.match(r"^\s*(?:reviewed|edited|handled) by\s*:", sentence, re.I)
+        and re.search(r"/(?:people|profiles?|editors?|reviewers?)/[^/]+", key)
+        and isinstance(shown, str)
+        and shown.strip()
+        and _key(shown) != key
+    ):
+        return True
+    if re.fullmatch(r"orcid\.org/\d{4}-\d{4}-\d{4}-\d{3}[\dx]", key):
+        return bool(_AUTHOR_SECTION.fullmatch(header.strip().rstrip(":"))) or (
+            kind == "footnote" and bool(re.search(r"\be-?mail\b|@", sentence, re.I))
+        )
+    match = re.match(r"^(?:dx\.)?doi\.org/(.+)$", key)
+    if match and _VERSION_HISTORY.search(header + " " + sentence):
+        # A publication history may link dates to preprint versions, plus
+        # separate DOIs for each reviewer report and the authors' replies.
+        if isinstance(shown, str) and re.fullmatch(r"\d{1,2}\s+[A-Za-z]+\s+\d{4}", shown.strip()):
+            return True
+        if (
+            doi
+            and match[1].startswith(doi)
+            and (match[1] == doi or re.match(r"\.\d+(?:\.|$)", match[1][len(doi) :]))
+        ):
+            return True
+    if (
+        isinstance(shown, str)
+        and shown.strip()
+        and _key(shown) != key
+        and not re.search(r"^(?:https?://|www\.|(?:doi:\s*)?10\.\d{4,9}/)", shown, re.I)
+    ):
+        return False
+    if key.startswith("creativecommons.org/"):
+        return kind != "caption" and bool(_LICENSE_NOTICE.search(sentence))
+    if re.search(r"/(?:reprints|[\w-]*permissions)\b", key):
+        return bool(
+            re.search(r"\breprints? and permissions?|article reuse guidelines", sentence, re.I)
+        )
+    if not match:
+        return bool(
+            _CITATION_NOTICE.match(sentence.lstrip())
+            or re.search(r"\barticle reuse guidelines\b", sentence, re.I)
+            or (doi and doi in sentence.casefold() and re.search(r"\bURL\s*:", sentence, re.I))
+        )
+    target = match[1]
+    if not doi or not target.startswith(doi):
+        return False
+    suffix = target[len(doi) :]
+    if suffix:
+        return bool(_FIGURE_DOI.fullmatch(suffix))
+    locator = re.sub(
+        r"^(?:doi:\s*)?(?:https?://)?(?:(?:dx\.)?doi\.org/)?", "", sentence.strip(), flags=re.I
+    )
+    return locator.rstrip(" .").casefold() == target or bool(
+        _CITATION_NOTICE.match(sentence.lstrip())
+        or _CITATION_NOTICE.match(header.lstrip())
+        or re.search(r"\bpublished (?:by|in|online)\b|©", sentence, re.I)
+        or re.match(
+            r"(?:first published|latest published|published, .*papers in press)\b",
+            sentence.lstrip(),
+            re.I,
+        )
+    )
+
+
+def _article_rows(
+    table: pd.DataFrame, paper: Any, context: dict[tuple[Any, Any], Any]
+) -> pd.DataFrame:
+    if not len(table):
+        return table
+    from metacheck.papers.tables import paper_table
+
+    info = paper_table(paper, "info")
+    dois = {
+        row.paper_id: doi.strip().casefold()
+        for row in info.itertuples(index=False)
+        if isinstance(doi := getattr(row, "doi", None), str)
+    }
+    keep = [
+        not _publication_link(
+            str(row.text if pd.isna(row.url) else row.url),
+            row.link_text,
+            str(context.get((row.paper_id, row.text_id), "")),
+            dois.get(row.paper_id, ""),
+            str(getattr(row, "kind", "")),
+            str(getattr(row, "header", "")),
+        )
+        for row in table.itertuples(index=False)
+    ]
+    return table.loc[keep].reset_index(drop=True)
 
 
 @module(
@@ -382,16 +631,22 @@ def _merge(links: pd.DataFrame, found: pd.DataFrame) -> pd.DataFrame:
         Lists the links bibr extracted from the document (including links whose
         visible text is not the URL), and URLs written as plain text that are not
         links, found with a regular expression. Dotted names that are not URLs
-        (`pwr.t.test`, `is.na(x)`) are left out.
+        (`pwr.t.test`, `is.na(x)`) are left out. The default scope includes
+        table cells and links on words, including supplementary files. The
+        article scope omits author ORCID lists, reviewer and editor profiles,
+        publication history, citation instructions, licensing notices and the
+        article's own figure and table identifiers. The with_furniture scope
+        also lists links in running headers and footers recorded by bibr.
     """,
     keywords=["general"],
     author=["Daniel Lakens <D.Lakens@tue.nl>"],
     params={
         "paper": "a paper object or paperlist object",
+        "scope": "main (default), article (omit publication notices), or with_furniture (add running headers and footers)",
         "llm": "whether this check may use the language model (TRUE or FALSE); the default copies the global setting `llm_use()`. This check calls no model itself, so the value has no effect yet",
     },
 )
-def all_urls(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
+def all_urls(paper: Any, scope: str = "main", llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
     """List every URL in the main text of *paper* (a paper or paper list).
 
     One row per URL, in document order: the links in bibr's ``url`` table
@@ -407,6 +662,8 @@ def all_urls(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa: AR
     from metacheck.text.extract import extract_urls
     from metacheck.text.search import text_search
 
+    if scope not in ("main", "article", "with_furniture"):
+        raise ValueError("scope must be 'main', 'article' or 'with_furniture'")
     sentences = text_search(paper)
     context = (
         sentences.drop_duplicates(["paper_id", "text_id"])
@@ -414,23 +671,36 @@ def all_urls(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa: AR
         .to_dict()
     )
     found = extract_urls(paper)
+    positions = []
     if len(found):
-        repaired = [
-            _repair(str(t), str(context.get((pid, tid), "")))
-            for t, pid, tid in zip(found["text"], found["paper_id"], found["text_id"], strict=True)
-        ]
+        # A domain can occur both inside a DOI and independently. Check
+        # the context of this occurrence, even if a previous one was cut.
+        cursor: dict[tuple[Any, Any], int] = {}
+        repaired = []
+        for row in found.itertuples(index=False):
+            key = row.paper_id, row.text_id
+            sentence, token = str(context.get(key, "")), str(row.text)
+            at = sentence.find(token, cursor.get(key, 0))
+            if at >= 0:
+                cursor[key] = at + len(token)
+            cleaned = _repair(token, sentence, at)
+            repaired.append(cleaned)
+            if cleaned is not None:
+                positions.append(at)
         found = found.assign(text=pd.Series(repaired, index=found.index, dtype="string"))
         found = found.loc[[t is not None for t in repaired]].reset_index(drop=True)
 
-    links = _link_rows(paper, sentences)
+    links = _link_rows(paper, sentences, context, with_furniture=scope == "with_furniture")
     found = found.assign(source="text")
-    table = _merge(links, found) if len(links) else found
+    table = _merge(links, found, positions) if len(links) else found
     if "url" not in table.columns:
         table = table.assign(url=pd.Series(pd.NA, index=table.index, dtype="object"))
     if "link_text" not in table.columns:
         table = table.assign(link_text=pd.Series(pd.NA, index=table.index, dtype="object"))
     if "start" not in table.columns:
         table = table.assign(start=pd.Series(pd.NA, index=table.index, dtype="object"))
+    if scope == "article":
+        table = _article_rows(table, paper, context)
 
     # document order: paper, sentence, then where the URL starts in the sentence
     order = {pid: i for i, pid in enumerate(dict.fromkeys(sentences["paper_id"]))}

@@ -411,14 +411,19 @@ def rtransparent_coi(splitted: Sequence[Any]) -> str:
 # a section headed as a conflict of interest, and a short statement for the report
 # ---------------------------------------------------------------------------
 
-_COI_HEADING = re.compile(
+_INTEREST_HEADING = (
     # the ligature "fl" is often read as "f" or lost: "Conficts of Interest"
     r"con(?:fl|f|l)?icts?of(?:competing)?interests?|competinginterests?|"
     r"declarationsof(?:conflicting)?interests?|declarationof(?:conflicting)?interests?|"
-    r"dualit(?:y|ies)ofinterests?|^disclosures?(?:statement)?$|^statementofinterests?$|"
+    r"dualit(?:y|ies)ofinterests?"
+)
+_COI_HEADING = re.compile(
+    _INTEREST_HEADING
+    + r"|^disclosures?(?:statement)?$|^statementofinterests?$|"
     r"^authors?disclosures?(?:statement)?$|^potentialconflicts$|^relationshipsandactivities$|"
     r"^interessenkonflikte?$"
 )
+_COI_BARE = re.compile(rf"(?:{_INTEREST_HEADING})(?:statement)?")
 _COI_DISCLOSURE = re.compile(r"^disclosures?(?:statement)?$")
 # about interests, or that there is nothing to disclose ("The authors report no relevant
 # disclosures.", in Neurology and its sister journals; "None."; not "None of the experiments was
@@ -490,6 +495,25 @@ def _coi_section_rows(
                 rows = [i for i in rows if not is_missing(tx_par[i]) and tx_par[i] == first]
         body = [tx_text[i] for i in rows]
         head = "" if is_missing(header) else str(header).strip()
+        if not any(not is_missing(b) and str(b).strip() for b in body):
+            flat_head = _flat_heading(head) or ""
+            # A front-page pointer sometimes precedes the actual declaration.
+            if (
+                re.search(r"\bsee\s+page\s+\d+\.?$", head, re.I)
+                and _COI_BARE.fullmatch(flat_head.removesuffix("seepage"))
+                and (sec["paper_id"] == pid).sum() > 1
+            ):
+                continue
+            # Columns or footnotes can detach the answer from a bare heading.
+            # Require the declared statement verbatim in this paper's text.
+            if _COI_BARE.fullmatch(flat_head):
+                declared = _coi_declared(paper)
+                printed = {t for p, t in zip(tx_pid, tx_text, strict=True) if p == pid}
+                body = [
+                    t
+                    for t in declared.loc[declared["paper_id"] == str(pid), "text"]
+                    if t in printed and re.search(_INTEREST_HEADING, _flat_heading(t) or "")
+                ]
         if not counts(
             _flat_heading(head) or "", " ".join("NA" if is_missing(b) else str(b) for b in body)
         ):

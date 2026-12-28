@@ -254,6 +254,16 @@ def test_declaration_of_helsinki() -> None:
     assert mo.table["ethics"].any()
 
 
+def test_institution_prefixed_boards_require_approval_wording() -> None:
+    papers = plist(
+        "All protocols were approved by the ABCIACUC.",
+        "Recruitment was approved by XYZIRB-14.",
+        "The ABCIACUC data file contained dates.",
+        "The release was approved by ABCIRBsoftware.",
+    )
+    assert run(papers).summary_table["ethics_approved"].tolist() == [True, True, False, False]
+
+
 def test_animal_research_committee() -> None:
     mo = run(pc.test_paper("All procedures were approved by the Animal Ethics Committee."))
     assert mo.table["ethics"].any()

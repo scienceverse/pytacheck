@@ -434,23 +434,22 @@ def paper_write(
     file_name: str | Sequence[str] | None = None,
     save_path: str | PathLike[str] = NO_SAVE_PATH,
     schema_version: str | None = "auto",
+    *,
+    sidecar: bool = False,
 ) -> Path | list[Path]:
     """``paper_write()``: save paper(s) as pretty-printed JSON; returns the path(s).
 
     ``schema_version`` chooses the format:
 
-    * ``"12.0"``: a bibr export schema 12.0 file, as metacheck's
-      ``paper_write(schema_version = "12.0")`` writes it, for a paper read from
-      a bibr 12.0 export (or converted from Grobid TEI to 12.0). It keeps the
-      paper's extraction block (a bibr export keeps bibr as its producer and
-      the time bibr extracted it) and names pytacheck as the converter. A paper
-      in the older format, or read from a later 12.x, is refused.
+    * ``"12.0"`` / ``"13.0"``: a bibr export schema 12.x or 13.0 file, as
+      metacheck's ``paper_write(schema_version = ...)`` writes it. Keeps the
+      paper's extraction block and names pytacheck as the converter. Pass
+      ``sidecar=True`` with ``schema_version="13.0"`` to save populated 12.6
+      fields omitted by strict 13.0 in a companion ``<stem>.v126-extras.json``.
     * ``None``: metacheck's default: the paper object as it is.
     * ``"auto"`` (the default, a deliberate pytacheck difference: metacheck's
-      default is ``NULL``): ``"12.0"`` for a 12.x paper and ``None`` for a
-      paper in the older format, so a paper read from a bibr export is saved
-      as one. (A paper read from a later 12.x, e.g. 12.1, is refused, as with
-      ``"12.0"``; pass ``None`` to save it as a paper object.)
+      default is ``NULL``): ``"13.0"`` for a 13.x paper, ``"12.0"`` for a 12.x
+      paper, and ``None`` for a paper in the older format.
 
     A :class:`PaperList` is written paper by paper with the same setting; its
     file names default to the paper IDs and are recycled as ``mapply()`` does
@@ -473,7 +472,7 @@ def paper_write(
             raise ValueError("zero-length inputs cannot be mixed with those of non-zero length")
         # R: mapply() recycles the file names over the papers
         return [
-            Path(paper_write(q, names[i % len(names)], save_dir, schema_version))  # type: ignore[arg-type]
+            Path(paper_write(q, names[i % len(names)], save_dir, schema_version, sidecar=sidecar))  # type: ignore[arg-type]
             for i, q in enumerate(paper)
         ]
     p = paper
@@ -497,7 +496,9 @@ def paper_write(
     if schema_version is not None:
         from metacheck.io.bibr12 import write_bibr12
 
-        return write_bibr12(p, path, target_version=schema_version, allow_minor=allow_minor)
+        return write_bibr12(
+            p, path, target_version=schema_version, allow_minor=allow_minor, sidecar=sidecar
+        )
     payload = orjson.dumps(
         paper_to_json(p),
         default=_json_default,

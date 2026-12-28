@@ -24,7 +24,7 @@ import pandas as pd
 from metacheck._r.base import as_character, r_round
 from metacheck._r.regex import compile_r, grepl, gsub, sub
 from metacheck._values import as_float, is_missing
-from metacheck.text.extract import _P_SIDES, _P_SUBSCRIPTS
+from metacheck.text.extract import _ETA_VARIANTS, _P_SIDES, _P_SUBSCRIPTS
 
 __all__ = [
     "_p_clause",
@@ -164,10 +164,15 @@ def _stato_strip_variant(key: Any) -> Any:
 
 # ---- the decimal point of The Lancet, and the chi of a chi-squared test ---------------------
 
-_DECIMAL_POINT = "(?<=\\d)[\u00b7\u2022\u2219](?=\\d)"
+_DOT = "[·•∙⋅]"
+_DECIMAL_POINT = re.compile(rf"(?<=\d){_DOT}(?=\d)")
+_DOT_PRODUCT = re.compile(rf"(?<=\d){_DOT}(?=10(?:\^?[-−–]\d+(?!\d|[.,·∙⋅]\d)|⁻[⁰¹²³⁴⁵⁶⁷⁸⁹]))")
+_IMPLICIT_PRODUCT = re.compile(
+    r"(\b[pq]\s*[=~<>≤≥]{1,2}\s*[1-9]\.\d+)\s(?=\s*10(?:\^[-−–]|−)\d+(?!\d|\.\d))", re.I
+)
 _CHI_JOIN = "\u03c7\\s+([\u00b22\u2082])(?=\\s*[([=<>\u2264\u2265])"
 _X_JOIN = "(?<![\\w\u0370-\u03ff])X\\s+([\u00b22])(?=\\s*[([=<>\u2264\u2265])"
-_DECIMAL_ANY = re.compile("[\u00b7\u2022\u2219]|\u03c7|X")
+_NUMERIC_HINT = rf"{_DOT}|10[−^]"
 
 
 _FMT_TAG_HINT = re.compile(r"<(?:sup|sub)\b", re.IGNORECASE)
@@ -203,7 +208,8 @@ def _normalize_formatted_stat_str(plain: str, formatted: str) -> str:
         return plain
     # Strip italic/bold wrappers first so e.g. <i>R</i><sup>2</sup>, η<i><sub>p</sub></i><sup>2</sup>,
     # and <i>g</i><sub>av</sub> expose the bare symbol right before <sup>/<sub>.
-    s = _FMT_STYLE_TAGS.sub("", _html.unescape(formatted))
+    # Read mathematical eta before joining its squared sign and subscript.
+    s = _FMT_STYLE_TAGS.sub("", _html.unescape(formatted)).translate(_ETA_LOOKALIKE)
     changed = False
 
     def _ten_repl(m: re.Match[str]) -> str:
@@ -212,26 +218,18 @@ def _normalize_formatted_stat_str(plain: str, formatted: str) -> str:
         exp = re.sub(r"\s+", "", m.group(1)).replace("\u2212", "-").replace("\u2013", "-")
         return f"10^{exp}"
 
-    def _sq_sub_repl(m: re.Match[str]) -> str:
-        nonlocal changed
-        changed = True
-        sym, sub_txt = m.group(1), m.group(2)
-        low = sub_txt.lower()
-        if sym in ("η", "Η", "ω", "Ω") and low == "p":
-            return f"{sym}p\u00b2"
-        return f"{sym}_{sub_txt}\u00b2"
-
     def _sq_repl(m: re.Match[str]) -> str:
         nonlocal changed
         changed = True
-        sym = m.group(1)
-        sub_txt = m.group(2) or m.group(3)
+        sym, sub_txt, *rest = m.groups("")
+        bare = rest[0] if rest else ""
+        sub_txt = sub_txt or bare
         if not sub_txt:
             return f"{sym}\u00b2"
-        low = sub_txt.lower()
-        if sym in ("η", "Η", "ω", "Ω") and low == "p":
-            return f"{sym}p\u00b2"
-        if m.group(3):
+        # Both script orders give the same partial (p) or generalized (G) label.
+        if sym in ("η", "Η", "ω", "Ω") and sub_txt.lower() in ("p", "g"):
+            return f"{sym}{'p' if sub_txt.lower() == 'p' else sub_txt}\u00b2"
+        if bare:
             return f"{sym}{sub_txt}\u00b2"
         return f"{sym}_{sub_txt}\u00b2"
 
@@ -246,7 +244,7 @@ def _normalize_formatted_stat_str(plain: str, formatted: str) -> str:
         return f"{m.group(1)}_{m.group(2)}"
 
     s = _FMT_TEN_SUP.sub(_ten_repl, s)
-    s = _FMT_STAT_SQ_SUB.sub(_sq_sub_repl, s)
+    s = _FMT_STAT_SQ_SUB.sub(_sq_repl, s)
     s = _FMT_STAT_SQ.sub(_sq_repl, s)
     s = _FMT_ES_SUB.sub(_es_repl, s)
     s = _FMT_P_SUB.sub(_p_repl, s)
@@ -346,12 +344,18 @@ def _stat_formatted_text(paper: Any) -> Any:
     return out
 
 
+def _stat_numeric_text(s: str) -> str:
+    """Repair raised decimals and powers of ten on a statistical reader's copy."""
+    # A dot before a power of ten multiplies it. The exponent must be an
+    # integer, so a range like 0⋅10–0⋅20 keeps both decimal points.
+    s = _DECIMAL_POINT.sub(".", _DOT_PRODUCT.sub("×", s))
+    # A PDF can lose the multiplication sign in p = 3.2 10^-5.
+    # Require a decimal coefficient and a true minus or explicit exponent.
+    return _IMPLICIT_PRODUCT.sub(r"\1×", s)
+
+
 def _stat_decimal_point_text(x: Any) -> Any:
-    """``gsub("(?<=\\d)[·•∙](?=\\d)", ".", x)`` of strings (``None`` stays)."""
-    return [
-        s if s is None or not isinstance(s, str) else gsub(_DECIMAL_POINT, ".", s, perl=True)
-        for s in x
-    ]
+    return [_stat_numeric_text(s) if isinstance(s, str) else s for s in x]
 
 
 def _stat_chi_join_text(x: Any) -> Any:
@@ -480,7 +484,7 @@ def _stat_eta_lookalike(paper: Any) -> Any:
     "partial \u02732 = 0.53"; #748), so extract_eq() dropped them or did not read the
     equation. In a result they are never anything else.
     """
-    return _stat_text_apply(paper, _stat_eta_lookalike_text, "[\u019e\u0220\u0273]")
+    return _stat_text_apply(paper, _stat_eta_lookalike_text, f"[{_ETA_VARIANTS}]")
 
 
 def _stat_eta_lookalike_text(x: Any) -> Any:
@@ -488,7 +492,7 @@ def _stat_eta_lookalike_text(x: Any) -> Any:
     return [s.translate(_ETA_LOOKALIKE) if isinstance(s, str) else s for s in x]
 
 
-_ETA_LOOKALIKE = str.maketrans("\u019e\u0220\u0273", "\u03b7\u03b7\u03b7")
+_ETA_LOOKALIKE = str.maketrans(dict.fromkeys(_ETA_VARIANTS, "η"))
 
 
 def _stat_decimal_point(paper: Any) -> Any:
@@ -498,7 +502,7 @@ def _stat_decimal_point(paper: Any) -> Any:
     0·0079", which GROBID gives with the middle dot or the bullet, so the p-values and tests of
     such papers were not read at all (#648).
     """
-    return _stat_text_apply(paper, _stat_decimal_point_text, "[\u00b7\u2022\u2219]")
+    return _stat_text_apply(paper, _stat_decimal_point_text, _NUMERIC_HINT)
 
 
 def _stat_chi_join(paper: Any) -> Any:

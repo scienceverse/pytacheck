@@ -40,17 +40,18 @@ bibr chew papers/ -o json/
 pytacheck run json/ -m marginal
 ```
 
-bibr export schema 12.0 is the schema pytacheck targets, and it is read natively,
-as metacheck reads it (`pytacheck.io.bibr12`, the port of metacheck's
+bibr export schemas 12.x and 13.x are read natively,
+as metacheck reads them (`pytacheck.io.bibr12`, the port of metacheck's
 `R/import-bibr12.R`): the export's `metadata` and `source` make the `info` table,
-`metadata_match` is `info_match`, every other table keeps its 12.x name and meaning
+`metadata_match` is `info_match`, every other table keeps its 12.x/13.x name and meaning
 (`xref_id` is the row's own key and `target_id` the row it cites; captions and
-footnotes are text rows with no section), and the `extraction` block is kept as
+footnotes are text rows with no section; v13 `text.kind`, `url.where`, `bib_author`,
+`equation`, and `stat` are preserved), and the `extraction` block is kept as
 `paper["extraction"]`. Files without a root `schema_version` (bibr v10.x and older,
 metacheck's demo and fixture papers) read exactly as before; any other root
-`schema_version` (bibr 11.x, 13.x) is refused with metacheck's error, to which
+`schema_version` (such as bibr 11.x or a future 14.x) is refused with metacheck's error, to which
 pytacheck adds what to do: extract the paper again with a bibr version that writes
-12.x, or update pytacheck for a newer schema.
+12.x or 13.x, or update pytacheck for a newer schema.
 
 Within 12.x the schema only grows: a later minor version may add keys and enum values
 (a new section type, say). pytacheck ignores a key it does not know, keeps an enum

@@ -392,7 +392,11 @@ def _jats_inline(node: Any, ids: Ids) -> str:
             piece = _tei_esc(_jats_math_text(ch))
         elif name == "break":
             piece = " "
-        elif name in ("list-item", "p"):
+        elif name in ("list-item", "p") or (
+            name == "institution-id" and _name(node) == "institution-wrap"
+        ):
+            # Structured funder names can directly follow a ROR URL or a
+            # registry DOI. Neither field is part of the other.
             piece = " " + _jats_inline(ch, ids) + " "
         elif name in _SKIP_INLINE:
             # floats, footnotes and labels inside a paragraph are read on their own

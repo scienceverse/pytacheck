@@ -28,6 +28,16 @@ FOUND = "This research was funded by UKRI grant #202020."
 NONE = "The funding for arts is not great."
 
 
+def test_author_named_grant_is_not_a_funding_heading() -> None:
+    credit = "Grant Taylor: methodology, funding acquisition."
+    funded = "Grant Taylor was supported by the Science Foundation, grant 4155."
+    p = pc.test_paper([credit, funded])
+    p.section["section_type"] = "author_contributions"
+    p.author = pd.DataFrame({"author_id": [1], "given": ["Grant"], "family": ["Taylor"]})
+    assert run(p, "funding_check").table["text"].tolist() == [funded]
+    assert p.text["text"].tolist() == [credit, funded]
+
+
 # ---------------------------------------------------------------------------
 # test-module-declarations.R: test_that("funding_check", ...)
 # ---------------------------------------------------------------------------

@@ -104,6 +104,18 @@ _MATERIALS_WORDS = (
 _PREREG_WORDS = ("pre-?regist", "aspredicted")
 _FLAGS = ("data", "code", "materials", "prereg")
 
+# A PDF can print the same destination as "doi:10..." or "www..." where
+# publisher XML supplies a URL. Require an actual sharing clause so a
+# citation, a full-size figure DOI or the survey host alone cannot trigger
+# a finding. As with http, this says where, never that a repository is open.
+_BARE_ADDRESS = r"\b(doi:\s*10[.][0-9]{4,9}/[a-z0-9]|www[.][a-z0-9-]+[.][a-z])"
+_BARE_SHARE = (
+    r"\b(data(sets?)?|code|scripts?|software|materials?|questionnaires?|instruments?)\b"
+    r"[^.;!?]{0,90}\b(available|accessible|deposited|(can|may) be (accessed|downloaded|obtained|found))\b"
+    r"[^.;!?]{0,45}\b(at|from|via|on|through|in)\b[^.;!?]{0,80}" + _BARE_ADDRESS
+)
+_BARE_PREREG = r"\bpre-?regist(ered|ration)\s+(on|at|via)\s+" + _BARE_ADDRESS
+
 # A web address alone is no repository; a Handle is the lasting address of an item in one
 _KNOWN_REPO = "|".join(
     [*(w for w in _REPO_WORDS if w not in (_REQUEST, "http")), "hdl[.]handle[.]net/"]
@@ -839,7 +851,10 @@ def open_practices(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # no
     def with_place(x: pd.DataFrame, items: bool = False) -> pd.DataFrame:
         texts = x["text"].tolist() if "text" in x.columns else [None] * len(x)
         named = grepl(_DATA_ITEM, texts, ignore_case=True) if items else [False] * len(x)
-        keep = [k in linked or bool(n) for k, n in zip(_keys(x), named, strict=True)]
+        bare = grepl(_BARE_SHARE, texts, ignore_case=True, perl=True)
+        keep = [
+            k in linked or bool(n) or bool(b) for k, n, b in zip(_keys(x), named, bare, strict=True)
+        ]
         return _distinct(bind_rows([text_search(x, list(_REPO_WORDS)), x.loc[keep]]))
 
     data = with_place(data, items=True)
@@ -850,7 +865,7 @@ def open_practices(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # no
         (_PREREG_WORDS, False),
         ("non-?pre-?regist", True),
         (r"not\s+pre-?regist", True),
-        (_REPO_WORDS, False),
+        ((*_REPO_WORDS, _BARE_PREREG), False),
     )
 
     # table ----

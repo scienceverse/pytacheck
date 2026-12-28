@@ -43,6 +43,43 @@ _NONE_REPORT = "No funding statement was detected. Consider adding one."
 _NONE_SUMMARY = "No funding statement was detected."
 
 
+def _funding_sentences(paper: Any) -> pd.DataFrame:
+    """Keep a contributor named Grant from matching the detector's 'Grant X' heading."""
+    from metacheck.papers.tables import paper_table
+    from metacheck.text import text_search
+
+    text: pd.DataFrame = text_search(paper)
+    if "section_type" not in text:
+        return text
+    suspect = text["section_type"].isin(["title", "author_contributions"]) & text[
+        "text"
+    ].str.contains(r"\bGrant [A-Z]", na=False)
+    if not suspect.any():
+        return text
+    authors = paper_table(paper, "author")
+    if not {"paper_id", "given", "family"} <= set(authors):
+        return text
+    text = text.copy()
+    for row in authors.itertuples():
+        name = f"{row.given} {row.family}"
+        if "Grant " not in name or any(
+            is_missing(part) or not str(part).strip() for part in (row.given, row.family)
+        ):
+            continue
+        for i, t in text.loc[suspect & (text["paper_id"] == row.paper_id), "text"].items():
+            if name not in t:
+                continue
+            rest = re.sub(r"\bfunding\s+acquisition\b", "", t.replace(name, ""), flags=re.I)
+            if not re.search(
+                r"\b(fund|grant|financ|award|support|sponsor|scholarship|fellowship|contract)|\d{3}",
+                rest,
+                re.I,
+            ):
+                # Keep the position so neighbouring title lines still refer to the same rows.
+                text.at[i, "text"] = ""
+    return text
+
+
 def _funding_table(sentences: pd.DataFrame, *, collapse: bool = True) -> pd.DataFrame:
     """``summarise(text = rtransparent_funding(text), .by = paper_id) |> filter(...)``
     (or ``reframe(..., collapse = FALSE)`` when *collapse* is false).
@@ -638,15 +675,14 @@ def funding_check(
     from metacheck._r.frames import bind_rows
     from metacheck.papers.tables import _paper_notice, paper_id
     from metacheck.report import scroll_table
-    from metacheck.text import text_search
 
     if paper_is_empty(paper):
         return empty_input_result(paper)
+    sentences = _funding_sentences(paper)
     if overinclusive is True:
         # the looser search: every sentence with a funding and a study term, and
         # every sentence the normal search finds, so that the looser search never
         # finds less than the normal one (#719)
-        sentences = text_search(paper)
         normal = _funding_table(sentences.loc[:, ["paper_id", "text"]], collapse=False)
         table = bind_rows([_funding_overinclusive(paper), normal])
         keep = table["text"].notna() & (table["text"].str.len() > 0)
@@ -656,7 +692,6 @@ def funding_check(
             .reset_index(drop=True)
         )
     else:
-        sentences = text_search(paper)
         table = _funding_table(sentences.loc[:, ["paper_id", "text"]])
 
     # A section whose heading names funding is the statement, with its heading

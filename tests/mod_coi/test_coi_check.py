@@ -441,6 +441,25 @@ def test_coi_check_takes_the_statement_under_a_conflict_of_interest_heading() ->
     assert mo.traffic_light == "red"
 
 
+def test_coi_empty_heading_can_recover_a_printed_detached_statement() -> None:
+    answer = "The authors declare that they have no conflicts of interest."
+    p = _coi_paper("Conflict of interest", [answer])
+    p.text["section_id"] = [1.0, 1.0]
+    p.info["coi_statement"] = answer
+    assert run(p, "coi_check").table["text"].tolist() == ["Conflict of interest " + answer]
+    p.info["coi_statement"] = "A different author's conflicts of interest."
+    assert run(p, "coi_check").table["text"].tolist() == ["Conflict of interest"]
+
+
+def test_coi_skips_a_page_pointer_only_with_another_declaration() -> None:
+    p = _coi_paper("Competing interests", ["None declared."])
+    p.section.loc[0, "header"] = "Competing interest: See page 12"
+    p.text.loc[0, "section_id"] = pd.NA
+    assert run(p, "coi_check").table["text"].tolist() == ["Competing interests None declared."]
+    p.section.loc[0, "header"] = "Competing interest: A consults for a company. See page 12"
+    assert "A consults" in run(p, "coi_check").table["text"].iloc[0]
+
+
 def test_coi_check_report_shows_at_most_5_sentences_and_1000_characters() -> None:
     # the reading can let the paragraph under the heading run on into an appendix's tables; the
     # table keeps the whole statement

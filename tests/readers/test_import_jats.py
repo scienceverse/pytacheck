@@ -137,6 +137,21 @@ def test_jats_table_grid() -> None:
     assert _jats_table_tei(etree.fromstring("<table/>"), {}) == ""
 
 
+def test_funder_identifier_does_not_absorb_the_institution_name(tmp_path: Path) -> None:
+    f = write(
+        tmp_path,
+        "<article><front><article-meta><title-group>"
+        "<article-title>Test</article-title></title-group></article-meta></front>"
+        "<body><sec><title>Funding</title><p><funding-source><institution-wrap>"
+        '<institution-id institution-id-type="ror">https://ror.org/00abc1234</institution-id>'
+        "<institution>Example Research Institute</institution>"
+        "</institution-wrap></funding-source></p></sec></body></article>",
+    )
+    paper = mc.read(f)
+    assert "https://ror.org/00abc1234 Example Research Institute" in col(paper.text, "text")
+    assert mc.module_run(paper, "all_urls").table["url"].tolist() == ["https://ror.org/00abc1234"]
+
+
 def test_structured_reference_text(tmp_path: Path) -> None:
     f = write(
         tmp_path,

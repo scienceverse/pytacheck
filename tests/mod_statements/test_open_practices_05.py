@@ -35,6 +35,23 @@ def own(text, doi: str | None = "10.1080/02640414.2025.2478731"):
     return run(p)
 
 
+def test_printed_addresses_are_locations_only_in_sharing_statements() -> None:
+    statements = [
+        "Supplementary data can be found online at doi:10.1000/paper.",
+        "Study data can be accessed via the study site (www.example.org/data).",
+        "Our experiment was preregistered on www.AsPredicted.org.",
+        "The online questionnaire used a web survey host (www.example.org).",
+        "Smith AB. Analysis of online data access. J Methods. doi:10.1000/article.",
+        "Figure 2. Distribution of shared data. Full-size DOI: 10.1000/paper/fig-2.",
+        "Data analysis in daily life. Available online at doi:10.1000/paper.",
+    ]
+    mo = own(statements, "10.1000/paper")
+    assert mo.table["text"].tolist() == statements[:3]
+    assert mo.table["sharing"].iloc[0] == "supplement"
+    assert mo.table["prereg"].tolist() == [False, False, True]
+    assert not mo.summary_table["data_open"].iloc[0]
+
+
 def statement_paper(text):
     p = pc.test_paper([text] if isinstance(text, str) else list(text))
     se = p.section.copy()

@@ -74,6 +74,25 @@ def test_v13_read_validate_and_roundtrip(fixture: Path, tmp_path: Path, log_entr
     pd.testing.assert_frame_equal(re_obj.bib_author, paper.bib_author)
 
 
+def test_v13_url_location_roundtrip_and_downgrade(tmp_path: Path) -> None:
+    sample = orjson.loads(V13_FULL.read_bytes())
+    sample["url"] = [{"url_id": 1, "href": "https://example.org/home", "where": "furniture"}]
+    path = tmp_path / "input.json"
+    path.write_bytes(orjson.dumps(sample))
+    paper = pc.read(path)
+    assert paper.url["where"].tolist() == ["furniture"]
+    for version in ("13.0", "12.0"):
+        output = bibr12.write_bibr12(
+            paper, tmp_path / f"{version}.json", target_version=version, allow_downgrade=True
+        )
+        link = orjson.loads(output.read_bytes())["url"][0]
+        assert link["href"] == "https://example.org/home"
+        if version == "13.0":
+            assert link["where"] == "furniture"
+        else:
+            assert "where" not in link
+
+
 def test_v13_stat_mirrored_to_eq_and_modules() -> None:
     paper = pc.read(V13_FULL)
     assert len(paper.stat) > 0

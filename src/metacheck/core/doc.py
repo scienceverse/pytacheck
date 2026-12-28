@@ -455,6 +455,7 @@ class Doc:
     text: list[str | None]  #: the stage-0 field: each sentence, as a string
     header: list[str | None]
     section_type: list[Any]
+    kind: list[Any] | None
     all: int
     body: int  #: the rows outside the references (what a search skips by default)
 
@@ -477,6 +478,7 @@ class Doc:
         "body",
         "columns",
         "header",
+        "kind",
         "missing",
         "n",
         "paper_id",
@@ -608,6 +610,7 @@ class Doc:
         d.text = [_as_str(v) for v in joined.text.column("text").tolist()]
         d.header = joined.section_values("header")
         d.section_type = joined.section_values("section_type")
+        d.kind = joined.text.column("kind").tolist() if "kind" in joined.text.wanted else None
         d._finish()
         return d
 
@@ -635,6 +638,7 @@ class Doc:
         d.text = [_as_str(v) for v in frame["text"].tolist()]
         d.header = [_as_str(v) for v in frame["header"].tolist()]
         d.section_type = frame["section_type"].tolist()
+        d.kind = frame["kind"].tolist() if "kind" in frame.columns else None
         d._finish()
         return d
 
@@ -681,9 +685,15 @@ class Doc:
     def _finish(self) -> None:
         self.all = (1 << self.n) - 1
         body = 0
+        kinds = getattr(self, "kind", None)
         for i, t in enumerate(self.section_type):
-            if not (isinstance(t, str) and t == "references"):
-                body |= 1 << i
+            if isinstance(t, str) and t == "references":
+                continue
+            if kinds is not None:
+                k = kinds[i]
+                if isinstance(k, str) and k.lower() == "reference":
+                    continue
+            body |= 1 << i
         self.body = body
 
     # -- columns -----------------------------------------------------------------------

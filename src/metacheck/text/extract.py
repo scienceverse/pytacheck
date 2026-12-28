@@ -68,9 +68,11 @@ _SCI_10 = f"(\\s*[x\\*×\u00c2\u00c3]\\s*10\\s*\\^?\\s*{_SCI_MINUS}\\s*{_SCI_DIG
 # Eta, or a Latin letter that looks like it (U+019E, U+0220, U+0273; metacheck #748), with an
 # optional squared sign: before a p, it is partial eta squared written with its subscript after
 # it ("η² p = .06"), which extract_p_values() and extract_eq() do not read as a p-value
-# (metacheck 0.4.3.27, #336). With the squared sign, omega and epsilon are such effect sizes too
-# ("ω² p = .46"); without it they are symbols ("ω p = .95", see _P_SYMBOL_PREFIX).
-_ETA = "\u03b7\u019e\u0220\u0273"
+# (metacheck 0.4.3.27, #336). Mathematical bold, italic and sans-serif eta
+# occur in both PDF and XML. With the squared sign, omega and epsilon are such
+# effect sizes too ("ω² p = .46"); without it they are symbols ("ω p = .95").
+_ETA_VARIANTS = "\u019e\u0220\u0273\U0001d6c8\U0001d702\U0001d73c\U0001d776\U0001d7b0"
+_ETA = "\u03b7" + _ETA_VARIANTS
 _ETA_P_PREFIX = f"(?:[{_ETA}]\\s*[\u00b22\u2082]?|[\u03c9\u03b5\u03f5]\\s*[\u00b22\u2082])\\s*"
 
 # Names written after p, glued or after a space, hyphen or underscore, that make it a corrected
@@ -96,7 +98,8 @@ _P_SIDES = r"(?:\(?\s*(?i:one|two|1|2)[\s-]?(?i:sided|tailed)\s*\)?\s*)"
 # ("p < 1e-10", "p = 5 x 10 -8"), a capital E ("p = 2.4E-08" was read as 2.4), 10 to a power with
 # nothing before it ("p < 10 -15"), and a whole 0 or 1 ("p = 1")
 _P_SCI_E = f"[eE]\\s*{_SCI_MINUS}{_SCI_DIGITS}"
-_P_SCI_X = f"[x\\*\u00d7\u00c2\u00c3]\\s*10\\s*\\^?\\s*{_SCI_MINUS}\\s*{_SCI_DIGITS}"
+_P_SCI_TEN = f"10\\s*\\^?\\s*{_SCI_MINUS}\\s*{_SCI_DIGITS}"
+_P_SCI_X = f"[x\\*\u00d7\u00c2\u00c3]\\s*{_P_SCI_TEN}"
 # what may follow a whole 0 or 1: a bracket, a semicolon, or a comma with no digit after it,
 # unless the digits are a percentage ("p = 1, 95% CI"; #647); after 1 also a full stop or the end
 # of the text. Not "p < 0." (the digits of "p < 0.05" were lost), "p = 1/6" or "P = 1 bar"
@@ -105,7 +108,7 @@ _P_NUMBER = (
     r"n\.?s\.?"  # ns
     r"|\d?\.\d+"  # a number with a decimal point
     f"|[1-9](?=\\s*(?:{_P_SCI_E}|{_P_SCI_X}))"  # 1e-10, 5 x 10^-8
-    f"|10\\s*\\^?\\s*{_SCI_MINUS}\\s*{_SCI_DIGITS}"  # 10^-15, written "10 -15"
+    f"|{_P_SCI_TEN}"  # 10^-15, written "10 -15"
     # a decimal comma, only after a 0 and with no second comma glued to the digits: "p = 0,037",
     # not "p = 1,000 permutations" or "p = 0,1,2" (#647)
     r"|0,\d+(?!\d*,\d)"
@@ -137,7 +140,7 @@ def _p_pattern(negative: bool = False) -> str:
     # A p right after eta takes the eta into the match, and those matches are left out
     return (
         f"(?:{_ETA_P_PREFIX}|{_P_SYMBOL_PREFIX})?"
-        r"\b[pP]-?(values?|s|['’]s)?"  # ways to write p (or P)
+        r"\b[pP]-?(values?|\s+value|s|['’]s)?"  # ways to write p (or P)
         f"(?:[\\s_-]?{_P_SUBSCRIPTS})?\\s*"  # pFWE, p adj
         f"{_P_SIDES}?"  # "p one-sided", "p (two-tailed)" (#695)
         f"[{_OPS}]{{1,2}}\\s*"  # 1-2 operators
@@ -184,9 +187,10 @@ _EQ_PATTERN = (
     r"\s*"
     f"(?:\\({_DF_INNER}\\))?\\s*"  # optional df-shaped parentheses
     f"[{_OPS}]{{1,3}}\\s*"  # 1-3 operators
-    # numbers (a Unicode minus may have a space after it: "r = − 0.12"; a leading
-    # en dash is a minus too: "t(92) = –5.33"), anything in [], or NS
-    f"((?:{_MINUS_SIGN}\\s|\u2013\\s?)?[0-9\\.,+\\-{_MINUS_SIGN}]*[0-9]|\\[[^\\]]+\\]|n\\.?\\s*s\\.?)"
+    # A typeset en dash is a minus only at the start of the number after
+    # the comparator. Keep it out of the digit class and out of intervals.
+    f"((?:{_MINUS_SIGN}\\s|–\\s*(?=[0-9]|\\.[0-9]))?[0-9\\.,+\\-{_MINUS_SIGN}]*[0-9]"
+    r"|\[[^\]]+\]|n\.?\s*s\.?)"
     # 10 to a power with nothing before it, "p < 10 -15", was "10": kept below only for a
     # p-value, as elsewhere "10 -15" can be a range (#642)
     f"((?<=(?<![\\d.])10)\\s*\\^?\\s*{_SCI_MINUS}\\s*{_SCI_DIGITS})?"
@@ -284,7 +288,9 @@ def _p_name(text: Any) -> list[str | None]:
     As ``extract_p_values()`` matched it ("FWE" in "pFWE < .05", "adj" in "p adj = .03");
     ``NA`` for a plain p (#642).
     """
-    rx = compile_r(f"^[pP](?:-?values?|s|['\u2019]s)?[\\s_-]?({_P_SUBSCRIPTS}).*$", perl=True)
+    rx = compile_r(
+        f"^[pP](?:-?values?|\\s+value|s|['\u2019]s)?[\\s_-]?({_P_SUBSCRIPTS}).*$", perl=True
+    )
     out: list[str | None] = []
     for t in text:
         m = None if is_missing(t) else rx.search(str(t).strip())
@@ -336,6 +342,7 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
     from metacheck.core.scope import trusted_token
     from metacheck.papers.model import Paper
     from metacheck.stats.helpers import (
+        _TEST_STAT_PATTERN,
         _p_clause,
         _p_not_a_value,
         _reports_test,
@@ -359,15 +366,15 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
     p = text_search(table, pattern, return_="match", perl=True, ignore_case=False)
     if not isinstance(p, pd.DataFrame):  # pragma: no cover - strings became a table
         raise TypeError("$ operator is invalid for atomic vectors")
-    # a p right after eta is partial eta squared ("η² p = .06"), not a p-value (#336)
-    eta = grepl(f"^{_ETA_P_PREFIX}[pP]", p["text"].tolist(), perl=True)
-    p = p.loc[[not e for e in eta]].copy()
     # where each p-value stands, and the p-values in the cells of the tables, which are no
     # sentence of the text (metacheck #736)
     p["place"] = pd.Series(_p_place(p, paper), index=p.index, dtype=_STRING_DTYPE)
     cells = _p_table_cells(paper, pattern, negative=negative)
     if cells is not None:
         p = _bind_cells(p, cells)
+    # In sentences and table cells the p in "𝜂2 p = .06" or "ω² p = .46" belongs to eta/omega (#336).
+    eta = grepl(f"^{_ETA_P_PREFIX}[pP]", p["text"].tolist(), perl=True)
+    p = p.loc[[not e for e in eta]].copy()
     p = p.reset_index(drop=True)
     texts = [None if pd.isna(t) else str(t) for t in p["text"].tolist()]
     comps = list(regextract(_OP_RUN, texts, perl=True))
@@ -449,6 +456,28 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
             jj = keys.get(tuple(_key_part(p[c].iloc[i]) for c in by)) if by else None
             out.append(None if jj is None else sent["text"].iloc[jj])
         return out
+
+    # "A p value < ..." often introduces a threshold or a legend. Require
+    # a statistic in the same clause for a bound with this spaced label.
+    # Exact reports ("p value = ...") can stand on their own.
+    bound = [
+        i
+        for i, (label, comp, place) in enumerate(
+            zip(p["text"], p["p_comp"], p["place"], strict=True)
+        )
+        if place != "table_cell"
+        and comp not in ("=", "==", "≈", "~")
+        and re.match(r"^[pP]\s+value\b", label)
+    ]
+    if bound:
+        clauses = _p_clause(p.iloc[bound].assign(expanded=sentence_of(bound)))
+        test = compile_r(_TEST_STAT_PATTERN, perl=True)
+        drop = [
+            i
+            for i, before, after in zip(bound, clauses["before"], clauses["after"], strict=True)
+            if not test.search(f"{before} {after}")
+        ]
+        p = p.drop(index=p.index[drop]).reset_index(drop=True)
 
     # A value below 0 or above 1 is not a p-value when a unit follows it, a logarithm comes
     # before it, or the p is part of a name or a formula ("P = 2.9 µm", "-log10 P = 7.5", "Ca/P
@@ -600,12 +629,14 @@ def _only_paper(paper_ids: list[Any]) -> str:
 
 
 # a p-value in a cell of a p-value column: the cell's own comparison and its number (#736)
+_P_VALUE_HEADER = re.compile(r"^(?:adjusted\s+)?p\s*[-‐‑–−]?\s*values?\b", re.I)
+_TRAILING_COMP = re.compile(r"(?:^|\s)([<>≤≥])$")
+_CELL_SIGNS = str.maketrans("﹤﹥＜＞", "<><>")
 _CELL_COMP = "[<>=~\u2248\u2264\u2265]{1,2}"
-_CELL_NUMBER = (
-    "(?:0?\\.\\d+|1\\.0+|\\d\\.?\\d*\\s*(?:[eE]\\s*-\\s*\\d+|[x\u00d7]\\s*10\\s*\\^?\\s*-\\s*\\d+)|"
-    "(?i:n\\.?s\\.?))"
-)
-_CELL_VALUE = f"^\\s*({_CELL_COMP})?\\s*({_CELL_NUMBER})\\s*[*\u2217\u2020\u2021\u00a7a-z]*\\s*$"
+# A whole numeric cell can have a space after the sign in "1.3e− 04".
+_CELL_E = rf"[eE]\s*{_SCI_MINUS}\s*{_SCI_DIGITS}"
+_CELL_NUMBER = rf"(?:0?\.\d+|1\.0+|\d\.?\d*\s*(?:{_CELL_E}|{_P_SCI_X})|{_P_SCI_TEN}|(?i:n\.?s\.?))"
+_CELL_VALUE = rf"^\s*({_CELL_COMP})?\s*({_CELL_NUMBER})\s*[*∗†‡§a-z\p{{Lm}}]*\s*$"
 
 
 _CELL_VALUE_NEGATIVE = f"^\\s*({_CELL_COMP})?\\s*({_P_SIGN}\\s*(?:0?\\.\\d+|1\\.0+))\\s*[*\u2217\u2020\u2021\u00a7a-z]*\\s*$"
@@ -624,42 +655,65 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
     from metacheck.papers.tables import paper_table
     from metacheck.statout.match_table import (
         _table_contents_depths,
+        _table_effective_contents,
         _table_header_family,
         _table_split_header,
     )
+    from metacheck.stats.helpers import _stat_numeric_text
 
     if not isinstance(paper, Paper | PaperList):
         return None
     tb = paper_table(paper, "table")
-    # (a paper read before 12.x has no contents or no line for its tables)
-    if not len(tb) or not {"contents", "text_id"} <= set(tb.columns):
+    # (a paper read before 12.x has no contents/html or no line for its tables)
+    if not len(tb) or "text_id" not in tb.columns or not ({"contents", "html"} & set(tb.columns)):
         return None
     cell_rx = compile_r(_CELL_VALUE_NEGATIVE if negative else _CELL_VALUE, perl=True)
     hit_rx = compile_r(pattern, perl=True)
     sids = tb["section_id"].tolist() if "section_id" in tb.columns else [None] * len(tb)
+    tids = tb["text_id"].tolist()
+    pids = tb["paper_id"].tolist()
+    depths = _table_contents_depths(paper)
     rows: list[tuple[Any, Any, Any, str]] = []
-    for ct, tid, sid, pid, depth in zip(
-        tb["contents"].tolist(),
-        tb["text_id"].tolist(),
-        sids,
-        tb["paper_id"].tolist(),
-        _table_contents_depths(paper),
-        strict=True,
-    ):
-        if not isinstance(ct, list | tuple) or len(ct) < 2 or is_missing(tid):
+    for i in range(len(tb)):
+        eff = _table_effective_contents(tb, i, depths[i])
+        if eff is None:
             continue
-        header, data_rows = _table_split_header([_cells(r) for r in ct], depth)
-        p_col = {k for k, fam in enumerate(_table_header_family(header)) if fam == "p"}
+        ct, depth = eff
+        tid, sid, pid = tids[i], sids[i], pids[i]
+        hdr_cells, data_rows = _table_split_header([_cells(r) for r in ct], depth)
+        if not data_rows:
+            continue
+        last_hdr = [sub("^.* / ", "", h) if isinstance(h, str) else h for h in hdr_cells]
+        # A PDF can break the heading at the hyphen ("P- value"). Without
+        # a caption, require an explicit p-value heading, since a bare "p"
+        # can instead label a probability. Leave the absent text_id missing.
+        p_col = {k for k, h in enumerate(last_hdr) if isinstance(h, str) and _P_VALUE_HEADER.match(h)}
+        no_caption = is_missing(tid)
+        if not no_caption:
+            p_col.update(k for k, fam in enumerate(_table_header_family(hdr_cells)) if fam == "p")
+        previous: dict[int, str] = {}
         for row in data_rows:
+            pending: dict[int, str] = {}
             for k, value in enumerate(row):
+                if no_caption and k not in p_col:
+                    continue
                 cell = "" if is_missing(value) else str(value).strip(" \t\r\n")
                 if not cell:
                     continue
+                if k in p_col:
+                    cell = _stat_numeric_text(cell.translate(_CELL_SIGNS))
+                    # In a narrow column the comparison can wrap above its
+                    # value. Only carry it to the very next row of that column.
+                    if tail := _TRAILING_COMP.search(cell):
+                        pending[k] = tail[1]
+                        cell = cell[: tail.start()]
                 m = cell_rx.search(cell) if k in p_col else None
                 if m is not None:
-                    rows.append((pid, sid, tid, f"p {m.group(1) or '='} {m.group(2)}"))
+                    op = m.group(1) or ("=" if m.group(2)[0] in "nN" else previous.get(k, "="))
+                    rows.append((pid, sid, tid, f"p {op} {m.group(2)}"))
                 else:
                     rows.extend((pid, sid, tid, h.group(0)) for h in hit_rx.finditer(cell))
+            previous = pending
     if not rows:
         return None
     return pd.DataFrame(
@@ -876,8 +930,8 @@ def _eq_frame(
     rhs = trimws(rhs)
     # a Unicode minus becomes "-", without the space a leading one may have
     # ("− 0.12" gives "-0.12"); metacheck matched no such value (U205). So does a
-    # leading en dash (U290)
-    rhs = gsub(f"^[{_MINUS_SIGN}\u2013]\\s?", "-", rhs, perl=True)
+    # leading en dash (U290).
+    rhs = gsub(f"^(?:{_MINUS_SIGN}\\s?|–\\s*)", "-", rhs, perl=True)
     rhs = gsub(_MINUS_SIGN, "-", rhs, fixed=True)
     # "10 -15" is 10 to a power only for a p-value; for another statistic the value stays "10",
     # as before (#642)

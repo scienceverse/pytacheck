@@ -896,28 +896,42 @@ def write_jsonl_corpus(
     compress: bool | None = None,
     shard_size: int | None = None,
     compression_level: int = 3,
+    sidecar: bool = False,
 ) -> Path | list[Path]:
-    """Write *papers* as lossless compact JSONL or Zstd-compressed ``.jsonl.zst`` (single file or shards).
+    """Write *papers* as compact JSONL or Zstd-compressed ``.jsonl.zst`` (single file or shards).
 
     When *shard_size* is given, *path* is treated as a directory and papers are
     written into ``part-00001.jsonl.zst`` (or ``.jsonl`` when ``compress=False``)
     shards. Otherwise *path* is the destination file and compression defaults to
-    ``True`` when the filename ends with ``.zst``.
+    ``True`` when the filename ends with ``.zst``. When ``sidecar=True`` and
+    ``schema_version == "13.0"``, any populated 12.6 fields omitted by strict
+    13.0 are preserved in ``<path>.v126-extras.json`` (or ``<dir>/v126-extras.json``).
     """
-    from metacheck.io.bibr12 import _json_default, _paper_to_bibr12
+    from metacheck.io.bibr12 import (
+        _json_default,
+        _paper_to_bibr12,
+        bibr12_json,
+        collect_v13_dropped_126,
+    )
 
     if schema_version not in ("12.0", "13.0"):
         raise ValueError('schema_version must be "12.0" or "13.0"')
     items = [papers] if isinstance(papers, Paper) else list(papers)
-    lines = [
-        orjson.dumps(
-            _paper_to_bibr12(p, target_version=schema_version, allow_minor=True),
-            default=_json_default,
-            option=orjson.OPT_SERIALIZE_NUMPY | orjson.OPT_NON_STR_KEYS,
+    extras_by_id: dict[str, Any] = {}
+    lines: list[bytes] = []
+    for p in items:
+        lines.append(
+            orjson.dumps(
+                _paper_to_bibr12(p, target_version=schema_version, allow_minor=True),
+                default=_json_default,
+                option=orjson.OPT_SERIALIZE_NUMPY | orjson.OPT_NON_STR_KEYS,
+            )
+            + b"\n"
         )
-        + b"\n"
-        for p in items
-    ]
+        if sidecar and schema_version == "13.0":
+            _, extras = collect_v13_dropped_126(p)
+            if extras is not None:
+                extras_by_id[str(p.paper_id)] = extras
     dest = Path(path)
     if shard_size is not None:
         if shard_size < 1:
@@ -931,12 +945,20 @@ def write_jsonl_corpus(
             shard_path = dest / f"part-{idx:05d}{ext}"
             shard_path.write_bytes(zstd_compress(raw, level=compression_level) if use_zst else raw)
             written.append(shard_path)
+        if sidecar and extras_by_id:
+            (dest / "v126-extras.json").write_bytes(
+                (bibr12_json(extras_by_id) + "\n").encode("utf-8")
+            )
         return written
 
     use_zst = dest.name.lower().endswith(".zst") if compress is None else bool(compress)
     dest.parent.mkdir(parents=True, exist_ok=True)
     raw = b"".join(lines)
     dest.write_bytes(zstd_compress(raw, level=compression_level) if use_zst else raw)
+    if sidecar and extras_by_id:
+        Path(f"{dest}.v126-extras.json").write_bytes(
+            (bibr12_json(extras_by_id) + "\n").encode("utf-8")
+        )
     return dest
 
 
@@ -970,6 +992,7 @@ def write_bibr_jsonl(
     shard_size: int | None = None,
     *,
     compression_level: int = 3,
+    sidecar: bool = False,
 ) -> Path | list[Path]:
     """R-parity alias of :func:`write_jsonl_corpus` (port of ``R/export-bibr.R::write_bibr_jsonl()``)."""
     return write_jsonl_corpus(
@@ -979,4 +1002,5 @@ def write_bibr_jsonl(
         compress=compress,
         shard_size=shard_size,
         compression_level=compression_level,
+        sidecar=sidecar,
     )

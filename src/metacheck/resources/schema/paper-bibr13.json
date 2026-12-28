@@ -1,5 +1,5 @@
 {
-  "description": "What a paper read from a bibr export schema 13.x file adds to paper-bibr12.json: bib_author, equation, stat, text.kind, and xref_type footnote/supplement. Merged onto load_schema_bibr12() by load_schema_bibr13().",
+  "description": "What a paper read from a bibr export schema 13.x file adds to paper-bibr12.json: bib_author, equation, stat, text.kind, url.where, and xref_type footnote/supplement. Merged onto load_schema_bibr12() by load_schema_bibr13().",
   "properties": {
     "bib_author": {
       "description": "bibr 13.x: structured reference authors (one row per author per bib entry)",
@@ -24,6 +24,14 @@
     }
   },
   "$defs": {
+    "url": {
+      "properties": {
+        "where": {
+          "description": "bibr 13.x location of the link, including running headers and footers (furniture)",
+          "type": ["string", "null"]
+        }
+      }
+    },
     "text": {
       "properties": {
         "kind": {

@@ -20,7 +20,9 @@ from __future__ import annotations
 import functools
 import math
 import re
+import unicodedata
 import warnings
+from collections import defaultdict, deque
 from collections.abc import Iterable, Iterator, Sequence
 from typing import Any, NamedTuple, cast
 
@@ -28,7 +30,7 @@ import pandas as pd
 
 from metacheck._values import is_missing
 from metacheck.module import module
-from metacheck.stats.helpers import _stat_eta_lookalike_text, _zero_counts
+from metacheck.stats.helpers import _stat_eta_lookalike_text, _stat_numeric_text, _zero_counts
 
 # ---------------------------------------------------------------------------
 # Patterns (R string literals translated to regexes; see docs/PORTING.md)
@@ -582,21 +584,11 @@ def _after_partial(sentence: str | None, lhs: str, comp: str, value: str) -> boo
     The whole "<lhs> <comp> <value>" is looked up, so a plain "η2 = .05" in a
     sentence that also has a "partial η2 = .20" stays an eta-squared.
     """
-    import re
-
     if not isinstance(sentence, str) or not lhs or not value:
         return False
-    lhs_pat = re.escape(lhs).replace("\u00b2", r"\s*(?:\^?2|\u00b2)")
-    pattern = (
-        r"partial[\s\-\u00a0]*"
-        + lhs_pat
-        + r"\s*"
-        + re.escape(comp)
-        + r"\s*"
-        + re.escape(value)
-        + r"(?![0-9])"
-    )
-    return re.search(pattern, sentence, flags=re.IGNORECASE) is not None
+    # When a plain and a partial value coincide, the module has already
+    # labelled the partial occurrence. Never qualify its plain neighbour.
+    return set(_qualifiers(sentence, "partial", lhs, comp, value)) == {True}
 
 
 def _parse_eta_stats(es_text: str | None, sentence: str | None = None) -> list[_EtaStat]:
@@ -1198,26 +1190,30 @@ def _key(x: Any) -> str:
     return "NA" if is_missing(x) else str(x)
 
 
-# the names "partial" or "adjusted" may stand before (#748)
+# The names "partial" or "adjusted" may stand before (#748).
 _ETA2_NAME = re.compile("(?i)^(\u03b7|eta)\\s*(2|\u00b2)$")
-_R2_NAME = re.compile("^R\\s*(2|\u00b2)$")
+_R2_NAME = re.compile(r"R\^?\s*[2²]$", re.I)
+_ADJUSTED_R2 = re.compile(r"R(?:_?adj(?:usted)?\^?([²2])|\^?([²2])_?adj(?:usted)?)", re.I)
+_ADJ_WORD = r"adj(?:usted|\.)?"
 
 
-def _word_before(
-    sentence: str | None, word: str, lhs: str, comp: str | None, rhs: str | None
-) -> bool:
-    """Whether *word* stands before "<lhs> <comp> <rhs>" in *sentence* ("partial η2 = .53")."""
-    if sentence is None:
-        return False
-    if word == "partial" and "partial" not in sentence.lower():
-        return False
-    if word.startswith("adj") and "adj" not in sentence.lower():
-        return False
-    lhs_pat = re.escape(lhs).replace("\u00b2", r"\s*(?:\^?2|\u00b2)")
-    # extract_eq() gives "-.02" for a value printed with another minus ("= \u2013.02")
-    rhs_pat = re.sub(r"^\\-", "[-\u2212\u2013]\\\\s?", re.escape(rhs or "NA"))
-    pattern = f"(?i)\\b{word}\\s+{lhs_pat}\\s*{re.escape(comp or 'NA')}\\s*{rhs_pat}"
-    return re.search(pattern, sentence) is not None
+def _qualifiers(sentence: str, word: str, lhs: str, comp: str, rhs: str) -> Iterator[bool]:
+    """Which occurrences of this equation are preceded by the qualifier?
+
+    The plain sentence can print "R2" where extract_eq read "R²" from a
+    superscript. Consume even unqualified occurrences so "R² = .2, adjusted
+    R² = .2" only qualifies the second, and .2 cannot match a longer .21.
+    """
+    if ("partial" if word == "partial" else "adj") not in sentence.lower():
+        return
+    between = r"[\s-]*" if word == "partial" else r"\s+"
+    rhs_pat = re.sub(r"^\\-", "[-\u2212\u2013]\\\\s?", re.escape(rhs))
+    pattern = (
+        rf"\b(?:({word}){between})?{re.escape(lhs.replace('²', '2'))}"
+        rf"\s*{re.escape(comp)}\s*{rhs_pat}(?!\d|\.\d)"
+    )
+    for match in re.finditer(pattern, _stat_numeric_text(sentence).replace("²", "2"), re.I):
+        yield match[1] is not None
 
 
 def _icu_rank(values: Sequence[Any]) -> list[int]:
@@ -1276,10 +1272,9 @@ def stat_effect_size(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # 
     # extract_eq() already pulls every "name <comparator> value" out of the text,
     # so tests (t, F) and effect sizes are read from there rather than re-scanned.
     by = ["paper_id", "section_id", "paragraph_id", "text_id"]
-    text_tbl = text_search(paper, "[0-9]").loc[:, [*by, "text"]]
-
-    eq = extract_eq(paper)
-    eq = _merge_structured_stats(paper, eq, text_tbl)
+    searched = text_search(paper, "[0-9]")
+    text_tbl = searched.loc[:, [*by, "text"]]
+    eq = _merge_structured_stats(paper, extract_eq(paper), searched)
 
     table: pd.DataFrame
     if len(eq) == 0:
@@ -1320,17 +1315,29 @@ def stat_effect_size(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # 
         # as R-squared.
         comps = [None if is_missing(x) else str(x) for x in eq["comp"]]
         rhss = [None if is_missing(x) else str(x) for x in eq["rhs"]]
+        pids_eq = eq["paper_id"].tolist()
+        tids_eq = eq["text_id"].tolist()
+        qualifiers: dict[tuple[Any, ...], Iterator[bool]] = {}
         for k, name in enumerate(lhs_col):
             if name is None:
                 continue
-            if _ETA2_NAME.match(name) and _word_before(
-                eq_text[k], "partial", name, comps[k], rhss[k]
-            ):
-                lhs_col[k] = f"partial {name}"
-            elif _R2_NAME.match(name) and _word_before(
-                eq_text[k], "adj(?:usted|\\.)?", name, comps[k], rhss[k]
-            ):
-                lhs_col[k] = f"adjusted {name}"
+            if adjusted := _ADJUSTED_R2.fullmatch(name):
+                lhs_col[k] = f"adjusted R{adjusted[1] or adjusted[2]}"
+                continue
+            if _ETA2_NAME.match(name):
+                word, label = "partial", "partial"
+            elif _R2_NAME.match(name):
+                word, label = _ADJ_WORD, "adjusted"
+            else:
+                continue
+            sentence, comp, rhs = eq_text[k], comps[k], rhss[k]
+            if not sentence or not comp or not rhs:
+                continue
+            key = (pids_eq[k], tids_eq[k], name.lower().replace("²", "2"), comp, rhs)
+            if key not in qualifiers:
+                qualifiers[key] = _qualifiers(sentence, word, name, comp, rhs)
+            if next(qualifiers[key], False):
+                lhs_col[k] = f"{label} {name}"
         eq = eq.assign(lhs=pd.Series(lhs_col, index=eq.index, dtype=eq["lhs"].dtype))
         kinds = _label_lhs(eq["lhs"].tolist(), eq["df"].tolist())
         # "t = 1, ..., T" counts, it reports no test: a t without degrees of
@@ -1357,8 +1364,6 @@ def stat_effect_size(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # 
         # value: a time point or a count ("(t = 0)", "(t = 697)", "∀t ≥ 1"; #748). "t = 3, p =
         # .01" stays a test, and so does "t < 1", the usual way to report a t test that is far
         # from significant.
-        pids_eq = eq["paper_id"].tolist()
-        tids_eq = eq["text_id"].tolist()
         with_p = {
             (_key(pids_eq[k]), _key(tids_eq[k]))
             for k, name in enumerate(lhs_col)
@@ -1542,7 +1547,12 @@ def stat_effect_size(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # 
 _DASH_VARIANTS_RE = re.compile(r"[\u2010-\u2015\u2212\ufe63\uff0d]")
 _VALID_TF_DF_RE = re.compile(r"\d+(?:\.\d+)?(?:,\d+(?:\.\d+)?)?")
 _MOD_DF_RE = re.compile(r"\bmod\b", re.IGNORECASE)
-_ETA_OMEGA_2_SUB_RE = re.compile(r"^([ηω])2([pg])$")
+_STACKED_SCRIPTS = re.compile(r"(η|ω|eta|omega)(?:\^?2([pg])|([pg])\^?2)")
+_SIGNED_EXPONENT = re.compile(
+    r"([+-]?(?:\d+(?:\.\d+)?|\.\d+))\s*[×xX*]\s*10\s*\^?\s*([+-])\s*(\d+)"
+)
+_DECIMAL_WITH_NOTE = re.compile(r"([+-]?\d*\.\d+)\.(\d{1,3})")
+_RAISED_FRACTION = re.compile(r"[·•∙⋅]\d+")
 
 
 def _norm_stat_lhs(val: Any) -> str:
@@ -1554,18 +1564,26 @@ def _norm_stat_lhs(val: Any) -> str:
     """
     if is_missing(val):
         return ""
-    import unicodedata
-
     s = unicodedata.normalize("NFKC", str(val)).strip().lower()
     s = re.sub(r"[\s_^]+", "", s)
-    return _ETA_OMEGA_2_SUB_RE.sub(r"\g<1>\g<2>2", s)
+    # Stacked scripts can flatten either way: η² p and ηp² name the same
+    # effect. Restrict the swap to known scripts, keeping η² and ηG² distinct.
+    if m := _STACKED_SCRIPTS.fullmatch(s):
+        return m[1] + (m[2] or m[3]) + "2"
+    if _ADJUSTED_R2.fullmatch(s):
+        return "r2adj"
+    return s
 
 
 def _norm_stat_rhs(val: Any) -> str:
     if is_missing(val):
         return ""
-    s = _DASH_VARIANTS_RE.sub("-", str(val).strip())
+    s = _DASH_VARIANTS_RE.sub("-", _stat_numeric_text(str(val).strip()))
     s = re.sub(r"^\s*([-+])\s+", r"\1", s)
+    # A signed exponent can flatten to "×10−3" where the formatted
+    # equation reads "×10^-3". Never split an unsigned integer like 103.
+    if power := _SIGNED_EXPONENT.fullmatch(s):
+        return f"{power[1]}×10^{power[2]}{power[3]}"
     return re.sub(r"\s+", " ", s)
 
 
@@ -1588,12 +1606,34 @@ def _rhs_extends(short: str, long: str) -> bool:
     )
 
 
-def _stat_place(lhs: str, rhs: str, sentence: str, start: int) -> tuple[int, int] | None:
-    """Where a statistic, its name and then its number, stands in *sentence* from *start* on."""
-    m = re.compile(
-        rf"(?<!\w){re.escape(lhs)}[^;]{{0,40}}?(?<![\d.]){re.escape(rhs)}(?!\.?\d)"
-    ).search(sentence, start)
-    return None if m is None or not lhs or not rhs else m.span()
+def _strip_decimal_notes(eq: pd.DataFrame, text_tbl: pd.DataFrame) -> pd.DataFrame:
+    """Keep the decimal in 'd = 2.2.<sup>1</sup>', misread as 2.2.1.
+
+    Require a separate raised marker after the sentence's full stop.
+    Neither a decimal alone nor an unmarked dotted number is evidence.
+    """
+    if eq.empty or "formatted" not in text_tbl:
+        return eq
+    rhs = eq["rhs"].tolist()
+    suspects = {
+        i: m
+        for i, v in enumerate(rhs)
+        if isinstance(v, str) and (m := _DECIMAL_WITH_NOTE.fullmatch(v))
+    }
+    if not suspects:
+        return eq
+    formatted = {
+        (_key(pid), _key(tid)): s
+        for pid, tid, s in zip(
+            text_tbl["paper_id"], text_tbl["text_id"], text_tbl["formatted"], strict=True
+        )
+        if isinstance(s, str)
+    }
+    for i, m in suspects.items():
+        key = (_key(eq["paper_id"].iloc[i]), _key(eq["text_id"].iloc[i]))
+        if formatted.get(key, "").rstrip().endswith(f"{m[1]}.<sup>{m[2]}</sup>"):
+            rhs[i] = m[1]
+    return eq.assign(rhs=pd.Series(rhs, index=eq.index, dtype=eq["rhs"].dtype))
 
 
 def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame) -> pd.DataFrame:
@@ -1603,38 +1643,40 @@ def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame
     (normalizing dash variants) and skips rows outside ``text_tbl`` (which already excludes
     ``section_type == "references"``).
     """
-    from collections import Counter
-
     from metacheck._r.frames import bind_rows
     from metacheck.papers.model import Paper, PaperList
 
     if not isinstance(paper, Paper | PaperList):
         return eq
+    eq = _strip_decimal_notes(eq, text_tbl)
     papers = [paper] if isinstance(paper, Paper) else list(paper)
-    valid_tids = {
-        (_key(pid), _key(tid))
-        for pid, tid in zip(text_tbl["paper_id"], text_tbl["text_id"], strict=True)
-    }
-    eq_counts: Counter[tuple[Any, Any, str, str, str, str]] = Counter()
-    eq_nodf_counts: Counter[tuple[Any, Any, str, str, str]] = Counter()
-    eq_rhs_by_key: dict[tuple[Any, Any, str, str, str], list[str]] = {}
+    sent_map: dict[tuple[str, str], str] = {}
+    for pid, tid, txt in zip(
+        text_tbl["paper_id"], text_tbl["text_id"], text_tbl["text"], strict=True
+    ):
+        sent_map.setdefault((_key(pid), _key(tid)), txt if isinstance(txt, str) else "")
+    # Match occurrences one for one, keeping their offsets for the merge.
+    # Searching for the RHS alone can find an earlier value with another
+    # label or sign and pair a recovered test with the wrong effect size.
+    available: dict[tuple[Any, ...], deque[int]] = defaultdict(deque)
+    available_by_key: dict[tuple[Any, ...], list[str]] = defaultdict(list)
+    starts_by_eq: list[int | None] = [None] * len(eq)
     if len(eq):
         eq_dfs = eq["df"].tolist() if "df" in eq.columns else [None] * len(eq)
-        for pid, tid, l_v, d_v, c_v, r_v in zip(
-            eq["paper_id"], eq["text_id"], eq["lhs"], eq_dfs, eq["comp"], eq["rhs"], strict=True
+        for i, (pid, tid, l_v, d_v, c_v, r_v) in enumerate(
+            zip(
+                eq["paper_id"], eq["text_id"], eq["lhs"], eq_dfs, eq["comp"], eq["rhs"], strict=True
+            )
         ):
             lhs_n = _norm_stat_lhs(l_v)
             df_n = _norm_stat_df(d_v)
             comp_n = "" if is_missing(c_v) else str(c_v).strip()
             rhs_n = _norm_stat_rhs(r_v)
-            sig = (_key(pid), _key(tid), lhs_n, df_n, comp_n, rhs_n)
-            eq_counts[sig] += 1
-            if eq_counts[sig] == 1:
-                eq_rhs_by_key.setdefault((_key(pid), _key(tid), lhs_n, df_n, comp_n), []).append(
-                    rhs_n
-                )
-            if not df_n:
-                eq_nodf_counts[(_key(pid), _key(tid), lhs_n, comp_n, rhs_n)] += 1
+            sig_k = (_key(pid), _key(tid), lhs_n, df_n, comp_n)
+            sig = (*sig_k, rhs_n)
+            if not available[sig]:
+                available_by_key[sig_k].append(rhs_n)
+            available[sig].append(i)
     extra_rows: list[dict[str, Any]] = []
     for p in papers:
         src = p.get("stat")
@@ -1655,9 +1697,9 @@ def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame
         dfs = src["df"].tolist() if "df" in src.columns else [None] * len(src)
         grps = src[grp_col].tolist() if grp_col is not None else [1] * len(src)
         starts = src["start"].tolist() if "start" in src.columns else [None] * len(src)
-        seen_src_offsets: set[tuple[Any, Any, int, str, str, str]] = set()
-        candidates: list[tuple[Any, Any, Any, Any, str, Any, Any, str, str, str, str]] = []
-        for tid, l_v, d_v, c_v, r_v, g_v, st_v in zip(
+        ends = src["end"].tolist() if "end" in src.columns else [None] * len(src)
+        seen_src_offsets: set[tuple[Any, ...]] = set()
+        for tid, l_v, d_v, c_v, r_v, g_v, st_v, end_v in zip(
             src["text_id"].tolist(),
             src["lhs"].tolist(),
             dfs,
@@ -1665,11 +1707,13 @@ def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame
             src["rhs"].tolist(),
             grps,
             starts,
+            ends,
             strict=True,
         ):
             if is_missing(tid) or is_missing(l_v) or is_missing(c_v) or is_missing(r_v):
                 continue
-            if (_key(pid), _key(tid)) not in valid_tids:
+            row_key = (_key(pid), _key(tid))
+            if row_key not in sent_map:
                 continue
             # Clean PDF line-wrap whitespace inside numbers (e.g. "-\r\n3.37" -> "-3.37")
             rhs_clean = re.sub(
@@ -1690,56 +1734,71 @@ def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame
             if lhs_n in ("t", "f") and df_n and not _VALID_TF_DF_RE.fullmatch(df_n):
                 continue
             rhs_n = _norm_stat_rhs(rhs_clean)
-            sig = (_key(pid), _key(tid), lhs_n, df_n, comp_n, rhs_n)
-            sig_nodf = (_key(pid), _key(tid), lhs_n, comp_n, rhs_n)
-            if eq_counts[sig] > 0:
-                eq_counts[sig] -= 1
-                if not df_n and eq_nodf_counts[sig_nodf] > 0:
-                    eq_nodf_counts[sig_nodf] -= 1
-                continue
-            # When one side lacks df (e.g. structured row without df matching extract_eq),
-            # still consume an unmatched df-less eq entry before adding.
-            if not df_n and eq_nodf_counts[sig_nodf] > 0:
-                eq_nodf_counts[sig_nodf] -= 1
-                continue
-            candidates.append(
-                (tid, l_v, d_v, c_v, rhs_clean, g_v, st_v, lhs_n, df_n, comp_n, rhs_n)
-            )
-        for tid, l_v, d_v, c_v, rhs_clean, g_v, st_v, lhs_n, df_n, comp_n, rhs_n in candidates:
-            # Deduplicate when extract_eq() stopped at a numeric prefix of the same equation
-            # (e.g. positive-exponent scientific notation "t = 1.0 × 107" vs "t = 1.0", or a
-            # range "d = 0.55–1.13" vs "d = 0.55").
-            key_no_rhs = (_key(pid), _key(tid), lhs_n, df_n, comp_n)
-            matched_prefix = False
-            for eq_rhs in eq_rhs_by_key.get(key_no_rhs, ()):
-                eq_sig = (*key_no_rhs, eq_rhs)
-                if eq_counts[eq_sig] > 0 and (
-                    _rhs_extends(eq_rhs, rhs_n) or _rhs_extends(rhs_n, eq_rhs)
-                ):
-                    eq_counts[eq_sig] -= 1
-                    matched_prefix = True
-                    break
-            if matched_prefix:
-                continue
-            if not is_missing(st_v):
-                off_key = (_key(pid), _key(tid), int(st_v), lhs_n, comp_n, rhs_n)
+            # Older stat rows can stop at the raised decimal in "F = 4⋅25".
+            # Only use the full reading when its printed offset, integer
+            # part and parsed equation agree. A separate F = 4 is distinct.
+            if not is_missing(end_v) and re.fullmatch(r"[+-]?\d+", rhs_n):
+                sentence = sent_map[row_key]
+                end = int(end_v)
+                if tail := _RAISED_FRACTION.match(sentence, end):
+                    full = _norm_stat_rhs(sentence[end - len(rhs_clean) : tail.end()])
+                    if full.startswith(rhs_n + ".") and available.get(
+                        (*row_key, lhs_n, df_n, comp_n, full)
+                    ):
+                        rhs_n = full
+            # extract_eq reads the symbol without a preceding word. A
+            # structured row sometimes includes it. Only match the shorter
+            # form if that exact qualifier, comparison and value are printed.
+            if lhs_n in ("adj.r2", "adjr2", "adjustedr2"):
+                if any(_qualifiers(sent_map[row_key], _ADJ_WORD, "R2", comp_n, rhs_n)):
+                    lhs_n = "r2"
+            elif lhs_n in ("partialη2", "partialeta2"):
+                base = lhs_n.removeprefix("partial")
+                if any(_qualifiers(sent_map[row_key], "partial", base, comp_n, rhs_n)):
+                    lhs_n = base
+            sig_k = (*row_key, lhs_n, df_n, comp_n)
+            sig = (*sig_k, rhs_n)
+            if lhs_n == "r2" and not available.get(sig):
+                # The subscript can lie outside the plain stat span.
+                adjusted_sig = (*row_key, "r2adj", df_n, comp_n, rhs_n)
+                if available.get(adjusted_sig) and _ADJUSTED_R2.search(sent_map[row_key]):
+                    sig = adjusted_sig
+            # Also match when extract_eq stopped at a numeric prefix (e.g. "1.0" vs "1.0 × 107")
+            if not available.get(sig):
+                for eq_rhs in available_by_key.get(sig_k, ()):
+                    ext_sig = (*sig_k, eq_rhs)
+                    if available.get(ext_sig) and (
+                        _rhs_extends(eq_rhs, rhs_n) or _rhs_extends(rhs_n, eq_rhs)
+                    ):
+                        sig = ext_sig
+                        break
+            start = None if is_missing(st_v) else int(st_v)
+            if start is not None:
+                off_key = (*sig, start)
                 if off_key in seen_src_offsets:
                     continue
                 seen_src_offsets.add(off_key)
+            if occurrences := available.get(sig):
+                starts_by_eq[occurrences.popleft()] = start
+                continue
             df_str: Any = None
             if not is_missing(d_v):
                 ds = str(d_v).strip()
                 df_str = ds if (ds.startswith("(") and ds.endswith(")")) else f"({ds})"
+            # A mathematical italic eta (𝜂) or literal subscript (ₚ) can
+            # leave only a structured reading. Give it the same display
+            # as a formatted partial eta- or omega-squared.
+            lhs = lhs_n[0] + "p²" if lhs_n in ("ηp2", "ωp2") else str(l_v)
             extra_rows.append(
                 {
                     "text_id": tid,
                     "grp_id": 1 if is_missing(g_v) else g_v,
-                    "lhs": str(l_v),
+                    "lhs": lhs,
                     "df": df_str,
                     "comp": str(c_v),
                     "rhs": rhs_clean,
                     "paper_id": pid,
-                    "_start": None if is_missing(st_v) else int(st_v),
+                    "_start": start,
                 }
             )
     if not extra_rows:
@@ -1755,56 +1814,34 @@ def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame
             "paper_id": pd.Series([r["paper_id"] for r in extra_rows], dtype="string"),
         }
     )
-    if len(eq) == 0:
-        return add_df
     # Order merged rows within each sentence by character offset in the sentence so
     # recovered tests pair with the right adjacent effect size (not appended out of order).
-    sent_map: dict[tuple[Any, Any], str] = {}
-    for pid, tid, txt in zip(
-        text_tbl["paper_id"], text_tbl["text_id"], text_tbl["text"], strict=True
-    ):
-        if isinstance(txt, str):
-            sent_map.setdefault((_key(pid), _key(tid)), txt)
-
-    merged = bind_rows([eq, add_df]).reset_index(drop=True)
-    extra_starts = [None] * len(eq) + [r["_start"] for r in extra_rows]
-    # Only re-order sentences that actually gained an extra row
+    merged = bind_rows([eq, add_df]).reset_index(drop=True) if len(eq) else add_df
+    extra_starts = starts_by_eq + [r["_start"] for r in extra_rows]
+    # Only insert into sentences that actually gained an extra row. The
+    # order of extract_eq is authoritative: a stale structured offset
+    # (often another occurrence of the same RHS) must never swap two
+    # tests or effect sizes that the text already ordered.
     touched = {(_key(r["paper_id"]), _key(r["text_id"])) for r in extra_rows}
-    pos_keys: list[tuple[int, int]] = []
-    # extract_eq() gives its rows in the order of the sentence, so each is looked for after the
-    # one before it; an extra row is looked for after an equal one
-    cursor: dict[tuple[Any, ...], int] = {}
-    for idx_i in range(len(merged)):
-        k = (_key(merged["paper_id"].iloc[idx_i]), _key(merged["text_id"].iloc[idx_i]))
-        if k not in touched:
-            pos_keys.append((0, idx_i))
-            continue
-        st = extra_starts[idx_i]
-        if st is None:
-            l_s, r_s = (
-                "" if is_missing(v) else str(v)
-                for v in (merged["lhs"].iloc[idx_i], merged["rhs"].iloc[idx_i])
-            )
-            own = idx_i < len(eq)
-            key = k if own else (*k, l_s, r_s)
-            prev = cursor.get(key, 0)
-            found = _stat_place(l_s, r_s, sent_map.get(k, ""), prev)
-            if found is not None:
-                st, cursor[key] = found
-            else:
-                st = prev if own else 10**9 + idx_i
-        pos_keys.append((1, st))
-
-    # Re-sort only within each touched sentence, preserving cross-sentence order
-    indices = list(range(len(merged)))
-    by_sent: dict[tuple[Any, Any], list[int]] = {}
-    for i in indices:
-        k = (_key(merged["paper_id"].iloc[i]), _key(merged["text_id"].iloc[i]))
-        if k in touched:
-            by_sent.setdefault(k, []).append(i)
-    new_order = list(indices)
-    for idxs in by_sent.values():
-        sorted_idxs = sorted(idxs, key=lambda i: (pos_keys[i][1], i))
-        for slot, src_i in zip(idxs, sorted_idxs, strict=True):
+    by_sent: dict[tuple[str, str], list[int]] = defaultdict(list)
+    for i, (pid, tid) in enumerate(zip(merged["paper_id"], merged["text_id"], strict=True)):
+        if (key := (_key(pid), _key(tid))) in touched:
+            by_sent[key].append(i)
+    new_order = list(range(len(merged)))
+    rhs = merged["rhs"].tolist()
+    for key, idxs in by_sent.items():
+        sent = _DASH_VARIANTS_RE.sub("-", sent_map.get(key, ""))
+        positions: dict[int, int] = {}
+        cursor = 0
+        for i in idxs:
+            start = extra_starts[i]
+            if start is None or (i < len(eq) and start < cursor):
+                needle = _norm_stat_rhs(rhs[i])
+                pos = sent.find(needle, cursor if i < len(eq) else 0) if needle else -1
+                start = pos if pos >= 0 else cursor if i < len(eq) else len(sent)
+            positions[i] = start
+            if i < len(eq):
+                cursor = start + 1
+        for slot, src_i in zip(idxs, sorted(idxs, key=positions.__getitem__), strict=True):
             new_order[slot] = src_i
     return merged.iloc[new_order].reset_index(drop=True)

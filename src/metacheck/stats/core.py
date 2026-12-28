@@ -14,6 +14,62 @@ from metacheck._r.regex import compile_r
 __all__ = ["stats"]
 
 _ALL_STATS = ("t", "F", "cor", "chisq", "Z", "Q")
+_CHI_LETTER = "([\u03c7\u03a7Xx\uab53\U0001d712\U0001d6d8\U0001d74c])"
+_CHI_SQUARED_SIGN = re.compile(_CHI_LETTER + r"(\s?)\u00b2")
+_CHI_SQUARED_RAW = re.compile("(^|" + _CHI_LETTER + r"(?:\\\s)?)2")
+_ETA_SQUARED_P = re.compile(r"([\u03b7\u03c9])(\s?)([2\u00b2])(\s?_?)[pP](?=\s?[<>=\u2264\u2265])")
+_STATCHECK_HINT = re.compile(r"[·•∙⋅²ηω]|(?:[eE]|10)\s*[\^−–-]|[−–-][ \t]+\.?\d")
+_SPACED_T_MINUS = re.compile(
+    r"(\b(?:[tr]\s*\(\s*\d+(?:\.\d+)?\s*\)|[zZ])\s*=\s*)([-\u2212\u2013])([ \t]+)(?=\.?[0-9])"
+)
+_P_POWER = re.compile(
+    r"(\bp\s*[=<>≤≥]\s*)([1-9](?:\.\d+)?)\s*(?:e|[x×*]\s*10\s*\^?)"
+    r"\s*[-−–]\s*(\d{1,3})(?![\da-z]|\.\d)",
+    re.I,
+)
+
+
+def _statcheck_text(text: str) -> tuple[str, list[tuple[int, int]]]:
+    """Prepare a sentence for statcheck while tracking exact source offsets.
+
+    * Normalises raised decimal dots and raised-dot powers of ten.
+    * Moves a space after a minus sign before it (preserving string offsets).
+    * Rewrites chi-squared ``²`` as ``2`` and ``η2 p`` as ``ηp2`` (same length).
+    * Expands scientific-notation p-values (``1.20e−4`` -> ``0.000120``) keeping
+      trailing zeros so statcheck counts decimal places accurately, recording
+      length shifts to recover the exact printed slice in ``raw``.
+    """
+    from metacheck.stats.helpers import _stat_numeric_text
+
+    shifts: list[tuple[int, int]] = []
+
+    def decimal(m: re.Match[str]) -> str:
+        power = int(m[3])
+        if not 1 <= power <= 307:
+            return m[0]
+        result = m[1] + "0." + "0" * (power - 1) + m[2].replace(".", "")
+        shift = (shifts[-1][1] if shifts else 0) + len(m[0]) - len(result)
+        shifts.append((m.end() - shift, shift))
+        return result
+
+    checked = _stat_numeric_text(text)
+    if "\u00b2" in checked:
+        checked = _CHI_SQUARED_SIGN.sub(r"\1\g<2>2", checked)
+    if "\u03b7" in checked or "\u03c9" in checked:
+        checked = _ETA_SQUARED_P.sub(lambda m: f"{m[1]}p{m[3]}{m[2]}{m[4]}", checked)
+    # Move the space in "t(20)=− 2.00" or "z = – 1.48" before the minus (and
+    # normalise en-dash to plain "-") so statcheck reads the sign without
+    # changing character offsets.
+    checked = _SPACED_T_MINUS.sub(r"\1\3-", checked)
+    return _P_POWER.sub(decimal, checked), shifts
+
+
+def _source_pos(position: int, shifts: list[tuple[int, int]]) -> int:
+    """Translate a boundary in the checked sentence back to the printed one."""
+    for boundary, shift in reversed(shifts):
+        if boundary <= position:
+            return position + shift
+    return position
 
 
 def stats(
@@ -75,56 +131,51 @@ def stats(
     # Repair statistical superscripts/subscripts from bibr's text.formatted for
     # statcheck scanning only, leaving table["text"] as the paper's original text.
     scan_table = _stat_formatted_text(table)
-    texts = [None if pd.isna(t) else _statcheck_text(str(t)) for t in scan_table["text"].tolist()]
+    texts = [None if pd.isna(t) else str(t) for t in scan_table["text"].tolist()]
+    originals: dict[int, tuple[str, list[tuple[int, int]]]] = {}
+    for i, sentence in enumerate(texts):
+        if sentence and _STATCHECK_HINT.search(sentence):
+            checked, shifts = _statcheck_text(sentence)
+            if checked != sentence:
+                originals[i] = sentence, shifts
+                texts[i] = checked
     sources, columns = _statcheck_quiet(
         texts, stat, OneTailedTests, alpha, pEqualAlphaSig, pZeroError, OneTailedTxt, AllPValues
     )
     if not sources:
         return pd.DataFrame()
-    if "raw" in columns:
-        # the test as the paper prints it
-        printed = table["text"].tolist()
-        raw = columns["raw"]
-        columns["raw"] = pd.Series(
-            [_statcheck_raw(r, printed[i]) for r, i in zip(raw.tolist(), sources, strict=True)],
-            index=raw.index,
-            dtype=raw.dtype,
-        )
-
     # dplyr::left_join(checks, text, by = "source"), then drop `source`
     right = table.drop(columns=["source"], errors="ignore")
     right = right.iloc[sources].reset_index(drop=True)
     left = pd.DataFrame(columns)
+    if "raw" in left:
+        # Recover each occurrence in order from its checked sentence first
+        # (preserving exact raised dots, spaced minuses, chi², and scientific
+        # notation even when the same p appears twice with different typography).
+        cursors: dict[tuple[int, str], int] = {}
+        printed = table["text"].tolist()
+        for i, source in enumerate(sources):
+            raw = left.at[i, "raw"]
+            if not isinstance(raw, str):
+                continue
+            if source in originals:
+                sentence, shifts = originals[source]
+                if sentence == printed[source]:
+                    prepared = texts[source]
+                    if prepared:
+                        start = prepared.find(raw, cursors.get((source, raw), 0))
+                        if start >= 0:
+                            cursors[source, raw] = end = start + len(raw)
+                            left.at[i, "raw"] = sentence[
+                                _source_pos(start, shifts) : _source_pos(end, shifts)
+                            ]
+                            continue
+            left.at[i, "raw"] = _statcheck_raw(raw, printed[source])
     dupes = [c for c in right.columns if c in left.columns]
     if dupes:
         left = left.rename(columns={c: f"{c}.x" for c in dupes})
         right = right.rename(columns={c: f"{c}.y" for c in dupes})
     return pd.concat([left, right], axis=1)
-
-
-_CHI_LETTER = "([\u03c7\u03a7Xx\uab53\U0001d712\U0001d6d8\U0001d74c])"
-_CHI_SQUARED_SIGN = re.compile(_CHI_LETTER + r"(\s?)\u00b2")
-_CHI_SQUARED_RAW = re.compile("(^|" + _CHI_LETTER + r"(?:\\\s)?)2")
-_SPACED_MINUS = re.compile("(?<=[=<>])(\\s?)[-\u2212\u2013]\\s+(?=\\.?[0-9])")
-_ETA_SQUARED_P = re.compile(r"([\u03b7\u03c9])\s?([2\u00b2])\s?_?[pP](?=\s?[<>=\u2264\u2265])")
-
-
-def _statcheck_text(text: str) -> str:
-    """A sentence in the form statcheck reads (U285).
-
-    * The 2 of a chi-squared as a plain "2": statcheck does not know the sign for it, so
-      "\u03c7\u00b2(1) = 3.20, p = .07" was no test.
-    * The p of a partial eta (or omega) squared before its 2: statcheck takes every "p = .11"
-      for a p-value, also the end of "\u03b72 p = .11", so a sentence with one test and its effect
-      size had two p-values and an ``apa_factor`` of 0.5.
-    * A minus without the space that some papers print after it ("t(28) = \u2212 2.20"): statcheck
-      does not read such a test (U292).
-    """
-    if "\u00b2" in text:
-        text = _CHI_SQUARED_SIGN.sub(r"\1\g<2>2", text)
-    if "\u03b7" in text or "\u03c9" in text:
-        text = _ETA_SQUARED_P.sub(r"\1p\2", text)
-    return _SPACED_MINUS.sub(r"\1-", text)
 
 
 def _statcheck_raw(raw: Any, printed: Any) -> Any:
@@ -144,21 +195,27 @@ def _table_cell_stat_rows(paper: Any) -> pd.DataFrame | None:
     """Extract table cells that contain digits and a comparator for statcheck scanning."""
     from metacheck._values import is_missing
     from metacheck.papers.tables import paper_table
-    from metacheck.statout.match_table import _table_contents_depths, _table_split_header
+    from metacheck.statout.match_table import (
+        _table_contents_depths,
+        _table_effective_contents,
+        _table_split_header,
+    )
     from metacheck.text.extract import _cells
 
     tb = paper_table(paper, "table")
-    if not len(tb) or "contents" not in tb.columns:
+    if not len(tb) or not ({"contents", "html"} & set(tb.columns)):
         return None
     pids = tb["paper_id"].tolist()
     sids = tb["section_id"].tolist() if "section_id" in tb.columns else [None] * len(tb)
     tids = tb["text_id"].tolist() if "text_id" in tb.columns else [None] * len(tb)
+    depths = _table_contents_depths(paper)
     rows: list[tuple[Any, Any, Any, str]] = []
-    for pid, sid, tid, ct, depth in zip(
-        pids, sids, tids, tb["contents"].tolist(), _table_contents_depths(paper), strict=True
-    ):
-        if not isinstance(ct, list | tuple) or len(ct) < 2:
+    for i in range(len(tb)):
+        eff = _table_effective_contents(tb, i, depths[i])
+        if eff is None:
             continue
+        ct, depth = eff
+        pid, sid, tid = pids[i], sids[i], tids[i]
         _, data_rows = _table_split_header([_cells(r) for r in ct], depth)
         for row in data_rows:
             for val in row:

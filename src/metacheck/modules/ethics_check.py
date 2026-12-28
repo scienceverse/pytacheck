@@ -80,7 +80,10 @@ _ETHICS_WORDS = (
     r"ethical\s+(approval|clearance)",
     r"ethically\s+approved",
     r"received\s+ethical?\s+approval",
-    r"approved\s+by\s+(the\s+)?(ethics|irb|institutional|independent|local|review|research)",
+    # A university's initials can be printed directly before IRB or IACUC.
+    # Only allow this attached form after explicit approval wording.
+    r"approved\s+by\s+(the\s+)?"
+    r"(ethics|irb|institutional|independent|local|review|research|[a-z]{1,6}(irb|iacuc)\b)",
     r"approved\s+by\s+.{0,60}ethics\s+(committee|board|panel|sub-?committee)",
     r"approved\s+by\s+.{0,80}(ethics|research)\s+.{0,30}"
     r"(committees?|boards?|panels?|sub-?committees?|council|office|commission)",
