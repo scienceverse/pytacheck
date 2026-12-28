@@ -308,6 +308,31 @@ def test_rtransparent_coi_empty() -> None:
     assert rtransparent_coi([]) == ""
 
 
+def test_coi_check_rejects_self_disclosure_study_prose_and_keeps_real_disclosures() -> None:
+    """Regression for 10.1186_s40359-026-05129-6: study-topic self-disclosure is not a COI."""
+    prose = [
+        "Close relationships rely on escalating self-disclosure.",
+        "Disclosure = Depth of self-disclosure, Further Interaction = Desire for Further Interaction, "
+        "Closeness = Interpersonal closeness; N = 124 (Male = 60, Female = 64).",
+        "Disclosure of a concealed stigma improved well-being.",
+    ]
+    assert rtransparent_coi(prose) == ""
+    mo = run(pc.test_paper(prose), "coi_check")
+    assert mo.traffic_light == "red"
+    assert len(mo.table) == 0
+
+    # Real COI disclosure statements continue to be detected cleanly.
+    for real in [
+        ["Disclosures: None."],
+        ["Disclosure: The authors have nothing to disclose."],
+        ["Disclosure The authors report no relevant financial ties."],
+        ["Author disclosures: Dr. Smith received consulting fees from Acme Corp."],
+    ]:
+        out = run(pc.test_paper(real), "coi_check")
+        assert out.traffic_light == "green", real
+        assert len(out.table) == 1, real
+
+
 # -- agrep() emulation (expected values from R's agrep/agrepl) --------------------
 
 

@@ -207,6 +207,20 @@ def _matcher(pattern: str, ignore_case: bool) -> _Agrep:
 # rtransparent_coi()
 # ---------------------------------------------------------------------------
 
+_COI_INTEREST_WORDS = (
+    r"conflict|competing|interest|financial|funding|funded|honorari|consult|shares|stock|"
+    r"\bemploy(?:ees?|ers?|ment|ed (?:by|at))\b|\bfees?\b|\bgrants?\b(?! numbers?\b)|royalt|patent|"
+    r"inventor|speaker|\badvis[eo]r|(?<!review )\bboard\b|\b(?:owns|owner|founder|paid)\b|payment"
+)
+_COI_NOTHING_TO_DISCLOSE = (
+    r"\bno (?:\w+ ){0,3}disclosures?\b|\b(?:nothing|none) to (?:disclose|declare|report)\b"
+)
+_COI_DISCLOSURE_TITLE = (
+    r"^\W*(?:authors?\W{0,2}s?\s+)?disclosures?(?:\s+statements?)?"
+    r"\s*(?:[:.]|$|(?-i:\b(?:The|All|Both|None|No|Dr|Prof)\b))"
+)
+_COI_DISCLOSURE_NONE = rf"{_COI_NOTHING_TO_DISCLOSE}|\b(?:none|nothing|nil)\W*(?:[.;]|$)"
+
 _REPORT_WORDS = (
     "disclosed|reported|mentioned|declared|communicated|revealed|divulged|aired|voiced|expressed"
 )
@@ -369,7 +383,19 @@ def rtransparent_coi(splitted: Sequence[Any]) -> str:
         is_no = grepl("None|Nothing|No|Nil", coi_text) or grepl("NONE|NOTHING|NO|NIL", coi_text)
         is_punctuation = grepl("disclosure.{0,1}[.:;,]", coi_text, ignore_case=True)
         is_author = grepl("Author.{0,2} [dD]isclo", coi_text)
-        if not (is_capital or is_no or is_punctuation or is_author):
+        # Port of R mod-coi_check.R is_statement: reject study-topic mentions such as
+        # "Disclosure = Depth of self-disclosure..." unless accompanied by a COI title,
+        # nothing-to-disclose phrasing, or author + interest words.
+        is_statement = (
+            bool(is_finance or is_declare or is_dual)
+            or bool(grepl(_COI_DISCLOSURE_TITLE, coi_text, ignore_case=True, perl=True))
+            or bool(grepl(_COI_DISCLOSURE_NONE, coi_text, ignore_case=True, perl=True))
+            or (
+                bool(grepl(r"\b(?:authors?|drs?)\b", coi_text, ignore_case=True, perl=True))
+                and bool(grepl(_COI_INTEREST_WORDS, coi_text, ignore_case=True, perl=True))
+            )
+        )
+        if not (is_capital or is_no or is_punctuation or is_author) or not is_statement:
             index = []
             coi_text = ""
 

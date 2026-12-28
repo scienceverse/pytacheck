@@ -24,12 +24,15 @@ _ETA_SQUARED_P = compile_r(
 )
 _PLAIN_EXP = compile_r(r"(?<=\d)\s?([eE])\s?[\u2212\u2013\u2010\u2011]\s?(?=\d)", perl=True)
 _MSE_BETWEEN = compile_r(r"[,;]\s*MS[Ee]?\s*=\s*[\d.,]*\d(?=\s*[,;])", perl=True)
-_SEMI_BEFORE_P = compile_r(r"(?<=\d)\s*;\s*(?=[pP]\s?[<>=])", perl=True)
-_CAP_P = compile_r(r"(?<![\w.])P(?=\s?[<>=])", perl=True)
-_DEC_COMMA = compile_r(r"([=<>]\s?[-\u2212\u2013]?\d+),(?=\d{1,2}\s*,\s*p\s?[<>=])", perl=True)
-_WORD_T_PAREN = compile_r(r"(?<=[a-z])(?<![tT][- \u2010-\u2013][tT]es)t(?=\s?\()", perl=True)
+_SEMI_BEFORE_P = compile_r(r"(?<=\d)\s*;\s*(?=[pP]\s?[<>=≤≥])", perl=True)
+_CAP_P = compile_r(r"(?<![\w.])P(?=\s?[<>=≤≥])", perl=True)
+_DEC_COMMA = compile_r(
+    r"([=<>≤≥]\s?[-−–]?\d+),(?=\d{1,2}\s*,\s*p\s?[<>=≤≥])",
+    perl=True,
+)
+_WORD_T_PAREN = compile_r(r"(?<=[a-z])(?<![tT][- ‐-–][tT]es)t(?=\s?\()", perl=True)
 _SPACED_T_MINUS = re.compile(
-    r"(\b(?:[tr]\s*\(\s*\d+(?:\.\d+)?\s*\)|[zZ])\s*=\s*)([-\u2212\u2013])([ \t]+)(?=\.?[0-9])"
+    r"(\b(?:[tr]\s*\(\s*\d+(?:\.\d+)?\s*\)|[zZ])\s*[=<>≤≥]\s*)([-−–])([ \t]+)(?=\.?[0-9])"
 )
 _P_POWER = re.compile(
     r"(\bp\s*[=<>≤≥]\s*)([1-9](?:\.\d+)?)\s*(?:e|[x×*]\s*10\s*\^?)"
@@ -211,6 +214,7 @@ def _statcheck_raw(raw: Any, printed: Any) -> Any:
     pattern = _CHI_SQUARED_RAW.sub("\\1[2\u00b2]", re.escape(raw))
     pattern = pattern.replace("\\.", "[.\u00b7\u2022\u2219\u22c5]")
     pattern = pattern.replace("\\-", "[-\u2212\u2013]\\s*")
+    pattern = pattern.replace("<", "[<\u2264]").replace(">", "[>\u2265]")
     m = re.search(pattern, printed)
     return raw if m is None else m.group()
 
@@ -299,9 +303,12 @@ def _raw_parts(raw: Any) -> tuple[str, str]:
     """The statistic's text and the p's text of a statcheck ``raw`` string."""
     raw = "NA" if raw is None or raw is pd.NA else str(raw)
     test_txt = re.sub(
-        r"^.*?[=<>]\s*", "", re.sub(r",\s*[pP]\s*[=<>].*$", "", raw, count=1), count=1
+        r"^.*?[=<>≤≥]\s*",
+        "",
+        re.sub(r",\s*[pP]\s*[=<>≤≥].*$", "", raw, count=1),
+        count=1,
     )
-    p_txt = re.sub(r"^.*[pP]\s*[=<>]\s*", "", raw, count=1)
+    p_txt = re.sub(r"^.*[pP]\s*[=<>≤≥]\s*", "", raw, count=1)
     return test_txt, p_txt
 
 

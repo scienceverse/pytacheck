@@ -245,6 +245,36 @@ def test_stat_check_counts_one_sided_tests_when_the_paper_says_so() -> None:
     assert len(module_run(tost, "stat_check").table) == 0
 
 
+def test_stats_and_stat_check_parse_unicode_le_ge_comparators() -> None:
+    sentences = [
+        "Follow-up confirmed t(42) = \u22122.35, p \u2264 .05.",
+        "Inconsistent lower bound t(42) = \u22122.35, p \u2264 .01.",
+        "Decision error t(42) = \u22121.50, p \u2264 .05.",
+        "Consistent upper bound t(42) = 1.00, p \u2265 .05.",
+        "Inconsistent upper bound t(42) = 3.00, p \u2265 .05.",
+    ]
+    st = stats(sentences)
+    assert len(st) == 5
+    assert st["test_type"].tolist() == ["t"] * 5
+    assert st["df2"].tolist() == [42.0] * 5
+    assert st["test_value"].tolist() == pytest.approx([-2.35, -2.35, -1.5, 1.0, 3.0])
+    assert st["p_comp"].tolist() == ["<", "<", "<", ">", ">"]
+    assert st["reported_p"].tolist() == pytest.approx([0.05, 0.01, 0.05, 0.05, 0.05])
+    assert st["error"].tolist() == [False, True, True, False, True]
+    assert st["decision_error"].tolist() == [False, False, True, False, True]
+    assert st["raw"].tolist() == [
+        "t(42) = \u22122.35, p \u2264 .05",
+        "t(42) = \u22122.35, p \u2264 .01",
+        "t(42) = \u22121.50, p \u2264 .05",
+        "t(42) = 1.00, p \u2265 .05",
+        "t(42) = 3.00, p \u2265 .05",
+    ]
+    sc = module_run(pc.test_paper(sentences[0]), "stat_check")
+    assert sc.traffic_light == "green"
+    assert len(sc.table) == 1
+    assert sc.table["raw"].iloc[0] == "t(42) = \u22122.35, p \u2264 .05"
+
+
 def test_stat_check_reads_a_bound_and_a_variance_tests_two_sided_p() -> None:
     from metacheck.stats.core import _stat_bound_or_variance_fits
 
