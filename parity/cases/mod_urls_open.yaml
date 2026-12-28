@@ -155,7 +155,6 @@
   "args":
     "paper": {"$read": ["upstream/metacheck/tests/testthat/fixtures/debruine/debruine-child.xml", "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-fret.xml", "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-sex.xml", "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-tnl.xml"]}
 - "id": "all_urls.debruine"
-  "known_divergence": {"kind": "deliberate", "ref": "D82", "reason": "The dotted names study.Platek and Soc.Lond are not URLs; all_urls adds the link_text, url, domain and source columns (the TEI text and the line-wrapped DOI link now read as metacheck reads them)."}
   "module": "all_urls"
   "args":
     "paper": {"$read": ["upstream/metacheck/tests/testthat/fixtures/debruine/debruine-child.xml", "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-fret.xml", "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-sex.xml", "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-tnl.xml"]}

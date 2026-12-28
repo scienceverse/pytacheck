@@ -1,18 +1,5 @@
 {
-"all_urls.review.chain_after_open_practices": {"r": "53dbf9d16e1ffdc8", "py": "395d2fa4709a5f3e", "diff": ["table"]},
-"all_urls.review.chain_after_open_practices_none": {"r": "f9f2dfabb99be253", "py": "3831aa07fa0fb6e7", "diff": ["table"]},
-"all_urls.review.chain_after_open_practices_twice": {"r": "f218a02b5c811b65", "py": "4c9af63cc7e80e55", "diff": ["table"]},
-"all_urls.review.chain_single_after_open_practices": {"r": "b4ff9388e0a97115", "py": "6aedd83b48448049", "diff": ["table"]},
-"all_urls.review.chain_twice": {"r": "96cede06b92377ae", "py": "436c58b1d811c160", "diff": ["table"]},
-"all_urls.review.demo_copy": {"r": "22068fc354229757", "py": "5649baf1b9a4f6af", "diff": ["summary_table.urls[]", "table"]},
-"all_urls.review.dup_sections": {"r": "20ad93ee2ab05721", "py": "e6f5cae6ee650cb7", "diff": ["table"]},
-"all_urls.review.empty_list": {"r": "5137afbaee7e6d9b", "py": "96be684a085f807e", "diff": ["table"]},
-"all_urls.review.formats": {"r": "02f4e1286f3cca00", "py": "60a2d7c9100faf5f", "diff": ["summary_table.urls[]", "table"]},
-"all_urls.review.list_order": {"r": "9d7bdcd0fad62b37", "py": "39f4622511879756", "diff": ["table"]},
-"all_urls.review.list_with_empty": {"r": "13f00516d9d3e3cb", "py": "000986aff45af983", "diff": ["table"]},
-"all_urls.review.na_text": {"r": "aab6b88cbc9a78ac", "py": "cae13ab9220a518e", "diff": ["table"]},
-"all_urls.review.sections": {"r": "9ffbb54b827ffff8", "py": "24d4e369bd09d5ab", "diff": ["table"]},
-"all_urls.review.tricky": {"r": "a4ce8fc1187df747", "py": "dc1a0997ef5746ee", "diff": ["summary_table.urls[]", "table"]},
+"all_urls.review.tricky": {"r": "c75569a17cf838f1", "py": "d664c4c31cbedc8c", "diff": ["summary_table.urls[]", "summary_text[]", "table"]},
 "open_practices.review.formats": {"r": "ece61b2a4d476569", "py": "3e9734a2a66da00b", "diff": ["summary_table.code_statements[]", "summary_table.data_statement[]", "summary_table.materials_statements[]", "summary_table.prereg_statements[][]", "table"]},
 "open_practices.review.single_0956797617737129": {"r": "34ebbeccdd88321a", "py": "a81a1d786a310710", "diff": ["summary_table.code_statements[]", "summary_table.data_statement[]", "summary_table.materials_statements[]", "summary_table.prereg_statements[][]", "table"]}
 }

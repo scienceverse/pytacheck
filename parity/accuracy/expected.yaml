@@ -48,18 +48,8 @@ differences:
     reason: >-
       in the same article the participant statements read 'mean age = 19.2 years, s:d: = 1.6' and
       'mean age = 19.7 years, s:d: = 1.2' instead of '= 19:2', '= 1:6', '= 19:7' and '= 1:2'
-  # all_urls on bibr's links (D82) -------------------------------------------
-  - module: all_urls
-    input: "*"
-    field: [traffic_light, summary_text, summary_table, summary_table.urls, table, table.*]
-    match: values
-    kind: deliberate
-    ref: D82
-    reason: >-
-      all_urls lists the paper's links (with their visible text) and the plain-text URLs that
-      are not links, drops dotted names and version numbers that are not URLs (pwr.t.test,
-      Soc.Lond, 1.9.12.31), and adds
-      the link_text, url, domain and source columns
+  # D82 (all_urls on bibr's links) adopted as default (use_bibr = TRUE) in metacheck 3b7be669:
+  # all_urls now agrees 100% with metacheck across all 23 accuracy corpus inputs.
   # bibr structured stats, citation linking diagnostics ----------
   - module: stat_effect_size
     input: bibr12/preprint.json

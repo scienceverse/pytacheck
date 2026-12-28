@@ -1,8 +1,4 @@
 {
-"module.all_urls.PMC4383902": {"r": "655350c3ac7e83d0", "py": "46714f43e29b0c8d", "diff": ["table"]},
-"module.all_urls.full": {"r": "87845ae0e2882ba5", "py": "b19cfb8e526f03fd", "diff": ["summary_table.urls[]", "summary_text[]", "table", "traffic_light[]"]},
-"module.all_urls.mixed": {"r": "81ef13ac2b2a4873", "py": "d2fb01e3f64ea733", "diff": ["summary_table.urls[]", "summary_text[]", "table"]},
-"module.all_urls.preprint": {"r": "2697643e851cc2e2", "py": "29b3ddff82c2efe1", "diff": ["table"]},
 "module.ref_consistency.PMC4383902": {"r": "6786fc52035d5cc5", "py": "c65164a90a9e4283", "diff": ["report[]"]},
 "module.ref_consistency.list": {"r": "2f1ed5b4a5b3a628", "py": "90caf21cf6c31e76", "diff": ["report[]"]},
 "module.ref_consistency.mixed": {"r": "626d19b72ef43ac8", "py": "1502260710c58279", "diff": ["report[]"]},

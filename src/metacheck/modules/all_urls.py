@@ -69,15 +69,18 @@ def _cut(url: str) -> str:
 def _key(url: str) -> str:
     """A comparison key: no scheme, no ``www.``, no trailing slash or punctuation, lower case."""
     k = _SCHEME.sub("", _strip_trailing(url.strip())).lower()
+    k = k.replace("\u2010", "-").replace("\u2011", "-")
     k = k.removeprefix("www.")
+    # "doi:10.1234/x" and "https://doi.org/10.1234/x" are one address
+    k = re.sub(r"^(?:dx\.)?doi\.org/(?=10\.)", "", k)
     return k.rstrip("/")
 
 
 def _absolute(url: str) -> str:
     """*url* as a link: ``doi:`` as a doi.org link, ``https://`` added when there is no scheme."""
-    url = _strip_trailing(url.strip())
-    if url[:4].lower() == "doi:":
-        return "https://doi.org/" + url[4:].lstrip()
+    url = _strip_trailing(url.strip()).replace("\u2010", "-").replace("\u2011", "-")
+    if re.match(r"^(?:doi:|10\.\d{4,9}/)", url, re.IGNORECASE):
+        return "https://doi.org/" + re.sub(r"^doi:\s*", "", url, flags=re.IGNORECASE)
     if re.match(r"^[a-z][a-z0-9+.-]*:", url, re.IGNORECASE) and "://" in url[:12]:
         return url
     if re.match(r"^(?:mailto|tel|urn|info):", url, re.IGNORECASE):
@@ -122,9 +125,9 @@ def _repair(text: str, sentence: str, at: int) -> str | None:
     if wrapped and not _SCHEME.match(text):
         text = wrapped[1] + text
         before = before[: wrapped.start()]
-    if before and (before[-1].isalnum() or before[-1] in "_-"):
+    if before and (before[-1].isalnum() or before[-1] in "_-\u2010\u2011"):
         start = len(before)
-        while start > 0 and (before[start - 1].isalnum() or before[start - 1] in "_-."):
+        while start > 0 and (before[start - 1].isalnum() or before[start - 1] in "_-.\u2010\u2011"):
             start -= 1
         text = before[start:] + text
         before = before[:start]
@@ -481,8 +484,11 @@ def _merge(links: pd.DataFrame, found: pd.DataFrame, positions: list[int]) -> pd
             and shown[same]
             and (k != _key(url[same]) or k != _key(shown[same]))
         ):
-            # A link with distinct visible text has an explicit target. The
-            # printed token can itself look like a different, broken address.
+            # A longer path under a labelled link (e.g. "Open Science Framework" ->
+            # https://osf.io/ beside printed https://osf.io/abcde) is a separate URL,
+            # unless the label itself is a prefix of the printed token (glued word).
+            if k.startswith(_key(url[same]) + "/") and not k.startswith(_key(shown[same])):
+                keep.append(j)
             continue
         elif len(k) > len(_key(url[same])):
             text[same] = written
@@ -545,7 +551,7 @@ def _publication_link(
         return bool(_AUTHOR_SECTION.fullmatch(header.strip().rstrip(":"))) or (
             kind == "footnote" and bool(re.search(r"\be-?mail\b|@", sentence, re.I))
         )
-    match = re.match(r"^(?:dx\.)?doi\.org/(.+)$", key)
+    match = re.match(r"^(?:dx\.)?doi\.org/(.+)$", key) or re.match(r"^(10\.\d{4,9}/.+)$", key)
     if match and _VERSION_HISTORY.search(header + " " + sentence):
         # A publication history may link dates to preprint versions, plus
         # separate DOIs for each reviewer report and the authors' replies.

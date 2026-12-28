@@ -3,5 +3,5 @@
 [upstream]
 repository = "https://github.com/scienceverse/metacheck"
 branch = "dev"
-commit = "39e8744dc6ecf4584580eb9e456702867d149d73"
+commit = "3b7be66990b492b02eb1f6eee57b0cb86e5ad80a"
 version = "0.6.1.35"

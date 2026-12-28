@@ -73,30 +73,14 @@
 "bibr12_review/malformed.write.producer_scalar": *d81_scalar
 "codecheck/code_extract_py.text.scalar": *d81_scalar
 "datacheck_columns/parse_qsf.scalar_json": *d81_scalar
-# all_urls lists bibr's links and the plain-text URLs that are not links, without dotted
-# names that are not URLs, and adds link_text, url, domain and source columns (D82)
-"mod_urls_open/all_urls.demo": &d82
+# D82 (all_urls reading bibr's link table by default) was adopted upstream in metacheck
+# (use_bibr = TRUE); all 13 tier-1 and 17 tier-2 all_urls cases now match R identically.
+# Only synthetic/tricky bare-DOI text-extraction cases still differ because pytacheck's
+# extract_urls() regex remains pinned to 0.6.1.24 (no bare/doi:-prefixed DOIs).
+"mod_urls_open/all_urls.synthetic":
   kind: deliberate
   ref: D82
-  reason: all_urls reads bibr's link table (a URL cut by a line break is read whole), drops dotted names that are not URLs (pwr.t.test), lists doi:-prefixed DOIs, and adds the link_text, url, domain and source columns
-"mod_urls_open/all_urls.problem_203020": *d82
-"mod_urls_open/all_urls.synthetic": *d82
-"mod_urls_open/all_urls.none": *d82
-"mod_urls_open/all_urls.empty_paper": *d82
-"mod_urls_open/all_urls.paperlist": *d82
-"mod_urls_open_review/all_urls.review.list_order": *d82
-"mod_urls_open_review/all_urls.review.na_text": *d82
-"mod_urls_open_review/all_urls.review.sections": *d82
-"mod_urls_open_review/all_urls.review.dup_sections": *d82
-"mod_urls_open_review/all_urls.review.chain_twice": *d82
-"mod_urls_open_review/all_urls.review.list_with_empty": *d82
-"mod_urls_open_review/all_urls.review.demo_copy": *d82
-"mod_urls_open_review/all_urls.review.empty_list": *d82
-"bibr12/module.all_urls.PMC4383902": *d82
-"bibr12/module.all_urls.full": *d82
-"bibr12_review/module.all_urls.edge_types": *d82
-"grobid12/module.all_urls.0956797615569889": *d82
-"grobid12/module.all_urls.debruine": *d82
+  reason: R extract_urls() (0.6.1.35) matches doi:10.1234/abc.def in plain text; pytacheck's extract_urls() stays at 0.6.1.24 so all_urls lists the 3 non-DOI URLs here (4 in R)
 # (D83, open_practices' own reading of bibr's data availability statement, is superseded: metacheck
 # 0.5.1 reads and sorts the statement itself (data_statement_kind), and pytacheck's open_practices follows
 # metacheck 0.5.2. Its marks on bibr12/grobid12 module.open_practices.* and mod_urls_open{,_review}

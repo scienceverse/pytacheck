@@ -283,30 +283,130 @@ def _on_request(text: Sequence[Any]) -> list[bool]:
 
 
 def _own_links(paper: Any) -> dict[str, list[str]]:
-    """Per paper, the addresses of the article itself: its DOI and its listed supplements."""
+    """Per paper, the addresses of the article itself: its DOI and publisher-hosted
+    supplements (excluding recognised external repositories such as OSF, Zenodo, Figshare,
+    Dryad, GitHub)."""
+    from metacheck.archives import _is_repo_address
     from metacheck.papers.tables import paper_id
+
+    def _norm(v: Any) -> str:
+        s = str(v).strip().lower()
+        return str(gsub("^(https?://)?((dx[.])?doi[.]org/)?", "", s))
 
     out: dict[str, list[str]] = {}
     for pid, p in zip(paper_id(paper), _papers(paper), strict=True):
-        x: list[Any] = []
+        art: list[str] = []
         info = p.get("info")
         if isinstance(info, pd.DataFrame) and "doi" in info.columns:
-            x.extend(info["doi"].tolist())
+            for v in info["doi"].tolist():
+                if _missing(v):
+                    continue
+                nv = _norm(v)
+                if len(nv) > 6:
+                    art.append(nv)
+        sup_raw: list[str] = []
         sup = p.get("supplement")
         if isinstance(sup, pd.DataFrame):
             for col in ("doi", "url"):
                 if col in sup.columns:
-                    x.extend(sup[col].tolist())
-        own = []
-        for v in x:
-            if _missing(v):
-                continue
-            v = str(v).strip().lower()
-            # an address is compared without its scheme and "doi.org/"
-            v = str(gsub("^(https?://)?((dx[.])?doi[.]org/)?", "", v))
-            if len(v) > 6:
-                own.append(v)
+                    sup_raw.extend(
+                        str(v).strip()
+                        for v in sup[col].tolist()
+                        if not _missing(v) and str(v).strip()
+                    )
+        own = list(art)
+        if sup_raw:
+            is_repo = _is_repo_address(sup_raw)
+            for raw, repo in zip(sup_raw, is_repo, strict=True):
+                nv = _norm(raw)
+                if len(nv) <= 6:
+                    continue
+                is_art = any(a in nv for a in art)
+                if is_art or not repo:
+                    own.append(nv)
         out[str(pid)] = list(dict.fromkeys(own))
+    return out
+
+
+_SUPP_NON_DATA_DESC = re.compile(
+    r"\b(?:fig(?:ure)?s?|tables?|appendi(?:x|ces)|checklists?|protocols?|questionnaires?|"
+    r"prisma?|consort|strobe|code|scripts?)\b",
+    re.IGNORECASE,
+)
+
+
+def _supplement_repos(paper: Any) -> dict[str, list[str]]:
+    """Port of ``.open_practices_supplement_repos()``: recognised data repository links
+    surfaced in ``paper$supplement`` (``url`` or ``doi``), keyed by ``paper_id``."""
+    import os
+
+    from metacheck.archives import _is_repo_address
+    from metacheck.datacheck.files import data_classify_files
+    from metacheck.papers.tables import paper_id
+
+    out: dict[str, list[str]] = {}
+    for pid, p in zip(paper_id(paper), _papers(paper), strict=True):
+        sup = p.get("supplement")
+        if not isinstance(sup, pd.DataFrame) or not len(sup):
+            out[str(pid)] = []
+            continue
+        info = p.get("info")
+        art = ""
+        if isinstance(info, pd.DataFrame) and "doi" in info.columns and len(info):
+            d0 = info["doi"].iloc[0]
+            if not _missing(d0):
+                art = str(gsub("^(https?://)?((dx[.])?doi[.]org/)?", "", str(d0).strip().lower()))
+        has_art = len(art) > 6
+
+        n = len(sup)
+        urls = sup["url"].tolist() if "url" in sup.columns else [None] * n
+        dois = sup["doi"].tolist() if "doi" in sup.columns else [None] * n
+        fnames = sup["file_name"].tolist() if "file_name" in sup.columns else [None] * n
+        labels = sup["label"].tolist() if "label" in sup.columns else [None] * n
+        captions = sup["caption"].tolist() if "caption" in sup.columns else [None] * n
+
+        url_repo = _is_repo_address(urls)
+        doi_repo = _is_repo_address(dois)
+        entries: list[str] = []
+        seen: set[str] = set()
+        for j in range(n):
+            addr: str | None = None
+            if url_repo[j] and not _missing(urls[j]):
+                addr = str(urls[j]).strip()
+            elif doi_repo[j] and not _missing(dois[j]):
+                d = re.sub(
+                    r"^(?:https?://)?(?:(?:dx\.)?doi\.org/)?|^doi:\s*",
+                    "",
+                    str(dois[j]).strip(),
+                    flags=re.IGNORECASE,
+                )
+                if d:
+                    addr = "https://doi.org/" + d
+            if not addr:
+                continue
+            norm = re.sub(r"^(?:https?://)?(?:www\.)?", "", addr, flags=re.IGNORECASE).lower()
+            norm = norm.rstrip("/.")
+            if has_art and art in norm:
+                continue
+
+            fn = "" if _missing(fnames[j]) else str(fnames[j]).strip()
+            if fn:
+                is_data = data_classify_files([os.path.basename(fn)])[0] == "data"
+            else:
+                lbl_s = "" if _missing(labels[j]) else str(labels[j]).strip()
+                cap_s = "" if _missing(captions[j]) else str(captions[j]).strip()
+                desc = f"{lbl_s} {cap_s}".strip()
+                is_data = (
+                    not desc
+                    or bool(re.search(r"\bdata", desc, re.IGNORECASE))
+                    or not bool(_SUPP_NON_DATA_DESC.search(desc))
+                )
+            if not is_data or norm in seen:
+                continue
+            seen.add(norm)
+            lbl = "" if _missing(labels[j]) else str(labels[j]).strip()
+            entries.append(f"{lbl} ({addr})" if lbl else addr)
+        out[str(pid)] = entries
     return out
 
 
@@ -487,6 +587,9 @@ def _repo_sentences(paper: Any, sentences: pd.DataFrame) -> set[str]:
         u = _table(p, "url")
         if isinstance(u, pd.DataFrame) and "text_id" in u.columns:
             q["url"] = u[u["text_id"].isin(keep).fillna(False).to_numpy(dtype=bool)]
+        sup = _table(p, "supplement")
+        if isinstance(sup, pd.DataFrame) and "text_id" in sup.columns:
+            q["supplement"] = sup[sup["text_id"].isin(keep).fillna(False).to_numpy(dtype=bool)]
         small.append(q)
     if not small:
         return set()
@@ -992,10 +1095,26 @@ def open_practices(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # no
             r["data_statement_reason"] = any(
                 grepl(_REASON, [st_texts[i] for i in mine], ignore_case=True)
             )
+    supp_repos = _supplement_repos(paper)
     for r in rows:
         # a repository the statement names counts as shared data
         if r["data_statement_kind"] in ("repository", "supplement_data"):
             r["data_open"] = True
+        # a recognised data repository link surfaced in paper$supplement
+        # (e.g. bibr v13 supplement[].url pointing to OSF/Zenodo/Figshare/Dryad)
+        if (
+            not r["data_open"]
+            and supp_repos.get(r["paper_id"])
+            and r["data_statement_kind"] in ("none", "other", "supplement")
+            and not (
+                r["data_statement_kind"] == "none"
+                and r["data_sharing"]
+                in ("on_request", "not_shared", "third_party", "no_data", "later")
+            )
+        ):
+            r["data_open"] = True
+            if r["data_sharing"] is None or r["data_sharing"] == "supplement":
+                r["data_sharing"] = "repository"
         # the statement, when there is one, decides whether the data are only on request
         r["data_on_request"] = (
             r["data_statement_kind"] == "on_request"
@@ -1192,6 +1311,7 @@ def open_practices(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # no
                 _said(_KINDS[:2]),
                 [texts[i] for i in range(n) if data_flag[i] and sharing[i] == "supplement"],
                 _said(("supplement",)),
+                supp_repos.get(r0["paper_id"], []),
             ]
             picked = next((c for c in cands if c), [""])
             shared = list(dict.fromkeys(picked))

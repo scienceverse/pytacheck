@@ -49,7 +49,11 @@
           "kind",
           "paper_id",
           "header",
-          "section_type"
+          "section_type",
+          "link_text",
+          "url",
+          "domain",
+          "source"
         ],
         "v": [
           {
@@ -211,13 +215,77 @@
               "data_availability",
               "data_availability"
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://osf.io/n9uvj/",
+              "https://AsPredicted.org",
+              "https://aspredicted.org/3tq2y.pdf",
+              "https://AsPredicted.org",
+              "https://aspredicted.org/i9vw6.pdf",
+              "https://AsPredicted.org",
+              "https://aspredicted.org/ej26f.pdf",
+              "https://osf.io/n9uvj/",
+              "https://aspredicted.org/3tq2y.pdf",
+              "https://aspredicted.org/i9vw6.pdf",
+              "https://aspredicted.org/ej26f.pdf"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "osf.io",
+              "aspredicted.org",
+              "aspredicted.org",
+              "aspredicted.org",
+              "aspredicted.org",
+              "aspredicted.org",
+              "aspredicted.org",
+              "osf.io",
+              "aspredicted.org",
+              "aspredicted.org",
+              "aspredicted.org"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "link",
+              "text",
+              "link",
+              "text",
+              "link",
+              "text",
+              "link",
+              "link",
+              "link",
+              "link",
+              "link"
+            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\" data-escape=\"1\"><thead><tr><th>URL<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>https://osf.io/n9uvj<\/td><\/tr><tr class=\"even\"><td>AsPredicted.org<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/3tq2y.pdf<\/td><\/tr><tr class=\"even\"><td>AsPredicted.org<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/i9vw6.pdf<\/td><\/tr><tr class=\"even\"><td>AsPredicted.org<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/ej26f.pdf<\/td><\/tr><tr class=\"even\"><td>https://osf.io/n9uvj<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/3tq2y.pdf<\/td><\/tr><tr class=\"even\"><td>https://aspredicted.org/i9vw6.pdf<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/ej26f.pdf<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\" data-escape=\"1\"><thead><tr><th>URL<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>https://osf.io/n9uvj/<\/td><\/tr><tr class=\"even\"><td>https://AsPredicted.org<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/3tq2y.pdf<\/td><\/tr><tr class=\"even\"><td>https://AsPredicted.org<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/i9vw6.pdf<\/td><\/tr><tr class=\"even\"><td>https://AsPredicted.org<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/ej26f.pdf<\/td><\/tr><tr class=\"even\"><td>https://osf.io/n9uvj/<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/3tq2y.pdf<\/td><\/tr><tr class=\"even\"><td>https://aspredicted.org/i9vw6.pdf<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/ej26f.pdf<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {

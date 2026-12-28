@@ -49,7 +49,11 @@
           "kind",
           "paper_id",
           "header",
-          "section_type"
+          "section_type",
+          "link_text",
+          "url",
+          "domain",
+          "source"
         ],
         "v": [
           {
@@ -130,6 +134,38 @@
               "abstract",
               "appendix",
               "appendix"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "569889P SSXXX10.1177/0956797615569889Catarino et al.Inhibitory Control and Posttraumatic Stress Disorder",
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "http://crossmark.crossref.org/dialog/?doi=10.1177%2F0956797615569889&domain=pdf&date_stamp=2015-04-06",
+              "https://osf.io/t9j8e/?view_only=f171281f212f4435917b16a9e581a73b",
+              "http://pss.sagepub.com/content/by/supplemental-data"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "crossmark.crossref.org",
+              "osf.io",
+              "pss.sagepub.com"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "link",
+              "link",
+              "link"
             ]
           }
         ]

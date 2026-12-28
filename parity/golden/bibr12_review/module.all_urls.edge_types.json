@@ -40,7 +40,7 @@
       },
       {
         "t": "df",
-        "nrow": 1,
+        "nrow": 3,
         "names": [
           "text",
           "text_id",
@@ -51,67 +51,123 @@
           "kind",
           "paper_id",
           "header",
-          "section_type"
+          "section_type",
+          "link_text",
+          "url",
+          "domain",
+          "source"
         ],
         "v": [
           {
             "t": "chr",
             "v": [
+              "https://example.org",
+              "https://osf.io/abc",
               "https://osf.io/abcde"
             ]
           },
           {
             "t": "int",
             "v": [
+              1,
+              5,
               5
             ]
           },
           {
             "t": "int",
             "v": [
+              1,
+              4,
               4
             ]
           },
           {
             "t": "int",
             "v": [
+              1,
+              null,
               null
             ]
           },
           {
             "t": "int",
             "v": [
+              1,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              "Body <i>sentence<\/i>",
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              "edge_types",
+              "edge_types",
               "edge_types"
             ]
           },
           {
             "t": "chr",
             "v": [
+              "Intro",
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              "intro",
+              null,
               null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://example.org",
+              "https://osf.io/abc",
+              "https://osf.io/abcde"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "example.org",
+              "osf.io",
+              "osf.io"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "link",
+              "link",
+              "text"
             ]
           }
         ]
@@ -119,7 +175,7 @@
       {
         "t": "chr",
         "v": [
-          ""
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\" data-escape=\"1\"><thead><tr><th>URL<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>https://example.org<\/td><\/tr><tr class=\"even\"><td>https://osf.io/abc<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/abcde<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -129,7 +185,10 @@
         ]
       },
       {
-        "t": "null"
+        "t": "chr",
+        "v": [
+          "We found 3 possible URLs."
+        ]
       },
       {
         "t": "df",
@@ -148,7 +207,7 @@
           {
             "t": "int",
             "v": [
-              1
+              3
             ]
           }
         ]
@@ -167,6 +226,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

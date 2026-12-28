@@ -591,3 +591,28 @@ def test_all_urls_explicit_destinations_override_url_labels() -> None:
     assert table["url"].tolist() == ["https://example.net/full", "https://www.example.org/data"]
     assert table["link_text"].tolist() == ["https://example.org/cut", "here"]
     assert table["source"].tolist() == ["link", "link"]
+
+
+def test_all_urls_unicode_hyphen_domain_and_doi_dedup() -> None:
+    paper = _with_links(
+        [
+            "Lamps (natur\u2010nah.de) and doi:10.5281/zenodo.123.",
+        ],
+        [
+            {"text_id": 1, "href": "https://doi.org/10.5281/zenodo.123"},
+        ],
+    )
+    table = pc.module_run(paper, MODULE).table
+    assert table["url"].tolist() == ["https://natur-nah.de", "https://doi.org/10.5281/zenodo.123"]
+    assert table["domain"].tolist() == ["natur-nah.de", "doi.org"]
+
+
+def test_all_urls_keeps_printed_path_beside_labelled_homepage_link() -> None:
+    paper = _with_links(
+        ["The data are on the Open Science Framework: https://osf.io/abcde."],
+        [{"text_id": 1, "href": "https://osf.io/", "link_text": "Open Science Framework"}],
+    )
+    assert set(pc.module_run(paper, MODULE).table["url"].tolist()) == {
+        "https://osf.io/",
+        "https://osf.io/abcde",
+    }

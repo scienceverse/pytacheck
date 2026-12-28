@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 20,
+        "nrow": 21,
         "names": [
           "text",
           "text_id",
@@ -49,7 +49,11 @@
           "kind",
           "paper_id",
           "header",
-          "section_type"
+          "section_type",
+          "link_text",
+          "url",
+          "domain",
+          "source"
         ],
         "v": [
           {
@@ -61,6 +65,7 @@
               "https://researchbox.org/4377",
               "https://osf.io/5tbm9",
               "https://osf.io/629bx",
+              "https://example.org/data",
               "https://orcid.org/0000-0002-5375-3247",
               "https://orcid.org/0000-0001-6939-8174",
               "https://orcid.org/0000-0003-0823-7654",
@@ -87,6 +92,7 @@
               21,
               21,
               2,
+              2,
               3,
               4,
               8,
@@ -111,6 +117,7 @@
               8,
               9,
               9,
+              2,
               1,
               1,
               1,
@@ -136,6 +143,7 @@
               6,
               6,
               6,
+              2,
               5,
               5,
               5,
@@ -161,6 +169,7 @@
               null,
               null,
               null,
+              2,
               1,
               1,
               1,
@@ -199,30 +208,6 @@
               null,
               null,
               null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
               null,
               null
             ]
@@ -230,12 +215,39 @@
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               "to_err_is_human",
               "to_err_is_human",
               "to_err_is_human",
               "to_err_is_human",
               "to_err_is_human",
               "to_err_is_human",
+              "demo",
               "preprint",
               "preprint",
               "preprint",
@@ -261,6 +273,7 @@
               "Data Availability",
               "Data Availability",
               "Data Availability",
+              "Results",
               "manuscript before copyediting in press at Emotion",
               "manuscript before copyediting in press at Emotion",
               "manuscript before copyediting in press at Emotion",
@@ -286,6 +299,7 @@
               "data_availability",
               "data_availability",
               "data_availability",
+              "results",
               "unknown",
               "unknown",
               "unknown",
@@ -301,13 +315,117 @@
               "method",
               "method"
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "data",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://osf.io/48ncu",
+              "https://aspredicted.org/by8i8v.pdf",
+              "https://github.com/Lak-ens/to_err_is_human",
+              "https://researchbox.org/4377",
+              "https://osf.io/5tbm9",
+              "https://osf.io/629bx",
+              "https://example.org/data",
+              "https://orcid.org/0000-0002-5375-3247",
+              "https://orcid.org/0000-0001-6939-8174",
+              "https://orcid.org/0000-0003-0823-7654",
+              "https://osf.io/n9uvj/",
+              "https://aspredicted.org/3tq2y.pdf",
+              "https://aspredicted.org/i9vw6.pdf",
+              "https://aspredicted.org/ej26f.pdf",
+              "https://osf.io/n9uvj/",
+              "https://AsPredicted.org",
+              "https://aspredicted.org/3tq2y.pdf",
+              "https://AsPredicted.org",
+              "https://aspredicted.org/i9vw6.pdf",
+              "https://AsPredicted.org",
+              "https://aspredicted.org/ej26f.pdf"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "osf.io",
+              "aspredicted.org",
+              "github.com",
+              "researchbox.org",
+              "osf.io",
+              "osf.io",
+              "example.org",
+              "orcid.org",
+              "orcid.org",
+              "orcid.org",
+              "osf.io",
+              "aspredicted.org",
+              "aspredicted.org",
+              "aspredicted.org",
+              "osf.io",
+              "aspredicted.org",
+              "aspredicted.org",
+              "aspredicted.org",
+              "aspredicted.org",
+              "aspredicted.org",
+              "aspredicted.org"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "link",
+              "link",
+              "link",
+              "link",
+              "link",
+              "link",
+              "link",
+              "link",
+              "link",
+              "link",
+              "link",
+              "link",
+              "link",
+              "link",
+              "link",
+              "text",
+              "link",
+              "text",
+              "link",
+              "text",
+              "link"
+            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\" data-escape=\"1\"><thead><tr><th>URL<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>https://osf.io/48ncu<\/td><\/tr><tr class=\"even\"><td>https://aspredicted.org/by8i8v.pdf<\/td><\/tr><tr class=\"odd\"><td>https://github.com/Lak-ens/to_err_is_human<\/td><\/tr><tr class=\"even\"><td>https://researchbox.org/4377<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/5tbm9<\/td><\/tr><tr class=\"even\"><td>https://osf.io/629bx<\/td><\/tr><tr class=\"odd\"><td>https://orcid.org/0000-0002-5375-3247<\/td><\/tr><tr class=\"even\"><td>https://orcid.org/0000-0001-6939-8174<\/td><\/tr><tr class=\"odd\"><td>https://orcid.org/0000-0003-0823-7654<\/td><\/tr><tr class=\"even\"><td>https://osf.io/n9uvj<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/3tq2y.pdf<\/td><\/tr><tr class=\"even\"><td>https://aspredicted.org/i9vw6.pdf<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/ej26f.pdf<\/td><\/tr><tr class=\"even\"><td>https://osf.io/n9uvj<\/td><\/tr><tr class=\"odd\"><td>AsPredicted.org<\/td><\/tr><tr class=\"even\"><td>https://aspredicted.org/3tq2y.pdf<\/td><\/tr><tr class=\"odd\"><td>AsPredicted.org<\/td><\/tr><tr class=\"even\"><td>https://aspredicted.org/i9vw6.pdf<\/td><\/tr><tr class=\"odd\"><td>AsPredicted.org<\/td><\/tr><tr class=\"even\"><td>https://aspredicted.org/ej26f.pdf<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\" data-escape=\"1\"><thead><tr><th>URL<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>https://osf.io/48ncu<\/td><\/tr><tr class=\"even\"><td>https://aspredicted.org/by8i8v.pdf<\/td><\/tr><tr class=\"odd\"><td>https://github.com/Lak-ens/to_err_is_human<\/td><\/tr><tr class=\"even\"><td>https://researchbox.org/4377<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/5tbm9<\/td><\/tr><tr class=\"even\"><td>https://osf.io/629bx<\/td><\/tr><tr class=\"odd\"><td>https://example.org/data<\/td><\/tr><tr class=\"even\"><td>https://orcid.org/0000-0002-5375-3247<\/td><\/tr><tr class=\"odd\"><td>https://orcid.org/0000-0001-6939-8174<\/td><\/tr><tr class=\"even\"><td>https://orcid.org/0000-0003-0823-7654<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/n9uvj/<\/td><\/tr><tr class=\"even\"><td>https://aspredicted.org/3tq2y.pdf<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/i9vw6.pdf<\/td><\/tr><tr class=\"even\"><td>https://aspredicted.org/ej26f.pdf<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/n9uvj/<\/td><\/tr><tr class=\"even\"><td>https://AsPredicted.org<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/3tq2y.pdf<\/td><\/tr><tr class=\"even\"><td>https://AsPredicted.org<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/i9vw6.pdf<\/td><\/tr><tr class=\"even\"><td>https://AsPredicted.org<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/ej26f.pdf<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -319,7 +437,7 @@
       {
         "t": "chr",
         "v": [
-          "We found 20 possible URLs."
+          "We found 21 possible URLs."
         ]
       },
       {
@@ -339,10 +457,10 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
               6,
-              0,
+              1,
               14
             ]
           }

@@ -458,3 +458,74 @@ def test_the_statement_decides_against_a_request_elsewhere() -> None:
         .summary_table["data_open"]
         .iloc[0]
     )
+
+
+def test_supplement_repository_links_not_stripped_and_detected() -> None:
+    # Zenodo link in data_availability ALSO listed in supplement[].url/doi must NOT be stripped
+    p = pc.test_paper(["We ran a study."])
+    info = p.info.copy()
+    info["doi"] = pd.array(["10.1234/article.2026.1"], dtype="string")
+    info["data_availability"] = pd.array(
+        ["All data are available at https://zenodo.org/records/999."], dtype="string"
+    )
+    p.info = info
+    p["supplement"] = pd.DataFrame(
+        {
+            "supplement_id": pd.array([1], dtype="Int64"),
+            "label": pd.array(["S1"], dtype="string"),
+            "text_id": pd.array([pd.NA], dtype="Int64"),
+            "caption": pd.array([pd.NA], dtype="string"),
+            "doi": pd.array(["10.5281/zenodo.999"], dtype="string"),
+            "url": pd.array(["https://zenodo.org/records/999"], dtype="string"),
+            "file_name": pd.array(["README.pdf"], dtype="string"),
+            "media_type": pd.array(["application/pdf"], dtype="string"),
+        }
+    )
+    mo = run(p)
+    assert mo.summary_table["data_statement_kind"].iloc[0] == "repository"
+    assert bool(mo.summary_table["data_open"].iloc[0])
+
+    # A non-data PDF appendix hosted on Figshare in supplement[] does NOT trigger data_open on its own
+    p_doc = pc.test_paper(["We ran a study."])
+    info_doc = p_doc.info.copy()
+    info_doc["doi"] = pd.array(["10.1234/article.2026.2"], dtype="string")
+    p_doc.info = info_doc
+    p_doc["supplement"] = pd.DataFrame(
+        {
+            "supplement_id": pd.array([1], dtype="Int64"),
+            "label": pd.array(["S1 Appendix"], dtype="string"),
+            "text_id": pd.array([pd.NA], dtype="Int64"),
+            "caption": pd.array(["Supplementary tables."], dtype="string"),
+            "doi": pd.array(["10.6084/m9.figshare.12345"], dtype="string"),
+            "url": pd.array(["https://figshare.com/articles/dataset/12345"], dtype="string"),
+            "file_name": pd.array(["S1_Appendix.pdf"], dtype="string"),
+            "media_type": pd.array(["application/pdf"], dtype="string"),
+        }
+    )
+    assert not bool(run(p_doc).summary_table["data_open"].iloc[0])
+
+    # An explicit on_request statement is NOT overridden by supplement[].url
+    p_req = pc.test_paper(["We ran a study."])
+    info_req = p_req.info.copy()
+    info_req["doi"] = pd.array(["10.1234/article.2026.3"], dtype="string")
+    info_req["data_availability"] = pd.array(
+        ["Data are available from the corresponding author on reasonable request."],
+        dtype="string",
+    )
+    p_req.info = info_req
+    p_req["supplement"] = pd.DataFrame(
+        {
+            "supplement_id": pd.array([1], dtype="Int64"),
+            "label": pd.array(["Supplementary Data 1"], dtype="string"),
+            "text_id": pd.array([pd.NA], dtype="Int64"),
+            "caption": pd.array([pd.NA], dtype="string"),
+            "doi": pd.array(["10.17605/osf.io/abcde"], dtype="string"),
+            "url": pd.array(["https://osf.io/abcde"], dtype="string"),
+            "file_name": pd.array(["data.csv"], dtype="string"),
+            "media_type": pd.array(["text/csv"], dtype="string"),
+        }
+    )
+    mo_req = run(p_req)
+    assert mo_req.summary_table["data_statement_kind"].iloc[0] == "on_request"
+    assert not bool(mo_req.summary_table["data_open"].iloc[0])
+    assert mo_req.traffic_light == "red"

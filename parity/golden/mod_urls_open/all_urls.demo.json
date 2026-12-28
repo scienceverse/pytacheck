@@ -49,7 +49,11 @@
           "kind",
           "paper_id",
           "header",
-          "section_type"
+          "section_type",
+          "link_text",
+          "url",
+          "domain",
+          "source"
         ],
         "v": [
           {
@@ -160,6 +164,50 @@
               "data_availability",
               "data_availability",
               "data_availability"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://osf.io/48ncu",
+              "https://aspredicted.org/by8i8v.pdf",
+              "https://github.com/Lak-ens/to_err_is_human",
+              "https://researchbox.org/4377",
+              "https://osf.io/5tbm9",
+              "https://osf.io/629bx"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "osf.io",
+              "aspredicted.org",
+              "github.com",
+              "researchbox.org",
+              "osf.io",
+              "osf.io"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "link",
+              "link",
+              "link",
+              "link",
+              "link",
+              "link"
             ]
           }
         ]

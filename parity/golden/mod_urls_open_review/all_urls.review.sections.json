@@ -49,7 +49,11 @@
           "kind",
           "paper_id",
           "header",
-          "section_type"
+          "section_type",
+          "link_text",
+          "url",
+          "domain",
+          "source"
         ],
         "v": [
           {
@@ -141,13 +145,49 @@
               null,
               null
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://osf.io/abc",
+              "https://osf.io/q",
+              "https://osf.io/m",
+              "https://www.example.org"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "osf.io",
+              "osf.io",
+              "osf.io",
+              "example.org"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text",
+              "text",
+              "text",
+              "text"
+            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          ""
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\" data-escape=\"1\"><thead><tr><th>URL<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>https://osf.io/abc<\/td><\/tr><tr class=\"even\"><td>https://osf.io/q<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/m<\/td><\/tr><tr class=\"even\"><td>https://www.example.org<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -157,7 +197,10 @@
         ]
       },
       {
-        "t": "null"
+        "t": "chr",
+        "v": [
+          "We found 4 possible URLs."
+        ]
       },
       {
         "t": "df",
@@ -195,6 +238,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

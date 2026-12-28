@@ -385,3 +385,59 @@ def test_strict_v13_write_warns_on_dropped_126_fields_and_lossless_sidecar(
     assert Path(f"{jsonl_path}.v126-extras.json").is_file()
     reloaded = read_corpus(jsonl_path)
     assert len(reloaded) == 1
+
+
+def test_v13_supplement_repo_url_detected_without_duplicating_url_table() -> None:
+    p = pc.test_paper(["We ran an experiment with 50 participants."])
+    info = p.info.copy()
+    info["doi"] = pd.array(["10.1234/v13.supp.1"], dtype="string")
+    info["data_availability"] = pd.array(
+        ["All boundary fixtures and code are archived at https://osf.io/abcde."],
+        dtype="string",
+    )
+    p.info = info
+    p["url"] = pd.DataFrame(
+        {
+            "url_id": pd.array([1], dtype="Int64"),
+            "href": pd.array(["https://osf.io/abcde"], dtype="string"),
+            "link_text": pd.array([pd.NA], dtype="string"),
+            "text_id": pd.array([1], dtype="Int64"),
+            "start": pd.array([pd.NA], dtype="Int64"),
+            "end": pd.array([pd.NA], dtype="Int64"),
+            "table_id": pd.array([pd.NA], dtype="Int64"),
+            "where": pd.array(["body"], dtype="string"),
+        }
+    )
+    p["supplement"] = pd.DataFrame(
+        {
+            "supplement_id": pd.array([1], dtype="Int64"),
+            "label": pd.array(["Supplementary Data 1"], dtype="string"),
+            "text_id": pd.array([pd.NA], dtype="Int64"),
+            "caption": pd.array(["Boundary test bundle."], dtype="string"),
+            "doi": pd.array(["10.17605/osf.io/abcde"], dtype="string"),
+            "url": pd.array(["https://osf.io/abcde"], dtype="string"),
+            "file_name": pd.array(["boundary_cases.csv"], dtype="string"),
+            "media_type": pd.array(["text/csv"], dtype="string"),
+        }
+    )
+
+    # Does not duplicate url[] entry in osf_links()
+    links = pc.osf_links(p)
+    assert links["href"].tolist() == ["https://osf.io/abcde"]
+
+    # open_practices surfaces data_open via supplement[].url
+    mo = pc.module_run(p, "open_practices")
+    assert bool(mo.summary_table["data_open"].iloc[0])
+    assert mo.summary_table["data_sharing"].iloc[0] == "repository"
+    assert any("https://osf.io/abcde" in x for x in mo.report)
+
+    # When url[] is empty and link appears ONLY in supplement[].url, both detect it
+    p_only = p.copy()
+    p_only["url"] = p["url"].iloc[:0]
+    info_only = p_only.info.copy()
+    info_only["data_availability"] = pd.array([pd.NA], dtype="string")
+    p_only.info = info_only
+    assert pc.osf_links(p_only)["href"].tolist() == ["https://osf.io/abcde"]
+    mo_only = pc.module_run(p_only, "open_practices")
+    assert bool(mo_only.summary_table["data_open"].iloc[0])
+    assert mo_only.summary_table["data_sharing"].iloc[0] == "repository"

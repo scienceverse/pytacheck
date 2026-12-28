@@ -49,7 +49,11 @@
           "kind",
           "paper_id",
           "header",
-          "section_type"
+          "section_type",
+          "link_text",
+          "url",
+          "domain",
+          "source"
         ],
         "v": [
           {
@@ -191,13 +195,69 @@
               null,
               null
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "http://www.debruine.info/childfaces.html",
+              "http://www.debruine.info/childfaces.html",
+              "http://www.debruine.info/childfaces.html",
+              "https://royalsocietypublishing.org/",
+              "https://royalsocietypublishing.org",
+              "https://royalsocietypublishing.org",
+              "http://dx.doi.org/10.1098/rspb.2004.3003",
+              "http://www.journals.royalsoc",
+              "https://ac.uk"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "debruine.info",
+              "debruine.info",
+              "debruine.info",
+              "royalsocietypublishing.org",
+              "royalsocietypublishing.org",
+              "royalsocietypublishing.org",
+              "dx.doi.org",
+              "journals.royalsoc",
+              "ac.uk"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "link",
+              "link",
+              "text",
+              "link",
+              "text",
+              "text",
+              "text",
+              "text",
+              "text"
+            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\" data-escape=\"1\"><thead><tr><th>URL<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>http://www.debruine.info/childfaces.html<\/td><\/tr><tr class=\"even\"><td>http://www.debruine.info/childfaces.html<\/td><\/tr><tr class=\"odd\"><td>http://www.debruine.info/childfaces.html<\/td><\/tr><tr class=\"even\"><td>https://royalsocietypublishing.org<\/td><\/tr><tr class=\"odd\"><td>https://royalsocietypublishing.org<\/td><\/tr><tr class=\"even\"><td>https://royalsocietypublishing.org<\/td><\/tr><tr class=\"odd\"><td>http://dx.doi.org/10.1098/rspb.2004.3003<\/td><\/tr><tr class=\"even\"><td>http://www.journals.royalsoc<\/td><\/tr><tr class=\"odd\"><td>ac.uk<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\" data-escape=\"1\"><thead><tr><th>URL<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>http://www.debruine.info/childfaces.html<\/td><\/tr><tr class=\"even\"><td>http://www.debruine.info/childfaces.html<\/td><\/tr><tr class=\"odd\"><td>http://www.debruine.info/childfaces.html<\/td><\/tr><tr class=\"even\"><td>https://royalsocietypublishing.org/<\/td><\/tr><tr class=\"odd\"><td>https://royalsocietypublishing.org<\/td><\/tr><tr class=\"even\"><td>https://royalsocietypublishing.org<\/td><\/tr><tr class=\"odd\"><td>http://dx.doi.org/10.1098/rspb.2004.3003<\/td><\/tr><tr class=\"even\"><td>http://www.journals.royalsoc<\/td><\/tr><tr class=\"odd\"><td>https://ac.uk<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
