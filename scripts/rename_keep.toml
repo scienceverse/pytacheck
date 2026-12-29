@@ -215,6 +215,13 @@ why = "software name in data manifests"
 
 [[rule]]
 action = "keep"
+files = "src/metacheck/io/bibr_archive.py"
+match = '"name": "pytacheck"'
+count = 1
+why = "program that wrote a .bibr archive; REG-RENAME / EXTRACT-PROV"
+
+[[rule]]
+action = "keep"
 files = "src/metacheck/report/report.py"
 match = 'renderer: str = "pytacheck"|\("pytacheck", "quarto"\)'
 count = 3
