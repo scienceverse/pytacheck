@@ -104,7 +104,7 @@ LEVELS = ("whitespace", "wording", "values")
 TL_FLOOR = 0.9
 #: relative tolerance for numbers in summary tables
 TOL = 1e-9
-ENTRY_KEYS = frozenset({"module", "input", "field", "match", "kind", "ref", "reason"})
+ENTRY_KEYS = frozenset({"module", "input", "field", "match", "kind", "ref", "reason", "detail"})
 FLOOR_KEYS = frozenset({"module", "traffic_light", "kind", "ref", "reason"})
 
 # short names of inputs: the path without the fixture directory it lives in
@@ -835,14 +835,19 @@ class Entry:
     kind: str
     ref: str | None
     reason: str
+    detail: tuple[str, ...] | None = None
     used: int = 0
 
     def explains(self, d: Difference) -> bool:
+        detail_ok = self.detail is None or any(
+            d.detail == g or fnmatch.fnmatchcase(d.detail, g) for g in self.detail
+        )
         return (
             _matches(d.module, self.module)
             and (_matches(d.input, self.input) or _matches(short(d.input), self.input))
             and _matches(d.field, self.field)
             and LEVELS.index(d.level) <= LEVELS.index(self.match)
+            and detail_ok
         )
 
     def label(self) -> str:
@@ -898,6 +903,11 @@ def load_expected(path: Path = EXPECTED_FILE) -> Expected:
         problems += [
             f"{where}: {k} is a glob or a list of globs" for k, g in globs.items() if not g
         ]
+        detail_globs = None
+        if "detail" in e:
+            detail_globs = _globs(e.get("detail"))
+            if not detail_globs:
+                problems.append(f"{where}: detail is a glob or a list of globs")
         if e.get("match") not in LEVELS:
             problems.append(f"{where}: match is one of {', '.join(LEVELS)}")
         problems += _mark_problems(where, e)
@@ -911,6 +921,7 @@ def load_expected(path: Path = EXPECTED_FILE) -> Expected:
                 str(e.get("kind")),
                 e.get("ref"),
                 str(e.get("reason", "")),
+                detail=detail_globs,
             )
         )
     for i, f in enumerate(data.get("floors") or []):
