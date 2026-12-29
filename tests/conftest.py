@@ -266,6 +266,18 @@ def _no_internet(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
     monkeypatch.setattr(socket.socket, "connect_ex", guarded_connect_ex)
 
 
+@pytest.fixture(scope="session", autouse=True)
+def _databases_as_shipped(tmp_path_factory: pytest.TempPathFactory) -> None:
+    """The guard holds in the test process only. A program that a test starts (the hosted app's
+    check) looked for newer databases, as metacheck does once a day, and kept them in the data
+    folder that all tests of a worker share. The parity cases after it then compared today's
+    FLoRA with the one R had read. So that look is already done for today."""
+    from metacheck.db.online import _db_stamp
+
+    for name in ("FLoRA", "journals", "pps", "retractionwatch"):
+        _db_stamp(tmp_path_factory.getbasetemp() / "data" / f"{name}_checked.txt")
+
+
 # -- hygiene: tests write to tmp_path, never into the checkout's root ---------------
 #
 # A function that saves files takes metacheck's default ``save_path = "."``
