@@ -20,9 +20,7 @@ def _unexplained_for(
     golden = acc.read_golden(module)
     assert golden is not None
     out = next(
-        o
-        for o in acc.select(acc.load_matrix(), [module])
-        if acc.short(o.input) == short_input
+        o for o in acc.select(acc.load_matrix(), [module]) if acc.short(o.input) == short_input
     )
     r_res = golden["outputs"][out.input]
     p_res = copy.deepcopy(r_res)
@@ -45,17 +43,29 @@ def test_expected_yaml_loads_and_validates() -> None:
 
 def test_wiping_all_urls_table_fails_accuracy_gate() -> None:
     def wipe_table(val: dict) -> None:
-        empty_df = {"t": "df", "nrow": 0, "names": ["paper_id", "text", "link_text", "url", "domain", "source"], "v": []}
+        empty_df = {
+            "t": "df",
+            "nrow": 0,
+            "names": ["paper_id", "text", "link_text", "url", "domain", "source"],
+            "v": [],
+        }
         _set_elem(val, "table", empty_df)
         _set_elem(
             val,
             "summary_table",
-            {"t": "df", "nrow": 1, "names": ["paper_id", "urls"], "v": [{"t": "chr", "v": ["p"]}, {"t": "int", "v": [0]}]},
+            {
+                "t": "df",
+                "nrow": 1,
+                "names": ["paper_id", "urls"],
+                "v": [{"t": "chr", "v": ["p"]}, {"t": "int", "v": [0]}],
+            },
         )
 
     unexplained = _unexplained_for("all_urls", "demos/to_err_is_human.xml", wipe_table)
     assert any(d.field == "table" and "py=0" in d.detail for d in unexplained), unexplained
-    assert any(d.field == "summary_table.urls" and "py=0" in d.detail for d in unexplained), unexplained
+    assert any(d.field == "summary_table.urls" and "py=0" in d.detail for d in unexplained), (
+        unexplained
+    )
 
 
 def test_forcing_all_urls_traffic_light_red_fails_accuracy_gate() -> None:
@@ -81,5 +91,7 @@ def test_corrupting_all_p_values_count_to_999_fails_accuracy_gate() -> None:
         _set_elem(val, "summary_text", {"t": "chr", "v": ["Found 999 p-values."]})
 
     unexplained = _unexplained_for("all_p_values", "problems/0956797617737129.xml", set_999)
-    assert any(d.field == "summary_table.p_values" and "999" in d.detail for d in unexplained), unexplained
+    assert any(d.field == "summary_table.p_values" and "999" in d.detail for d in unexplained), (
+        unexplained
+    )
     assert any(d.field == "summary_text" for d in unexplained), unexplained
