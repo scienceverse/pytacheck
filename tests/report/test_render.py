@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import re
 import time
 
 import pandas as pd
+import pytest
+from markdown_it import MarkdownIt
+from markdown_it.common import html_re
 
 import metacheck as pc
-from metacheck.report import emojis, scroll_table
+from metacheck.report import emojis, render, scroll_table
 from metacheck.report.render import (
     TableSlots,
     markdown_to_gfm,
@@ -211,3 +215,29 @@ def test_tag_with_a_no_break_space_in_its_text():
     html = markdown_to_html('<span title="5\u00a0mg">dose</span> and <b>10\u00a0mg</b>')
     assert '<span title="5\u00a0mg">dose</span> and <b>10\u00a0mg</b>' in html
     assert "<div>\u00a0" in markdown_to_html("<div>\u00a0\n\ntext\n\n</div>")
+
+
+LESS_THAN_AND_TAGS = [
+    ("small (p < .05) and <em>large</em>", "small (p &lt; .05) and <em>large</em>"),
+    ("x <- 3 <br> y < z", "x &lt;- 3 <br> y &lt; z"),
+    ("<b>p</b> < .01, <i>r</i> <!-- a --> < 1", "<b>p</b> &lt; .01, <i>r</i> <!-- a --> &lt; 1"),
+]
+
+
+@pytest.mark.parametrize(("text", "expected"), LESS_THAN_AND_TAGS)
+def test_text_between_a_less_than_sign_and_a_tag_stays(text, expected):
+    assert markdown_to_html(text).strip() == f"<p>{expected}</p>"
+
+
+@pytest.mark.parametrize(("text", "expected"), LESS_THAN_AND_TAGS)
+def test_text_before_a_tag_stays_with_a_pattern_that_has_no_anchor(monkeypatch, text, expected):
+    """The pattern of markdown-it-py 4.3, on any version: a search finds the next tag."""
+    pattern = re.compile(html_re.HTML_TAG_RE.pattern.removeprefix("^"))
+    monkeypatch.setattr(html_re, "HTML_TAG_RE", pattern)
+    render._tag_re.cache_clear()
+    try:
+        md = MarkdownIt("commonmark", {"html": True})
+        md.inline.ruler.at("html_inline", render._html_inline_rule)
+        assert md.renderInline(text) == expected
+    finally:
+        render._tag_re.cache_clear()

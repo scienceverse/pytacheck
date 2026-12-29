@@ -976,9 +976,9 @@ def _paired_html_rule(state: Any) -> None:
             child.type = "text"  # shown as written
 
 
-# markdown-it takes a no-break space in a tag for a space between two attributes and for a part
-# of a value. A line with thirty of them that is no tag in the end took it hours. Only the
-# spaces of HTML part attributes, and with them there is one way to read a tag.
+# markdown-it-py before 4.4 takes a no-break space in a tag for a space between two attributes
+# and for a part of a value. A line with thirty of them that is no tag in the end took it hours.
+# Only the spaces of HTML part attributes, and with them there is one way to read a tag.
 _ODD_SPACE_RE = re.compile(r"[^\S \t\n\r\f]")
 
 
@@ -986,20 +986,21 @@ _ODD_SPACE_RE = re.compile(r"[^\S \t\n\r\f]")
 def _tag_re() -> re.Pattern[str]:
     from markdown_it.common.html_re import HTML_TAG_RE
 
-    return re.compile(HTML_TAG_RE.pattern, re.ASCII)
+    # up to version 4.2 the pattern begins with "^", which would match at no other position
+    return re.compile(HTML_TAG_RE.pattern.removeprefix("^"), re.ASCII)
 
 
 def _html_inline_rule(state: Any, silent: bool) -> bool:
     """markdown-it's rule for a tag in a line, with the spaces of HTML."""
     from markdown_it.common.utils import isLinkClose, isLinkOpen
 
-    if state.src[state.pos] != "<" or not (found := _tag_re().search(state.src[state.pos :])):
+    if state.src[state.pos] != "<" or not (found := _tag_re().match(state.src, state.pos)):
         return False
     if not silent:
         token = state.push("html_inline", "", 0)
         token.content = found.group()
         state.linkLevel += isLinkOpen(found.group()) - isLinkClose(found.group())
-    state.pos += found.end()
+    state.pos = found.end()
     return True
 
 
@@ -1019,12 +1020,14 @@ def _html_block_rule(state: Any, start: int, end: int, silent: bool) -> bool:
 @cache
 def _markdown() -> Any:
     from markdown_it import MarkdownIt
+    from markdown_it.common.html_re import HTML_TAG_RE
 
     md = MarkdownIt("commonmark", {"html": True, "typographer": True})
     md.enable(["table", "strikethrough", "smartquotes"])
-    md.inline.ruler.at("html_inline", _html_inline_rule)
-    alt = ["paragraph", "reference", "blockquote"]  # what a block of HTML may interrupt
-    md.block.ruler.at("html_block", _html_block_rule, {"alt": alt})
+    if HTML_TAG_RE.match("<a\u00a0b>"):  # it still takes a no-break space for a space
+        md.inline.ruler.at("html_inline", _html_inline_rule)
+        alt = ["paragraph", "reference", "blockquote"]  # what a block of HTML may interrupt
+        md.block.ruler.at("html_block", _html_block_rule, {"alt": alt})
     md.inline.ruler.before("link", "pytacheck_span", _span_rule)
     md.core.ruler.push("pytacheck_attrs", _attrs_rule)
     md.core.ruler.push("pytacheck_paired_html", _paired_html_rule)

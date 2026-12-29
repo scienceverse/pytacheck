@@ -7,6 +7,8 @@ package's. The R commit each release is compared against is in
 
 ## Unreleased
 
+- **Fixed (reports):** with markdown-it-py 4.3 or later, a plain `<` in a text took everything up to the next tag of the paragraph with it: `small (p < .05) and <em>large</em>` became `small (p <em>large</em>`. With 4.4 or later the library's own rules for tags are used again.
+
 ## 0.4.0a3
 
 Third pre-release on PyPI. Compared against the R package at commit
