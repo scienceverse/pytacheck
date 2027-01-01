@@ -323,10 +323,13 @@ def _llm_error_message(e: BaseException) -> str:
 
 
 # a reply that is not valid JSON ("Failed to parse JSON", and the wording of
-# jsonlite's errors in metacheck) or does not fit the schema is asked for again
+# jsonlite's errors in metacheck) or does not fit the schema is asked for again. So is an answer
+# that Ollama stopped (HTTP 500 "token repeat limit reached", #956) because the model wrote the
+# same piece of text more than 100 times in a row: the same question sometimes succeeds the next
+# time, and `max_chars` in llm() prevents the error.
 _RETRYABLE = re.compile(
     "Failed to (generate|validate|parse) JSON|lexical error|malformed number|premature EOF|"
-    "parse error|```json",
+    "parse error|```json|token repeat limit reached",
     re.IGNORECASE,
 )
 _TRANSPORT = re.compile(
@@ -349,6 +352,9 @@ def _llm_is_systemic_error(e: BaseException) -> bool:
     answered, unless it only ran out of time on this one request.
     """
     status = getattr(e, "status", None)
+    # Ollama stopped one answer that repeated itself (HTTP 500): only this call (#956)
+    if "token repeat limit reached" in _llm_error_message(e):
+        return False
     if status is not None:  # the provider answered: only its authentication and 5xx errors
         return bool(status in (401, 403) or status >= 500)
     if getattr(e, "timeout", False) or _llm_json_retryable(e):
@@ -1062,6 +1068,7 @@ def llm(
     model: Any = _MISSING,
     params: Mapping[str, Any] | None = None,
     phase: str | None = None,
+    max_chars: int | None = None,
 ) -> pd.DataFrame:
     """Query an LLM (port of ``llm()``).
 
@@ -1086,6 +1093,13 @@ def llm(
         provider's SDK does not know is sent to the provider as given.
     phase
         A label for the calling step (progress messages only).
+    max_chars
+        An optional maximum number of characters of each text field of a
+        structured answer. A model sometimes repeats the same words in a text
+        field without end; the limit stops that. Use it for fields with a short
+        answer, such as a name: a longer answer is cut. Only Ollama models get
+        the limit (some other providers refuse a schema with ``maxLength``);
+        for other providers it is ignored.
 
     Returns
     -------
@@ -1104,7 +1118,7 @@ def llm(
         _llm_cache_key,
         _llm_cache_put,
     )
-    from metacheck.llm.types import as_type, convert_from_type
+    from metacheck.llm.types import as_type, convert_from_type, limit_strings
 
     if not llm_use():
         raise RuntimeError("Set llm_use(TRUE) to use LLM functions")
@@ -1118,6 +1132,10 @@ def llm(
         params = {}
     if not isinstance(params, Mapping):
         raise ValueError("params must be a named list")
+    if max_chars is not None and (
+        isinstance(max_chars, bool) or not isinstance(max_chars, int | float) or not max_chars >= 1
+    ):
+        raise ValueError("max_chars must be a single number of at least 1")
     params_list: dict[str, Any] = dict(params)
 
     text_df = _text_frame(text, text_col)
@@ -1161,6 +1179,8 @@ def llm(
 
     structured = type is not None
     type_obj = as_type(type) if structured else None
+    if type_obj is not None and max_chars is not None and model.startswith("ollama"):
+        type_obj = limit_strings(type_obj, int(max_chars))
     system = (
         "\n\n".join(system_prompt) if isinstance(system_prompt, list | tuple) else system_prompt
     )

@@ -21,11 +21,12 @@ wherever a type is.
 
 from __future__ import annotations
 
+import copy
 import json
 import math
 import warnings
 from collections.abc import Mapping, Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -34,6 +35,7 @@ __all__ = [
     "Schema",
     "as_type",
     "convert_from_type",
+    "limit_strings",
     "type_array",
     "type_as_json",
     "type_boolean",
@@ -151,6 +153,26 @@ def as_type(x: Any) -> Schema:
     raise TypeError(f"not a type specification: {type(x).__name__}")
 
 
+def limit_strings(type: Any, max_chars: int) -> Schema:
+    """*type* with a maximum length for each of its free text fields (``.llm_string_limits()``)."""
+    t = as_type(type)
+    if t.raw:
+        return t
+
+    def limited(s: Mapping[str, Any]) -> Mapping[str, Any]:
+        typ, _ = _base(s)
+        node = copy.copy(s) if isinstance(s, Schema) else dict(s)
+        if typ == "object":
+            node["properties"] = {n: limited(p) for n, p in (s.get("properties") or {}).items()}
+        elif typ == "array":
+            node["items"] = limited(s["items"])
+        elif typ == "string" and "enum" not in s:
+            node["maxLength"] = max_chars
+        return node
+
+    return cast(Schema, limited(t))
+
+
 def _base(s: Mapping[str, Any]) -> tuple[Any, bool]:
     """The type of a node and whether ``"null"`` is allowed (``["string", "null"]``)."""
     typ = s.get("type")
@@ -208,6 +230,8 @@ def _wire(s: Mapping[str, Any], dialect: str, required: bool) -> Any:
         out: dict[str, Any] = {"type": "string", "description": desc, "enum": list(s["enum"])}
     elif typ in _BASIC:
         out = {"type": typ, "description": desc}
+        if "maxLength" in s:
+            out["maxLength"] = s["maxLength"]
     elif typ == "array" and isinstance(s.get("items"), Mapping):
         out = {"type": "array", "description": desc, "items": _wire(s["items"], dialect, True)}
     elif typ == "object":

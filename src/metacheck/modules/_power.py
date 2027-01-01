@@ -7,6 +7,7 @@ metacheck's ``inst/modules/power.R``; they are ported here so that
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from typing import Any
 
@@ -259,6 +260,8 @@ _POWER_TYPE_RULES: tuple[tuple[str, str], ...] = (
 
 _T = r"(?=.*\bt(?:[- ]?tests?)?\b)"  # the answer names a t test
 _ANOVA = r"(?=.*(anova|analysis of variance))"
+# four or more factors is none of the listed tests
+_FOUR_WAY = r"(?!.*\d\s*[x×]\s*\d\s*[x×]\s*\d\s*[x×]\s*\d)"
 _POWER_TEST_RULES: tuple[tuple[str, str], ...] = (
     (
         "unpaired t-test",
@@ -270,8 +273,15 @@ _POWER_TEST_RULES: tuple[tuple[str, str], ...] = (
         _T + r"(?=.*(paired|dependent|within[- ]?subjects?|repeated[- ]?measures?|matched))",
     ),
     ("MANOVA", r"\bmanova\b|multivariate analysis of variance"),
-    ("3-way ANOVA", _ANOVA + r"(?=.*((3|three)[- ]?way|\d+\s*[x×]\s*\d+\s*[x×]\s*\d+))"),
-    ("2-way ANOVA", _ANOVA + r"(?=.*((2|two)[- ]?way|\d+\s*[x×]\s*\d+))"),
+    (
+        "3-way ANOVA",
+        f"^{_ANOVA}{_FOUR_WAY}" + r"(?=.*((3|three)[- ]?way|\d+\s*[x×]\s*\d+\s*[x×]\s*\d+))",
+    ),
+    (
+        "2-way ANOVA",
+        f"^{_ANOVA}{_FOUR_WAY}"
+        r"(?=.*((2|two)[- ]?way|\d+\s*[x×]\s*\d+|\bmixed\b|within.*between|between.*within))",
+    ),
     ("1-way ANOVA", _ANOVA + r"(?=.*(1|one)[- ]?(way|factor))"),
     ("regression", "regression"),
     ("chi-square", r"chi[- ]?sq|χ"),
@@ -279,7 +289,7 @@ _POWER_TEST_RULES: tuple[tuple[str, str], ...] = (
 )
 
 _POWER_ES_RULES: tuple[tuple[str, str], ...] = (
-    ("partial eta squared", r"partial\s*(eta|η)|η\s*_?\s*p\b|\beta[ _-]?p(\b|[ _-]?sq)"),
+    ("partial eta squared", r"partial\s*(eta|η)|η\s*(2|²)?\s*_?\s*p\b|\beta[ _-]?p(\b|[ _-]?sq)"),
     ("eta squared", r"\beta[ _-]?(sq|\^?2)|η"),
     ("unstandardised", r"unstandardi[sz]ed|\braw\b"),
     ("Hedges' g", r"hedges|^g$"),
@@ -418,6 +428,7 @@ _POWER_SOFTWARE_PACKAGES: tuple[str, ...] = (
     "twoCoprimary",
     "WebPower",
     "WMWssp",
+    # widely used, title does not mention power or sample size
     "MBESS",
     "faux",
     "simglm",
@@ -428,22 +439,45 @@ _POWER_SOFTWARE_PACKAGES: tuple[str, ...] = (
     "SampleSizeProportions",
     "pwrFDR",
     "ssanv",
+    # no longer on CRAN, or on Bioconductor, still cited
     "PowerUpR",
     "powerlmm",
     "mixedpower",
     "powsimR",
     "PROPER",
     "RNASeqPower",
+    # named in hand-coded power analyses and in none of the groups above
+    "TOSTER",
+    "pwrSEM",
+    "EMAtools",
+    "DeclareDesign",
+    "semTools",
+    "PowerAnalysisIL",
+    "MedPower",
+    "APIMPower",
+    "conflictPower",
+    # met in the reports of whole collections (seven collections, December 2026)
+    "pwr2",
+    "rpact",
+    "gsDesign",
+    "GroupSeq",
+    "powerly",
+    "sjstats",
+    "MRTSampleSizeBinary",
 )
 
 _POWER_SOFTWARE_OTHER: tuple[tuple[str, str], ...] = (
-    # software that is not an R package, or written in other ways
-    ("G*Power", r"\bg\s*[*-]?\s*power\b"),
+    # software that is not an R package, or written in other ways "G*Power3" and "G \u2217 Power"
+    # as well
+    ("G*Power", r"\bg\s*[*∗-]?\s*power(?![a-z])"),
     ("Superpower", r"\bsuper\s+power\b"),
-    ("Morepower", r"\bmore\s*power\b"),
+    ("Morepower", r"\bmore[\s-]*power\b"),
     ("Pangea", r"\bpangea\b"),
     ("POWSIM", r"\bpowsim\b"),
-    ("PASS", r"\bpass\b|\bncss\b"),
+    ("PASS", r"\bpass\b|\bncss\b|power\s+analysis\s+and\s+sample\s+size\s+software"),
+    ("MATLAB", r"\bmatlab\b|\bsampsizepwr\b"),
+    ("Shiny app", r"\bshiny\s*app(?:lication)?s?\b"),
+    ("calculator", r"\bcalculator\b"),
     ("nQuery", r"\bnquery\b"),
     ("Optimal Design", r"\boptimal\s*design\b"),
     ("GLIMMPSE", r"\bglimmpse\b"),
@@ -455,6 +489,18 @@ _POWER_SOFTWARE_OTHER: tuple[tuple[str, str], ...] = (
     ("SAS", r"\bsas\b|proc\s+power"),
     ("Stata", r"\bstata\b"),
     ("SPSS", r"\bspss\b"),
+    ("Minitab", r"\bminitab\b"),
+    ("Statistica", r"\bstatistica\b"),
+    ("MedCalc", r"\bmedcalc\b"),
+    ("Epi Info", r"\bepi\s*info\b"),
+    ("power1d", r"\bpower1d\b"),
+    ("StatistikGuru", r"\bstatistikguru\b"),
+    ("mc_power_med", r"\bmc_power_med\b"),
+    ("PowerUp", r"\bpowerup(?![a-z0-9])"),
+    ("StatsDirect", r"\bstatsdirect\b"),
+    ("Mplus", r"\bmplus\b"),
+    ("multiTree", r"\bmultitree\b"),
+    ("statsmodels", r"\bstatsmodels\b"),
     ("stats", r"\bpower\.(t|prop|anova)\.test\b"),
     # last: any named tool above is more specific than "a simulation"
     ("simulation", r"simulat|monte\s*carlo"),
@@ -468,6 +514,18 @@ def _power_software_rules() -> list[tuple[str, str]]:
     return [*by_name, *_POWER_SOFTWARE_OTHER]
 
 
+def _plain_answer(x: str) -> str:
+    """An answer in lower case, with plain hyphens and spaces.
+
+    A model often writes typographic hyphens and narrow spaces ("two\u2011sample t\u2011test"), which the
+    patterns do not expect. "2 (group) x 3 (time) ANOVA" is a 2 x 3 ANOVA.
+    """
+    x = x.strip(" \t\r\n").lower()
+    x = re.sub("[\u2010-\u2015\u2212]", "-", x)
+    x = re.sub("[\u00a0\u2000-\u200a\u202f]", " ", x)
+    return re.sub(r"([0-9])[ \t\r\n]*\([^)]*\)[ \t\r\n]*(?=[x×]|[A-Za-z0-9_])", r"\1 ", x)
+
+
 def _power_canonical(
     x: list[str | None], rules: Sequence[tuple[str, str]], other: str = "other"
 ) -> list[str | None]:
@@ -478,7 +536,7 @@ def _power_canonical(
     """
     from metacheck._r import grepl
 
-    lc = [None if v is None else v.strip(" \t\r\n").lower() for v in x]
+    lc = [None if v is None else _plain_answer(v) for v in x]
     out: list[str | None] = [None] * len(lc)
     given = [v is not None and v != "" and v not in ("none", "null", "na", "n/a") for v in lc]
     for i, g in enumerate(given):
