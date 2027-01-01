@@ -1239,11 +1239,11 @@
   "py": "metacheck.db.regcheck.regcheck_base_url"
   "args":
     "client": "ollama"
-- "id": "regcheck_base_url.groq"
+- "id": "regcheck_base_url.claude"
   "r": "regcheck_base_url"
   "py": "metacheck.db.regcheck.regcheck_base_url"
   "args":
-    "client": "groq"
+    "client": "claude"
 - "id": "regcheck_base_url.deepseek"
   "r": "regcheck_base_url"
   "py": "metacheck.db.regcheck.regcheck_base_url"
@@ -1259,7 +1259,7 @@
   "r": "regcheck_base_url"
   "py": "metacheck.db.regcheck.regcheck_base_url"
   "args":
-    "client": "groq"
+    "client": "claude"
     "base_url": "http://localhost:9999//"
 - "id": "regcheck_base_url.empty_explicit"
   "r": "regcheck_base_url"
@@ -1267,31 +1267,6 @@
   "args":
     "client": "openai"
     "base_url": ""
-- "id": "regcheck_sanitize.greek"
-  "r": "metacheck:::.regcheck_sanitize"
-  "py": "metacheck.db.regcheck._regcheck_sanitize"
-  "args":
-    "text": "α = .05, η² = 0.15"
-- "id": "regcheck_sanitize.symbols"
-  "r": "metacheck:::.regcheck_sanitize"
-  "py": "metacheck.db.regcheck._regcheck_sanitize"
-  "args":
-    "text": "p ≤ .05 – a “result”"
-- "id": "regcheck_sanitize.cjk"
-  "r": "metacheck:::.regcheck_sanitize"
-  "py": "metacheck.db.regcheck._regcheck_sanitize"
-  "args":
-    "text": "ok 中文 ok"
-- "id": "regcheck_sanitize.latin1"
-  "r": "metacheck:::.regcheck_sanitize"
-  "py": "metacheck.db.regcheck._regcheck_sanitize"
-  "args":
-    "text": "Daniël Lakens"
-- "id": "regcheck_sanitize.mixed"
-  "r": "metacheck:::.regcheck_sanitize"
-  "py": "metacheck.db.regcheck._regcheck_sanitize"
-  "args":
-    "text": "Ω ± 3° × 2 … ≠ ≈ −χ²(1) ‘q’ \U0001F600"
 - "id": "regcheck_tidy.canned"
   "r": "regcheck_tidy"
   "py": "metacheck.db.regcheck.regcheck_tidy"

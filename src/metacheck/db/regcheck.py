@@ -3,9 +3,10 @@
 RegCheck (https://github.com/JamieCummins/regcheck) compares a study
 registration with the corresponding published paper using an LLM, one
 comparison per "dimension" (e.g. sample size, hypotheses, exclusion
-criteria). A minimal server can run locally with Ollama (see
+criteria). Its code is bundled with a small server that uses Ollama (see
 :mod:`metacheck.db.regcheck_local`), so comparisons can run without any data
-leaving your machine.
+leaving your machine. The bundled server has the same addresses as the public
+one: ``/api/v1/compare``, ``/status`` and ``/reports``.
 """
 
 from __future__ import annotations
@@ -29,7 +30,7 @@ __all__ = ["RegCheckError", "regcheck_base_url", "regcheck_compare", "regcheck_t
 _REGCHECK_HOSTED_URL = "https://preregpt-8584b32c9141.herokuapp.com"
 _REGCHECK_LOCAL_URL = "http://localhost:8000"
 _REGCHECK_DEFAULT_TOKEN = "metacheck-local"  # noqa: S105 - public token of the local server
-_CLIENTS = ("ollama", "groq", "openai", "deepseek")
+_CLIENTS = ("ollama", "openai", "claude", "deepseek", "qwen")
 _BOOK = "http://www.scienceverse.org/metacheck_book/"
 
 _TIDY_COLUMNS = (
@@ -42,56 +43,6 @@ _TIDY_COLUMNS = (
     ("prereg_quotes", "registration_content_quotes"),
 )
 
-# greek letters and scientific symbols -> readable latin-1 equivalents
-_SANITIZE_MAP = {
-    "α": "alpha",
-    "β": "beta",
-    "γ": "gamma",
-    "δ": "delta",
-    "Δ": "Delta",
-    "ε": "epsilon",
-    "ζ": "zeta",
-    "η": "eta",
-    "θ": "theta",
-    "ι": "iota",
-    "κ": "kappa",
-    "λ": "lambda",
-    "μ": "mu",
-    "ν": "nu",
-    "ξ": "xi",
-    "π": "pi",
-    "ρ": "rho",
-    "σ": "sigma",
-    "Σ": "Sigma",
-    "τ": "tau",
-    "φ": "phi",
-    "υ": "upsilon",
-    "χ": "chi",
-    "ψ": "psi",
-    "ω": "omega",
-    "Ω": "Omega",
-    "²": "2",
-    "³": "3",
-    "⁰": "0",
-    "¹": "1",
-    "≤": "<=",
-    "≥": ">=",
-    "≠": "!=",
-    "≈": "~",
-    "×": "x",
-    "·": "*",
-    "−": "-",
-    "±": "+/-",
-    "–": "-",
-    "—": "-",
-    "‘": "'",
-    "’": "'",
-    "“": '"',
-    "”": '"',
-    "…": "...",
-    "°": " degrees",
-}
-
 
 class RegCheckError(RuntimeError):
     """An error talking to a RegCheck server (R's ``stop()`` in the client)."""
@@ -102,8 +53,8 @@ def regcheck_base_url(client: str = "ollama", base_url: str | None = None) -> st
 
     An explicit *base_url* wins, then the ``REGCHECK_BASE_URL`` environment
     variable, then a client default: the local server
-    (``http://localhost:8000``) for ``"ollama"`` and the hosted RegCheck app
-    for the API clients. Trailing slashes are removed.
+    (``http://localhost:8000``) for ``"ollama"`` and the public RegCheck server
+    for the other clients. Trailing slashes are removed.
     """
     url = base_url or ""
     if not url:
@@ -130,30 +81,61 @@ def _match_client(client: str | Sequence[str] | None) -> str:
     hits = [c for c in _CLIENTS if client and c.startswith(client)]
     if len(hits) == 1:
         return hits[0]
+    renamed = (
+        'RegCheck no longer offers "groq"; its open model is now "qwen".\n'
+        if client == "groq"
+        else ""
+    )
     raise ValueError(
         f"Unknown RegCheck client '{shown}'. "
-        'Use one of: "ollama" (local server), "groq", "openai", or "deepseek".\n'
+        'Use one of: "ollama" (your own computer), "openai", "claude", "deepseek", or "qwen".\n'
+        f"{renamed}"
         f"See {_BOOK} for setup instructions."
     )
 
 
-def _regcheck_sanitize(text: str | None) -> str | None:
-    """Make text latin-1 safe for the RegCheck server (port of ``.regcheck_sanitize()``).
+def _regcheck_token(client: str, api_token: str | None = None) -> str:
+    """The token to send (port of ``.regcheck_token()``).
 
-    Greek letters and common scientific symbols become readable equivalents
-    (``α`` -> ``alpha``, typographic quotes -> straight quotes); any other
-    character latin-1 cannot represent is dropped.
+    ``REGCHECK_API_TOKEN`` usually holds the key of the public server
+    (``rc_live_...``), which must not go to a local server: that has a fixed token of
+    its own, and refused the key.
     """
-    if text is None:
+    if api_token:
+        return api_token
+    api_token = os.environ.get("REGCHECK_API_TOKEN", "")
+    if client == "ollama":
+        if not api_token or api_token.startswith("rc_live_"):
+            return _REGCHECK_DEFAULT_TOKEN
+        return api_token
+    if not api_token:
+        raise RegCheckError(
+            f"RegCheck requires an API token for the '{client}' client.\n"
+            "Set REGCHECK_API_TOKEN in your .Renviron:\n"
+            '  usethis::edit_r_environ()  # add: REGCHECK_API_TOKEN="your_token"\n'
+            f"See {_BOOK} for details."
+        )
+    return api_token
+
+
+def _regcheck_error_body(resp: httpx.Response) -> str | None:
+    """RegCheck's explanation of a refused request (port of ``.regcheck_error_body()``)."""
+    from metacheck.db._utils import resp_body_json
+
+    try:
+        detail = field(resp_body_json(resp), "detail")
+    except ValueError:
         return None
-    for ch, repl in _SANITIZE_MAP.items():
-        text = text.replace(ch, repl)
-    return text.encode("latin-1", errors="ignore").decode("latin-1")
+    if detail is None or isinstance(detail, str):
+        return detail
+    return json.dumps(detail, ensure_ascii=False, separators=(",", ":"))
 
 
 def _http_error(resp: httpx.Response) -> RegCheckError:
     reason = resp.reason_phrase or ""
-    return RegCheckError(f"HTTP {resp.status_code} {reason}.".replace(" .", "."))
+    text = f"HTTP {resp.status_code} {reason}.".replace(" .", ".")
+    detail = _regcheck_error_body(resp)
+    return RegCheckError(f"{text}\nℹ {detail}" if detail else text)
 
 
 def _regcheck_submit(
@@ -164,41 +146,59 @@ def _regcheck_submit(
     registration_id: str | None = None,
     client: str = "ollama",
     dimensions: pd.DataFrame | None = None,
+    dimension_set: str = "psychology",
     reasoning_effort: str = "medium",
 ) -> Any:
     """Submit a RegCheck comparison (port of ``.regcheck_submit()``).
 
-    Tries the JSON text endpoint (``POST /api/v1/comparisons/text``) and
-    falls back to the multipart endpoint (``POST /api/v1/comparisons``) with
-    the texts as .txt uploads when the server does not have it (404/405).
-    Returns the parsed creation response (``task_id``, ``status_url``, ...).
+    Sends the texts as .txt files to ``POST /api/v1/compare``, the address of the
+    public RegCheck server and of the server bundled in metacheck. Returns the parsed
+    creation response (``task_id``, ``status_url``, ...).
     """
     from metacheck import http
     from metacheck.db._utils import resp_body_json
 
-    body: dict[str, Any] = {
-        "paper_text": paper_text,
+    def txt_file(text: str, name: str) -> tuple[str, bytes, str]:
+        return name, (text + "\n").encode("utf-8"), "text/plain"
+
+    files = {"paper": txt_file(paper_text, "paper.txt")}
+    data: dict[str, str] = {
         "client": client,
         "reasoning_effort": reasoning_effort,
-        "append_previous_output": True,
-        "multiple_experiments": False,
+        "append_previous_output": "yes",
+        "multiple_experiments": "no",
+        "visibility": "private",
     }
     if prereg_text is not None:
-        body["registration_text"] = prereg_text
+        files["preregistration"] = txt_file(prereg_text, "preregistration.txt")
     if registration_id is not None:
-        body["registration_id"] = registration_id
-    if dimensions is not None:
-        body["dimensions"] = [
-            {"dimension": d, "definition": f}
-            for d, f in zip(dimensions["dimension"], dimensions["definition"], strict=True)
-        ]
+        data["clinical_registration"] = "yes"
+        data["registration_id"] = registration_id
+    # RegCheck takes a set of its own or a list of dimensions, not both
+    if dimensions is None:
+        data["dimension_set"] = dimension_set
+    else:
+        data["dimensions_data"] = json.dumps(
+            [
+                {"dimension": d, "definition": f}
+                for d, f in zip(dimensions["dimension"], dimensions["definition"], strict=True)
+            ],
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
 
     resp = http.request(
         "POST",
-        f"{url}/api/v1/comparisons/text",
+        f"{url}/api/v1/compare",
         headers={"Authorization": f"Bearer {api_token}"},
-        json=body,
-        max_tries=1,
+        data=data,
+        files=files,
+        # the public server accepts 10 comparisons per minute; a refused request (429, or
+        # 503 when it is busy) has not started one
+        max_tries=4,
+        retry_statuses=(429, 503),
+        retry_on_failure=False,
+        backoff=lambda _attempt: 20,
     )
     if resp is None:
         if client == "ollama":
@@ -217,81 +217,22 @@ def _regcheck_submit(
             )
         raise RegCheckError(
             "The RegCheck server rejected your API token (401 Unauthorized).\n"
-            "Check that REGCHECK_API_TOKEN in your .Renviron is correct.\n"
+            "Check that REGCHECK_API_TOKEN in your .Renviron is a current key "
+            "(rc_live_...) from your RegCheck profile page.\n"
             f"See {_BOOK} for details."
         )
-    if resp.status_code in (404, 405):
-        # server has no /text endpoint (e.g. the local ollama fork):
-        # fall back to the multipart endpoint with .txt uploads
-        resp = _regcheck_submit_multipart(
-            url,
-            api_token,
-            paper_text,
-            prereg_text=prereg_text,
-            registration_id=registration_id,
-            client=client,
-            dimensions=dimensions,
-            reasoning_effort=reasoning_effort,
+    if resp.status_code == 404:
+        advice = (
+            "Stop it and start the current version with regcheck_start_local()."
+            if client == "ollama"
+            else "RegCheck may have changed; look for a newer version of metacheck."
         )
-    elif resp.status_code >= 400:
-        raise _http_error(resp)
-    return resp_body_json(resp)
-
-
-def _regcheck_submit_multipart(
-    url: str,
-    api_token: str,
-    paper_text: str,
-    prereg_text: str | None = None,
-    registration_id: str | None = None,
-    client: str = "ollama",
-    dimensions: pd.DataFrame | None = None,
-    reasoning_effort: str = "medium",
-) -> httpx.Response:
-    """Submit via the multipart endpoint (port of ``.regcheck_submit_multipart()``)."""
-    from metacheck import http
-
-    files: dict[str, tuple[str, bytes, str]] = {
-        "paper": ("regcheck_paper.txt", (paper_text + "\n").encode("utf-8"), "text/plain"),
-    }
-    data: dict[str, str] = {
-        "client": client,
-        "reasoning_effort": reasoning_effort,
-        "append_previous_output": "yes",
-        "multiple_experiments": "no",
-    }
-    if prereg_text is not None:
-        files["registration_file"] = (
-            "regcheck_prereg.txt",
-            (prereg_text + "\n").encode("utf-8"),
-            "text/plain",
+        raise RegCheckError(
+            f"The server at {url} does not have the address /api/v1/compare. {advice}"
         )
-    if registration_id is not None:
-        data["registration_id"] = registration_id
-    if dimensions is not None:
-        # the multipart endpoint takes dimensions as a JSON array of
-        # {dimension, definition} objects
-        data["dimensions"] = json.dumps(
-            [
-                {"dimension": d, "definition": f}
-                for d, f in zip(dimensions["dimension"], dimensions["definition"], strict=True)
-            ],
-            ensure_ascii=False,
-            separators=(",", ":"),
-        )
-    resp = http.request(
-        "POST",
-        f"{url}/api/v1/comparisons",
-        headers={"Authorization": f"Bearer {api_token}"},
-        data=data,
-        files=files,
-        max_tries=1,
-    )
-    if resp is None:
-        raise RegCheckError(f"Failed to perform HTTP request to {url}.")
     if resp.status_code >= 400:
         raise _http_error(resp)
-    return resp
+    return resp_body_json(resp)
 
 
 def _regcheck_poll(
@@ -304,26 +245,31 @@ def _regcheck_poll(
     from metacheck import http
     from metacheck.db._utils import resp_body_json
 
-    status_url = f"{url}/api/v1/comparisons/{task_id}"
-    deadline = time.monotonic() + timeout
-    while True:
-        http.sleep(poll_interval)
+    def get_json(what: str) -> Any:
+        address = f"{url}/api/v1/{what}/{task_id}"
         resp = http.request(
             "GET",
-            status_url,
+            address,
             headers={"Authorization": f"Bearer {api_token}"},
-            max_tries=1,
+            max_tries=4,
+            retry_statuses=(429, 503),
+            retry_on_failure=False,
             cache=False,
         )
         if resp is None:
-            raise RegCheckError(f"Failed to perform HTTP request to {status_url}.")
+            raise RegCheckError(f"Failed to perform HTTP request to {address}.")
         if resp.status_code >= 400:
             raise _http_error(resp)
-        status = resp_body_json(resp)
-        state = _or_default(field(status, "state"), "unknown")
+        return resp_body_json(resp)
+
+    deadline = time.monotonic() + timeout
+    while True:
+        http.sleep(poll_interval)
+        status = get_json("status")
+        state = str(_or_default(field(status, "state"), "unknown")).lower()
         if state == "success":
             message("RegCheck comparison complete.")
-            return field(status, "result")
+            return field(get_json("reports"), "result")
         if state == "failure":
             msg = _or_default(field(status, "status"), "unknown error")
             raise RegCheckError(f"RegCheck comparison failed: {msg}")
@@ -373,6 +319,7 @@ def regcheck_compare(
     base_url: str | None = None,
     api_token: str | None = None,
     dimensions: pd.DataFrame | None = None,
+    dimension_set: str | None = None,
     reasoning_effort: str = "medium",
     poll_interval: float = 5,
     timeout: float = 3600,
@@ -383,31 +330,31 @@ def regcheck_compare(
     registration ID) to a RegCheck server, which compares them dimension by
     dimension with an LLM, polls until the comparison completes and returns
     :func:`regcheck_tidy` of the result (the raw result is in
-    ``frame.attrs["regcheck_result"]``).
+    ``frame.attrs["regcheck_result"]``). Headings on a line of their own in
+    *paper_text* help RegCheck to find the right passages.
 
-    By default this uses the local server with Ollama (``client="ollama"``,
-    ``http://localhost:8000``, started with ``regcheck_start_local()``), so
-    no text leaves your machine; ``"groq"``, ``"openai"`` or ``"deepseek"``
-    use the hosted RegCheck app and send the texts to it and the LLM
-    provider. Every server needs an API token: ``REGCHECK_API_TOKEN`` (the
-    local server's built-in token is used automatically for ``"ollama"``).
+    By default this uses the RegCheck server on your own computer with Ollama
+    (``client="ollama"``, ``http://localhost:8000``, started with
+    ``regcheck_start_local()``), so the text only goes to the Ollama server you
+    use, and no key is needed. ``"openai"``, ``"claude"``, ``"deepseek"`` or
+    ``"qwen"`` use the public RegCheck server instead, which gets the full texts,
+    as do the provider of the model and always also OpenAI, whose embedding model
+    finds the passages. The report is then kept in your RegCheck account, visible
+    only to you; the message at the start gives its address. That server needs
+    the key of your RegCheck profile page (``rc_live_...``) in
+    ``REGCHECK_API_TOKEN``.
+
+    *dimensions* (columns ``dimension`` and ``definition``) is used instead of
+    *dimension_set*, RegCheck's set of dimensions: ``"psychology"``,
+    ``"clinical"``, ``"economics"``, ``"preclinical"`` or ``"political_science"``
+    (default: ``"clinical"`` with a *registration_id*, else ``"psychology"``). A
+    judgement is "yes", "no" or "missing"; another value or an empty one means
+    that the model gave no usable judgement.
     """
-    client = _match_client(client)
-
-    # resolve API token: for local ollama use, fall back to the built-in token
-    if not api_token:
-        api_token = os.environ.get("REGCHECK_API_TOKEN", "")
-    if not api_token:
-        if client == "ollama":
-            api_token = _REGCHECK_DEFAULT_TOKEN
-        else:
-            raise RegCheckError(
-                f"RegCheck requires an API token for the '{client}' client.\n"
-                "Set REGCHECK_API_TOKEN in your .Renviron:\n"
-                '  usethis::edit_r_environ()  # add: REGCHECK_API_TOKEN="your_token"\n'
-                f"See {_BOOK} for details."
-            )
     from metacheck._r.base import trimws
+
+    client = _match_client(client)
+    api_token = _regcheck_token(client, api_token)
 
     # trimws() strips only [ \t\r\n]
     if not isinstance(paper_text, str) or not trimws(paper_text):
@@ -416,14 +363,10 @@ def regcheck_compare(
     has_reg_id = registration_id is not None and bool(trimws(str(registration_id)))
     if has_prereg == has_reg_id:
         raise ValueError("Provide exactly one of prereg_text or registration_id")
+    if dimensions is not None and not {"dimension", "definition"} <= set(dimensions.columns):
+        raise ValueError("dimensions must have the columns dimension and definition")
 
     url = regcheck_base_url(client, base_url)
-
-    # the RegCheck server's text-to-PDF step only supports latin-1
-    paper_text = _regcheck_sanitize(paper_text) or ""
-    if has_prereg:
-        prereg_text = _regcheck_sanitize(prereg_text)
-
     created = _regcheck_submit(
         url,
         api_token,
@@ -432,10 +375,13 @@ def regcheck_compare(
         registration_id=registration_id if has_reg_id else None,
         client=client,
         dimensions=dimensions,
+        dimension_set=dimension_set or ("clinical" if has_reg_id else "psychology"),
         reasoning_effort=reasoning_effort,
     )
     task_id = field(created, "task_id")
-    message(f"RegCheck task {task_id} queued on {url}")
+    view_url = field(created, "view_url")
+    report = f"\nReport: {view_url}" if view_url is not None else ""
+    message(f"RegCheck task {task_id} queued on {url}{report}")
 
     result = _regcheck_poll(
         url, api_token, str(task_id), poll_interval=poll_interval, timeout=timeout

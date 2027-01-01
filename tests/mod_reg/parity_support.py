@@ -13,6 +13,7 @@ twins of the R fakes written by ``make_cases.py``:
 ``empty``    ... a zero-row table (every comparison "succeeds" with nothing)
 ``error``    ``regcheck_compare()`` fails ("RegCheck server unreachable")
 ``partial``  the first comparison succeeds, the others fail
+``no_judgement`` ... the testthat table without a usable judgement
 ``echo``     the real ``regcheck_compare()`` runs; only the server calls
              (``.regcheck_submit()`` / ``.regcheck_poll()``) are faked, and
              the fake result echoes what was sent (paper and prereg text,
@@ -80,8 +81,15 @@ DROP_COLUMNS: dict[str, str] = {
     "noquotes": "paper_quotes",
 }
 
-_TASK = '{"task_id": "t-1", "status_url": "/api/v1/comparisons/t-1"}'
-_RUNNING = '{"state": "running", "processed_dimensions": 1, "total_dimensions": 6}'
+NO_JUDGEMENT_TABLE: dict[str, list[Any]] = {
+    **MOCK_TABLE,
+    "deviation_judgement": ["", None, "Insufficient evidence"],
+    "deviation_information": ["model not found"] * 3,
+}
+
+_TASK = '{"task_id": "t-1", "status_url": "/api/v1/status/t-1"}'
+_DONE = '{"state": "SUCCESS", "processed_dimensions": 6, "total_dimensions": 6}'
+_RUNNING = '{"state": "IN_PROGRESS", "processed_dimensions": 1, "total_dimensions": 6}'
 
 #: a RegCheck result with R-vs-Python case-mapping traps, JSON nulls, missing
 #: fields, non-breaking spaces and quote references (ASCII JSON, \u escapes)
@@ -125,45 +133,62 @@ def _json(x: Any) -> str:
 
 #: faked RegCheck HTTP exchanges: endpoint kind -> responses (status, JSON body
 #: or None) in call order, the last one repeating; unlisted kinds answer 404.
-#: Kinds: ``text`` (POST .../comparisons/text), ``multipart`` (POST
-#: .../comparisons), ``poll`` (GET .../comparisons/<task>).
+#: Kinds: ``submit`` (POST .../compare), ``status`` and ``reports`` (GET
+#: .../status/<task> and .../reports/<task>).
 HTTP_SCENARIOS: dict[str, dict[str, list[tuple[int, str | None]]]] = {
-    "http404": {"text": [(404, None)], "multipart": [(404, None)]},
-    "http500": {"text": [(500, None)]},
-    "http422": {"text": [(422, None)]},
-    "http401": {"text": [(401, None)]},
+    "http404": {"submit": [(404, None)]},
+    "http500": {"submit": [(500, None)]},
+    "http422": {"submit": [(422, None)]},
+    "http401": {"submit": [(401, None)]},
+    "http400": {"submit": [(400, _json({"detail": "Paper upload is required"}))]},
     "pollfail": {
-        "text": [(200, _TASK)],
-        "poll": [(200, '{"state": "failure", "status": "worker crashed"}')],
+        "submit": [(200, _TASK)],
+        "status": [(200, '{"state": "FAILURE", "status": "worker crashed"}')],
     },
-    "pollfail_nostatus": {"text": [(200, _TASK)], "poll": [(200, '{"state": "failure"}')]},
-    "poll503": {"text": [(200, _TASK)], "poll": [(503, None)]},
+    "pollfail_nostatus": {"submit": [(200, _TASK)], "status": [(200, '{"state": "FAILURE"}')]},
+    "poll503": {"submit": [(200, _TASK)], "status": [(503, None)]},
     "success_null": {
-        "text": [(200, _TASK)],
-        "poll": [(200, '{"state": "success", "result": null}')],
+        "submit": [(200, _TASK)],
+        "status": [(200, _DONE)],
+        "reports": [(200, '{"state": "SUCCESS", "result": null}')],
     },
     "success": {
-        "text": [(200, _TASK)],
-        "poll": [
-            (200, _RUNNING),
-            (200, _json({"state": "success", "result": {"items": SUCCESS_ITEMS}})),
-        ],
+        "submit": [(200, _TASK)],
+        "status": [(200, _RUNNING), (200, _DONE)],
+        "reports": [(200, _json({"state": "SUCCESS", "result": {"items": SUCCESS_ITEMS}}))],
     },
-    "fallback": {
-        "text": [(405, None)],
-        "multipart": [(200, _TASK)],
-        "poll": [(200, _json({"state": "success", "result": {"items": SUCCESS_ITEMS[:2]}}))],
+    "warnings": {
+        "submit": [(202, _TASK)],
+        "status": [(200, _DONE)],
+        "reports": [
+            (
+                200,
+                _json(
+                    {
+                        "state": "SUCCESS",
+                        "result": {
+                            "items": SUCCESS_ITEMS[:2],
+                            "warnings": [
+                                {
+                                    "code": "thin_registration",
+                                    "title": "Very little text",
+                                    "message": "Only 252 characters.",
+                                }
+                            ],
+                        },
+                    }
+                ),
+            )
+        ],
     },
 }
 
 
 def http_kind(url: str) -> str:
     """Which RegCheck endpoint *url* is (see :data:`HTTP_SCENARIOS`)."""
-    if url.endswith("/api/v1/comparisons/text"):
-        return "text"
-    if url.endswith("/api/v1/comparisons"):
-        return "multipart"
-    return "poll"
+    if url.endswith("/api/v1/compare"):
+        return "submit"
+    return "status" if "/api/v1/status/" in url else "reports"
 
 
 def frame(data: Mapping[str, Sequence[Any]]) -> pd.DataFrame:
@@ -193,10 +218,11 @@ class _Echo:
         registration_id: str | None = None,
         client: str = "ollama",
         dimensions: pd.DataFrame | None = None,
+        dimension_set: str = "psychology",
         reasoning_effort: str = "medium",
     ) -> dict[str, Any]:
         self.n += 1
-        dims = "default" if dimensions is None else "|".join(dimensions["dimension"].tolist())
+        dims = dimension_set if dimensions is None else "|".join(dimensions["dimension"].tolist())
         self.sent = {
             "paper_text": paper_text,
             "prereg_text": prereg_text,
@@ -345,6 +371,7 @@ def fake_regcheck(fake: str = "table") -> Iterator[list[int]]:
         fn = {
             "table": returning(MOCK_TABLE),
             "odd": returning(ODD_TABLE),
+            "no_judgement": returning(NO_JUDGEMENT_TABLE),
             "empty": returning(None),
             "error": failing,
             "partial": partial,

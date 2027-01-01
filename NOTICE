@@ -42,6 +42,12 @@ Creative Commons Attribution 4.0 International licence
 (https://creativecommons.org/licenses/by/4.0/). behaverse-trial-PROVENANCE.md, in the same
 folder, says where it comes from and how it is used.
 
+src/metacheck/db/regcheck_app.tar.gz holds metacheck's local RegCheck server (its
+inst/regcheck folder, unchanged). The code in backend/ is that of RegCheck by Jamie Cummins
+and others (https://github.com/JamieCummins/regcheck), copied without changes at the commit
+that UPSTREAM in the archive names. It is licensed under the GNU Affero General Public
+License, version 3; the licence is in the archive (LICENSE).
+
 src/metacheck/web/site/ (the pages of `pytacheck site`) is ported from the website of
 metacheck's demo site on SURF Research Cloud (the `site/` folder of
 https://github.com/scienceverse/surf-research-cloud), by Daniel Lakens: its pages, style,

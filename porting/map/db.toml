@@ -143,15 +143,16 @@ miscite = "metacheck.db.databases:miscite"
 # R/db-regcheck.R
 regcheck_base_url = "metacheck.db.regcheck:regcheck_base_url"
 regcheck_compare = "metacheck.db.regcheck:regcheck_compare"
-".regcheck_sanitize" = "metacheck.db.regcheck:_regcheck_sanitize"
+".regcheck_token" = "metacheck.db.regcheck:_regcheck_token"
+".regcheck_error_body" = "metacheck.db.regcheck:_regcheck_error_body"
 ".regcheck_submit" = "metacheck.db.regcheck:_regcheck_submit"
-".regcheck_submit_multipart" = "metacheck.db.regcheck:_regcheck_submit_multipart"
 ".regcheck_poll" = "metacheck.db.regcheck:_regcheck_poll"
 regcheck_tidy = "metacheck.db.regcheck:regcheck_tidy"
 # R/regcheck-local.R
 ".regcheck_app_dir" = "metacheck.db.regcheck_local:_regcheck_app_dir"
 ".regcheck_venv_dir" = "metacheck.db.regcheck_local:_regcheck_venv_dir"
 regcheck_setup_local = "metacheck.db.regcheck_local:regcheck_setup_local"
+".regcheck_ollama_models" = "metacheck.db.regcheck_local:_regcheck_ollama_models"
 regcheck_start_local = "metacheck.db.regcheck_local:regcheck_start_local"
 regcheck_stop_local = "metacheck.db.regcheck_local:regcheck_stop_local"
 # R/svutils-orcid.R

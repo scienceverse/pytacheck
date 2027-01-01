@@ -62,14 +62,14 @@
 # reg_check: a light for a check that could not run (U30) and remote LLM guard (U279) ----
 # When every RegCheck comparison fails, reg_check's light is "fail" (what report()
 # gives a module that fails); metacheck returns "error", which is not a traffic light.
-"mod_reg/reg_check.echo.groq_dimensions": &u279_regcheck_remote_llm
+"mod_reg/reg_check.echo.openai_dimensions": &u279_regcheck_remote_llm
   kind: r_bug_fixed
   ref: U279
-  reason: metacheck's reg_check() submits manuscript text to remote/hosted RegCheck services (groq, deepseek, openai, or non-loopback REGCHECK_BASE_URL) even when llm_use() is FALSE; pytacheck requires llm_use(TRUE) or llm=TRUE for remote endpoints while keeping local loopback ollama runs working
+  reason: metacheck's reg_check() submits manuscript text to remote/hosted RegCheck services (openai, claude, deepseek, qwen, or non-loopback REGCHECK_BASE_URL) even when llm_use() is FALSE; pytacheck requires llm_use(TRUE) or llm=TRUE for remote endpoints while keeping local loopback ollama runs working
 "mod_reg/reg_check.echo.env_base_url": *u279_regcheck_remote_llm
-"mod_reg/reg_check.groq_no_token": *u279_regcheck_remote_llm
+"mod_reg/reg_check.openai_no_token": *u279_regcheck_remote_llm
 "mod_reg_review/reg_check.review.echo.partial_client": *u279_regcheck_remote_llm
-"mod_reg_review/reg_check.review.http.401_groq": *u279_regcheck_remote_llm
+"mod_reg_review/reg_check.review.http.401_openai": *u279_regcheck_remote_llm
 # r_text turns R's light into "fail" (no other value of these goldens is "error"),
 # so the rest of each result stays compared with R.
 

@@ -6,5 +6,6 @@
 "module:reg_check" = "metacheck.modules.reg_check:reg_check"
 # internal helpers and data defined in inst/modules/reg_check.R
 prereg_row_text = "metacheck.modules.reg_check:prereg_row_text"
+".regcheck_paper_text" = "metacheck.modules.reg_check:_regcheck_paper_text"
 vandenAkker2024 = "metacheck.modules.reg_check:_VAN_DEN_AKKER_2024"
 Lakens2024 = "metacheck.modules.reg_check:_LAKENS_2024"

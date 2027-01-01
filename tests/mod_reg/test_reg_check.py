@@ -204,7 +204,14 @@ def test_metadata() -> None:
     assert spec.title == "RegCheck Preregistration Comparison"
     assert spec.section == "method"
     assert set(spec.requires) == {"network", "llm"}
-    assert list(spec.arg_defaults) == ["paper", "client", "base_url", "dimensions", "llm"]
+    assert list(spec.arg_defaults) == [
+        "paper",
+        "client",
+        "base_url",
+        "dimensions",
+        "dimension_set",
+        "llm",
+    ]
     assert spec.arg_defaults["client"] == "ollama"
     assert spec.arg_defaults["llm"] is None
 
@@ -219,8 +226,9 @@ def test_output_elements_in_r_order() -> None:
         "regcheck_deviations",
         "regcheck_consistent",
         "regcheck_unclear",
+        "regcheck_failed",
     ]
-    assert mo.na_replace == 0
+    assert "na_replace" not in mo.extras  # a paper whose comparison failed is unknown, not zero
     assert isinstance(mo.table.index, pd.RangeIndex)
 
 
@@ -235,15 +243,22 @@ def test_arguments_are_passed_to_regcheck_compare() -> None:
 
     with recorded("real"), umock.patch("metacheck.db.regcheck.regcheck_compare", fake):
         pc.module_run(
-            paper, "reg_check", client="groq", base_url="http://x", dimensions=dims, llm=True
+            paper,
+            "reg_check",
+            client="claude",
+            base_url="http://x",
+            dimensions=dims,
+            dimension_set="clinical",
+            llm=True,
         )
 
     assert len(seen) == 1
     (full_text, prereg_text), kwargs = seen[0]
-    assert full_text == "First sentence. Second sentence."
+    assert full_text == "Test\nFirst sentence. Second sentence."
     assert prereg_text.startswith("template_name\nOpen-Ended Registration")
     assert "\n\nid\n5xysn" in prereg_text
-    assert kwargs["client"] == "groq"
+    assert kwargs["client"] == "claude"
+    assert kwargs["dimension_set"] == "clinical"
     assert kwargs["base_url"] == "http://x"
     assert kwargs["dimensions"] is dims
 
@@ -287,8 +302,8 @@ def test_each_prereg_is_compared_with_its_own_paper() -> None:
     )
     echoed = mo.table[mo.table["dimension"] == "Paper text"]
     assert dict(zip(echoed["paper_id"], echoed["paper_summary"], strict=True)) == {
-        "paper_a": "Text of A.",
-        "paper_b": "Text of B.",
+        "paper_a": "Test\nText of A.",
+        "paper_b": "Test\nText of B.",
     }
 
 
@@ -301,12 +316,17 @@ def test_odd_judgements() -> None:
     assert mo.summary_table["regcheck_unclear"].tolist() == [1]
     assert mo.summary_text == (
         "RegCheck compared the paper with 1 preregistration on 4 dimensions, and flagged "
-        "1 potential deviation (1 dimension not specified in the preregistration)."
+        "1 potential deviation (1 dimension could not be judged from the information in the two "
+        "texts). The model gave no usable judgement on 2 dimensions."
     )
+    assert mo.summary_table["regcheck_failed"].tolist() == [2]
     judgement = next(b for b in mo.report if isinstance(b, ReportTable)).data
-    assert judgement["judgement"].tolist()[:1] == ["deviation"]
-    assert judgement["judgement"].tolist()[2:] == ["Partially", "unclear"]
-    assert pd.isna(judgement["judgement"].tolist()[1])
+    assert judgement["judgement"].tolist() == [
+        "deviation",
+        "no usable judgement",
+        "no usable judgement",
+        "unclear",
+    ]
     assert judgement["explanation"].tolist()[:3] == ["a", "b", "c [lower]"]
 
 
@@ -343,7 +363,10 @@ def test_empty_paperlist_has_an_empty_result() -> None:
     # rows: 0, 1")
     mo = pc.module_run(pc.PaperList([]), "reg_check")
     assert mo.traffic_light == "na"
-    assert mo.summary_text == "No preregistrations were found to compare with the paper."
+    assert mo.summary_text == (
+        "No preregistrations that could be read were found on the OSF or AsPredicted, so nothing "
+        "was compared with the paper."
+    )
     assert mo.summary_table.columns.tolist() == ["paper_id", "regcheck_deviations"]
     assert len(mo.summary_table) == 0
 
@@ -381,15 +404,16 @@ def test_judgement_with_dotted_capital_i_counts_as_missing() -> None:
     # MİSSİNG -> missing; " yes " -> yes; "Yes " is not trimmed (not "yes")
     assert mo.summary_text == (
         "RegCheck compared the paper with 1 preregistration on 6 dimensions, and flagged "
-        "1 potential deviation (1 dimension not specified in the preregistration)."
+        "1 potential deviation (1 dimension could not be judged from the information in the two "
+        "texts). The model gave no usable judgement on 3 dimensions."
     )
     tables = run_reg(**_OER, pre=["prereg_check"], fake="http:success", tables=True)
     assert tables[0]["judgement"].tolist() == [
         "unclear",
         "consistent",
-        "",
-        "ΑΣ",
-        "Yes ",
+        "no usable judgement",
+        "no usable judgement",
+        "no usable judgement",
         "deviation",
     ]
 
@@ -479,7 +503,9 @@ def test_http_errors_become_the_error_summary() -> None:
     mo = run_reg(**_OER, pre=["prereg_check"], fake="http:http404")
     assert mo.traffic_light == "fail"
     assert mo.summary_text == (
-        "We found 1 preregistration, but the RegCheck comparison failed: HTTP 404 Not Found.."
+        "We found 1 preregistration, but the RegCheck comparison failed: The server at "
+        "http://localhost:8000 does not have the address /api/v1/compare. Stop it and start the "
+        "current version with regcheck_start_local().."
     )
     assert mo.summary_table["regcheck_deviations"].isna().all()
 
@@ -493,12 +519,12 @@ def test_empty_chained_table_means_no_preregistrations() -> None:
 def test_full_texts_are_sent() -> None:
     mo = run_reg(**_OER, fake="fulltext")
     sent = mo.table["paper_summary"].tolist()[0]
-    assert sent == "We preregistered this study. It had 120 participants."
+    assert sent == "Test\nWe preregistered this study. It had 120 participants."
     assert mo.table["prereg_summary"].tolist()[0].startswith("template_name\n")
 
 
 def test_full_text_excludes_references_section() -> None:
-    from metacheck.modules.reg_check import _full_text
+    from metacheck.modules.reg_check import _regcheck_paper_text
 
     paper = pc.test_paper(["We preregistered N = 100.", "Smith (2020) One-sided reference title."])
     paper["section"] = pd.DataFrame(
@@ -509,7 +535,59 @@ def test_full_text_excludes_references_section() -> None:
         }
     )
     paper["text"] = paper["text"].assign(section_id=pd.array([1, 2], dtype="Int64"))
-    assert _full_text(paper) == "We preregistered N = 100."
+    assert _regcheck_paper_text(paper) == "Methods\nWe preregistered N = 100."
+
+
+def test_paper_text_keeps_headings_and_paragraphs_without_the_references() -> None:
+    from metacheck.modules.reg_check import _regcheck_paper_text
+
+    paper = pc.test_paper(["One.", "Two.", "Three.", "Four.", "A reference."])
+    paper["section"] = pd.DataFrame(
+        {
+            "section_id": pd.array([1, 2, 3], dtype="Int64"),
+            "header": pd.array([None, "Method", "References"], dtype="string"),
+            "section_type": pd.array(["intro", "method", "references"], dtype="string"),
+        }
+    )
+    paper["text"] = paper["text"].assign(
+        section_id=pd.array([1, 1, 2, 2, 3], dtype="Int64"),
+        paragraph_id=pd.array([1, 1, 2, 3, 4], dtype="Int64"),
+    )
+    assert _regcheck_paper_text(paper) == "One. Two.\n\nMethod\nThree.\n\nFour."
+
+
+def test_no_usable_judgement_is_a_failure_not_zero_deviations() -> None:
+    # "flagged 0 potential deviations" when the model had failed on everything
+    mo = run_reg(**_OER, fake="no_judgement")
+    assert mo.traffic_light == "fail"
+    assert "no usable judgement on any dimension. model not found" in mo.summary_text
+    assert mo.summary_table["regcheck_deviations"].isna().tolist() == [True]
+
+
+def test_failed_judgements_and_comparisons_are_counted_per_paper() -> None:
+    table = {**MOCK_TABLE, "deviation_judgement": ["yes", "", "missing"]}
+
+    def compare(paper_text: str, *_args: Any, **_kwargs: Any) -> pd.DataFrame:
+        if "BROKEN" in paper_text:
+            raise RuntimeError("no answer")
+        return frame(table)
+
+    url = [f"https://osf.io/{GUID}"]
+    papers = pc.PaperList([tp(url, "p1"), tp(url, "p2", ["BROKEN"]), tp([], "p3", ["No links."])])
+    with recorded("real"), umock.patch("metacheck.db.regcheck.regcheck_compare", compare):
+        mo = pc.module_run(papers, "reg_check")
+    counts = mo.summary_table.set_index("paper_id").loc[["p1", "p2", "p3"]]
+    # p2: every comparison failed, so unknown; p3: nothing to compare
+    assert counts["regcheck_deviations"].fillna(-1).tolist() == [1, -1, 0]
+    assert counts["regcheck_failed"].fillna(-1).tolist() == [1, -1, 0]
+    assert "no usable judgement on 1 dimension." in mo.summary_text
+    assert "1 other preregistration failed" in mo.summary_text
+
+
+def test_the_report_shows_regchecks_warnings() -> None:
+    mo = run_reg(**_OER, pre=["prereg_check"], fake="http:warnings")
+    at = mo.report.index("**Very little text.** Only 252 characters.")
+    assert mo.report[at - 1] == "Comparison with preregistration 5xysn:"
 
 
 def test_reg_check_llm_false_skips_submission_and_transport() -> None:

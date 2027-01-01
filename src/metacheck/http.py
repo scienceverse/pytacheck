@@ -873,6 +873,7 @@ def request(
     raise_errors: bool = False,
     on_reset: Callable[[str, float], None] | None = None,
     long_waits: bool = False,
+    backoff: Callable[[int], float] | None = None,
     cache: bool = True,
     **kwargs: Any,
 ) -> httpx.Response | None:
@@ -888,7 +889,8 @@ def request(
     A response is retried when its status is in *retry_statuses*, or, with
     *is_transient*, when that function says so (it replaces the list). A
     connection failure is retried too, unless *retry_on_failure* is false
-    (httr2's ``req_retry(retry_on_failure =)``). A 429, or a retried status
+    (httr2's ``req_retry(retry_on_failure =)``). *backoff* gives the seconds to wait
+    after try *n* (default: :func:`_backoff`). A 429, or a retried status
     that says the bucket is empty (GitHub answers 403), makes the host's
     stated reset the wait, remembered for every later request to the host;
     under :func:`skip_on_api_limit` it ends the request at once.
@@ -916,6 +918,7 @@ def request(
     import httpx
 
     del cache  # consumed by _memoize_requests wrapper
+    wait = backoff or _backoff
     host = urlsplit(url).hostname or ""
     limited = _limited_as(host, kwargs.get("headers"))
     session = http or client_for(url)
@@ -991,7 +994,7 @@ def request(
                 if raise_errors:
                     raise
                 return None
-            sleep(_backoff(attempt))
+            sleep(wait(attempt))
             continue
         if queued_reset is not None:
             if skips_wait(host, queued_reset, most):
@@ -1009,7 +1012,7 @@ def request(
         if attempt == max_tries:
             return resp
         if response_reset is None:  # a remembered reset is waited for at the top
-            sleep(_backoff(attempt))
+            sleep(wait(attempt))
     return resp
 
 
