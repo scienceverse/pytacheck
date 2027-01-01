@@ -26,6 +26,9 @@ from metacheck.report.report import (
 )
 from tests.httpmock import no_network
 
+#: the page under test is the full report, unless a test asks for another
+pytestmark = pytest.mark.usefixtures("full_report")
+
 PSYCHSCI = (
     Path(__file__).resolve().parents[2] / "upstream/metacheck/tests/testthat/fixtures/psychsci"
 )
@@ -63,7 +66,7 @@ def test_errors(tmp_path, demo):
     # format case
     rep = report(demo, "marginal", output_file, "QMD")
     assert rep.save_path == str(output_file)
-    assert output_file.read_text(encoding="utf-8").startswith("---\ntitle: MetaCheck Report")
+    assert output_file.read_text(encoding="utf-8").startswith("---\ntitle: Metacheck Report")
 
 
 def test_bad_paper_without_output_file_writes_nothing(tmp_path, monkeypatch):
@@ -170,12 +173,31 @@ def test_render_formats(tmp_path, demo):
         assert "Marginal Significance" in text
     html = (tmp_path / "report.html").read_text(encoding="utf-8")
     assert html.startswith("<!DOCTYPE html>")
-    assert '<h3 id="marginal-significance" class="red">' in html
+    assert '<h3 id="marginal-significance" class="yellow">' in html
     assert "<script>" in html and "<style>" in html
     assert "src=" not in html  # self-contained
     md = (tmp_path / "report.md").read_text(encoding="utf-8")
     assert "| Text | Section Header |" in md
     assert "{.red}" not in md and "{#" not in md
+
+
+def test_the_checklist_report_is_the_default(tmp_path, demo):
+    from metacheck.report import blocks
+    from metacheck.report.report import _resolve_report_type
+
+    blocks._report_type_state.clear()
+    out = tmp_path / "report.html"
+    report(demo, ["marginal"], out)
+    html = out.read_text(encoding="utf-8")
+    assert html.startswith("<!DOCTYPE html>")
+    assert '<h2 id="improve" class="unlisted">To check' in html
+    assert '<div class="check improve">' in html
+    assert "<script" not in html
+    # Quarto makes pages with scripts, so it gets a full report unless another type is set
+    assert _resolve_report_type(None) == "checklist"
+    assert _resolve_report_type(None, "quarto") == "full"
+    blocks.report_type("brief")
+    assert _resolve_report_type(None, "quarto") == "brief"
 
 
 def test_default_output_file(tmp_path, monkeypatch, demo, capsys):
@@ -216,7 +238,7 @@ def test_report_pass_args(tmp_path, demo, test_module):
     qmd_txt = Path(r.save_path).read_text(encoding="utf-8")
     assert "Look for me in the text!" in qmd_txt
     # make sure marginal ran
-    assert "{#marginal-significance .red}" in qmd_txt
+    assert "{#marginal-significance .yellow}" in qmd_txt
     assert '<a href="#marginal-significance">Marginal Significance</a>' in qmd_txt
 
 
@@ -228,7 +250,7 @@ def test_detected(tmp_path, demo):
     qmd = tmp_path / "r.qmd"
     rep = report(paper, ["marginal"], output_file=qmd, output_format="qmd")
     assert rep.save_path == str(qmd)
-    assert rep["marginal"].summary_text.startswith("You described 3 effects")
+    assert rep["marginal"].summary_text.startswith("We found 3 sentences with terms")
     html = tmp_path / "r.html"
     report(paper, ["marginal"], output_file=html, output_format="html")
     assert "approached significance" in html.read_text(encoding="utf-8")
@@ -247,7 +269,7 @@ def test_module_report(demo):
     rep = module_report(module_output, header=0)
     assert re.match(r"^\S+ Marginal Significance\n\n", rep)
     rep = module_report(module_output, header=None)
-    assert rep.startswith("\n\nYou described")
+    assert rep.startswith("\n\nWe found 2 sentences")
     # print.metacheck_module_output
     assert repr(module_output).startswith("Marginal Significance")
 
@@ -344,7 +366,7 @@ def test_report_qmd_without_paper():
     # U128: metacheck's default `paper = list()` always errors
     op = module_run(pc.test_paper(["x"]), "marginal")
     qmd = report_qmd(op)
-    assert qmd.startswith('---\ntitle: MetaCheck Report\nsubtitle: ""\n')
+    assert qmd.startswith('---\ntitle: Metacheck Report\nsubtitle: ""\n')
     assert "DOI:" not in qmd
     assert "## Summary" in qmd
 
@@ -376,7 +398,7 @@ def test_module_report_details_wrapper(demo, test_module):
     # long reports are wrapped in a <details> block, short ones are not
     long = module_report(module_run(demo, "marginal"))
     assert "<details><summary>View detailed feedback</summary>\n" in long
-    short = module_report(module_run(pc.test_paper(["Nothing."]), "marginal"))
+    short = module_report(module_run(pc.test_paper(["Nothing."]), "stat_p_exact"))
     assert "<details>" not in short
     # a report identical to the summary is dropped
     same = module_report(module_run(demo, test_module("rp_no_details")))
@@ -452,14 +474,14 @@ def test_report_module_run_downloads_for_the_run(demo, monkeypatch):
 def test_report_qmd(demo, test_module):
     mo = report_module_run(demo, "marginal")
     report_text = report_qmd(mo, demo)
-    assert "MetaCheck Report" in report_text
+    assert "Metacheck Report" in report_text
     assert demo.title in report_text
     assert module_info("marginal").title in report_text
     assert "## Results Modules" in report_text
     assert "%s" not in report_text
     assert "font-size: 150%;" in report_text
     # U128: without a paper there is no subtitle or DOI (R always errors)
-    assert report_qmd(mo).startswith('---\ntitle: MetaCheck Report\nsubtitle: ""\n')
+    assert report_qmd(mo).startswith('---\ntitle: Metacheck Report\nsubtitle: ""\n')
     # tables as HTML for Quarto without R (D75)
     assert "```{=html}" in report_text and "```{r}" not in report_text
     assert report_qmd(mo, demo, tables="html") == report_text

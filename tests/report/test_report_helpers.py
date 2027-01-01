@@ -65,6 +65,7 @@ def test_scroll_table_line_breaks():
     )
 
 
+@pytest.mark.usefixtures("full_report")
 def test_report_table():
     with pytest.raises(TypeError):
         report_table("bad_arg")
@@ -110,7 +111,7 @@ def test_report_table_names_and_html():
     assert list(obs.data.columns) == ["p_<wbr>value", "note"]
     assert obs.data["note"].tolist() == ["x<br>y"]
     html = obs.to_html()
-    assert '<th class="dt-right">p_<wbr>value</th>' in html
+    assert '<th class="n">p_<wbr>value</th>' in html
     assert "<td>x<br>y</td>" in html
     assert "data-page-length" not in html  # 1 row, maxrows 1: no pagination
 
@@ -135,6 +136,7 @@ def test_report_table_vector():
     assert "<td>Z</td>" in report_table(pd.Series(["Y", "Z"]), static=True).to_html()
 
 
+@pytest.mark.usefixtures("full_report")
 def test_report_table_pagination_html():
     html = report_table(pd.DataFrame({"a": range(10)}), maxrows=3).to_html()
     assert 'data-page-length="3"' in html

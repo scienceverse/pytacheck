@@ -495,7 +495,7 @@ def checklist_qmd(
     # title: the module's own title when the report has one module
     if title is None:
         own = _field(outputs[0], "title") if len(outputs) == 1 else None
-        title = "MetaCheck Report" if own is None else str(own)
+        title = "Metacheck Report" if own is None else str(own)
     from metacheck.papers.extraction import extraction_banner_md
     from metacheck.papers.tables import _paper_doi, _paper_info_fallback
 
@@ -643,7 +643,7 @@ def checklist_html(
         ``None``.
     title:
         The report's title. Default: the module's own title when the report has one
-        module, else "MetaCheck Report".
+        module, else "Metacheck Report".
     subtitle:
         Replaces the paper's title under the title.
     repository:
@@ -682,7 +682,7 @@ def _checklist_page(text: str, slots: TableSlots) -> str:
     fm = re.match(r"\A---\n(.*?)\n---\n", text, flags=re.S)
     frontmatter = fm.group(1) if fm else ""
     page_title = re.search(r'^pagetitle: "((?:[^"\\]|\\.)*)"$', frontmatter, flags=re.M)
-    heading = re.sub(r"\\(.)", r"\1", page_title.group(1)) if page_title else "MetaCheck Report"
+    heading = re.sub(r"\\(.)", r"\1", page_title.group(1)) if page_title else "Metacheck Report"
     if fm is not None:
         text = text[fm.end() :]
     body = slots.fill(markdown_to_html(text, static=True))
@@ -719,7 +719,7 @@ def checklist_markdown(
     meta = re.search(r'<p class="meta">(.*?)</p>', text, flags=re.S)
     main = text.split("::: {.mc-main}", 1)[1].rsplit("<footer>", 1)[0]
     main = re.sub(r"\n:::\s*$", "", main.rstrip())
-    lines = [f"# {_html.unescape(heading.group(1)) if heading else 'MetaCheck Report'}"]
+    lines = [f"# {_html.unescape(heading.group(1)) if heading else 'Metacheck Report'}"]
     if sub and sub.group(1):
         lines.append(f"**{_html.unescape(sub.group(1))}**")
     if meta:

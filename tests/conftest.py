@@ -180,6 +180,22 @@ def _no_online_db_checks() -> Iterator[None]:
 
 
 @pytest.fixture(autouse=True)
+def _default_report_type() -> None:
+    """A type of report one test sets for the session is not the next test's."""
+    blocks = sys.modules.get("metacheck.report.blocks")
+    if blocks is not None:
+        blocks._report_type_state.clear()
+
+
+@pytest.fixture
+def full_report() -> str:
+    """The interactive report with a section for every module, not the default checklist."""
+    from metacheck.report.blocks import report_type
+
+    return report_type("full")
+
+
+@pytest.fixture(autouse=True)
 def _no_remembered_file_servers() -> Iterator[None]:
     """The OSF file servers a listing remembered (``_osf_file_server_remember``) are kept for the
     session, so no test starts from another test's memo."""

@@ -57,8 +57,8 @@ def _check_report_type(value: Any) -> str:
 def report_type(report_type: str | Sequence[str] | None = None) -> str:
     """Get or set the default type of report (port of ``report_type()``).
 
-    * ``"full"`` (the default): every module with its details, as an
-      interactive page (paginated tables, tabs, a light/dark switch).
+    * ``"full"``: every module with its details, as an interactive page
+      (paginated tables, tabs, a light/dark switch).
     * ``"simple"``: the same content as a static page with no script at all
       (every table row shown, tabs as headings, callouts open), safe to send
       by email: mail clients and scanners flag pages that carry scripts.
@@ -66,7 +66,7 @@ def report_type(report_type: str | Sequence[str] | None = None) -> str:
       failed, each with the specific things to fix, then how those modules
       were validated.
     * ``"simple_brief"``: the brief report as a static page.
-    * ``"checklist"``: the report laid out by check instead of by module:
+    * ``"checklist"`` (the default): the report laid out by check instead of by module:
       every check of every module is sorted into to fix, to check, decide
       by hand, for information, fine and not applicable, and each check that
       needs work says what was found and what to do on separate lines. It is
@@ -99,7 +99,7 @@ def report_type(report_type: str | Sequence[str] | None = None) -> str:
     module's output is the same for every report type.
     """
     if report_type is None:
-        return _report_type_state.get("value", "full")
+        return _report_type_state.get("value", "checklist")
     rt = _check_report_type(report_type)
     _report_type_state["value"] = rt
     return rt
@@ -291,7 +291,7 @@ def _report_cut_cell(x: str, keys: Sequence[Any], max_chars: int) -> str:
 
 
 def _report_table_limits(
-    table: pd.DataFrame, *, max_chars_override: int | float | None = None
+    table: pd.DataFrame, max_chars: int | float | None = None
 ) -> tuple[pd.DataFrame, str | None]:
     """Port of ``.report_table_limits()``: what a report shows of a table.
 
@@ -301,6 +301,9 @@ def _report_table_limits(
     data preview of 100 rows by 1,190 columns, a list of 13,562 codebook variables and survey
     answers of several thousand characters per cell gave reports of 15 to 25 MB of markdown
     that could not be turned into HTML within the server's 15 minutes; metacheck 0.4.4.36).
+    A module that shows sentences or paragraphs of the paper sets a higher number of characters
+    (*max_chars*, the *maxchars* of :func:`scroll_table`): these add little to a report, and
+    readers need them whole (#957, #936); a higher option is used instead.
     A cell holding a link (``<a ...>``) is left whole, as a cut link breaks the page. Only the
     report is shortened: the module's own output keeps every row, column and character. The
     brief report's to-do list reads its tables back from the report, so it lists at most this
@@ -309,12 +312,7 @@ def _report_table_limits(
     """
     max_rows = _report_limit_option("metacheck.report_max_rows", 100)
     max_cols = _report_limit_option("metacheck.report_max_cols", 100)
-    if max_chars_override is None:
-        max_chars: int | float = _report_limit_option("metacheck.report_max_cell_chars", 300)
-    elif isinstance(max_chars_override, float) and math.isinf(max_chars_override):
-        max_chars = math.inf
-    else:
-        max_chars = int(max_chars_override)
+    max_chars = max(max_chars or 0, _report_limit_option("metacheck.report_max_cell_chars", 300))
     n_rows, n_cols = table.shape
     if n_cols > max_cols:
         table = table.iloc[:, :max_cols]
@@ -383,7 +381,9 @@ def scroll_table(
     """A scrollable/paginated table block for a report.
 
     Vectors become a one-column table with an empty header; an empty table
-    gives ``""`` (as in R). Line breaks in text cells become ``<br>``.
+    gives ``""`` (as in R). Line breaks in text cells become ``<br>``. Text cells longer than
+    *maxchars* characters (default: the option ``metacheck.report_max_cell_chars``, 300) are
+    cut; set it higher for a table of sentences from the paper.
     """
     if table is None:
         return ""
@@ -397,7 +397,7 @@ def scroll_table(
     # the rows, columns and characters the report shows (_report_table_limits()); cut before
     # line breaks become <br>, so no <br> is cut in two
     n_cols = table.shape[1]
-    table, note = _report_table_limits(table, max_chars_override=maxchars)
+    table, note = _report_table_limits(table, maxchars)
     # widths for columns left out are dropped with them
     if (
         table.shape[1] < n_cols
@@ -628,6 +628,8 @@ def _ref_lookup_failed_text(paper: Any, refs: pd.DataFrame) -> str:
 
     failed: set[tuple[Any, Any]] = set()
     for p in as_paper_list(paper):
+        if p._raw_records("bib_match") is not None:
+            continue  # as read from the paper's file, which holds no failed searches
         bib_match = p.bib_match
         if isinstance(bib_match, pd.DataFrame):
             failed.update(key(p.paper_id, b) for b in bib_match.attrs.get("failed_bib_ids") or [])

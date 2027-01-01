@@ -150,7 +150,7 @@ rc_untime <- function(mo) {
     has_time <- grepl("Time (s)</th>", mo$report, fixed = TRUE)
     if (any(has_time)) {
       mo$report[has_time] <- gsub(
-        '(<td class="dt-right">)[0-9.eE+-]+(</td></tr>)',
+        '(<td class="n">)[0-9.eE+-]+(</td></tr>)',
         '\\10\\2',
         mo$report[has_time],
         perl = TRUE

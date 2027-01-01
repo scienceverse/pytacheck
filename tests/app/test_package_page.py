@@ -482,8 +482,13 @@ def test_a_malicious_zip_writes_nothing_outside_its_folder(tmp_path: Path) -> No
         assert not (tmp_path.parent / name).exists()
         assert not Path("/tmp", name).exists()
     assert sorted(p.name for p in work.iterdir()) == ["evil.zip"]
-    for name in names:
-        assert name not in result.html
+    # the report names them only where it says that it left them out
+    left_out = re.search(
+        r"<li>Incomplete archive extraction: skipped 6 unsafe or unsupported.*?</li>", result.html
+    )
+    assert left_out is not None
+    rest = result.html.replace(left_out.group(), "")
+    assert all(name not in rest for name in names)
     # the link was not followed or kept
     assert "passwd" not in result.html
 

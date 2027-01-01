@@ -224,7 +224,7 @@ class DataTable:
             # table, which would show the tag as text
             label = str(name).replace("_<wbr>", "_")
             label = _html.escape(label, quote=False) if esc else label.replace("_", "_<wbr>")
-            cls = ' class="dt-right"' if numeric[i] else ""
+            cls = ' class="n"' if numeric[i] else ""
             cols.append(f"<th{cls}>{label}</th>")
         colgroup = ""
         if widths:
@@ -246,7 +246,7 @@ class DataTable:
                 text = _cell_text(col[r])
                 if esc:
                     text = _html.escape(text, quote=False)
-                cls = ' class="dt-right"' if numeric[i] else ""
+                cls = ' class="n"' if numeric[i] else ""
                 cells.append(f"<td{cls}>{text}</td>")
             parity = "odd" if r % 2 == 0 else "even"
             rows.append(f'<tr class="{parity}">' + "".join(cells) + "</tr>")
@@ -301,7 +301,7 @@ class DataTable:
                 text = _cell_text(col[r])
                 if esc:
                     text = _html.escape(text, quote=False)
-                cls = ' class="dt-right"' if numeric[i] else ""
+                cls = ' class="n"' if numeric[i] else ""
                 cells.append(f"<td{cls}>{text}</td>")
             rows.append("<tr>" + "".join(cells) + "</tr>")
         table = (

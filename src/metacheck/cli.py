@@ -1212,9 +1212,10 @@ def _report_type_flag(p: argparse.ArgumentParser) -> None:
         default=None,
         type=str.lower,
         choices=_REPORT_TYPES,
-        help="full (the default): every module, as an interactive page; simple: the same as "
-        "a static page with no script, safe to send by email; brief: only what needs "
-        "attention, as a to-do list; simple_brief: the brief report as a static page",
+        help="checklist (the default): every check sorted by its result (to fix, to check, "
+        "...), as a static page; full: a section for every module, as an interactive page; "
+        "simple: the same as a static page with no script, safe to send by email; brief: only "
+        "what needs attention, as a to-do list; simple_brief: the brief report as a static page",
     )
 
 

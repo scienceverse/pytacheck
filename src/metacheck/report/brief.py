@@ -571,9 +571,14 @@ def _stat_effect_size_bullets(mo: Any) -> list[str]:
     not a confirmed problem)."""
     tables = _report_extract_tables(mo.report)
     out: list[str] = []
-    missing = [t for t in tables if [str(c) for c in t.columns] == [""]]
+    # reports made before 0.6.1.37 have the sentences only, without a name
+    missing = [
+        t for t in tables if [str(c) for c in t.columns] in ([""], ["Reported Test", "Sentence"])
+    ]
     if missing:
-        out += [f'- missing effect size, namely "{_text(v)}"' for v in missing[0].iloc[:, 0]]
+        # a sentence with several of these tests is listed once
+        sentences = dict.fromkeys(_text(v) for v in missing[0].iloc[:, -1])
+        out += [f'- missing effect size, namely "{s}"' for s in sentences]
     detail = [t for t in tables if {"d Coherence", "eta Coherence"} <= set(t.columns)]
     if detail:
         tbl = detail[0]

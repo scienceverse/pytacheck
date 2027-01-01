@@ -54,8 +54,8 @@ def test_table_chunk_is_a_raw_html_block():
     chunk = table_chunk(scroll_table(pd.DataFrame({"a_b": ["x\ny", "<i>"], "n": [1.5, 2.0]})))
     assert chunk.startswith('\n```{=html}\n<div class="datatables"><div class="dt-scroll">')
     assert chunk.endswith("</table></div></div>\n```\n")
-    assert "<th>a_<wbr>b</th>" in chunk and '<th class="dt-right">n</th>' in chunk
-    assert "<td>x<br>y</td>" in chunk and '<td class="dt-right">1.5</td>' in chunk
+    assert "<th>a_<wbr>b</th>" in chunk and '<th class="n">n</th>' in chunk
+    assert "<td>x<br>y</td>" in chunk and '<td class="n">1.5</td>' in chunk
     assert "<td><i></td>" in chunk  # escape = FALSE, as in metacheck
     escaped = table_chunk(scroll_table(pd.DataFrame({"a": ["<i>"]}), escape=True))
     assert "<td>&lt;i&gt;</td>" in escaped and "```{r}" not in escaped
@@ -145,12 +145,13 @@ def test_table_slots():
     assert "pytacheck-table" not in html
 
 
+@pytest.mark.usefixtures("full_report")
 def test_report_html_page():
     paper = pc.demopaper()
     mo = report_module_run(paper, ["marginal"])
     html = report_html(mo, paper)
     assert html.startswith("<!DOCTYPE html>")
-    assert f"<title>MetaCheck Report – {paper.title}</title>" in html
+    assert f"<title>Metacheck Report – {paper.title}</title>" in html
     assert '<nav id="TOC"' in html
     assert '<a href="#marginal-significance">' in html  # TOC entry
     assert "Report Created:" in html and "pytacheck" in html
@@ -162,11 +163,12 @@ def test_report_html_page():
     assert "metacheck@scienceverse.org" in html
 
 
+@pytest.mark.usefixtures("full_report")
 def test_report_markdown():
     paper = pc.demopaper()
     mo = report_module_run(paper, ["marginal"])
     md = report_markdown(mo, paper)
-    assert md.startswith("# MetaCheck Report\n\n**To Err is Human")
+    assert md.startswith("# Metacheck Report\n\n**To Err is Human")
     assert "## Summary" in md
     assert "<summary>How It Works</summary>" in md
     assert ":::" not in md and "```{r}" not in md

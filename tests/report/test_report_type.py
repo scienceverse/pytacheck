@@ -7,7 +7,6 @@ PR #463: 029bf63, c9a0278, dd87807, 7208868).
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -50,13 +49,7 @@ from metacheck.report.report import (
 )
 from metacheck.utils import local_options
 
-
-@pytest.fixture(autouse=True)
-def _full() -> Iterator[None]:
-    """Every test starts and ends with the default report type."""
-    report_type("full")
-    yield
-    report_type("full")
+pytestmark = pytest.mark.usefixtures("full_report")
 
 
 @pytest.fixture(scope="module")
@@ -68,7 +61,8 @@ def p_values() -> tuple[pc.Paper, object]:
 
 
 def test_report_type_gets_and_sets_the_default() -> None:
-    assert report_type() == "full"
+    blocks._report_type_state.clear()
+    assert report_type() == "checklist"  # the default since metacheck 0.6.1.32
     assert report_type("simple") == "simple"
     assert report_type() == "simple"
     # case-insensitive, and only the first of several is used
@@ -197,7 +191,7 @@ def test_simple_html_is_static(p_values) -> None:
 def test_simple_qmd_is_an_r_markdown_document(p_values) -> None:
     paper, mo = p_values
     qmd = report_qmd(mo, paper, report_type="simple")
-    assert qmd.startswith('---\ntitle: MetaCheck Report\nsubtitle: "Test Paper"\noutput:\n')
+    assert qmd.startswith('---\ntitle: Metacheck Report\nsubtitle: "Test Paper"\noutput:\n')
     assert "html_document" in qmd and "    toc: true" in qmd
     assert '```{=html}\n<div class="dt-static-wrap">' in qmd
     assert "<script" not in qmd and 'collapse="true"' not in qmd
@@ -240,7 +234,7 @@ def test_brief_report_with_nothing_flagged() -> None:
 def test_validation_table() -> None:
     out = validation_table([SimpleNamespace(module="marginal", title="Marginal Significance")])
     assert out.startswith("## Validation\n")
-    assert "<td>Marginal Significance</td><td>In a sample of 51 papers" in out
+    assert "<td>Marginal Significance</td><td>The module was run on 50,651 papers" in out
     # a module without a validation says so
     out = validation_table([SimpleNamespace(module="all_urls", title="List All URLs")])
     assert "<td>List All URLs</td><td>No validation information yet.</td>" in out
