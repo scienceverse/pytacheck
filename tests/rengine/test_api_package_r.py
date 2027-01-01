@@ -1213,7 +1213,7 @@ def _whole(html: str) -> None:
 
 
 def test_package_names_and_contents_are_shown_not_run_in_the_r_report(
-    r_env: Path, monkeypatch: pytest.MonkeyPatch
+    r_env: Path, monkeypatch: pytest.MonkeyPatch, full_report: str
 ) -> None:
     from tests.report.page_safety import look
 

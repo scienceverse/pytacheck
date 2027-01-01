@@ -393,11 +393,11 @@ from metacheck.text import extract_tests as extract_tests
 from metacheck.text import extract_urls as extract_urls
 from metacheck.text import json_expand as json_expand
 from metacheck.text import search_text as search_text
-from metacheck.text import study_paragraphs as study_paragraphs
-from metacheck.text import study_sections as study_sections
 from metacheck.text import text_expand as text_expand
 from metacheck.text import text_search as text_search
 from metacheck.text.randomization import randomization_sentences as randomization_sentences
+from metacheck.text.study_sections import study_paragraphs as study_paragraphs
+from metacheck.text.study_sections import study_sections as study_sections
 from metacheck.utils import message as message
 from metacheck.utils import online as online
 from metacheck.utils import path_sanitize as path_sanitize

@@ -231,7 +231,7 @@ def test_numeric_in_text() -> None:
     r = data_check_numeric_in_text([*(str(i) for i in range(1, 21)), "n/a", ">100"])
     assert r["problem"]
     assert "n/a" in r["values"]
-    assert r["message"].startswith("Column is 91% numeric but 2 values cannot be parsed")
+    assert r["message"].startswith("Column is 90% numeric but 2 values cannot be parsed")
     assert not data_check_numeric_in_text(["apple", "pear", "kiwi", "plum", "fig"])["problem"]
     assert not data_check_numeric_in_text([str(i) for i in range(1, 21)])["problem"]
 

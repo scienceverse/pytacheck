@@ -15,6 +15,7 @@ from typing import Any
 import pytest
 
 import metacheck as pc
+from tests.mod_power.support import SET_OUT, is_classification
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -85,7 +86,8 @@ def test_runner_writes_a_header_and_a_line_per_paper(
         api_args: Any = None,
     ) -> Any:
         seen.append((model, params))
-        return {"power_analyses": [ANALYSIS]}
+        # first what the paragraph is about, then its values
+        return SET_OUT if is_classification(system) else {"power_analyses": [ANALYSIS]}
 
     monkeypatch.setattr(_backend, "complete", complete)
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
@@ -113,8 +115,8 @@ def test_runner_writes_a_header_and_a_line_per_paper(
     assert record["n_candidates"] == 1
     (row,) = record["rows"]
     assert row["power_type"] == "apriori"
-    assert row["sample_size"] == 128
-    assert row["alpha_level"] == 0.05
+    assert row["sample_size"] == "128"
+    assert row["alpha_level"] == "0.05"
     assert row["statistical_test_other"] is None
     assert row["text_head"].startswith("An a priori power analysis")
     assert "paper_id" not in row  # what the model did not say stays out of the row

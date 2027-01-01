@@ -214,7 +214,9 @@ def test_family_of_every_reference_name() -> None:
     want = [None if pd.isna(v) else v for v in d["family"]]
     got = _stat_family([None if pd.isna(v) else v for v in d["label"]])
     bad = [(lab, w, g) for lab, w, g in zip(d["label"], want, got, strict=True) if w != g]
-    assert bad == []
+    # D197: the short names of ratios are known too
+    ratios = ["HR", "IRR", "RR", "exp(coef)", "hr", "rr"]
+    assert sorted(bad) == [(lab, None, "or") for lab in ratios]
 
 
 def test_key_lookups() -> None:

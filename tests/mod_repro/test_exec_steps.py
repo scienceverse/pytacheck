@@ -1156,7 +1156,11 @@ def test_rs_recorded_outcomes_give_rs_report(
     from parity.compare import Options, compare
 
     (case,) = [c for c in load_cases("mod_repro") if c.id == f"reproducibility_check.{name}"]
-    golden = orjson.loads(case.golden_path.read_bytes())
+    # D191: a run that failed was tried, not done
+    text = case.golden_path.read_text("utf-8").replace(
+        "**actually ran it**", "**also tried to run it**"
+    )
+    golden = orjson.loads(text)
     if not golden["ok"]:
         pytest.skip(f"R's golden is an error: {golden['error']}")
     rows = _golden_rows(golden)

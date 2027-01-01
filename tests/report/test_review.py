@@ -35,7 +35,7 @@ def _report(flex: str, **kwargs) -> str:
     return module_report(module_run(pc.test_paper(["x"]), flex, **kwargs))
 
 
-def test_module_report_recycles_summary_comparison(flex):
+def test_module_report_recycles_summary_comparison(flex, full_report):
     # R: all(summary_text == report) recycles, so c("S.", "S.") == "S." drops the report
     rep = _report(flex, summary_text=["S.", "S."], report="S.")
     assert "S.\n\nS.\n\n::: {.callout-note" in rep

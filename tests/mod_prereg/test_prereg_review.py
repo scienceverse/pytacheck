@@ -121,7 +121,11 @@ def test_empty_paperlist_has_an_empty_summary() -> None:
     ("module", "summary_text"),
     [
         ("prereg_check", "No preregistration links were found."),
-        ("reg_check", "No preregistrations were found to compare with the paper."),
+        (
+            "reg_check",
+            "No preregistrations that could be read were found on the OSF or AsPredicted, "
+            "so nothing was compared with the paper.",
+        ),
     ],
 )
 def test_paper_without_info_runs(module: str, summary_text: str) -> None:

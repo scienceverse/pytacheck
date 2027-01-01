@@ -199,7 +199,7 @@ def test_check_paper_errors_for_unreadable_files_and_checks_docx(tmp_path: Path)
     assert r["result"]["isError"] is False
     out = json.loads(text_of(r))
     assert out["results"][0]["module"] == "marginal"
-    assert out["results"][0]["traffic_light"] == "red"
+    assert out["results"][0]["traffic_light"] == "yellow"  # no p from .05 to .10
 
 
 def test_mcp_stdio_server_loop_and_parse_error() -> None:

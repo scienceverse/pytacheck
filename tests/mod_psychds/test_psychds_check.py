@@ -171,13 +171,14 @@ def test_traffic_lights_cover_every_branch() -> None:
     }
     assert lights == {
         "compliant": "green",
-        "green_partial": "yellow",
+        "green_partial": "green",
         "yellow_many": "yellow",
         "red_nodata": "red",
         "red_nocols": "red",
         "empty": "na",
     }
-    for name, light in lights.items():
+    # D192: a dataset is complete only when every study with data is
+    for name, light in (lights | {"green_partial": "yellow"}).items():
         assert ps.run_chain(name).traffic_light == light
 
 
