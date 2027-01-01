@@ -136,8 +136,15 @@ def test_paragraphs_that_open_with_the_name_of_a_study() -> None:
 def test_a_section_whose_text_opens_with_the_next_study_starts_it() -> None:
     s = study_sections(
         make(
-            ["Introduction", "Study 1", "Method", "Results", "Method", "Results"]
-            + ["General Discussion"],
+            [
+                "Introduction",
+                "Study 1",
+                "Method",
+                "Results",
+                "Method",
+                "Results",
+                "General Discussion",
+            ],
             text=[
                 "We report two studies.",
                 "Overview.",

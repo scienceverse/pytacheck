@@ -595,7 +595,8 @@ def test_figshare_group_articles_asks_the_project_or_collection_address_page_aft
     monkeypatch.setattr(fs, "_query", lambda url, *a, **k: None)
     why: list[str] = []
     with pytest.warns(
-        UserWarning, match="Figshare collection 9 could not be read: api.figshare.com did not answer"
+        UserWarning,
+        match="Figshare collection 9 could not be read: api.figshare.com did not answer",
     ):
         assert _figshare_group_articles("collection", "9", why=why) == []
     assert why == ["unreachable"]

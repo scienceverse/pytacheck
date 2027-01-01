@@ -28,9 +28,7 @@ _REF_UNDATED = (
     r"\bsubmitted\b|\bsubm\.|\bin prep|\b(?:under|in) review\b|\baccepted\b|\bunpublished\b)"
 )
 _REF_UNDATED_RX = compile_r(_REF_UNDATED, perl=True)
-_IS_NUM_RX = compile_r(
-    r"^[\[(]?\s*[0-9]{1,3}(?:[\s,;-]+[0-9]{1,3})*[\s,;-]*[\])]?$", perl=True
-)
+_IS_NUM_RX = compile_r(r"^[\[(]?\s*[0-9]{1,3}(?:[\s,;-]+[0-9]{1,3})*[\s,;-]*[\])]?$", perl=True)
 _ONE_NUM_RX = compile_r(r"^[\[(]?[0-9]{1,3}[\])]?$", perl=True)
 _DATE_CITE_RX = compile_r(
     rf"^\W*(?:to )?(?:(?:{_MONTHS}) [0-9]{{1,2}}|[0-9]{{1,2}} (?:{_MONTHS})),?\s?[0-9]{{4}}(?![0-9])",
@@ -40,18 +38,22 @@ _YEAR_RX = compile_r(
     r"(?<![0-9])(?<![0-9]\.)(?<![0-9]-[0-9]{1,2}-)(?:1[5-9]|20)[0-9]{2}(?![0-9]|/[0-9]|-[0-9]{1,2}-)",
     perl=True,
 )
-_REF_COL_RX = compile_r(r"^\W*(?:refs?|references?|citations?|sources?)\b", ignore_case=True, perl=True)
+_REF_COL_RX = compile_r(
+    r"^\W*(?:refs?|references?|citations?|sources?)\b", ignore_case=True, perl=True
+)
 _NUM_EXTRACT_RX = compile_r(r"\[[^][]*\]|\b(?:[A-Z][a-z]+|al\.?) \([^()]*\)", perl=True)
 
-_DASH_TO_HYPHEN = str.maketrans({
-    "\u2010": "-",
-    "\u2011": "-",
-    "\u2012": "-",
-    "\u2013": "-",
-    "\u2014": "-",
-    "\u2015": "-",
-    "\u2212": "-",
-})
+_DASH_TO_HYPHEN = str.maketrans(
+    {
+        "\u2010": "-",
+        "\u2011": "-",
+        "\u2012": "-",
+        "\u2013": "-",
+        "\u2014": "-",
+        "\u2015": "-",
+        "\u2212": "-",
+    }
+)
 
 
 def _ref_plain(val: Any) -> str:
@@ -74,9 +76,7 @@ def _ref_authors(who: str) -> list[str | None]:
         return [compile_r(r"^(.+?),\s*(.+)$", perl=True).sub(r"\2 \1", who)]
     surnames = ";" in who
     if surnames:
-        parts = [
-            compile_r(r"^([,\s]*[^,]*).*$", perl=True).sub(r"\1", p) for p in who.split(";")
-        ]
+        parts = [compile_r(r"^([,\s]*[^,]*).*$", perl=True).sub(r"\1", p) for p in who.split(";")]
     else:
         cleaned = re.sub(r"\([^()]*\)", " ", who)
         parts = compile_r(r",|&|\band\b|\bet al\b", perl=True).split(cleaned)
@@ -227,7 +227,9 @@ def _ref_cited_until(
         for m in pattern_rx.finditer(s):
             cite = m.group(0)
             others = strip_rx.sub(" ", name_rx.sub("", cite, count=1))
-            whole = bool(re.match(r"^[A-Z]{3,}\b", cite)) and not bool(re.search(r"[a-z]{2}", others))
+            whole = bool(re.match(r"^[A-Z]{3,}\b", cite)) and not bool(
+                re.search(r"[a-z]{2}", others)
+            )
             same = whole or _ref_same_authors(others, authors)
             printed = printed_rx.search(others) is not None
             before = s[: m.start()]
@@ -302,9 +304,7 @@ def _ref_cited_numbers(
             )
             + ")"
         )
-        b0 = (
-            r"(?<!\b[Ee]q\.|\b[Ee]q\. |\b[Ee]qs\. |\b[Ee]quation |\b[Ee]quations )" + b0
-        )
+        b0 = r"(?<!\b[Ee]q\.|\b[Ee]q\. |\b[Ee]qs\. |\b[Ee]quation |\b[Ee]quations )" + b0
         form = (
             rf"(?:(?<![0-9%=:])(?<![0-9%=:] )|{behind})(?:{b0}{one}{b1}|"
             rf"(?<!CI )(?<!IQR )(?i)(?<!range )(?<!age )(?<!aged )(?<!years )(?<!scale )(?-i){b0}{more}{b1})"
@@ -493,9 +493,7 @@ def ref_unlinked(
             if is_num[xi]:
                 cand = [cite]
             else:
-                cand = [
-                    re.sub(r"^[^[(]*", "", m.group(0)) for m in _NUM_EXTRACT_RX.finditer(cite)
-                ]
+                cand = [re.sub(r"^[^[(]*", "", m.group(0)) for m in _NUM_EXTRACT_RX.finditer(cite)]
             nums = _ref_numbers([c for c in cand if _ref_is_number(c)])
             if nums:
                 if all(float(num) in numbers_bib for num in nums):
@@ -568,7 +566,9 @@ def ref_unlinked(
     cells = _ref_table_cells(paper)
     cited_nums: set[int] = set()
     if by_number and numbers_bib:
-        max_n = int(max(v for v in numbers_bib if v == v)) if any(v == v for v in numbers_bib) else 0
+        max_n = (
+            int(max(v for v in numbers_bib if v == v)) if any(v == v for v in numbers_bib) else 0
+        )
         cited_nums = _ref_cited_numbers(
             [c for c, flag in zip(contents, is_num, strict=True) if flag], texts, cells, max_n
         )

@@ -482,7 +482,9 @@ def _stat_plain_eta(x: str) -> str:
 
 
 _ETA_2PH_RX = re.compile(r"(?<![\w.,])2\s?p\s?h(?=\s*[=<>]\s*0?\.\d)")
-_ETA_SPACE_RX = re.compile(r"([\u03b7\u03c9])\s*([pP]?)\s*([2\u00b2])(?=\s*[=<>\u2248\u2264\u2265])")
+_ETA_SPACE_RX = re.compile(
+    r"([\u03b7\u03c9])\s*([pP]?)\s*([2\u00b2])(?=\s*[=<>\u2248\u2264\u2265])"
+)
 _DELTA_JOIN_RX = re.compile(r"[\u2206\u0394]\s?(?=(?:R|t)\b|R2)")
 
 
@@ -524,9 +526,7 @@ _DF_SEP = r"\s*[,;]\s*d\.?f\.?\s*=\s*"
 _DF_P = r"(?=\s*[,;]?\s*[pP]\s*[<>=\u2264\u2265])"
 _DF_F_NAME = r"(?<![\w.])(?<!pseudo[- ])F"
 _DF_COUNTED_RX = compile_r(r"(?<![\w.])t\s?1\s*[=<>]", perl=True)
-_DF_T_SUB_RX = compile_r(
-    rf"(?<![\w.])t\s?(?![12]\s*[=<>]){_DF_NUM}({_DF_VALUE}{_DF_P})", perl=True
-)
+_DF_T_SUB_RX = compile_r(rf"(?<![\w.])t\s?(?![12]\s*[=<>]){_DF_NUM}({_DF_VALUE}{_DF_P})", perl=True)
 _DF_T_BRACK_RX = compile_r(rf"(?<![\w.])t\s?\[\s*{_DF_NUM}\s*\]{_DF_OP}", perl=True)
 _DF_F_SUB_RX = compile_r(
     rf"{_DF_F_NAME}\s*\[?\s*{_DF_NUM}\s*[,;]\s*{_DF_NUM}\s*\]?{_DF_OP}", perl=True

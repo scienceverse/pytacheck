@@ -1484,7 +1484,9 @@ _DV_SPREADSHEET_UNSEEN = ("Un-inspectable (.xls)", "Unreadable")
 def _dv_spreadsheet_flagged_n(findings_df: pd.DataFrame) -> int:
     srcs = _col(findings_df, "source_file") or []
     chks = _col(findings_df, "check") or [None] * len(srcs)
-    return len(_unique(s for s, c in zip(srcs, chks, strict=True) if c not in _DV_SPREADSHEET_UNSEEN))
+    return len(
+        _unique(s for s, c in zip(srcs, chks, strict=True) if c not in _DV_SPREADSHEET_UNSEEN)
+    )
 
 
 def _dv_spreadsheet_unseen_text(findings_df: pd.DataFrame) -> str | None:

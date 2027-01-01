@@ -1835,9 +1835,7 @@ def add_bib_match(paper: Any, min_score: float = 50) -> Any:
         errors = get("error")
         from metacheck._r.regex import grepl
 
-        net_err_vec = [
-            (e is not None) and (not str(e).startswith("HTTP 404")) for e in errors
-        ]
+        net_err_vec = [(e is not None) and (not str(e).startswith("HTTP 404")) for e in errors]
         no_answer = [
             ne and bool(x)
             for ne, x in zip(
@@ -1932,7 +1930,12 @@ def add_bib_match(paper: Any, min_score: float = 50) -> Any:
         failed = {cr_bids[i] for i in pi if net_err_vec[i]}
         old = p.bib_match if isinstance(p.bib_match, pd.DataFrame) else None
         q = p.copy(deep=False)
-        if old is not None and pi and all(net_err_vec[i] for i in pi) and (len(old) > 0 or not looked_up):
+        if (
+            old is not None
+            and pi
+            and all(net_err_vec[i] for i in pi)
+            and (len(old) > 0 or not looked_up)
+        ):
             kept_df = old.copy()
             if failed:
                 kept_df.attrs["failed_bib_ids"] = sorted(failed)
@@ -1940,18 +1943,16 @@ def add_bib_match(paper: Any, min_score: float = 50) -> Any:
             return q
 
         sub = (
-            table[table["paper_id"] == p.paper_id]
-            .drop(columns=["paper_id"])
-            .reset_index(drop=True)
+            table[table["paper_id"] == p.paper_id].drop(columns=["paper_id"]).reset_index(drop=True)
         )
         doi_ids = [
-            b for p_i, b, h in zip(paper_ids, bib_ids, has_doi, strict=True) if p_i == p.paper_id and h
+            b
+            for p_i, b, h in zip(paper_ids, bib_ids, has_doi, strict=True)
+            if p_i == p.paper_id and h
         ]
         if old is not None and len(old) > 0 and "bib_id" in old.columns:
             new_bids = set(sub["bib_id"].tolist()) if len(sub) > 0 else set()
-            kept_mask = [
-                (b in failed) and (b not in new_bids) for b in old["bib_id"].tolist()
-            ]
+            kept_mask = [(b in failed) and (b not in new_bids) for b in old["bib_id"].tolist()]
             if any(kept_mask):
                 kept_rows = old.loc[kept_mask].copy()
                 sub = bind_rows([kept_rows, sub])

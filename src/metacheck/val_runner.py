@@ -150,9 +150,7 @@ def load_ground_truth(path: str | Path) -> pd.DataFrame:
         df = pd.read_csv(p, sep="\t")
     elif suf in (".jsonl", ".ndjson"):
         rows = [
-            json.loads(line)
-            for line in p.read_text(encoding="utf-8").splitlines()
-            if line.strip()
+            json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line.strip()
         ]
         df = pd.DataFrame(rows)
     elif suf == ".json":
@@ -162,9 +160,13 @@ def load_ground_truth(path: str | Path) -> pd.DataFrame:
         elif isinstance(raw, list):
             df = pd.DataFrame(raw)
         else:
-            raise ValueError(f"{p}: JSON ground truth must be a list of objects or {{'rows': [...]}}")
+            raise ValueError(
+                f"{p}: JSON ground truth must be a list of objects or {{'rows': [...]}}"
+            )
     else:
-        raise ValueError(f"{p}: unsupported ground-truth format {suf!r} (use csv, tsv, json, jsonl)")
+        raise ValueError(
+            f"{p}: unsupported ground-truth format {suf!r} (use csv, tsv, json, jsonl)"
+        )
     if "paper_id" not in df.columns:
         raise ValueError(f"{p}: ground-truth table must contain a 'paper_id' column")
     return df
@@ -201,9 +203,7 @@ def _resolve_mode(gt: pd.DataFrame, *, papers_dir: Path | None, mode: str | None
     )
 
 
-def _resolve_paper_file(
-    paper_id: str, paper_path: Any, papers_dir: Path | None
-) -> Path | None:
+def _resolve_paper_file(paper_id: str, paper_path: Any, papers_dir: Path | None) -> Path | None:
     if isinstance(paper_path, str) and paper_path.strip():
         cand = Path(paper_path)
         if not cand.is_absolute() and papers_dir is not None:
@@ -243,7 +243,9 @@ def _build_papers(
             texts_by_pid[pid] = []
             path_by_pid[pid] = row.get("paper_path") if has_path else None
             raw_f = row.get("field") if has_field else None
-            field_by_pid[pid] = str(raw_f).strip() if isinstance(raw_f, str) and raw_f.strip() else None
+            field_by_pid[pid] = (
+                str(raw_f).strip() if isinstance(raw_f, str) and raw_f.strip() else None
+            )
         if has_text:
             t = _norm_text(row.get("text"))
             if t:
@@ -275,15 +277,15 @@ def _build_papers(
     return papers, field_by_pid
 
 
-def _observed_keys(
-    table: Any, unit_key: str, *, positive_col: str | None
-) -> dict[str, set[str]]:
+def _observed_keys(table: Any, unit_key: str, *, positive_col: str | None) -> dict[str, set[str]]:
     obs: dict[str, set[str]] = {}
     if not isinstance(table, pd.DataFrame) or not len(table):
         return obs
     if "paper_id" not in table.columns:
         return obs
-    use_key = unit_key if unit_key in table.columns else ("text" if "text" in table.columns else None)
+    use_key = (
+        unit_key if unit_key in table.columns else ("text" if "text" in table.columns else None)
+    )
     for row in table.to_dict("records"):
         if (
             positive_col is not None
@@ -342,7 +344,9 @@ def check_gate(
     sens = result.metrics.get("sensitivity")
     if "ppv" in thresholds:
         if ppv is None:
-            reasons.append(f"PPV is undefined (0 predicted positives); floor is {thresholds['ppv']:.3f}")
+            reasons.append(
+                f"PPV is undefined (0 predicted positives); floor is {thresholds['ppv']:.3f}"
+            )
         elif float(ppv) < thresholds["ppv"]:
             reasons.append(f"PPV {float(ppv):.3f} < floor {thresholds['ppv']:.3f}")
     if "sensitivity" in thresholds:
@@ -441,10 +445,7 @@ def run_ground_truth(
                 per_field_counts.setdefault(fld, [0, 0, 0, 0])[1] += len(extra)
 
     metrics = _compute_metrics(tp, fp, fn, tn)
-    by_field = {
-        fld: _compute_metrics(*counts)
-        for fld, counts in sorted(per_field_counts.items())
-    }
+    by_field = {fld: _compute_metrics(*counts) for fld, counts in sorted(per_field_counts.items())}
     n_papers = len(papers)
     unit_label = "paper" if paper_level else unit_key
     today = datetime.date.today().isoformat()

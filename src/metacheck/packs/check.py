@@ -517,7 +517,9 @@ def _check_first_party_import(
     return out
 
 
-def _code_import_issues(root: Path, *, skip_syntax_stems: set[str] | None = None) -> list[CheckIssue]:
+def _code_import_issues(
+    root: Path, *, skip_syntax_stems: set[str] | None = None
+) -> list[CheckIssue]:
     """Verify syntax, first-party imports/symbols, and local imports across ALL ``.py`` files."""
     from metacheck.packs.scan import FIRST_PARTY
 
@@ -676,9 +678,7 @@ def _test_issues(root: Path) -> list[CheckIssue]:
     if res.returncode in (0, 5):
         return []
     tail = "\n".join(
-        line
-        for line in (res.stdout + "\n" + res.stderr).splitlines()
-        if line.strip()
+        line for line in (res.stdout + "\n" + res.stderr).splitlines() if line.strip()
     )[-600:]
     return [_err("tests", "tests/", f"pack tests failed (exit {res.returncode}): {tail}")]
 

@@ -304,7 +304,9 @@ def _test_stats(raw: str) -> list[_Test]:
     if test_raw is None:
         return []
     # as in R, the comparisons' positions come from the first value
-    comps = [_NORM_COMP.get(c, c) for c in extract_pattern(test_raw, RGX_COMP) or [] if c is not None]
+    comps = [
+        _NORM_COMP.get(c, c) for c in extract_pattern(test_raw, RGX_COMP) or [] if c is not None
+    ]
     values = recover_minus_sign(remove_1000_sep(gsub(RGX_COMP, "", test_raw)))
     values = gsub(",$", "", [v.strip(_WS) for v in values])
     n = max(len(comps), len(values))

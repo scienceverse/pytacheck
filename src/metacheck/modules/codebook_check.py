@@ -1164,9 +1164,7 @@ def _codebook_check(
         ex_cb = [v for v, u in zip(cv_var, used_var, strict=True) if not u][:3]
         l_colname = _vals(labels_df, "column_name") or []
         ex_col = [
-            c
-            for c, m, sw in zip(l_colname, matched, software, strict=True)
-            if not m and not sw
+            c for c, m, sw in zip(l_colname, matched, software, strict=True) if not m and not sw
         ][:3]
         misalign_msg = (
             f"A codebook was found and parsed ({n_codebook_vars:d} variable definition"
@@ -1389,8 +1387,7 @@ def _codebook_check(
         report += task_lines
 
     if llm_on and (
-        llm_model_used is not None
-        or (llm_parse_files + llm_match_cols + llm_merge_cols) > 0
+        llm_model_used is not None or (llm_parse_files + llm_match_cols + llm_merge_cols) > 0
     ):
         who = f"LLM model '{llm_model_used}' " if llm_model_used is not None else "LLM "
         report.append(

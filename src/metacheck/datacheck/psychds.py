@@ -330,7 +330,9 @@ def file_plan(structure_df: pd.DataFrame) -> FilePlan:
     desc_folders = {
         tf
         for tf, p in zip(top_folder, rel, strict=True)
-        if tf is not None and p is not None and (_tolower(_basename(p)) or "") == "dataset_description.json"
+        if tf is not None
+        and p is not None
+        and (_tolower(_basename(p)) or "") == "dataset_description.json"
     }
     data_folders = {
         p.split("/", 1)[0]
@@ -349,7 +351,9 @@ def file_plan(structure_df: pd.DataFrame) -> FilePlan:
     for i in range(n_files):
         is_study = multi_study and groups[i] is not None
         tf = top_folder[i]
-        ist = is_study and tf is not None and (tf in dataset_folders or bool(study_dir_re.match(tf)))
+        ist = (
+            is_study and tf is not None and (tf in dataset_folders or bool(study_dir_re.match(tf)))
+        )
         in_study_top.append(ist)
         ri = rel[i]
         bn = _basename(ri) if ri is not None else None

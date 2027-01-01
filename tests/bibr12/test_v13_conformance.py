@@ -31,7 +31,16 @@ from metacheck.io.bibr_corpus import read_corpus, write_jsonl_corpus
 from metacheck.statout.match_table import _table_tests
 
 V13_SCHEMA_PATH = Path(__file__).parent / "fixtures" / "bibr-export-v13.schema.json"
-FULL_126_FIXTURE = Path(__file__).parents[2] / "upstream" / "metacheck" / "tests" / "testthat" / "fixtures" / "bibr12" / "full.json"
+FULL_126_FIXTURE = (
+    Path(__file__).parents[2]
+    / "upstream"
+    / "metacheck"
+    / "tests"
+    / "testthat"
+    / "fixtures"
+    / "bibr12"
+    / "full.json"
+)
 
 
 def _v13_validator() -> jsonschema.Draft202012Validator:
@@ -345,9 +354,7 @@ def test_strict_v13_write_warns_on_dropped_126_fields_and_lossless_sidecar(
     )
 
     with pytest.warns(UserWarning, match="Strict bibr 13.0 export omitted populated 12.6 field"):
-        out_path = pc.paper_write(
-            paper, "strict_13", tmp_path, schema_version="13.0", sidecar=True
-        )
+        out_path = pc.paper_write(paper, "strict_13", tmp_path, schema_version="13.0", sidecar=True)
     assert isinstance(out_path, Path)
 
     raw = json.loads(out_path.read_text(encoding="utf-8"))

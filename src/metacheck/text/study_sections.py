@@ -687,7 +687,9 @@ def study_paragraphs(paper: Any) -> pd.DataFrame:
         study.append(code)
         how.append(reason)
     first = ~text[["section_id", "paragraph_id"]].duplicated()
-    out: pd.DataFrame = text.loc[first.to_numpy(), ["section_id", "paragraph_id"]].reset_index(drop=True)
+    out: pd.DataFrame = text.loc[first.to_numpy(), ["section_id", "paragraph_id"]].reset_index(
+        drop=True
+    )
     return out.assign(study=pd.Series(study, dtype="string"), how=pd.Series(how, dtype="string"))
 
 

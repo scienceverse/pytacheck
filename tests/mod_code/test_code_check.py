@@ -722,7 +722,9 @@ def test_files_a_download_or_unpacking_in_the_code_may_make_are_not_missing(
     assert t.loc[t["file_name"] == "1_fit.R", "loaded_files_fetched_names"].tolist() == ["VIA.Rda"]
     assert "fetches_unnamed" not in t.columns
     rep = report_text(mo)
-    assert "All other files that the code loads by name (web addresses left out) were present" in rep
+    assert (
+        "All other files that the code loads by name (web addresses left out) were present" in rep
+    )
     assert "is not counted as missing: VIA.Rda" in rep
     # without the script that downloads, the file is missing
     (tmp_path / "0_fetch.R").unlink()
@@ -755,8 +757,7 @@ def test_all_present_is_said_only_of_the_files_that_were_read(
     assert mo.table.set_index("file_name")["loaded_files_missing"].isna().tolist() == [False, True]
     assert (
         "All files loaded by name (web addresses left out) in the 1 of 2 code files we could read "
-        "were present in the repository."
-        in report_text(mo)
+        "were present in the repository." in report_text(mo)
     )
     # nothing could be read
     none = _remote_listing([{**table.iloc[1].to_dict()}])

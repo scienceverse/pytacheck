@@ -2861,8 +2861,7 @@ def ref_accuracy(
         tx = texts[i]
         if read_problem[i] is None and tx is not None and len(_APA_START_RE.findall(tx)) >= 2:
             read_problem[i] = (
-                "This entry contains two references, which were read as one, "
-                "so it was not checked."
+                "This entry contains two references, which were read as one, so it was not checked."
             )
 
     # 4. DOI mismatch & alias

@@ -294,9 +294,7 @@ def _text_mentions(
     pattern = _mention(kind, label)
     return [
         tid
-        for tid, text, sp in zip(
-            sentences["text_id"], sentences["text"], spelled, strict=True
-        )
+        for tid, text, sp in zip(sentences["text_id"], sentences["text"], spelled, strict=True)
         if tid not in skip
         and isinstance(text, str)
         and (pattern.search(text) or pattern.search(sp))
@@ -470,7 +468,9 @@ def figure_table_refs(paper: Any, llm: bool | None = None) -> dict[str, Any]:  #
         tl = "green"
         head = "The only figure or table" if checked == 1 else f"All {checked} figures and tables"
         qual = " that could be checked" if left_out > 0 else ""
-        summary_text = f"{head}{qual}{plural(checked, ' is', ' are')} referred to in the text.{left_text}"
+        summary_text = (
+            f"{head}{qual}{plural(checked, ' is', ' are')} referred to in the text.{left_text}"
+        )
         report = summary_text
     else:
         tl = "yellow"

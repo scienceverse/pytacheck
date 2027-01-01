@@ -519,7 +519,9 @@ def store_build(
         if changed:
             parts.append(f"changed pack(s): {', '.join(changed)}")
         detail = "; ".join(parts) if parts else "store metadata changed"
-        issues.append(_err("index.json", f"index.json is out of date ({detail}); run 'pytacheck store build'"))
+        issues.append(
+            _err("index.json", f"index.json is out of date ({detail}); run 'pytacheck store build'")
+        )
     if not unchanged or not index["generated"]:
         index["generated"] = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     if not check and not any(i.level == "error" for i in issues):

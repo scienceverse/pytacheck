@@ -711,7 +711,10 @@ def _assess(structure_df: pd.DataFrame, columns_df: Any, labels_df: Any) -> dict
         or (of in data_top_set)
         for rc, tp, of in zip(rel_cur, target_path, own_folder, strict=True)
     ]
-    is_desc = [top and fn == "dataset_description.json" for top, fn in zip(at_top, file_names_lc, strict=True)]
+    is_desc = [
+        top and fn == "dataset_description.json"
+        for top, fn in zip(at_top, file_names_lc, strict=True)
+    ]
     has_dataset_desc = any(is_desc)
     has_readme = any(
         top and r == "readme" and fn not in ("dataset_description.json", "ro-crate-metadata.json")

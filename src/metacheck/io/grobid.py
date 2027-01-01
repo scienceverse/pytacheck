@@ -235,7 +235,9 @@ _TOKEN_RX = regex.compile(r"\{\{ref(\d+)-(\d+)\}\}")
 _ABBR_TAGS = r"(?:<[^<>]*>)*"
 
 
-def _make_abbr_rule(abbr: str, before: str, start: str = r"(?<![\p{L}\p{N}.])") -> regex.Pattern[str]:
+def _make_abbr_rule(
+    abbr: str, before: str, start: str = r"(?<![\p{L}\p{N}.])"
+) -> regex.Pattern[str]:
     return regex.compile(
         rf"{start}((?:{abbr}){_ABBR_TAGS})\.(?={_ABBR_TAGS}\s+{_ABBR_TAGS}(?:{before}))"
     )
@@ -288,6 +290,8 @@ def _hide_abbr_stops(xs: list[Any]) -> list[Any]:
 def _hide_initials(xs: list[Any]) -> list[Any]:
     """Port of ``R/import-grobid.R::.hide_initials()``."""
     return [_HIDE_INITIALS_RX.sub(r"\1$%", s) if isinstance(s, str) else s for s in xs]
+
+
 _COLORDER = ("text", "section", "header", "div", "p", "formatted")
 # a heading that names the reference list ("References", "7. REFERENCES", "R E F E R E N C E S",
 # "6 | References"), without its tags and spaces: metacheck's .ref_list_header_rx (U289) with more

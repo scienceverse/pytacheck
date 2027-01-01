@@ -418,14 +418,14 @@ def test_ref_consistency_still_reports_a_citation_of_no_reference() -> None:
     paper = _without_text(ref_paper(["10.1/a", "10.1/b"], cites=[[0, 1], [7]]), 0)
     # 0.6.1.34+: ref_unlinked treats author-year citations as real citations (bare "7" without
     # a numbered bibliography is filtered as "not a citation")
-    paper.xref["contents"] = pd.Series(
-        ["Alpha, 2018", "Beta, 2019", "Ghost, 2021"], dtype="string"
-    )
+    paper.xref["contents"] = pd.Series(["Alpha, 2018", "Beta, 2019", "Ghost, 2021"], dtype="string")
     out = module_run(paper, "ref_consistency")
     assert _rows(out.table, ["bib_id", "reference", "text"]) == [
         (7, None, "Body sentence 2 cites 7.")
     ]
-    assert report_tbl(out)["table"]["reference or sentence"].tolist() == ["Body sentence 2 cites 7."]
+    assert report_tbl(out)["table"]["reference or sentence"].tolist() == [
+        "Body sentence 2 cites 7."
+    ]
 
 
 def test_ref_consistency_without_a_reference_list() -> None:

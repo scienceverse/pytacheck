@@ -39,7 +39,9 @@ _REDACT_EMBED = re.compile(
 )
 _FILE_REF = re.compile(r'find_mock_file\("([^"]+)"\)')
 # a table: an R chunk in R, a raw HTML block in pytacheck (D75)
-_R_CHUNK = re.compile(r'\n```(?:\{r\}|\{=html\}\n<div class="(?:datatables|dt-static-wrap)).*?\n```\n', re.S)
+_R_CHUNK = re.compile(
+    r'\n```(?:\{r\}|\{=html\}\n<div class="(?:datatables|dt-static-wrap)).*?\n```\n', re.S
+)
 
 
 def mock_path(request: httpx.Request) -> str:

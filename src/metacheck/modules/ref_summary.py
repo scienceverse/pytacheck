@@ -391,7 +391,9 @@ def ref_summary(
     info_cols = [c for c in cols if c != "text"]
     n_info = int(dedup[info_cols].notna().any(axis=1).sum()) if info_cols else 0
     n = len(dedup)
-    summary_text = f"The reference checks gave information on {n_info:d} of {n:d} reference{plural(n)}"
+    summary_text = (
+        f"The reference checks gave information on {n_info:d} of {n:d} reference{plural(n)}"
+    )
 
     ## report ----
     report_table = _select(dedup, cols)

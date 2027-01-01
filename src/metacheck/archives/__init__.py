@@ -237,9 +237,7 @@ def _supplement_repo_links(paper: Any, urls: pd.DataFrame) -> pd.DataFrame:
         if u_flags[j] and not is_missing(s_url[j]) and _HTTP_SCHEME_RX.match(str(s_url[j]).strip()):
             href = str(s_url[j]).strip()
         elif d_flags[j] and not is_missing(s_doi[j]):
-            d = _STRIP_DOI_RESOLVER_RX.sub(
-                "", _STRIP_DOI_PREFIX_RX.sub("", str(s_doi[j]).strip())
-            )
+            d = _STRIP_DOI_RESOLVER_RX.sub("", _STRIP_DOI_PREFIX_RX.sub("", str(s_doi[j]).strip()))
             if d:
                 href = "https://doi.org/" + d
         if not href:
