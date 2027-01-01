@@ -595,7 +595,8 @@ def test_llm_scale_tiers_name_groups_and_report_manuscript_scales(
 def test_llm_errors_are_swallowed() -> None:
     cc = cbc_llm_run("scales_mixed", "errors", extract_scales=True)
     assert set(cc.table["scale_source"].dropna()) == {"matched"}
-    assert "LLM reviewed ambiguous cases" in report_text(cc)
+    # the model gave no answer, so the report does not say that it reviewed anything
+    assert "reviewed ambiguous cases" not in report_text(cc)
 
 
 # ── Report structure ─────────────────────────────────────────────────────────

@@ -27,7 +27,8 @@ def test_ref_consistency(demo: pc.Paper) -> None:
 
     out = pc.module_run(demo, module)
     assert out.traffic_light == "yellow"
-    assert len(out.table) == 4
+    # reference 1 has no citation linked to it, but its authors and year are in the text
+    assert out.table["bib_id"].tolist() == [2, 4, 5]
     assert out.module == module
     assert list(out.table.columns) == ["paper_id", "bib_id", "reference", "contents", "text"]
     # U115: n_missing is there without missing citations (metacheck drops the column)
@@ -37,13 +38,10 @@ def test_ref_consistency(demo: pc.Paper) -> None:
         "n_xrefs",
         "n_missing",
         "n_extra",
+        "n_matched",
+        "n_unread",
     ]
-    assert out.summary_table.loc[0, ["n_bib", "n_xrefs", "n_missing", "n_extra"]].tolist() == [
-        5,
-        1,
-        0,
-        4,
-    ]
+    assert out.summary_table.iloc[0, 1:].tolist() == [5, 1, 0, 3, 1, 0]
 
 
 def test_ref_consistency_iteration(psychsci: pc.PaperList) -> None:
@@ -73,10 +71,9 @@ def test_ref_consistency_green_and_na() -> None:
     assert out.traffic_light == "green"
     assert len(out.table) == 0
     assert out.summary_text.startswith("All cross-references were in the bibliography")
-    # U83: metacheck says "likley"
     assert out.report == [
-        "This module relies on Grobid correctly parsing the references. There are likely to "
-        "be some false positives.",
+        "This module relies on the references and citations having been read correctly from the "
+        "file. Anything it flags may be a false positive, so check it against the paper.",
         "",
     ]
     # U115: the count columns are there when nothing is flagged
@@ -94,11 +91,11 @@ def test_ref_consistency_missing_xrefs() -> None:
     paper = ra_xrefs([None, 99], ["(Nobody 2020)", "(Ghost 2021)"])
     out = pc.module_run(paper, "ref_consistency")
     assert out.traffic_light == "yellow"
-    assert out.summary_table.loc[0, ["n_missing", "n_extra"]].tolist() == [2, 4]
+    assert out.summary_table.loc[0, ["n_missing", "n_extra"]].tolist() == [2, 3]
     (tbl,) = ra_report_tables(out)
-    assert tbl["type"].tolist() == ["extra"] * 4 + ["missing"] * 2
+    assert tbl["type"].tolist() == ["extra"] * 3 + ["missing"] * 2
     assert tbl["bib_id"].tolist()[-1] == 99
-    assert tbl["reference"].tolist()[-1] == out.table["text"].tolist()[-1]
+    assert tbl["reference or sentence"].tolist()[-1] == out.table["text"].tolist()[-1]
 
 
 def test_ref_consistency_duplicate_bib_match_rows() -> None:
@@ -109,9 +106,9 @@ def test_ref_consistency_duplicate_bib_match_rows() -> None:
         5,
         1,
         0,
-        4,
+        3,
     ]
-    assert out.table["bib_id"].tolist() == [1, 2, 4, 5]
+    assert out.table["bib_id"].tolist() == [2, 4, 5]
 
 
 def test_ref_consistency_paperlist_fills_zero() -> None:
@@ -486,6 +483,8 @@ def test_ref_consistency_empty_paperlist() -> None:
         "n_xrefs",
         "n_missing",
         "n_extra",
+        "n_matched",
+        "n_unread",
     ]
     assert len(mo.summary_table) == 0
     assert len(mo.table) == 0
