@@ -77,7 +77,8 @@ def r_env(fake_r: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def test_a_run_past_its_time_limit_is_a_504(r_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("METACHECK_R_TIMEOUT", "1")
+    # long enough for the stand-in to start and write its pid, also on a busy macOS runner
+    monkeypatch.setenv("METACHECK_R_TIMEOUT", "5")
     monkeypatch.setenv("FAKE_R_MODE", "hang")
     if LINUX:
         monkeypatch.setenv("FAKE_R_CHILD", str(r_env.parent / "child"))
@@ -86,7 +87,7 @@ def test_a_run_past_its_time_limit_is_a_504(r_env: Path, monkeypatch: pytest.Mon
     r = r_check(client)
     assert r.status_code == 504, r.text
     assert r.json() == {
-        "error": "The R engine took longer than 1 seconds and was stopped.",
+        "error": "The R engine took longer than 5 seconds and was stopped.",
         "code": "engine_timeout",
     }
     assert time.monotonic() - start < 20
