@@ -82,7 +82,7 @@
       {
         "t": "chr",
         "v": [
-          "We checked 2 references with DOIs. No citations to articles in the RetractionWatch database were found."
+          "We checked 1 of 2 references; 1 had no DOI. No citations to articles in the RetractionWatch database were found."
         ]
       },
       {
@@ -133,6 +133,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

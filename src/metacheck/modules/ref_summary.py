@@ -383,18 +383,30 @@ def ref_summary(
     ## traffic light ----
     tl = "info"
 
+    cols = ["text", *grep(_REPORT_COLS, [str(c) for c in table.columns], value=True)]
+
     ## summary_text ----
-    # a reference with two matched DOIs has two rows
-    n = len(table.loc[:, _KEYS].drop_duplicates())
-    summary_text = f"Summary information provided for {n:d} reference{plural(n)}"
+    # one row per reference (ref_table() repeats rows with multiple bib_match rows)
+    dedup = table.drop_duplicates(subset=_KEYS).reset_index(drop=True)
+    info_cols = [c for c in cols if c != "text"]
+    n_info = int(dedup[info_cols].notna().any(axis=1).sum()) if info_cols else 0
+    n = len(dedup)
+    summary_text = f"The reference checks gave information on {n_info:d} of {n:d} reference{plural(n)}"
 
     ## report ----
-    cols = ["text", *grep(_REPORT_COLS, [str(c) for c in table.columns], value=True)]
-    report_table = _select(table, cols)
-    report_table["text"] = _ref_shown(report_table["text"], table, paper)
+    report_table = _select(dedup, cols)
+    report_table["text"] = _ref_shown(report_table["text"], dedup, paper)
+    header_map = {
+        "text": "Reference",
+        "accuracy_mismatch": "Mismatch or not checked",
+        "pubpeer": "PubPeer",
+        "replication_type": "In FLoRA",
+        "retractionwatch": "RW Type",
+    }
+    report_table.columns = [header_map.get(c, c) for c in cols]
     colwidths = [0.75, *([None] * (len(cols) - 1))]
     report = [
-        "See the specific reports above for details.",
+        *(["See the specific reports above for details."] if n_info > 0 else []),
         scroll_table(report_table, maxrows=10, colwidths=colwidths),
     ]
 

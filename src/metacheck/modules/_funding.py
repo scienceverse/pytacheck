@@ -410,13 +410,23 @@ def _synonyms() -> dict[str, tuple[str, ...]]:
         "F(?i)unding and (|potential )(conflict(|s)|competing) (|of )interest(|s)(?-i)",
     )  # fmt: skip
 
+    # "Grant" before another word with a capital is a person or a place ("Grant
+    # Smith", "Grant Island"), unless that word goes with a grant or a number
+    # follows ("Grant Horizon 2020 ...")
+    not_a_name = (
+        r"(?! (?!(No|Nos|Nr|Numbers?|Ref|Reference|Agreement|Contract|Awards?|Holders?|Recipients?|"
+        r"Programs?|Programme|Projects?|Scheme|Agency|Council|Commission|Foundation|Funds?|Funding|"
+        r"Challenges?|Support|Sponsor|Sponsorship|Assistance|Aid|In|From|By)\b)"
+        r"[A-Z][a-z]+\b(?!( \w+){0,3}[ -][A-Z]{0,4}[0-9]{2}))"
+    )
+
     s["financial"] = (
         "[Ff]inancial support(|s)", "[Ff]inancial source(|s)",
         "[Ff]inancial or other support(|s)", "[Ff]inancial assistance",
         "[Ff]inancial aid(|s)", "[Ff]inancial sponsorship(|s)",
         "[Ff]inancial support(|s) and sponsorship(|s)",
-        "[Gg]rant support(|s)", "[Gg]rant assistance", "[Gg]rant aid(|s)",
-        "[Gg]rant sponsorship(|s)",
+        r"\b[Gg]rant support(|s)", r"\b[Gg]rant assistance", r"\b[Gg]rant aid(|s)",
+        r"\b[Gg]rant sponsorship(|s)",
     )  # fmt: skip
 
     s["financial_title"] = (
@@ -432,8 +442,9 @@ def _synonyms() -> dict[str, tuple[str, ...]]:
 
     s["any_title"] = (
         *s["funding_title"], *s["financial_title"],
-        "G(?i)rant(|s)(?-i)", "G(?i)rant sponsor(|s|ship(|s))(?-i)",
-        "G(?i)rant support(|s)(?-i)", "G(?i)rant assistance(?-i)", "G(?i)rant aid(|s)(?-i)",
+        r"\bG(?i)rants(?-i)", r"\bG(?i)rant(?-i)" + not_a_name,
+        r"\bG(?i)rant sponsor(|s|ship(|s))(?-i)",
+        r"\bG(?i)rant support(|s)(?-i)", r"\bG(?i)rant assistance(?-i)", r"\bG(?i)rant aid(|s)(?-i)",
     )  # fmt: skip
 
     s["disclosure_title"] = (
@@ -449,8 +460,10 @@ def _synonyms() -> dict[str, tuple[str, ...]]:
     s["Supported"] = ("Supported",)
 
     s["award"] = (
-        "[Gg]rant(|s)", "(?<![Ss]pecialty) [Ff]ellowship(|s)", "[Aa]ward(|s|ing)",
-        "[Ss]cholar(|s|ship|ships)", "[Ee]ndowment(|s)", "[Ss]tipend(|s)", "[Bb]ursar(y|ies)",
+        r"\b[Gg]rants", r"\bgrant", r"\bGrant" + not_a_name,
+        "(?<![Ss]pecialty) [Ff]ellowship(|s)", "[Aa]ward(|s|ing)",
+        "(?<!Google )(?<!Semantic )Scholar(|s)", "[Ss]cholarship(|s)",
+        "[Ee]ndowment(|s)", "[Ss]tipend(|s)", "[Bb]ursar(y|ies)",
     )  # fmt: skip
 
     s["grant_title"] = (

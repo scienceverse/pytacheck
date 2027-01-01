@@ -575,7 +575,7 @@ def data_check_numeric_in_text(x: Any, threshold: float = 0.8, n_max: int = 10) 
     return {
         "problem": True,
         "message": (
-            f"Column is {100 * frac_num:.0f}% numeric but {len(bad)} "
+            f"Column is {math.floor(100 * frac_num):d}% numeric but {len(bad)} "
             f"value{plural(len(bad))} cannot be parsed: {shown}"
         ),
         "values": bad,

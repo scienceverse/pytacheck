@@ -216,7 +216,7 @@
       {
         "t": "chr",
         "v": [
-          "The paper appears to report data that the authors collected from people or animals, and it has an ethics statement.\n\nWe based this on:\n\n> Their mean age was 23.89 years (SD = 8.77, range: 18 – 68; 25 male).\n\n> Participants were randomly allocated to one of nine objects, namely a bike, a car, a bachelor thesis grade, a laptop, a phone, a trophy, a tv, a vacation spot, or a watch.\n\n> Their mean age was 24.53 years (SD = 10, range: 17 – 69; 23 male).\n\nEthics statement:\n\n> The studies were conducted in accordance with the Declaration of Helsinki and received ethics approval from the Institutional Review Board of the University of Amsterdam (2018-SP-8824, 2018-SP-9418)."
+          "The paper appears to report data that the authors plan to collect or have collected from people or animals, and it has an ethics statement.\n\nWe based this on:\n\n> Their mean age was 23.89 years (SD = 8.77, range: 18 – 68; 25 male).\n\n> Participants were randomly allocated to one of nine objects, namely a bike, a car, a bachelor thesis grade, a laptop, a phone, a trophy, a tv, a vacation spot, or a watch.\n\n> Their mean age was 24.53 years (SD = 10, range: 17 – 69; 23 male).\n\nEthics statement:\n\n> The studies were conducted in accordance with the Declaration of Helsinki and received ethics approval from the Institutional Review Board of the University of Amsterdam (2018-SP-8824, 2018-SP-9418)."
         ]
       },
       {
@@ -228,7 +228,7 @@
       {
         "t": "chr",
         "v": [
-          "All papers that appeared to report data about people or animals that need an ethics statement contained one."
+          "All papers that appeared to report, or may report, data about people or animals that need an ethics statement contained one."
         ]
       },
       {
@@ -334,6 +334,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

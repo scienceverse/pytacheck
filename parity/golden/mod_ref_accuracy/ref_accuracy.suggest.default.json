@@ -354,11 +354,11 @@
           {
             "t": "chr",
             "v": [
-              "A DOI is printed in this reference (10.5281/10.5281/zenodo.2669586), but it was not read from the PDF, so it was not looked up.",
+              "A DOI is printed in this reference (10.5281/10.5281/zenodo.2669586), but it was not read as its DOI, so it was not looked up.",
               null,
               null,
               null,
-              "A DOI is printed in this reference (10.0000/0123456789), but it was not read from the PDF, so it was not looked up."
+              "A DOI is printed in this reference (10.0000/0123456789), but it was not read as its DOI, so it was not looked up."
             ]
           },
           {
@@ -598,8 +598,8 @@
         "v": [
           "",
           "### Entries that could not be read reliably\n",
-          "These entries were not read correctly from the PDF, so they were not checked: check them by hand against the original source. A reading problem is usually a limitation of the PDF reading, not an error in the reference list.\n",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:60%\"/><col style=\"width:40%\"/><\/colgroup><thead><tr><th>Entry<\/th><th>Problem<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.<\/td><td>A DOI is printed in this reference (10.5281/10.5281/zenodo.2669586), but it was not read from the PDF, so it was not looked up.<\/td><\/tr><tr class=\"even\"><td>Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.<\/td><td>A DOI is printed in this reference (10.0000/0123456789), but it was not read from the PDF, so it was not looked up.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "These entries were not read correctly, so they were not checked: check them by hand against the original source. A reading problem is usually a limitation of reading the file, not an error in the reference list.\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:60%\"/><col style=\"width:40%\"/><\/colgroup><thead><tr><th>Entry<\/th><th>Problem<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.<\/td><td>A DOI is printed in this reference (10.5281/10.5281/zenodo.2669586), but it was not read as its DOI, so it was not looked up.<\/td><\/tr><tr class=\"even\"><td>Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.<\/td><td>A DOI is printed in this reference (10.0000/0123456789), but it was not read as its DOI, so it was not looked up.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "### Other references without a DOI\n",
           "These references have no DOI, and no record found for them matches the reference closely enough for its DOI to be suggested; the table gives the reason. Where the closest record is linked, check whether it is the cited work before using its DOI; one marked (?) is Crossref's best guess and is more likely to be another work.\n",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:55%\"/><col style=\"width:30%\"/><col style=\"width:15%\"/><\/colgroup><thead><tr><th>Reference as printed<\/th><th>Why not suggested<\/th><th>Closest record<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.<\/td><td>The title search failed: run the module again.<\/td><td><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
@@ -614,7 +614,7 @@
       {
         "t": "chr",
         "v": [
-          "Of 5 references, none differs from its record. 2 include a DOI and 1 does not. The title search failed for 1 reference, so it was not checked; run the check again later. 2 entries could not be read reliably from the PDF and are listed in the report."
+          "Of 5 references, none differs from its record. 2 include a DOI and 1 does not. The title search failed for 1 reference, so it was not checked; run the check again later. 2 entries could not be read reliably and are listed in the report."
         ]
       },
       {
@@ -688,6 +688,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

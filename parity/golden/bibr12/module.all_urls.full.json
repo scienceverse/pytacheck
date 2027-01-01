@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 0,
+        "nrow": 1,
         "names": [
           "text",
           "text_id",
@@ -49,65 +49,116 @@
           "kind",
           "paper_id",
           "header",
-          "section_type"
+          "section_type",
+          "link_text",
+          "url",
+          "domain",
+          "source"
         ],
         "v": [
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "https://example.org/data"
+            ]
           },
           {
             "t": "int",
-            "v": []
+            "v": [
+              2
+            ]
           },
           {
             "t": "int",
-            "v": []
+            "v": [
+              2
+            ]
           },
           {
             "t": "int",
-            "v": []
+            "v": [
+              2
+            ]
           },
           {
             "t": "int",
-            "v": []
+            "v": [
+              2
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "demo"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "Results"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "results"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "data"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://example.org/data"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "example.org"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "link"
+            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          ""
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\" data-escape=\"1\"><thead><tr><th>URL<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>https://example.org/data<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "na"
+          "info"
         ]
       },
       {
-        "t": "null"
+        "t": "chr",
+        "v": [
+          "We found 1 possible URL."
+        ]
       },
       {
         "t": "df",
@@ -124,9 +175,9 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0
+              1
             ]
           }
         ]
@@ -145,6 +196,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

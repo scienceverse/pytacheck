@@ -15,20 +15,9 @@
 # Cases of other lanes' areas that differ from R because of core-lane fixes
 # (text_search(), module_run(), module_report(), llm(), pubpeer_comments()).
 # The module code is unchanged; the core function it calls no longer has the bug.
-# (U77, na_replace over the chained summary table, was fixed in metacheck (fbf62413, #507): the
-# chain's summary tables agree; what differs is all_urls' own table, D82.)
-"mod_urls_open_review/all_urls.review.chain_after_open_practices": &d82_chain
-  kind: deliberate
-  ref: D82
-  reason: "all_urls' table adds the link_text, url, domain and source columns (the summary tables of the chain agree since metacheck fixed U77)"
-"mod_urls_open_review/all_urls.review.chain_after_open_practices_none": *d82_chain
-"mod_urls_open_review/all_urls.review.chain_after_open_practices_twice": *d82_chain
-"mod_urls_open_review/all_urls.review.chain_single_after_open_practices": *d82_chain
-# D82 (was U158 until metacheck fixed "et al.Premotor" itself)
-"mod_urls_open/all_urls.psychsci":
-  kind: deliberate
-  ref: D82
-  reason: "the dotted name pwr.t.test is not a URL; all_urls adds the link_text, url, domain and source columns"
+# (U77, na_replace over the chained summary table, was fixed in metacheck (fbf62413, #507);
+# D82, all_urls reading bibr's link table by default, was adopted in metacheck (use_bibr = TRUE):
+# all_urls.review.chain_* and all_urls.psychsci now match R identically.)
 # D76: json_expand() reads JSON with metacheck._json.loads and flattens it (no jsonlite value model)
 "text_extract/json_expand.complex":
   kind: deliberate

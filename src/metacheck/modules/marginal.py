@@ -64,7 +64,7 @@ _PATTERN = "".join(
 )
 
 _HANKINS = (
-    "For the list of terms used to identifify marginally significant results, see this "
+    "The terms this module searches for are based on the longer list in this "
     "[blog post by Matthew Hankins](https://web.archive.org/web/20251001114321/"
     "https://mchankins.wordpress.com/2013/04/21/still-not-significant-2/)."
 )
@@ -74,11 +74,13 @@ _HANKINS = (
     title="Marginal Significance",
     description="List all sentences that describe an effect as 'marginally significant'.",
     details="""
-        The marginal module searches for regular expressions that match a predefined pattern. The list of terms is a subset of those listed in a [blog post by Matthew Hankins](https://web.archive.org/web/20251001114321/https://mchankins.wordpress.com/2013/04/21/still-not-significant-2/). The module returns all sentences that match terms describing ‘marginally significant’ results.
+        The marginal module searches for sentences that match a predefined pattern (a regular expression). The list of terms is a subset of those listed in a [blog post by Matthew Hankins](https://web.archive.org/web/20251001114321/https://mchankins.wordpress.com/2013/04/21/still-not-significant-2/). The module returns all sentences that match terms describing ‘marginally significant’ results.
+
+        "Marginally" with another word ("marginally better") is found only when the first p-value after it in its part of the sentence is one from .05 to .10, and not when the sentence calls the result not significant before that p-value. "Trend-level" is found before "significant" and before words such as "effect" or "association". Statements that say the opposite are left out: a term right after "no", "not", "not even" or "never" ("did not approach significance"), and "none of the effects approached significance".
 
         Some of the terms identified might not be problematic in some contexts, and there are ways to describe ‘marginal significance’ that are not detected by the module.
 
-        <validation>In a sample of 51 papers with 87 statements, this module correctly identified 38 statements (true positives) and incorrectly flagged 22 statements (false positives). It failed to detect 27 statements. Thus, among all statements flagged by the module, 63% were genuine cases (positive predictive value). However, the module missed 42% of all true statements (false negative rate). This validation was made with an earlier, looser pattern; the pattern now requires "significant" or "significance" to follow the trigger word closely (#695).</validation>
+        <validation>In a sample of 51 papers with 87 statements, this module correctly identified 38 statements (true positives) and incorrectly flagged 22 statements (false positives). It failed to detect 27 statements. Thus, among all statements flagged by the module, 63% were genuine cases (positive predictive value). However, the module missed 42% of all true statements (false negative rate). This validation was made with an earlier, looser pattern; the pattern now requires "significant" or "significance" to follow the trigger word closely (#695), except in the forms with "marginally" and "trend-level" named above, which are newer than the validation.</validation>
     """,
     keywords=["results"],
     author=["Daniel Lakens <D.Lakens@tue.nl>"],
@@ -95,9 +97,9 @@ def marginal(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa: AR
     n = len(table)
     # no such terms: nothing to check, so "na" (not applicable), not green
     tl = "red" if n else "na"
-    none = "No effects were described with terms related to 'marginally significant'."
+    none = "We found no terms related to 'marginally significant'."
     summary_text = (
-        f"You described {n} effect{'' if n == 1 else 's'} with terms related to "
+        f"We found {n} sentence{'' if n == 1 else 's'} with terms related to "
         "'marginally significant'."
         if n
         else none
@@ -106,14 +108,14 @@ def marginal(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa: AR
         report: Any = none
     else:
         report_text = (
-            "You described effects with terms related to 'marginally significant'. If *p* values "
-            "above 0.05 are interpreted as an effect, you inflate the alpha level, and increase "
-            "the Type 1 error rate. If a *p* value is higher than the prespecified alpha level, "
-            "it should be interpreted as a non-significant result."
+            "You used terms related to 'marginally significant'. If *p* values above the alpha "
+            "level are interpreted as an effect, the Type 1 error rate increases. If a *p* value "
+            "is higher than the prespecified alpha level, it should be interpreted as a "
+            "non-significant result."
         )
         guidance = [
-            "For metascientific articles demonstrating the rate at which non-significant p-values "
-            "are interpreted as marginally significant, see:",
+            "For a metascientific article demonstrating the rate at which non-significant "
+            "p-values are interpreted as marginally significant, see:",
             format_ref(_MARG_REF),
             _HANKINS,
         ]

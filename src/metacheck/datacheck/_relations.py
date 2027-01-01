@@ -723,6 +723,7 @@ def _table_relations(
                 "unit_column": pd.Series([unit_column] * p, dtype="string"),
                 "rows_per_unit": pd.Series([rows_per_unit] * p, dtype="float64"),
                 "unit_evidence": pd.Series([unit_evidence] * p, dtype="string"),
+                "table_columns": pd.Series([pd.NA] * p, dtype="Int64"),
             }
         )
 

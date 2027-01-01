@@ -65,22 +65,26 @@ _INTRO = (
         The Codebook Check module consumes the columns and file classification
         produced by `data_check` (and, transitively, `repo_check`). Files classified
         as `codebook` or `readme` are parsed with `parse_codebook()`, which reads
-        structured tables (CSV/TSV/Excel with a variable-name column and a label
-        column), embedded labels in haven files (SPSS/Stata/SAS), and plain text from
-        rich-text formats (docx/pdf/rtf/odt). Embedded haven labels from data files
+        structured tables (CSV/TSV/Excel/ODS, or a table in a Markdown file, with a
+        variable-name column and a label column), JSON files that give each variable
+        a name and a label, embedded labels in SPSS, Stata, SAS, JASP and jamovi
+        files, and Qualtrics (.qsf) and LimeSurvey (.lss) survey files. Plain text
+        (txt/docx/pdf/rtf/odt) gives definitions only with `llm_use(TRUE)`. Embedded haven labels from data files
         are also harvested directly.
 
         Each data column is then matched against the parsed variable definitions with
         `match_column_labels()`, using normalised-name matching with experiment-group
         scoping, haven-label priority, and rule-based label-equivalence merging.
+        Columns that survey or experiment software probably added, such as
+        `StartDate`, and that no codebook describes are not counted.
 
         Beyond the variable label, the module harvests the DDI-style per-variable
         properties a source supplies: the **value labels / code list** (the
         1="Strongly disagree"…5="Strongly agree" mapping — from SPSS/Stata value
         labels and from a codebook "values"/"coding" column), the **missing-value
         scheme** (which codes denote missingness, from haven declared missings and
-        labels that read as "refused"/"n/a"), and **question text** and
-        columns when present. These are carried onto the matched
+        labels that read as "refused"/"n/a"), and **question text**
+        when present. These are carried onto the matched
         data columns and exported into the Psych-DS `variableMeasured` (as a
         schema.org code list plus namespaced `metacheck:` fields).
 
@@ -114,8 +118,8 @@ _INTRO = (
           found, against 78% without the wording.
         - Define the instrument in the paper with its abbreviation ("the
           Depression Anxiety Stress Scales (DASS-21)"), and begin the item columns
-          with that same abbreviation. Only then does metacheck name a scale
-          without an LLM: 81% of such scales with numbered columns were found and
+          with that same abbreviation. This is the surest way to have metacheck
+          name a scale without an LLM: 81% of such scales with numbered columns were found and
           named correctly, 25% of those without numbered columns (16 scales), and
           1% or less of the scales the paper gives no abbreviation for. With the
           item wording as well, 10 of 10 scales (in 4 data files) were found and
@@ -1093,23 +1097,30 @@ def _codebook_check(
 
     # ── 5. coverage tallies ──────────────────────────────────────────────────
     l_status = _vals(labels_df, "label_status") or [None] * len(labels_df)
-    clean = [s in ("labelled", "llm") for s in l_status]
+    l_method = _vals(labels_df, "label_method") or [None] * len(labels_df)
+    software = [m == "paradata_rule" for m in l_method]
+    clean = [s in ("labelled", "llm") and not sw for s, sw in zip(l_status, software, strict=True)]
     conflicted = [s in ("conflicting_definition", "ambiguous_experiment") for s in l_status]
     matched = [a or b for a, b in zip(clean, conflicted, strict=True)]
     n_columns = len(labels_df)
+    n_software = sum(software)
+    n_counted = n_columns - n_software
     n_matched = sum(matched)
-    n_unmatched = n_columns - n_matched
+    n_unmatched = n_counted - n_matched
     n_conflicted = sum(conflicted)
 
     l_pid = _vals(labels_df, "paper_id")
     pid_list = l_pid if l_pid is not None else [None] * n_columns
     coverage: dict[Any, list[int]] = {}
-    for pid, m, c, is_conflicted in zip(pid_list, matched, clean, conflicted, strict=True):
-        acc = coverage.setdefault(pid, [0, 0, 0, 0])
+    for pid, m, c, is_conflicted, sw in zip(
+        pid_list, matched, clean, conflicted, software, strict=True
+    ):
+        acc = coverage.setdefault(pid, [0, 0, 0, 0, 0])
         acc[0] += 1
         acc[1] += int(m)
         acc[2] += int(c)
         acc[3] += int(is_conflicted)
+        acc[4] += int(sw)
 
     l_cbvar = _vals(labels_df, "codebook_variable") or [None] * n_columns
     matched_norm_by_paper: dict[Any, set[Any]] = {}
@@ -1140,11 +1151,11 @@ def _codebook_check(
         cb_counts[pid] = cb_counts.get(pid, 0) + 1
         unused_counts[pid] = unused_counts.get(pid, 0) + int(not u)
 
-    pct_matched = r_round(100 * n_matched / n_columns) if n_columns > 0 else 0
+    pct_matched = r_round(100 * n_matched / n_counted) if n_counted > 0 else 0
 
     codebook_misaligned = (
         n_codebook_vars >= 5
-        and n_columns > 0
+        and n_counted > 0
         and pct_matched < 20
         and n_unused >= 0.8 * n_codebook_vars
     )
@@ -1152,7 +1163,11 @@ def _codebook_check(
     if codebook_misaligned:
         ex_cb = [v for v, u in zip(cv_var, used_var, strict=True) if not u][:3]
         l_colname = _vals(labels_df, "column_name") or []
-        ex_col = [c for c, m in zip(l_colname, matched, strict=True) if not m][:3]
+        ex_col = [
+            c
+            for c, m, sw in zip(l_colname, matched, software, strict=True)
+            if not m and not sw
+        ][:3]
         misalign_msg = (
             f"A codebook was found and parsed ({n_codebook_vars:d} variable definition"
             f"{plural(n_codebook_vars)}), but its variable names do not match the data columns, "
@@ -1179,20 +1194,32 @@ def _codebook_check(
         tl = "yellow"
 
     # ── 7. report ────────────────────────────────────────────────────────────
+    n_doc_files = len(cb_idx) + n_doc_sheet_files
     summary_text: Any
-    if n_codebook_vars == 0:
+    if n_codebook_vars == 0 and n_doc_files > 0:
+        summary_text = (
+            f"We found {n_doc_files:d} codebook or README file{plural(n_doc_files)}, "
+            f"but could not read variable definitions from {plural(n_doc_files, 'it', 'them')} "
+            f"for the {n_columns:d} extracted data column{plural(n_columns)}."
+        )
+    elif n_codebook_vars == 0:
         summary_text = (
             f"We found no codebook or README documentation for the {n_columns:d} extracted "
             f"data column{plural(n_columns)}."
         )
     else:
         parts_txt = [
-            f"We parsed {n_codebook_vars:d} variable definition{plural(n_codebook_vars)} "
-            "from codebook/README files.",
-            f"{n_matched:d} of {n_columns:d} data column{plural(n_columns)} ({int(pct_matched):d}%) "
+            f"We read {n_codebook_vars:d} variable definition{plural(n_codebook_vars)} "
+            "from codebook files, README files or the labels in the data files.",
+            f"{n_matched:d} of {n_counted:d} data column{plural(n_counted)} ({int(pct_matched):d}%) "
             f"{'is' if n_matched == 1 else 'are'} documented in a codebook; {n_unmatched:d} "
             f"{'is' if n_unmatched == 1 else 'are'} not.",
         ]
+        if n_software > 0:
+            parts_txt.append(
+                f"{n_software:d} column{plural(n_software)} that survey or experiment software "
+                f"probably added {'is' if n_software == 1 else 'are'} not counted."
+            )
         if n_conflicted > 0:
             parts_txt.append(
                 f"{n_conflicted:d} matched column{plural(n_conflicted)} "
@@ -1215,16 +1242,25 @@ def _codebook_check(
     )
 
     if n_codebook_vars == 0:
-        report.append(
-            "No codebook or README documentation was found, so no data columns could be "
-            "matched to variable definitions."
-        )
+        if n_doc_files > 0:
+            report.append(
+                "No variable definitions could be read from the codebook or README files, so no "
+                "data columns could be matched. The files may still describe the variables: "
+                "without a language model, metacheck reads a table with a column of variable "
+                "names and a column of labels (for example a .csv file), but no running text "
+                "and no .txt, PDF or Word files."
+            )
+        else:
+            report.append(
+                "No codebook or README documentation was found, so no data columns could be "
+                "matched to variable definitions."
+            )
     else:
         if misalign_msg is not None:
             report.append(f"**{misalign_msg}**")
         doc_state = [
-            "yes" if c else ("conflict" if k else "no")
-            for c, k in zip(clean, conflicted, strict=True)
+            "yes" if c else ("conflict" if k else ("not counted" if sw else "no"))
+            for c, k, sw in zip(clean, conflicted, software, strict=True)
         ]
         label_tbl = pd.DataFrame(
             {
@@ -1305,11 +1341,13 @@ def _codebook_check(
             "#### Values Outside the Documented Range",
             f"{n_sv_cols:d} column{plural(n_sv_cols)} "
             f"{'contains' if n_sv_cols == 1 else 'contain'} {n_sv_vals:d} value"
-            f"{plural(n_sv_vals)} the codebook does not list. Each is either an unrecoded "
-            "missing code (a stray -99 or 999), a keying error (a 55 where 5 was meant), or "
-            "unexplained — the `Kind` column says which. Only columns whose codebook documents "
-            "a value range are checked, so every row here is a discrepancy between what the "
-            "authors declared and what the data contains.",
+            f"{plural(n_sv_vals)} the codebook does not list. The `Kind` column "
+            "gives the likely causes: a missing code that was not recoded (a stray -99 "
+            "or 999), a keying error (`typo:5`: a 55 where 5 may have been meant), or "
+            "unexplained. A value can also be an answer that the codebook leaves out. Only "
+            "columns whose codebook documents a value range are checked, so every "
+            "row here is a discrepancy between what the authors declared and what "
+            "the data contains.",
             scroll_table(sv_tbl, maxrows=20),
         ]
 
@@ -1350,7 +1388,10 @@ def _codebook_check(
     if scale_report:
         report += task_lines
 
-    if llm_on:
+    if llm_on and (
+        llm_model_used is not None
+        or (llm_parse_files + llm_match_cols + llm_merge_cols) > 0
+    ):
         who = f"LLM model '{llm_model_used}' " if llm_model_used is not None else "LLM "
         report.append(
             f"{who}reviewed ambiguous cases (parsed {llm_parse_files:d} "
@@ -1372,13 +1413,16 @@ def _codebook_check(
     ]
     summary = pd.DataFrame({"paper_id": pd.Series(pids, dtype="string")})
     cols_int: dict[str, list[int]] = {
-        "column_n": [coverage.get(p, [0, 0, 0, 0])[0] for p in pids],
-        "matched_n": [coverage.get(p, [0, 0, 0, 0])[1] for p in pids],
+        "column_n": [coverage.get(p, [0, 0, 0, 0, 0])[0] for p in pids],
+        "matched_n": [coverage.get(p, [0, 0, 0, 0, 0])[1] for p in pids],
         "unmatched_n": [
-            coverage.get(p, [0, 0, 0, 0])[0] - coverage.get(p, [0, 0, 0, 0])[1] for p in pids
+            coverage.get(p, [0, 0, 0, 0, 0])[0]
+            - coverage.get(p, [0, 0, 0, 0, 0])[4]
+            - coverage.get(p, [0, 0, 0, 0, 0])[1]
+            for p in pids
         ],
-        "clean_n": [coverage.get(p, [0, 0, 0, 0])[2] for p in pids],
-        "conflicted_n": [coverage.get(p, [0, 0, 0, 0])[3] for p in pids],
+        "clean_n": [coverage.get(p, [0, 0, 0, 0, 0])[2] for p in pids],
+        "conflicted_n": [coverage.get(p, [0, 0, 0, 0, 0])[3] for p in pids],
         "codebook_var_n": [cb_counts.get(p, 0) for p in pids],
         "unused_var_n": [unused_counts.get(p, 0) for p in pids],
     }
@@ -1646,10 +1690,11 @@ def _scales_report(sg: Any, cb: Any, scale_method: str = "rule") -> list[Any]:
     )
     out: list[Any] = [
         "#### Scales",
-        f"We detected {n:d} column group{plural(n)} ({how}) that look like "
-        f"scales; {n_matched:d} {'was' if n_matched == 1 else 'were'} matched to a named instrument "
-        "from the paper text or dictionary. Groups we could not name are listed too — they are "
-        "real scale-like column families whose instrument the manuscript did not identify. "
+        f"We detected {n:d} column group{plural(n)} ({how}) that "
+        f"{'looks like a scale' if n == 1 else 'look like scales'}; "
+        f"{n_matched:d} {'was' if n_matched == 1 else 'were'} matched to a named instrument "
+        "from the paper text or dictionary. Groups we could not name are listed too: we could "
+        "not link them to an instrument named in the paper or in the dictionary. "
         "Identified scales are exported in the OpenScales OSD structure.",
         scroll_table(inv_tbl, maxrows=40),
     ]
@@ -1755,8 +1800,8 @@ def _scales_section_report(
             for j in range(len(scale_unassigned))
         ]
         report += [
-            "**Rating columns in no scale.** These files hold many columns of "
-            "ratings that we could not place in a scale. If they are the items "
+            "**Rating columns in no scale.** Each file below holds five or more "
+            "columns of ratings that we could not place in a scale. If they are the items "
             "of scales, name each item with the scale's abbreviation and its "
             "number (for example `bfi_1`, `bfi_2`), or add a codebook that lists "
             "the items of each scale:",

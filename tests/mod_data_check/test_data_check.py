@@ -1152,7 +1152,7 @@ def test_one_qualtrics_preview_row_is_singular(tmp_path: Path) -> None:
     lines[3] = ",".join(cells)
     survey.write_text("\n".join(lines) + "\n", encoding="utf-8")
     text = run_dir(d).summary_text
-    assert "(1 row looks like previews/unfinished responses to review)" in text
+    assert "(1 row looks like a preview or unfinished response to review)" in text
 
 
 @pytest.mark.parametrize("empty", [pc.paper, lambda: pc.PaperList([])], ids=["paper", "list"])

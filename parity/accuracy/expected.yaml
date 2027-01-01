@@ -18,85 +18,27 @@
 # This file has code owners (.github/CODEOWNERS): a change needs their review.
 
 differences:
-  # Grobid TEI clean-up --------------------------------------------------------
-  - module: [all_p_values, stat_p_exact]
-    input: problems/0956797617737129.xml
-    field: [summary_table.p_values, table]
-    match: values
-    detail:
-      - "row 1: R=36 py=38"
-      - "rows R=36 py=38"
-    kind: r_bug_fixed
-    ref: U28
-    reason: >-
-      38 p-values, metacheck finds 36: Grobid made two stretches of text the link text of the
-      supplement's URL, 'both indices, r(68) = .58, p < .001 (see Fig' and 'in the Supplemental
-      Material). This relationship ... partial r(70) = .29, p = .012 (see the Supplemental
-      Material'; pytacheck keeps their words, metacheck replaces each with the URL, which
-      removes p < .001 and p = .012
-  - module: [all_p_values, stat_p_exact]
-    input: problems/0956797617737129.xml
-    field: summary_text
-    match: values
-    detail: "*36*38*"
-    kind: r_bug_fixed
-    ref: U28
-    reason: >-
-      summary_text reports 38 p-values where metacheck reports 36 because pytacheck recovers the
-      two p-values inside Grobid link text (U28)
-  - module: [stat_check, stat_effect_size, stat_p_nonsig]
-    input: problems/0956797617737129.xml
-    field: [table.text, table.expanded]
-    match: values
-    kind: r_bug_fixed
-    ref: U28
-    reason: >-
-      sentences keep 'see Fig. 3a' and 'see Fig. 4'; metacheck's link-text replacement over
-      every row turns 'Fig' into the supplement's URL
-  - module: stat_p_nonsig
-    input: problems/0956797617737129.xml
-    field: [report]
-    match: values
-    kind: r_bug_fixed
-    ref: U28
-    reason: >-
-      the report's table keeps the whole sentence 'see Fig ... Supplemental Material' (391
-      characters), so it is cut to 300 and a line says so (metacheck 0.4.4.36); metacheck's
-      link-text replacement makes the same sentence 286 characters, which is shown whole
-  - module: open_practices
-    input: problems/0956797617737129.xml
-    field: [report, summary_table.*_statements, summary_table.data_statement, table]
-    match: values
-    kind: r_bug_fixed
-    ref: U28
-    reason: >-
-      the data statement links osf.io/6b4ag (metacheck: file://localhost/opt/grobid/...
-      from a link without a target) and the statements keep their text where metacheck
-      replaced 'Supplemental Material' with the URL in every row; in the data availability
-      statement (summary_table.data_statement, metacheck 0.5.1) the link 'osf.io/zmf4c/...'
-      is printed as its target with the '; ' before it kept
-  # chi-squared tests printed with the sign (U285) ----------------------------
-  - module: stat_check
-    input: psychsci/0956797614527830.json
-    field: [summary_text, report]
-    match: wording
-    kind: r_bug_fixed
-    ref: U285
-    reason: >-
-      the paper reports one test, 'χ² (1, N = 32) = 5.24, p = .022', which statcheck reads only
-      with a plain 2; pytacheck finds it and says that there is no t- or F-test, metacheck says
-      that it finds no test at all
   # signs that Grobid misreads and metacheck leaves (U281) ----------------------
-  - module: [all_p_values, stat_p_exact, stat_p_nonsig]
+  - module: [stat_check, stat_effect_size]
     input: debruine/debruine-sex.xml
-    field: [traffic_light, summary_text, report, summary_table.*, table]
+    field: [summary_text, report, summary_table.*, table]
     match: values
     kind: r_bug_fixed
     ref: U281
     reason: >-
-      Grobid reads 'p = 0.92' as 'p ¼ 0:92' in this article (Proc. R. Soc. Lond. B, 2004).
-      metacheck puts '=' back but not the decimal point. With both put back pytacheck finds 14
-      p-values (metacheck 0), two of them imprecise (0) and six not significant (0)
+      Grobid reads '=' as '¼' and '.' as ':' in this article (Proc. R. Soc. Lond. B, 2004).
+      metacheck 0.6.1.34 repairs ':' in p-values and some '¼', but its negative lookbehind
+      (?<!6) skips 'F 1,106 ¼' and 'F 1,76 ¼' (because 106 and 76 end in 6); pytacheck's
+      _QUARTER_EQ recovers all 11 F-tests (metacheck finds 3)
+  - module: [stat_p_exact, stat_p_nonsig]
+    input: debruine/debruine-sex.xml
+    field: table.expanded
+    match: values
+    kind: r_bug_fixed
+    ref: U281
+    reason: >-
+      expanded sentences keep 'F 1,106 = 0.01' and 'F 1,76 = ...' where metacheck leaves
+      'F 1, 106 ¼ 0:01' un-repaired (U281)
   - module: ethics_check
     input: debruine/debruine-sex.xml
     field: [report, summary_table.data_source_statements, table.text]
@@ -106,110 +48,9 @@ differences:
     reason: >-
       in the same article the participant statements read 'mean age = 19.2 years, s:d: = 1.6' and
       'mean age = 19.7 years, s:d: = 1.2' instead of '= 19:2', '= 1:6', '= 19:7' and '= 1:2'
-  # tests whose minus has a space after it (U292) ------------------------------
-  - module: stat_check
-    input: bibr12/preprint.json
-    field: [summary_table.statcheck_found, table]
-    match: values
-    kind: r_bug_fixed
-    ref: U292
-    reason: >-
-      two more t-tests (121 instead of 119), printed with a space after the minus: 't(97) = - 3.37'
-      and 't(491) = - 2.79'; statcheck reads the number only when the minus stands against it
-  # all_urls on bibr's links (D82) -------------------------------------------
-  # Scoped tightly by field, input, and exact diff detail so wiping tables,
-  # regressing URL counts, or altering traffic lights cannot slip past the gate.
-  - module: all_urls
-    input: "*"
-    field: table
-    match: values
-    detail: "columns only in R [], only in Python ['link_text', 'url', 'domain', 'source']"
-    kind: deliberate
-    ref: D82
-    reason: >-
-      all_urls adds the link_text, url, domain and source columns to its output table
-  - module: all_urls
-    input: bibr12/full.json
-    field: traffic_light
-    match: values
-    detail: "R='na' py='info'"
-    kind: deliberate
-    ref: D82
-    reason: >-
-      bibr12/full.json carries 1 structured bibr link that metacheck's regex misses, so
-      pytacheck reports 'info' instead of 'na'
-  - module: all_urls
-    input: problems/0956797617737129.xml
-    field: table.text
-    match: wording
-    kind: deliberate
-    ref: D82
-    reason: >-
-      all_urls reports link target URLs alongside visible link text (U28 / D82)
-  - module: all_urls
-    input: [demos/to_err_is_human.xml, demos/to_err_is_human.json]
-    field: [summary_table.urls, table]
-    match: values
-    detail: ["row 1: R=7 py=6", "rows R=7 py=6"]
-    kind: deliberate
-    ref: D82
-    reason: >-
-      drops 1 dotted non-URL false positive (7 -> 6)
-  - module: all_urls
-    input: formats/published.pdf.tei.xml
-    field: [summary_table.urls, table]
-    match: values
-    detail: ["row 1: R=15 py=11", "rows R=15 py=11"]
-    kind: deliberate
-    ref: D82
-    reason: >-
-      drops 4 dotted non-URL false positives (15 -> 11)
-  - module: all_urls
-    input: [formats/preprint.pdf.tei.xml, formats/apa.xml]
-    field: [summary_table.urls, table]
-    match: values
-    detail: ["row 1: R=12 py=11", "rows R=12 py=11"]
-    kind: deliberate
-    ref: D82
-    reason: >-
-      drops 1 dotted non-URL false positive (12 -> 11)
-  - module: all_urls
-    input: debruine/debruine-fret.xml
-    field: [summary_table.urls, table]
-    match: values
-    detail: ["row 1: R=2 py=1", "rows R=2 py=1"]
-    kind: deliberate
-    ref: D82
-    reason: >-
-      drops 1 dotted non-URL false positive (2 -> 1)
-  - module: all_urls
-    input: debruine/debruine-child.xml
-    field: [summary_table.urls, table]
-    match: values
-    detail: ["row 1: R=4 py=3", "rows R=4 py=3"]
-    kind: deliberate
-    ref: D82
-    reason: >-
-      drops 1 dotted non-URL false positive (4 -> 3)
-  - module: all_urls
-    input: bibr12/preprint.json
-    field: [summary_table.urls, table]
-    match: values
-    detail: ["row 1: R=15 py=14", "rows R=15 py=14"]
-    kind: deliberate
-    ref: D82
-    reason: >-
-      drops 1 dotted non-URL false positive (15 -> 14)
-  - module: all_urls
-    input: bibr12/full.json
-    field: [summary_table.urls, table]
-    match: values
-    detail: ["row 1: R=0 py=1", "rows R=0 py=1"]
-    kind: deliberate
-    ref: D82
-    reason: >-
-      includes 1 structured bibr link missed by metacheck's regex (0 -> 1)
-  # bibr structured stats, citation linking diagnostics, and float-section p_place ----------
+  # D82 (all_urls on bibr's links) adopted as default (use_bibr = TRUE) in metacheck 3b7be669:
+  # all_urls now agrees 100% with metacheck across all 23 accuracy corpus inputs.
+  # bibr structured stats, citation linking diagnostics ----------
   - module: stat_effect_size
     input: bibr12/preprint.json
     field: [report, summary_table.ttests_with_es, table]
@@ -219,7 +60,7 @@ differences:
     reason: >-
       stat_effect_size merges bibr's structured stat/eq rows alongside extract_eq(), recovering
       two t-tests split by whitespace after an ASCII minus sign (t(97) = - 3.37, t(491) = - 2.79:
-      51 vs 49 t-tests with effect sizes, 117 vs 115 rows, 49 vs 47 matches under assumptions)
+      49 vs 47 t-tests with effect sizes, 121 vs 119 rows, 49 vs 47 matches under assumptions)
   - module: ref_consistency
     input: [bibr12/PMC4383902.json, bibr12/preprint.json]
     field: report
@@ -229,15 +70,15 @@ differences:
     reason: >-
       ref_consistency appends bibr's extraction.diagnostics.citation_linking rejection summary
       to the report; metacheck ignores extraction diagnostics
-  - module: [all_p_values, stat_p_exact]
-    input: bibr12/probe_docx.json
-    field: table.place
-    match: wording
-    kind: r_bug_fixed
-    ref: U277
+  - module: figure_table_refs
+    input: "*"
+    field: [table, report]
+    match: values
+    kind: deliberate
+    ref: D178
     reason: >-
-      probe_docx.json has a captionless table (text_id=NA, section_id=2) inside the Introduction
-      prose section; metacheck's .p_place() falls back by section_id for any section and
-      mislabels the prose p-value as 'table_note', whereas pytacheck keeps it 'body'
+      figure_table_refs adds page_number and has_alt_text columns to table and surfaces
+      other unreferenced elements (supplements, footnotes, labeled equations) in report;
+      metacheck omits those bibr float metadata and v13 xref extensions
 
 floors: []  # every module agrees with metacheck on 90% of its inputs or more

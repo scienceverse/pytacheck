@@ -35,7 +35,7 @@ INSTALL_RECORD = ".pytacheck-install.json"
 #: every install record name, read in this order (the written one first); never hashed,
 #: never taken from a pack source
 INSTALL_RECORDS = (INSTALL_RECORD, ".metacheck-install.json")
-_SKIP_DIRS = frozenset({".git", "__pycache__"})
+_SKIP_DIRS = frozenset({".git", "__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache"})
 
 
 def clear_cache() -> None:

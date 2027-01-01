@@ -1,11 +1,11 @@
 """Tight integration with bibr, the ScienceVerse extraction pipeline.
 
-bibr turns PDF/DOCX/HTML/ePub papers into bibr export schema 12.x, the
-schema pytacheck targets. With ``pip install "metacheck[bibr]"`` it runs
-in-process: extraction results are read straight into native 12.x
+bibr turns PDF/DOCX/HTML/ePub papers into bibr export schema 12.x/13.x, the
+schemas pytacheck reads natively. With ``pip install "metacheck[bibr]"`` it runs
+in-process: extraction results are read straight into native 12.x/13.x
 :class:`~metacheck.papers.Paper` objects (see :func:`metacheck.papers.from_bibr`
 and :mod:`metacheck.io.bibr12`), exactly as the same export read from JSON,
-without writing a file. ``paper_write()`` saves such a paper as a 12.0 file.
+without writing a file. ``paper_write()`` saves such a paper as a 12.0 or 13.0 file.
 
 Without the extra, :func:`chew` raises an error explaining how to install
 it; a remote bibr server can still be used through ``convert_bibr()``.

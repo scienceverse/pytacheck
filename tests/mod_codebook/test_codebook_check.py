@@ -501,7 +501,7 @@ def test_machinery_columns_are_self_labelled() -> None:
     assert out["label_status"].tolist()[:3] == ["labelled"] * 3
     assert all(isinstance(x, str) and x for x in out["label"].tolist()[:3])
     assert out["label_method"].tolist()[:3] == ["paradata_rule"] * 3
-    assert out["codebook_variable"].tolist()[:3] == ["StartDate", "Q1_DO_order", "Q2_TEXT"]
+    assert out["codebook_variable"].iloc[:3].isna().all()
     assert out["label_status"].iloc[3] == "unlabelled"
     pd.testing.assert_frame_equal(labels_df, before)
 

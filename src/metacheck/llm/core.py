@@ -38,6 +38,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "llm",
+    "llm_max_active",
     "llm_max_calls",
     "llm_max_tokens",
     "llm_model",
@@ -161,6 +162,13 @@ def llm_max_calls(n: Any = None) -> int:
     if n is None:
         return _get("metacheck.llm_max_calls")  # type: ignore[no-any-return]
     return _set_count("metacheck.llm_max_calls", n)  # type: ignore[no-any-return]
+
+
+def llm_max_active(n: Any = None) -> int:
+    """Port of ``llm_max_active()``: the maximum number of concurrent LLM requests."""
+    if n is None:
+        return _get("metacheck.llm_max_active", 1)  # type: ignore[no-any-return]
+    return _set_count("metacheck.llm_max_active", n)  # type: ignore[no-any-return]
 
 
 def llm_max_tokens(n: Any = None) -> int | None:

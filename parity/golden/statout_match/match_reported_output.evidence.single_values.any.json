@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 2,
+    "nrow": 1,
     "names": [
       "text_id",
       "grp_id",
@@ -25,96 +25,83 @@
       {
         "t": "int",
         "v": [
-          2,
           2
         ]
       },
       {
         "t": "int",
         "v": [
-          1,
           1
         ]
       },
       {
         "t": "chr",
         "v": [
-          "B=-0.323",
-          "p=<0.001"
+          "B=-0.323 p=<0.001"
         ]
       },
       {
         "t": "int",
         "v": [
-          1,
-          1
+          2
         ]
       },
       {
         "t": "int",
         "v": [
-          1,
           1
         ]
       },
       {
         "t": "lgl",
         "v": [
-          true,
           true
         ]
       },
       {
         "t": "chr",
         "v": [
-          "B=-0.323",
+          "B=-0.323"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
           "p=<0.001"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "",
-          ""
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          "a.R",
           "a.R"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "a1",
-          "a2"
+          "a1"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "full",
-          "full"
+          "partial"
         ]
       },
       {
         "t": "lgl",
         "v": [
-          false,
-          false
+          true
         ]
       },
       {
         "t": "int",
         "v": [
-          1,
           1
         ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

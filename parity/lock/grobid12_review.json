@@ -2,7 +2,7 @@
 ".grobid_to_bibr.review_sentences": {"r": "a849fc6dfe4d9bd9", "py": "69ee8f0de4d0c91e", "diff": ["bib.text_id[]", "eq.text_id[]", "figure.caption[]", "figure.text_id[]", "footnote.text_id[]", "info.abstract[]", "text", "url.end[]", "url.start[]", "url.text_id[]", "xref.end[]", "xref.start[]", "xref.text_id[]"]},
 ".grobid_to_bibr.review_urls": {"r": "149c6c6bd84ca6ed", "py": "023070cd478e17b1", "diff": ["text.text[]", "url.end[]", "url.start[]"]},
 "module.all_p_values.review": {"r": "e15602f04c804f61", "py": "df9ce604334b1243", "diff": ["table.text_id[]"]},
-"module.all_urls.review": {"r": "403f92261becaf51", "py": "036af512b1290743", "diff": ["summary_table.urls[]", "table"]},
+"module.all_urls.review": {"r": "5ca4fe72ef417140", "py": "bd3b1de479ed3901", "diff": ["table.text_id[]"]},
 "module.stat_check.review": {"r": "557ee093efab7268", "py": "d88e804f88f47318", "diff": ["table.text[]", "table.text_id[]"]},
 "write_read.review_sentences": {"r": "a849fc6dfe4d9bd9", "py": "69ee8f0de4d0c91e", "diff": ["bib.text_id[]", "eq.text_id[]", "figure.caption[]", "figure.text_id[]", "footnote.text_id[]", "info.abstract[]", "text", "url.end[]", "url.start[]", "url.text_id[]", "xref.end[]", "xref.start[]", "xref.text_id[]"]},
 "write_read.review_urls": {"r": "149c6c6bd84ca6ed", "py": "023070cd478e17b1", "diff": ["text.text[]", "url.end[]", "url.start[]"]},

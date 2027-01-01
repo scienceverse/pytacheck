@@ -49,7 +49,11 @@
           "kind",
           "paper_id",
           "header",
-          "section_type"
+          "section_type",
+          "link_text",
+          "url",
+          "domain",
+          "source"
         ],
         "v": [
           {
@@ -121,13 +125,41 @@
               "unknown",
               "unknown"
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://osf.io/x",
+              "https://github.com/a/b"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "osf.io",
+              "github.com"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text",
+              "text"
+            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          ""
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\" data-escape=\"1\"><thead><tr><th>URL<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>https://osf.io/x<\/td><\/tr><tr class=\"even\"><td>https://github.com/a/b<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -137,7 +169,10 @@
         ]
       },
       {
-        "t": "null"
+        "t": "chr",
+        "v": [
+          "We found 2 possible URLs."
+        ]
       },
       {
         "t": "df",
@@ -175,6 +210,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

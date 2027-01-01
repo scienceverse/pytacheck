@@ -399,7 +399,6 @@ def assess_py(
     candidate = [x for x, w in zip(unres_lower, in_written, strict=True) if not w]
     missing_inputs = repro_missing_inputs(candidate, plan, structure_df)
     n_missing = len(missing_inputs)
-    n_withheld = sum(s == "withheld_size" for s in h._chr_col(missing_inputs, "status"))
 
     # -- Parsing ----------------------------------------------------------------------------
     # code_check only checks R files for syntax errors, so Python files are checked here,
@@ -673,7 +672,7 @@ def assess_py(
     if execute:
         intro = (
             "This module also assesses whether the paper's Python code could be run on its "
-            "data, and — because `execute = TRUE` — **actually ran it**. "
+            "data, and — because `execute = TRUE` — **also tried to run it**. "
         )
     else:
         intro = (
@@ -719,9 +718,9 @@ def assess_py(
     else:
         report_missing = (
             f"{n_missing:d} input file{plural(n_missing)} the code reads "
-            f"{plural(n_missing, 'is', 'are')} not available. Files withheld only because of "
-            "their size are distinguished from files absent from the repository — the former "
-            "are a size-cap issue, not a reproducibility failure."
+            f"{plural(n_missing, 'is', 'are')} not available. The table says of each whether "
+            "it is absent from the repository, only inside an archive there, or listed there "
+            "but not downloaded."
         )
         missing_table = rc._missing_frame(missing_inputs)
 
@@ -895,10 +894,7 @@ def assess_py(
             lines.append(groups_sentence)
     if len(reported_inputs) > 0:
         nr = len(reported_inputs)
-        lines.append(
-            f"{nr:d} referenced Python input{plural(nr)} unavailable ({n_withheld:d} withheld "
-            "due to size)."
-        )
+        lines.append(f"{nr:d} referenced Python input{plural(nr)} unavailable.")
     lines.append(
         f"{n_deps:d} installable Python dependenc{'y' if n_deps == 1 else 'ies'} detected."
     )

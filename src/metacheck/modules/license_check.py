@@ -23,18 +23,58 @@ _CC_URL = re.compile(
 )
 # "CC BY 4.0", "CC-BY-NC-ND 4.0", "CC0 1.0", "Creative Commons Attribution 4.0"
 _CC_NAME = re.compile(
-    r"\bCC[- ]?(?P<kind>BY(?:[- ](?:NC|SA|ND)){0,2}|0)\b(?:[- ](?P<version>\d\.\d))?",
+    r"\bCC[- ]?(?P<kind>BY(?:[- ](?:NC|SA|ND)){0,2}|0(?![.,][0-9]))\b(?:[- ](?P<version>\d\.\d))?",
     re.IGNORECASE,
 )
 _CC_WORDS = re.compile(
-    r"Creative Commons (?P<words>Attribution(?:[- ](?:Non-?Commercial|Share-?Alike|"
-    r"No-?Deriv(?:atives|s)?)){0,2})(?: License)?(?:,? (?:version )?(?P<version>\d\.\d))?",
+    r"Creative Commons (?P<words>Attribution(?:(?:[- ]|, )(?:Non[- ]?Commercial|Share[- ]?Alike|"
+    r"No[- ]?Deriv(?:atives|s)?)){0,2})(?: License)?(?:,? (?:version )?(?P<version>\d\.\d))?",
     re.IGNORECASE,
 )
 _WORD_CODES = (("commercial", "NC"), ("share", "SA"), ("deriv", "ND"))
 _RESERVED = re.compile(r"all rights reserved", re.IGNORECASE)
 # a sentence worth parsing for a license
-_MENTION = re.compile(r"creative ?commons|\bCC[- ]?(?:BY|0)\b|all rights reserved", re.IGNORECASE)
+_MENTION = re.compile(
+    r"creative ?commons|\bCC[- \u2010-\u2015]?(?:BY|0)\b|all rights reserved", re.IGNORECASE
+)
+_DASH_NORM = re.compile(r"\s*[-\u2010-\u2015\u2212]+\s*")
+
+# whether each sentence is about the license of the article itself, not of its
+# data, a figure, a map, a questionnaire or its accepted manuscript
+_LICENSE_OTHER = (
+    r"\b(?:data(?! mining)|datasets?|codes?|scripts?|software|fig(?:ures?|s)?|images?|photo\w*|"
+    r"map(?:s|ping)?|openstreetmap|stimuli|materials|questionnaires?|scales?|items|supplement\w*|"
+    r"accepted manuscript|reprinted|reproduced|republished|redrawn|adapted|modified|igo)\b"
+)
+_LICENSE_ARTICLE = (
+    r"(?<!\bin )(?<!\bfor )(?<!\bwith )(?<!\bciting )\bthis (?:is an? )?(?:open[- ]access )?"
+    r"(?:article|paper|work|publication|preprint|manuscript)\b|"
+    r"\b(?:the (?:article|paper)|this (?:document|contribution|review|report|chapter|letter|study)) is "
+    r"(?:published|licen[cs]ed|distributed)\b|\barticle content\b|"
+    r"\b(?:este|cet|dieser|dieses|questo) (?:\S+ ){0,3}(?:art[\u00edi]culo|artigo|article|artikel|articolo|werk)\b|"
+    r"\bopen[- ]access article|\bre-?use (?:permitted|allowed)|"
+    r"\bpermits (?:unrestricted )?use, (?:sharing, adaptation, )?distribution|"
+    r"\bit is made available under\b"
+)
+_LICENSE_START = (
+    r"^\W{0,3}(?:copyright\b|\u00a9|the author\(s\) [0-9]{4}\b|open access\b|licen[cs]e:|"
+    r"(?:published|distributed|licen[cs]ed|available) under\b|"
+    r"published (?:on|by) .{1,80}?\b(?:under|open access)\b|"
+    r"(?:see|to view a copy of this licen[cs]e,? visit) https?://creativecommons|"
+    r"weitere details zur lizenz\b)"
+)
+_RX_OTHER = re.compile(_LICENSE_OTHER, re.IGNORECASE | re.DOTALL)
+_RX_START = re.compile(_LICENSE_START, re.IGNORECASE | re.DOTALL)
+_RX_ARTICLE_FIRST = re.compile(
+    rf"^(?:(?!{_LICENSE_OTHER}).)*?(?:{_LICENSE_ARTICLE})", re.IGNORECASE | re.DOTALL
+)
+
+
+def _license_of_article(sentence: str) -> bool:
+    """Port of ``.license_of_article()``."""
+    return bool(_RX_ARTICLE_FIRST.search(sentence)) or (
+        bool(_RX_START.search(sentence)) and not bool(_RX_OTHER.search(sentence))
+    )
 #: licenses that let anyone reuse the paper, also commercially
 OPEN = ("CC-BY", "CC-BY-SA", "CC0", "PDDL", "ODC-BY")
 
@@ -47,20 +87,21 @@ def _spdx(kind: str, version: str | None) -> str:
 
 def _from_text(text: str) -> str | None:
     """The SPDX ID of the Creative Commons license *text* names, if any."""
-    m = _CC_URL.search(text)
+    s = _DASH_NORM.sub("-", text)
+    m = _CC_URL.search(s)
     if m:
         if m["pd"]:
             return "CC0-1.0" if m["pd"].lower() == "zero" else "CC-PDM-1.0"
         return _spdx(m["kind"], m["version"])
-    m = _CC_NAME.search(text)
+    m = _CC_NAME.search(s)
     if m:
         return _spdx(m["kind"], m["version"])
-    m = _CC_WORDS.search(text)
+    m = _CC_WORDS.search(s)
     if m:
         words = m["words"].lower()
         codes = [code for word, code in _WORD_CODES if word in words]
         return _spdx("-".join(["BY", *codes]), m["version"])
-    if _RESERVED.search(text):
+    if _RESERVED.search(s):
         return "all-rights-reserved"
     return None
 
@@ -132,11 +173,22 @@ def _paper_row(paper: Paper) -> dict[str, Any]:
     if spdx is None:
         # cascade: bibr found no license, so look for one in the text
         found_by = statement = None
-        for sentence in text_search(paper)["text"].dropna().astype(str):
-            spdx = _from_text(sentence) if _MENTION.search(sentence) else None
-            if spdx:
-                found_by, statement = "text", sentence
-                break
+        sents = [
+            s.replace("\u00a0", " ")
+            for s in text_search(paper)["text"].dropna().astype(str).tolist()
+        ]
+        own = [s for s in sents if _MENTION.search(s) and _license_of_article(s)]
+        got = [_from_text(s) for s in own]
+        # a Creative Commons license before "all rights reserved"
+        pick = next(
+            (i for i, g in enumerate(got) if g not in (None, "all-rights-reserved")),
+            next((i for i, g in enumerate(got) if g == "all-rights-reserved"), None),
+        )
+        if pick is not None:
+            spdx = got[pick]
+            found_by = "text"
+            statement = own[pick]
+            url = None
     if spdx == "all-rights-reserved":
         spdx = None
     return {
@@ -202,10 +254,10 @@ def license_check(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noq
         n_open = int(summary_table["open"].fillna(False).sum())
         summary_text = (
             f"{n_open} of {len(papers)} papers have an open license; "
-            f"{len(papers) - len(table)} have no license that could be found."
+            f"for {len(papers) - len(table)} we found no license of the paper that this check knows."
         )
     elif not len(table):
-        tl, summary_text = "na", "No license was found."
+        tl, summary_text = "na", "We found no license of the paper that this check knows."
     else:
         row = table.iloc[0]
         name = row["license"] if row["license"] is not pd.NA else "All rights reserved"
@@ -216,21 +268,21 @@ def license_check(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noq
             tl = "yellow"
             summary_text = f"The paper's license restricts reuse: {name}."
             report = summary_text + (
-                " A license that forbids commercial reuse or derivatives (or all rights "
-                "reserved) keeps the paper from being reused in teaching material, "
-                "reviews and text mining; consider CC BY."
+                " A license with NC does not allow commercial reuse, one with ND does not "
+                'allow sharing changed or translated versions, and "all rights reserved" '
+                "allows little reuse without permission; consider CC BY, if you can choose "
+                "the license."
             )
         else:
             tl, summary_text = (
                 "yellow",
-                f"The paper's license is not a Creative Commons one: {name}.",
+                f"This check does not know the paper's license ({name}), so look up whether it allows reuse.",
             )
         report = report or summary_text
 
     return {
         "table": table,
         "summary_table": summary_table,
-        "na_replace": {"open": False},
         "traffic_light": tl,
         "summary_text": summary_text,
         "report": report,

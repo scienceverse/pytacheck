@@ -92,7 +92,7 @@
             "v": [
               39,
               168,
-              119,
+              120,
               27,
               36,
               40,
@@ -111,12 +111,12 @@
               170,
               171,
               182,
-              131,
-              135,
-              229,
-              334,
+              132,
+              136,
+              230,
               335,
-              351
+              336,
+              352
             ]
           },
           {
@@ -476,7 +476,7 @@
       {
         "t": "chr",
         "v": [
-          "All papers that appeared to report data about people or animals that need an ethics statement contained one."
+          "All papers that appeared to report, or may report, data about people or animals that need an ethics statement contained one."
         ]
       },
       {
@@ -488,7 +488,7 @@
       {
         "t": "chr",
         "v": [
-          "All papers that appeared to report data about people or animals that need an ethics statement contained one."
+          "All papers that appeared to report, or may report, data about people or animals that need an ethics statement contained one."
         ]
       },
       {
@@ -646,6 +646,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

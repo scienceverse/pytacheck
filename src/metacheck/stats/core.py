@@ -14,6 +14,90 @@ from metacheck._r.regex import compile_r
 __all__ = ["stats"]
 
 _ALL_STATS = ("t", "F", "cor", "chisq", "Z", "Q")
+_CHI_LETTER = r"([\u03c7\u03a7\uab53\U0001d712\U0001d6d8\U0001d74c]|(?<![a-z])(?:[Xx]|[Cc]hi))"
+_CHI_SQUARED_SIGN = compile_r(_CHI_LETTER + r"(\s?)\u00b2", perl=True)
+_CHI_SQUARED_RAW = compile_r("(^|" + _CHI_LETTER + r"(?:\\\s)?)2", perl=True)
+_ETA_SQUARED_P = compile_r(
+    r"([\u03b7\u019e\u0220\u0273\U0001d6c8\U0001d702\U0001d73c\U0001d776\U0001d7b0\u03c9\U0001d714]"
+    r"|\u03b5(?!\s?2\s))(\s?)([2\u00b2])(\s?_?)[pP](?=\s?[<>=\u2264\u2265])",
+    perl=True,
+)
+_PLAIN_EXP = compile_r(r"(?<=\d)\s?([eE])\s?[\u2212\u2013\u2010\u2011]\s?(?=\d)", perl=True)
+_MSE_BETWEEN = compile_r(r"[,;]\s*MS[Ee]?\s*=\s*[\d.,]*\d(?=\s*[,;])", perl=True)
+_SEMI_BEFORE_P = compile_r(r"(?<=\d)\s*;\s*(?=[pP]\s?[<>=≤≥])", perl=True)
+_CAP_P = compile_r(r"(?<![\w.])P(?=\s?[<>=≤≥])", perl=True)
+_DEC_COMMA = compile_r(
+    r"([=<>≤≥]\s?[-−–]?\d+),(?=\d{1,2}\s*,\s*p\s?[<>=≤≥])",
+    perl=True,
+)
+_WORD_T_PAREN = compile_r(r"(?<=[a-z])(?<![tT][- ‐-–][tT]es)t(?=\s?\()", perl=True)
+_SPACED_T_MINUS = re.compile(
+    r"(\b(?:[tr]\s*\(\s*\d+(?:\.\d+)?\s*\)|[zZ])\s*[=<>≤≥]\s*)([-−–])([ \t]+)(?=\.?[0-9])"
+)
+_P_POWER = re.compile(
+    r"(\bp\s*[=<>≤≥]\s*)([1-9](?:\.\d+)?)\s*(?:e|[x×*]\s*10\s*\^?)"
+    r"\s*[-−–]\s*(\d{1,3})(?![\da-z]|\.\d)",
+    re.I,
+)
+
+
+def _statcheck_text(text: str) -> tuple[str, list[tuple[int, int]] | None]:
+    """Prepare a sentence for statcheck (port of ``.statcheck_text()``).
+
+    Tracks exact source offsets when only length-preserving or scientific-p
+    transforms modified *text*; returns ``shifts=None`` when structural edits
+    (MSE removal, ``_df_brackets``, semicolon/word-t rewrites) shifted offsets so
+    the caller falls back to :func:`_statcheck_raw`.
+    """
+    from metacheck.stats.helpers import _df_brackets_one, _stat_numeric_text
+
+    checked = _stat_numeric_text(text)
+    checked = _PLAIN_EXP.sub(r"\1-", checked)
+    # Move the space in "t(20)=− 2.00" or "z = – 1.48" before the minus (and
+    # normalise en-dash to plain "-") so statcheck reads the sign without
+    # changing character offsets.
+    checked = _SPACED_T_MINUS.sub(r"\1\3-", checked)
+    struct = _MSE_BETWEEN.sub("", checked)
+    struct = _df_brackets_one(struct)
+    if "\u00b2" in struct:
+        struct = _CHI_SQUARED_SIGN.sub(r"\1\g<2>2", struct)
+    struct = _ETA_SQUARED_P.sub(lambda m: f"{m[1]}p{m[3]}{m[2]}{m[4]}", struct)
+    struct = _SEMI_BEFORE_P.sub(", ", struct)
+    struct = _CAP_P.sub("p", struct)
+    struct = _DEC_COMMA.sub(r"\1.", struct)
+    struct = _WORD_T_PAREN.sub("t:", struct)
+
+    exact_offsets = len(struct) == len(text) and (
+        struct == checked
+        or (
+            not _MSE_BETWEEN.search(checked)
+            and _df_brackets_one(checked) == checked
+            and not _SEMI_BEFORE_P.search(checked)
+            and not _CAP_P.search(checked)
+            and not _WORD_T_PAREN.search(checked)
+        )
+    )
+    shifts: list[tuple[int, int]] = []
+
+    def decimal(m: re.Match[str]) -> str:
+        power = int(m[3])
+        if not 1 <= power <= 307:
+            return m[0]
+        result = m[1] + "0." + "0" * (power - 1) + m[2].replace(".", "")
+        if exact_offsets:
+            shift = (shifts[-1][1] if shifts else 0) + len(m[0]) - len(result)
+            shifts.append((m.end() - shift, shift))
+        return result
+
+    return _P_POWER.sub(decimal, struct), (shifts if exact_offsets else None)
+
+
+def _source_pos(position: int, shifts: list[tuple[int, int]]) -> int:
+    """Translate a boundary in the checked sentence back to the printed one."""
+    for boundary, shift in reversed(shifts):
+        if boundary <= position:
+            return position + shift
+    return position
 
 
 def stats(
@@ -75,56 +159,51 @@ def stats(
     # Repair statistical superscripts/subscripts from bibr's text.formatted for
     # statcheck scanning only, leaving table["text"] as the paper's original text.
     scan_table = _stat_formatted_text(table)
-    texts = [None if pd.isna(t) else _statcheck_text(str(t)) for t in scan_table["text"].tolist()]
+    texts = [None if pd.isna(t) else str(t) for t in scan_table["text"].tolist()]
+    originals: dict[int, tuple[str, list[tuple[int, int]] | None]] = {}
+    for i, sentence in enumerate(texts):
+        if sentence:
+            checked, shifts = _statcheck_text(sentence)
+            if checked != sentence:
+                originals[i] = sentence, shifts
+                texts[i] = checked
     sources, columns = _statcheck_quiet(
         texts, stat, OneTailedTests, alpha, pEqualAlphaSig, pZeroError, OneTailedTxt, AllPValues
     )
     if not sources:
         return pd.DataFrame()
-    if "raw" in columns:
-        # the test as the paper prints it
-        printed = table["text"].tolist()
-        raw = columns["raw"]
-        columns["raw"] = pd.Series(
-            [_statcheck_raw(r, printed[i]) for r, i in zip(raw.tolist(), sources, strict=True)],
-            index=raw.index,
-            dtype=raw.dtype,
-        )
-
     # dplyr::left_join(checks, text, by = "source"), then drop `source`
     right = table.drop(columns=["source"], errors="ignore")
     right = right.iloc[sources].reset_index(drop=True)
     left = pd.DataFrame(columns)
+    if "raw" in left:
+        # Recover each occurrence in order from its checked sentence first
+        # (preserving exact raised dots, spaced minuses, chi², and scientific
+        # notation even when the same p appears twice with different typography).
+        cursors: dict[tuple[int, str], int] = {}
+        printed = table["text"].tolist()
+        for i, source in enumerate(sources):
+            raw = left.at[i, "raw"]
+            if not isinstance(raw, str):
+                continue
+            if source in originals:
+                sentence, shifts = originals[source]
+                if shifts is not None and sentence == printed[source]:
+                    prepared = texts[source]
+                    if prepared:
+                        start = prepared.find(raw, cursors.get((source, raw), 0))
+                        if start >= 0:
+                            cursors[source, raw] = end = start + len(raw)
+                            left.at[i, "raw"] = sentence[
+                                _source_pos(start, shifts) : _source_pos(end, shifts)
+                            ]
+                            continue
+            left.at[i, "raw"] = _statcheck_raw(raw, printed[source])
     dupes = [c for c in right.columns if c in left.columns]
     if dupes:
         left = left.rename(columns={c: f"{c}.x" for c in dupes})
         right = right.rename(columns={c: f"{c}.y" for c in dupes})
     return pd.concat([left, right], axis=1)
-
-
-_CHI_LETTER = "([\u03c7\u03a7Xx\uab53\U0001d712\U0001d6d8\U0001d74c])"
-_CHI_SQUARED_SIGN = re.compile(_CHI_LETTER + r"(\s?)\u00b2")
-_CHI_SQUARED_RAW = re.compile("(^|" + _CHI_LETTER + r"(?:\\\s)?)2")
-_SPACED_MINUS = re.compile("(?<=[=<>])(\\s?)[-\u2212\u2013]\\s+(?=\\.?[0-9])")
-_ETA_SQUARED_P = re.compile(r"([\u03b7\u03c9])\s?([2\u00b2])\s?_?[pP](?=\s?[<>=\u2264\u2265])")
-
-
-def _statcheck_text(text: str) -> str:
-    """A sentence in the form statcheck reads (U285).
-
-    * The 2 of a chi-squared as a plain "2": statcheck does not know the sign for it, so
-      "\u03c7\u00b2(1) = 3.20, p = .07" was no test.
-    * The p of a partial eta (or omega) squared before its 2: statcheck takes every "p = .11"
-      for a p-value, also the end of "\u03b72 p = .11", so a sentence with one test and its effect
-      size had two p-values and an ``apa_factor`` of 0.5.
-    * A minus without the space that some papers print after it ("t(28) = \u2212 2.20"): statcheck
-      does not read such a test (U292).
-    """
-    if "\u00b2" in text:
-        text = _CHI_SQUARED_SIGN.sub(r"\1\g<2>2", text)
-    if "\u03b7" in text or "\u03c9" in text:
-        text = _ETA_SQUARED_P.sub(r"\1p\2", text)
-    return _SPACED_MINUS.sub(r"\1-", text)
 
 
 def _statcheck_raw(raw: Any, printed: Any) -> Any:
@@ -133,7 +212,10 @@ def _statcheck_raw(raw: Any, printed: Any) -> Any:
     if not isinstance(raw, str) or not isinstance(printed, str) or raw in printed:
         return raw
     pattern = _CHI_SQUARED_RAW.sub("\\1[2\u00b2]", re.escape(raw))
-    m = re.search(pattern.replace("\\-", "[-\u2212\u2013]\\s*"), printed)
+    pattern = pattern.replace("\\.", "[.\u00b7\u2022\u2219\u22c5]")
+    pattern = pattern.replace("\\-", "[-\u2212\u2013]\\s*")
+    pattern = pattern.replace("<", "[<\u2264]").replace(">", "[>\u2265]")
+    m = re.search(pattern, printed)
     return raw if m is None else m.group()
 
 
@@ -144,21 +226,27 @@ def _table_cell_stat_rows(paper: Any) -> pd.DataFrame | None:
     """Extract table cells that contain digits and a comparator for statcheck scanning."""
     from metacheck._values import is_missing
     from metacheck.papers.tables import paper_table
-    from metacheck.statout.match_table import _table_contents_depths, _table_split_header
+    from metacheck.statout.match_table import (
+        _table_contents_depths,
+        _table_effective_contents,
+        _table_split_header,
+    )
     from metacheck.text.extract import _cells
 
     tb = paper_table(paper, "table")
-    if not len(tb) or "contents" not in tb.columns:
+    if not len(tb) or not ({"contents", "html"} & set(tb.columns)):
         return None
     pids = tb["paper_id"].tolist()
     sids = tb["section_id"].tolist() if "section_id" in tb.columns else [None] * len(tb)
     tids = tb["text_id"].tolist() if "text_id" in tb.columns else [None] * len(tb)
+    depths = _table_contents_depths(paper)
     rows: list[tuple[Any, Any, Any, str]] = []
-    for pid, sid, tid, ct, depth in zip(
-        pids, sids, tids, tb["contents"].tolist(), _table_contents_depths(paper), strict=True
-    ):
-        if not isinstance(ct, list | tuple) or len(ct) < 2:
+    for i in range(len(tb)):
+        eff = _table_effective_contents(tb, i, depths[i])
+        if eff is None:
             continue
+        ct, depth = eff
+        pid, sid, tid = pids[i], sids[i], tids[i]
         _, data_rows = _table_split_header([_cells(r) for r in ct], depth)
         for row in data_rows:
             for val in row:
@@ -215,9 +303,12 @@ def _raw_parts(raw: Any) -> tuple[str, str]:
     """The statistic's text and the p's text of a statcheck ``raw`` string."""
     raw = "NA" if raw is None or raw is pd.NA else str(raw)
     test_txt = re.sub(
-        r"^.*?[=<>]\s*", "", re.sub(r",\s*[pP]\s*[=<>].*$", "", raw, count=1), count=1
+        r"^.*?[=<>≤≥]\s*",
+        "",
+        re.sub(r",\s*[pP]\s*[=<>≤≥].*$", "", raw, count=1),
+        count=1,
     )
-    p_txt = re.sub(r"^.*[pP]\s*[=<>]\s*", "", raw, count=1)
+    p_txt = re.sub(r"^.*[pP]\s*[=<>≤≥]\s*", "", raw, count=1)
     return test_txt, p_txt
 
 
@@ -241,9 +332,11 @@ _VAR_SENTENCE = (
 
 
 _ONE_SIDED_RX = (
-    r"\bone[- ]?(?:tailed|sided)\b|\bdirectional\s+(?:tests?|hypothes[ie]s|predictions?)\b|"
+    r"(?<!\bno )(?<!\bnot )(?<!\bnon[- ])\b(?:(?:one|1)[- \u2010-\u2013]?(?:tailed|sided)|"
+    r"directional\s+(?:tests?|hypothes[ie]s|predictions?))\b|"
     r"\b(?:tests?|hypothes[ie]s)\s+(?:were|was)\s+directional\b"
 )
+_TWO_SIDED_WORDS = r"\b(?:two|2)[- \u2010-\u2013]?(?:tailed|sided)\b"
 _ONE_SIDED_SCANNER: Any = None
 
 
@@ -254,12 +347,8 @@ def _one_sided_scanner() -> Any:
 
         _ONE_SIDED_SCANNER = MultiScanner(
             (
-                "one-tailed",
-                "one tailed",
-                "onetailed",
-                "one-sided",
-                "one sided",
-                "onesided",
+                "tailed",
+                "sided",
                 "directional",
             ),
             ignore_case=True,
@@ -299,6 +388,7 @@ def _stat_bound_or_variance_fits(table: pd.DataFrame) -> list[bool | None]:
         if (
             math.isnan(tv)
             or math.isnan(rp)
+            or rp == 0.0
             or math.isnan(df2)
             or test_type not in ("t", "F")
             or (test_type == "F" and math.isnan(df1))
@@ -484,6 +574,8 @@ def _stat_one_sided_fits(table: pd.DataFrame) -> list[bool | None]:
     rp_col = table["reported_p"].tolist()
     raw_col = table["raw"].tolist()
     pcomp_col = table["p_comp"].tolist()
+    text_col = table["text"].tolist() if "text" in table.columns else [""] * n
+    own_rx = compile_r(_ONE_SIDED_RX, ignore_case=True, perl=True)
     for i in range(n):
         test_type = tt_col[i]
         df1 = _num(df1_col[i])
@@ -493,6 +585,7 @@ def _stat_one_sided_fits(table: pd.DataFrame) -> list[bool | None]:
         if (
             math.isnan(tv)
             or math.isnan(rp)
+            or rp == 0.0
             or math.isnan(df2)
             or not (test_type == "t" or (test_type == "F" and df1 == 1))
         ):
@@ -503,13 +596,131 @@ def _stat_one_sided_fits(table: pd.DataFrame) -> list[bool | None]:
         lo = max(0.0, tv - 0.5 * 10.0**-d_t)
         hi = tv + 0.5 * 10.0**-d_t
         p2 = [_p_of(test_type, 1.0, df2, v) for v in (hi, lo)]
-        ranges = [(p2[0] / 2, p2[1] / 2), (1 - p2[1] / 2, 1 - p2[0] / 2)]
         comp_raw = pcomp_col[i]
         comp = (
             None if (comp_raw is None or comp_raw is pd.NA or pd.isna(comp_raw)) else str(comp_raw)
         )
+        own_words = (
+            not pd.isna(text_col[i]) and own_rx.search(str(text_col[i])) is not None
+        )
+        ranges = [(p2[0] / 2, p2[1] / 2)]
+        if comp != ">" or rp >= 0.5 or own_words:
+            ranges.append((1 - p2[1] / 2, 1 - p2[0] / 2))
         fits = [_fits_range(comp, rp, d_p, r) for r in ranges]
         out[i] = _r_any(fits)
+    return out
+
+
+_SENTENCE_SPLIT_RX = compile_r(
+    r"(?<=[.!?])(?<!\bvs\.)(?<!\bcf\.)(?<!\bal\.)(?<!\bFigs?\.)(?<!\bExps?\.)(?<!\b[A-Z]\.)\s+(?=[A-Z])",
+    perl=True,
+)
+
+
+def _stat_sentence(table: pd.DataFrame) -> list[str]:
+    """Port of ``R/stats.R::.stat_sentence()``: the own sentence of each statcheck row."""
+    if not len(table):
+        return []
+    texts = table["text"].tolist() if "text" in table.columns else [""] * len(table)
+    raws = table["raw"].tolist() if "raw" in table.columns else [""] * len(table)
+    out: list[str] = []
+    for txt, raw in zip(texts, raws, strict=True):
+        t = "" if pd.isna(txt) else str(txt)
+        r = "" if pd.isna(raw) else str(raw)
+        parts = _SENTENCE_SPLIT_RX.split(t)
+        if len(parts) <= 1:
+            out.append(t)
+            continue
+        norm_r = _statcheck_text(r)[0]
+        own = [s for s in parts if norm_r in _statcheck_text(s)[0]]
+        out.append(" ".join(own) if own else t)
+    return out
+
+
+_SPHERICITY_WORDS = (
+    r"Greenhouse\W{0,3}(?:and\s+|&\s+)?Geis+er|Geis+er\W{0,3}(?:and\s+|&\s+)?Greenhouse|"
+    r"Huy(?:nh|hn)\W{0,3}(?:and\s+|&\s+)?Feldt|\bG-?G[- ]correct|"
+    r"\bcorrect\w*\s+for\s+(?:\w+\s+(?:of\s+)?){0,2}(?:non-?)?sphericity"
+)
+_CORR_ALPHA_STRIP = compile_r(
+    r"(?:\w+[- ])?(?:adjusted|corrected)\s+(?:significance\s+)?(?:level|threshold|criterion|alpha|\u03b1)|"
+    r"(?:level|threshold|criterion|alpha|\u03b1)\s+(?:was\s+|were\s+)?(?:\w+[- ])?(?:adjusted|corrected)|"
+    r"\b(?:not|no|without)\s+(?:any\s+)?(?:Bonferroni[- ])?(?:adjust|correct)\w*(?:\s+for\s+\w+)?",
+    ignore_case=True,
+    perl=True,
+)
+_CORR_SEVERAL_RX = compile_r(
+    r"\b(?:Tukey|Bonferroni|Holm\b|Hochberg|Sidak|Scheff[e\u00e9]|Games[- \u2013]Howell|Dunnett|"
+    r"(?:Newman|Student)[- \u2013]+(?:Newman[- \u2013]+)?Keuls|FDR\b|false\s+discovery|FWER?\b|"
+    r"family-?\s?wise)|\u0160id\u00e1k|\b(?:adjusted|corrected)\s+p\b|small[- ]volume\s+correct|"
+    r"\b(?:adjust|correct)\w*\s+for\s+(?:multiplicity|\w+\s+(?:comparisons|tests|testing))|"
+    r"\bp\s?[-_]?(?:adj|corr|bonf|tukey|holm)",
+    ignore_case=True,
+    perl=True,
+)
+_SPHERICITY_RX = compile_r(_SPHERICITY_WORDS, ignore_case=True, perl=True)
+_EPSILON_RX = compile_r(r"(?:[\u03b5\u03f5]|\bepsilon)\s*=", ignore_case=True, perl=True)
+
+
+def _stat_sphericity_fits(table: pd.DataFrame) -> list[bool]:
+    """Port of ``R/stats.R::.stat_sphericity_fits()``.
+
+    Whether the p of an F-test can be corrected for sphericity (Greenhouse-Geisser,
+    Huynh-Feldt) next to the uncorrected dfs: reported_p > computed_p and
+    reported_p < pf(test_value, 1, df2 / df1, lower.tail = FALSE).
+    """
+    from metacheck.stats.statcheck import _f_upper
+
+    n = len(table)
+    out: list[bool] = [False] * n
+    if not n:
+        return out
+    for i, (tt, df1_v, df2_v, tv_v, rp_v, cp_v) in enumerate(
+        zip(
+            table["test_type"].tolist(),
+            table["df1"].tolist(),
+            table["df2"].tolist(),
+            table["test_value"].tolist(),
+            table["reported_p"].tolist(),
+            table["computed_p"].tolist(),
+            strict=True,
+        )
+    ):
+        if tt != "F":
+            continue
+        df1 = _num(df1_v)
+        df2 = _num(df2_v)
+        tv = _num(tv_v)
+        rp = _num(rp_v)
+        cp = _num(cp_v)
+        if any(math.isnan(v) for v in (df1, df2, tv, rp, cp)):
+            continue
+        if df1 > 1.0 and df1 % 1.0 == 0.0 and df2 > 0.0:
+            strongest = float(_f_upper(tv, 1.0, df2 / df1))
+            out[i] = bool(rp > cp and rp < strongest)
+    return out
+
+
+def _stat_corrected_fits(table: pd.DataFrame) -> list[bool]:
+    """Port of ``R/stats.R::.stat_corrected_fits()``."""
+    n = len(table)
+    if not n:
+        return []
+    sentences = _stat_sentence(table)
+    sph_fits = _stat_sphericity_fits(table)
+    rp_col = table["reported_p"].tolist()
+    cp_col = table["computed_p"].tolist()
+    pcomp_col = table["p_comp"].tolist()
+    out: list[bool] = []
+    for i, sent in enumerate(sentences):
+        p_text = _CORR_ALPHA_STRIP.sub("", sent)
+        several = _CORR_SEVERAL_RX.search(p_text) is not None
+        rp = _num(rp_col[i])
+        cp = _num(cp_col[i])
+        pcomp = "" if pd.isna(pcomp_col[i]) else str(pcomp_col[i])
+        larger = (not math.isnan(rp) and not math.isnan(cp) and rp > cp) or pcomp == "ns"
+        sph = _SPHERICITY_RX.search(sent) is not None or _EPSILON_RX.search(sent) is not None
+        out.append(bool((several and larger) or (sph and sph_fits[i])))
     return out
 
 

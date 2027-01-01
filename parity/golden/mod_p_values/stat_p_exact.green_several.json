@@ -275,9 +275,9 @@
       {
         "t": "chr",
         "v": [
-          "*P* values are never exactly zero. A *p* value of .000 is a rounding artifact — the actual value is simply smaller than the reported precision. Very small *p* values should be reported as *p* < .001 rather than *p* = .000. A *p* = 0 can also be a model parameter, such as an ARIMA order; check that it is a *p* value.",
+          "*P* values are never exactly zero. A *p* value of .000 is a rounding artifact — the actual value is simply smaller than the reported precision. Report the exact *p* value from the analysis output, or *p* < .001 when it is smaller than .001: a *p* value written as .00 can be anything below .005. A *p* = 0 can also be a model parameter, such as an ARIMA order; check that it is a *p* value.",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:10%\"/><col style=\"width:90%\"/><\/colgroup><thead><tr><th>P-Value<\/th><th>Text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>p &lt; .000<\/td><td>Quirk: p &lt; .000 is neither imprecise nor zero.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
-          "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nThe APA manual states: report *p* values less than .001 as *p* < .001.\n\nAmerican Psychological Association (2020). <em>Publication manual of the American Psychological Association<\/em>, 7 edition. American Psychological Association.\n\n:::\n"
+          "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nThe APA manual states: report *p* values less than .001 as *p* < .001.\n\nAmerican Psychological Association (2020). <em>Publication manual of the American Psychological Association<\/em>, Seventh edition. American Psychological Association.\n\n:::\n"
         ]
       },
       {
@@ -342,6 +342,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

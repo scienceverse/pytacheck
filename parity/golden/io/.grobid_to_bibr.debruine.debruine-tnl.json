@@ -617,7 +617,7 @@
       },
       {
         "t": "df",
-        "nrow": 105,
+        "nrow": 104,
         "names": [
           "text",
           "text_id",
@@ -682,8 +682,7 @@
               "Compared with controls, participants judged their own transformed image as more trustworthy (Z 143 Z2.42, pZ0.008), equally attractive for a long-term relationship (Z 143 Z0.05, pZ0.481) and less attractive for a short-term relationship (Z 143 ZK2.04, pZ0.021).",
               "Preferences for self-resemblance were contextdependent (F 2,284 Z6.94, pZ0.001; figure 2).",
               "Sex of participant had neither a main effect (FZ1.55, pZ0.215) nor an interaction with context (FZ0.11, pZ0.897).",
-              "As predicted, attributions of trustworthiness increased more than attractiveness for long-term (t 143 Z2.10, pZ0.019) or short-term relationships (t 143 Z3.49, p!",
-              "0.001) and preferences for self-resemblance were lower in the context of short-term than long-term relationships (t 143 Z1.69, pZ0.047).",
+              "As predicted, attributions of trustworthiness increased more than attractiveness for long-term (t 143 Z2.10, pZ0.019) or short-term relationships (t 143 Z3.49, p ≥ 0.001) and preferences for self-resemblance were lower in the context of short-term than long-term relationships (t 143 Z1.69, pZ0.047).",
               "Preferences for self-resembling faces are sensitive to context in ways that were predicted from considerations of inclusive fitness theory (Hamilton 1964) and the costs of inbreeding (May 1979; Bittles & Neel 1994; Bittles 2001).",
               "In the present study, facial resemblance, a putative cue of relatedness, increased judgments of trustworthiness but had no effect on attractiveness in the context of a long-term relationship and decreased attractiveness in the context of a short-term relationship.",
               "Perceptions of trustworthiness were increased significantly more than perceptions of attractiveness for long-term or short-term relationships.",
@@ -844,8 +843,7 @@
               101,
               102,
               103,
-              104,
-              105
+              104
             ]
           },
           {
@@ -900,7 +898,6 @@
               10,
               10,
               11,
-              12,
               12,
               12,
               12,
@@ -1013,7 +1010,6 @@
               5,
               5,
               5,
-              5,
               6,
               6,
               6,
@@ -1174,7 +1170,6 @@
               null,
               null,
               null,
-              null,
               null
             ]
           },
@@ -1284,14 +1279,12 @@
               null,
               null,
               null,
-              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
-              null,
               null,
               null,
               null,
@@ -1488,7 +1481,8 @@
           "text_id",
           "start",
           "end",
-          "table_id"
+          "table_id",
+          "where"
         ],
         "v": [
           {
@@ -1517,6 +1511,10 @@
           },
           {
             "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
             "v": []
           }
         ]
@@ -1594,6 +1592,7 @@
           {
             "t": "int",
             "v": [
+              70,
               71,
               72,
               73,
@@ -1624,8 +1623,7 @@
               98,
               99,
               100,
-              101,
-              102
+              101
             ]
           },
           {
@@ -2843,17 +2841,17 @@
               37,
               40,
               50,
-              54,
-              54,
-              54,
-              54,
-              58,
-              58,
-              58,
-              62,
-              62,
-              62,
-              62
+              53,
+              53,
+              53,
+              53,
+              57,
+              57,
+              57,
+              61,
+              61,
+              61,
+              61
             ]
           },
           {
@@ -2992,7 +2990,7 @@
           {
             "t": "int",
             "v": [
-              103
+              102
             ]
           },
           {
@@ -3107,15 +3105,15 @@
           {
             "t": "int",
             "v": [
-              104,
-              105
+              103,
+              104
             ]
           }
         ]
       },
       {
         "t": "df",
-        "nrow": 0,
+        "nrow": 1,
         "names": [
           "eq_id",
           "text_id",
@@ -3131,43 +3129,63 @@
         "v": [
           {
             "t": "int",
-            "v": []
+            "v": [
+              1
+            ]
           },
           {
             "t": "int",
-            "v": []
+            "v": [
+              52
+            ]
           },
           {
             "t": "int",
-            "v": []
+            "v": [
+              null
+            ]
           },
           {
             "t": "int",
-            "v": []
+            "v": [
+              null
+            ]
           },
           {
             "t": "int",
-            "v": []
+            "v": [
+              1
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "p"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "≥"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "0.001"
+            ]
           }
         ]
       },
@@ -3907,7 +3925,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "0.6.1.24"
+                  "0.6.1.35"
                 ]
               },
               {
@@ -3958,6 +3976,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

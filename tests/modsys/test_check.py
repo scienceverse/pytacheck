@@ -233,3 +233,100 @@ def test_pack_new_requirement_is_met_by_the_build_that_wrote_it(
     root = pack_new("dev-pack", ms.work)
     requires = json.loads((root / "pack.json").read_text())["requires"]["pytacheck"]
     assert SpecifierSet(requires).contains(Version(built), prereleases=True)
+
+
+def test_lazy_broken_first_party_import_in_helper_is_caught(ms) -> None:
+    folder = ms.pack(
+        ms.root / "lazybad",
+        "lazybad",
+        {"netmod": good("netmod", requires=("network",))},
+        files={
+            "_report.py": (
+                "def render():\n"
+                "    from metacheck.datapackage.files import nonexistent_symbol_xyz\n"
+                "    return nonexistent_symbol_xyz\n"
+            ),
+        },
+    )
+    for run_flag in (True, False):
+        issues = pack_check(folder, run=run_flag)
+        errs = [i for i in issues if i.level == "error" and i.code == "import"]
+        assert any(i.where == "_report.py" and "nonexistent_symbol_xyz" in i.message for i in errs)
+
+
+def test_relative_and_local_imports_checked(ms) -> None:
+    good_rel = ms.pack(
+        ms.root / "goodrel",
+        "goodrel",
+        {
+            "m": src(
+                "m",
+                "from . import _helper",
+                "from ._helper import OK",
+                "return {'traffic_light': 'green', 'summary_text': str(OK)}",
+            )
+        },
+        license="MIT",
+        title="GoodRel",
+        description="Valid relative imports",
+        files={"_helper.py": "OK = 1\n"},
+    )
+    assert pack_check(good_rel) == []
+
+    bad_rel = ms.pack(
+        ms.root / "badrel",
+        "badrel",
+        {
+            "m": src(
+                "m",
+                "from . import _missing_mod",
+                "from ._helper import NO_SUCH_SYM",
+                "return {}",
+            )
+        },
+        files={"_helper.py": "OK = 1\n"},
+    )
+    issues = pack_check(bad_rel, run=False)
+    msgs = [i.message for i in issues if i.level == "error" and i.code == "import"]
+    assert any("_missing_mod" in m for m in msgs)
+    assert any("NO_SUCH_SYM" in m for m in msgs)
+
+
+def test_helper_syntax_error_and_broken_pack_tests_caught(ms) -> None:
+    folder = ms.pack(
+        ms.root / "badtests",
+        "badtests",
+        {"fine": good("fine")},
+        files={
+            "_broken.py": "def oops(:\n",
+            "tests/test_fail.py": "def test_always_fails():\n    assert 1 == 2\n",
+        },
+    )
+    issues_static = pack_check(folder, run=False)
+    assert any(i.code == "syntax" and i.where == "_broken.py" for i in issues_static)
+    assert not any(i.code == "tests" for i in issues_static)
+
+    issues_full = pack_check(folder, run=True)
+    assert any(i.code == "tests" and i.where == "tests/" for i in issues_full)
+    assert main(["pack", "check", str(folder)]) == 1
+
+
+def test_pack_test_calling_pack_check_does_not_recurse(ms) -> None:
+    folder = ms.pack(
+        ms.root / "selfcheck",
+        "selfcheck",
+        {"fine": good("fine")},
+        license="MIT",
+        title="SelfCheck",
+        description="Pack whose tests call pack_check",
+        files={
+            "tests/test_self.py": (
+                "from pathlib import Path\n"
+                "from metacheck.packs.check import pack_check\n\n"
+                "def test_pack_check_self():\n"
+                "    root = Path(__file__).resolve().parent.parent\n"
+                "    assert [i for i in pack_check(root) if i.level == 'error'] == []\n"
+            )
+        },
+    )
+    assert pack_check(folder) == []

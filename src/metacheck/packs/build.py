@@ -421,6 +421,14 @@ def store_build(
         manifest = _manifest_checks(folder, name, where, issues)
         if manifest is None:
             continue
+        if check:
+            from metacheck.packs.check import pack_check
+
+            issues.extend(
+                CheckIssue("error", iss.code, f"{where}/{iss.where}", iss.message)
+                for iss in pack_check(folder, run=False)
+                if iss.level == "error" and iss.code not in ("manifest", "files")
+            )
         entry = _pack_fields(folder, manifest)
         rev = _git(root, "log", "-1", "--format=%H", "--", f"packs/{name}") if has_git else None
         if rev and slug:
@@ -470,6 +478,14 @@ def store_build(
                         f"{manifest.get('version')!r}",
                     )
                 )
+            if check:
+                from metacheck.packs.check import pack_check
+
+                issues.extend(
+                    CheckIssue("error", iss.code, f"{where}/{iss.where}", iss.message)
+                    for iss in pack_check(dest, run=False)
+                    if iss.level == "error" and iss.code not in ("manifest", "files")
+                )
             entry = _pack_fields(dest, manifest)
         entry["source"] = source
         entry.update(
@@ -491,6 +507,19 @@ def store_build(
     unchanged = {k: v for k, v in index.items() if k != "generated"} == {
         k: v for k, v in old_index.items() if k != "generated"
     }
+    if check and index_path.is_file() and not unchanged:
+        unindexed = sorted(set(entries) - set(old))
+        removed = sorted(set(old) - set(entries))
+        changed = sorted(n for n in (set(entries) & set(old)) if entries[n] != old[n])
+        parts: list[str] = []
+        if unindexed:
+            parts.append(f"unindexed pack(s): {', '.join(unindexed)}")
+        if removed:
+            parts.append(f"removed pack(s): {', '.join(removed)}")
+        if changed:
+            parts.append(f"changed pack(s): {', '.join(changed)}")
+        detail = "; ".join(parts) if parts else "store metadata changed"
+        issues.append(_err("index.json", f"index.json is out of date ({detail}); run 'pytacheck store build'"))
     if not unchanged or not index["generated"]:
         index["generated"] = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     if not check and not any(i.level == "error" for i in issues):

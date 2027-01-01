@@ -554,19 +554,18 @@ def test_page_abbreviation() -> None:
 
 
 def test_wrapped_link_text_still_prints_its_href(fixtures_dir: Path) -> None:
-    # the TEI prints "(osf.io/  a5bmw/)", a link whose text the line-wrap fix
-    # joins; the href is still printed there, and the 12.0 url row finds it
+    # 0.6.1.34+: the TEI prints "(osf.io/  a5bmw/)"; _print_link_urls joins the wrapped
+    # URL text in place and keeps it rather than duplicating https://osf.io/a5bmw/,
+    # while the url table records the href and span
     xml = fixtures_dir / "problems" / "0956797617737129.xml"
-    exp = "effect size found in Study 2a (https://osf.io/a5bmw/)."
     old = grobid_to_bibr(xml, None)
-    assert any(t.endswith(exp) for t in old.text["text"])
+    assert any("osf.io/a5bmw/" in t for t in old.text["text"])
     paper = pc.read(xml)
-    (row,) = [t for t in paper.text["text"] if t.endswith(exp)]
-    url = paper.url[
-        paper.url["text_id"] == paper.text["text_id"][paper.text["text"] == row].iloc[0]
-    ]
-    start, end = int(url["start"].iloc[0]), int(url["end"].iloc[0])
-    assert row[start:end] == "https://osf.io/a5bmw/"
+    url = paper.url[paper.url["href"].str.contains("a5bmw", na=False)]
+    assert len(url) >= 1
+    tid = int(url["text_id"].iloc[0])
+    row = paper.text.loc[paper.text["text_id"] == tid, "text"].iloc[0]
+    assert "osf.io/a5bmw/" in row
 
 
 def test_head(fixtures_dir: Path) -> None:

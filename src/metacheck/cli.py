@@ -758,6 +758,65 @@ def cmd_app(ns: argparse.Namespace) -> int:
     return app_main(ns.rest)
 
 
+def cmd_validate(args: argparse.Namespace) -> int:
+    import json
+
+    from metacheck.val_runner import run_ground_truth
+
+    per, bare = _module_args(args.arg or [])
+    mod_args = {**bare, **per.get(args.module, {})}
+    try:
+        res = run_ground_truth(
+            args.module,
+            args.ground_truth,
+            papers_dir=args.papers_dir,
+            mode=args.mode,
+            unit_key=args.unit_key,
+            compare=args.compare,
+            positive_col=args.positive_col,
+            module_args=mod_args,
+            gate=args.gate,
+            min_ppv=args.min_ppv,
+            min_sensitivity=args.min_sensitivity,
+            tolerance=args.tolerance,
+            source_name=args.source,
+        )
+    except (OSError, ValueError) as exc:
+        raise _Failure(str(exc)) from exc
+
+    payload = res.to_dict()
+    if args.output:
+        Path(args.output).write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    if args.json:
+        print(json.dumps(payload, indent=2))
+    else:
+        m = res.metrics
+        ppv = (
+            f"{m['ppv']:.3f} [{m['ppv_ci95'][0]:.3f}, {m['ppv_ci95'][1]:.3f}]"
+            if m["ppv"] is not None
+            else "n/a"
+        )
+        sens = (
+            f"{m['sensitivity']:.3f} [{m['sensitivity_ci95'][0]:.3f}, {m['sensitivity_ci95'][1]:.3f}]"
+            if m["sensitivity"] is not None
+            else "n/a"
+        )
+        print(
+            f"{res.module}: papers={res.papers} unit={res.unit} "
+            f"TP={m['tp']} FP={m['fp']} FN={m['fn']} TN={m['tn']} "
+            f"PPV={ppv} sensitivity={sens}"
+        )
+        if res.gate is not None:
+            if res.gate.passed:
+                print("gate: PASS")
+            else:
+                for reason in res.gate.reasons:
+                    print(f"gate: FAIL: {reason}", file=sys.stderr)
+    if res.gate is not None and not res.gate.passed:
+        return 1
+    return 0
+
+
 def cmd_version(_: argparse.Namespace) -> int:
     from metacheck._version import UPSTREAM, __version__
     from metacheck.io.bibr import bibr_version
@@ -1480,6 +1539,43 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("rest", nargs=argparse.REMAINDER, help="passed to metacheck-app")
     p.set_defaults(func=cmd_app)
+
+    p = sub.add_parser(
+        "validate",
+        help="validate a module against labelled ground truth (VAL-RUN / GT-GATE)",
+    )
+    p.add_argument("module", help="module name or pack::name")
+    p.add_argument("ground_truth", help="CSV, TSV, JSON, or JSONL ground-truth file")
+    p.add_argument("--papers-dir", default=None, help="directory containing paper JSON/XML files")
+    p.add_argument(
+        "--mode",
+        choices=["full_paper", "sentence"],
+        default=None,
+        help="validation input mode: full_paper (requires real paper files) or sentence (explicit opt-in for text-only tables)",
+    )
+    p.add_argument("--unit-key", default="text", help="matching key column (default: text)")
+    p.add_argument("--compare", default="table", help="module output table key (default: table)")
+    p.add_argument(
+        "--positive-col",
+        default=None,
+        help="optional boolean column in module output selecting positive detections",
+    )
+    p.add_argument("-a", "--arg", action="append", default=[], help="module argument [MOD.]KEY=VAL")
+    p.add_argument("--gate", action="store_true", help="exit 1 if metrics fall below gate floors")
+    p.add_argument("--min-ppv", type=float, default=None, help="explicit minimum PPV floor")
+    p.add_argument(
+        "--min-sensitivity", type=float, default=None, help="explicit minimum sensitivity floor"
+    )
+    p.add_argument(
+        "--tolerance",
+        type=float,
+        default=0.05,
+        help="allowed drop below published baseline when --gate has no explicit floors (default 0.05)",
+    )
+    p.add_argument("--source", default=None, help="corpus source label for the evidence record")
+    p.add_argument("-o", "--output", default=None, help="write validation JSON report to file")
+    p.add_argument("--json", action="store_true", help="print full validation JSON to stdout")
+    p.set_defaults(func=cmd_validate)
 
     p = sub.add_parser("version", help="show versions")
     p.set_defaults(func=cmd_version)

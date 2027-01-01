@@ -511,10 +511,6 @@
         "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); matched(demopaper(), c(3L, 3L), \"10.1177/0956797614520714\")"
         "py": "(lambda H: H.matched(pc.demopaper(), [3, 3], ['10.1177/0956797614520714'] * 2))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
 - "id": "ref_retraction.no_hit.two_matches"
-  "known_divergence":
-    "kind": "r_bug_fixed"
-    "ref": "U364"
-    "reason": "one of two references has a DOI, which two services give: metacheck counts it twice and says that both references were checked"
   "module": "ref_retraction"
   "args":
     "paper":
@@ -522,10 +518,6 @@
         "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); matched(listed(doi = c(\"10.1/a\", NA)), c(1L, 1L), \"10.1/a\")"
         "py": "(lambda H: H.matched(H.listed(doi=['10.1/a', None]), [1, 1], ['10.1/a'] * 2))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
 - "id": "ref_retraction.no_hit.two_dois"
-  "known_divergence":
-    "kind": "r_bug_fixed"
-    "ref": "U364"
-    "reason": "one of two references has a DOI, and is matched to two: metacheck counts it twice and says that both references were checked"
   "module": "ref_retraction"
   "args":
     "paper":
@@ -533,10 +525,6 @@
         "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); matched(listed(doi = c(\"10.1/a\", NA)), c(1L, 1L), c(\"10.1/a\", \"10.1/b\"))"
         "py": "(lambda H: H.matched(H.listed(doi=['10.1/a', None]), [1, 1], ['10.1/a', '10.1/b']))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
 - "id": "ref_replication.two_matches"
-  "known_divergence":
-    "kind": "r_bug_fixed"
-    "ref": "U364"
-    "reason": "two services give the same DOI for one reference: metacheck lists its replication twice"
   "module": "ref_replication"
   "args":
     "paper":
@@ -544,10 +532,6 @@
         "r": "source(file.path(root, \"tests/mod_ref_db/without_text.R\")); matched(demopaper(), c(2L, 2L), \"10.1037/0003-066x.54.6.408\")"
         "py": "(lambda H: H.matched(pc.demopaper(), [2, 2], ['10.1037/0003-066x.54.6.408'] * 2))(__import__(\"tests.mod_ref_db.without_text\", fromlist=[\"x\"]))"
 - "id": "ref_summary.two_matches"
-  "known_divergence":
-    "kind": "r_bug_fixed"
-    "ref": "U364"
-    "reason": "two services give the same DOI for one of the 5 references: metacheck lists it twice and says that there are 6"
   "module": "ref_summary"
   "args":
     "paper":

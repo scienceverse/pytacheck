@@ -661,7 +661,7 @@ def test_parse_errors() -> None:
         "code_install_packages": [0] * 8,
         "install_packages_calls": [""] * 8,
         "library_lines": [1, 1, 1, 1, 0, 3, 0, 0],
-        "library_max_between": [None, None, None, None, None, 5, None, None],
+        "library_max_between": [None, None, None, None, None, 4, None, None],
         "packages_n": [1, 1, 1, 1, 0, 2, 0, 0],
         "packages": ["dplyr", "dplyr", "dplyr", "dplyr", "", "dplyr, tidyr", "", ""],
         "comment_lines": [1, 1, 1, 3, 1, 2, 4, 4],
@@ -722,7 +722,7 @@ def test_files_a_download_or_unpacking_in_the_code_may_make_are_not_missing(
     assert t.loc[t["file_name"] == "1_fit.R", "loaded_files_fetched_names"].tolist() == ["VIA.Rda"]
     assert "fetches_unnamed" not in t.columns
     rep = report_text(mo)
-    assert "All other files loaded in the code were present" in rep
+    assert "All other files that the code loads by name (web addresses left out) were present" in rep
     assert "is not counted as missing: VIA.Rda" in rep
     # without the script that downloads, the file is missing
     (tmp_path / "0_fetch.R").unlink()
@@ -754,7 +754,8 @@ def test_all_present_is_said_only_of_the_files_that_were_read(
     mo = module_run(fake_repo_check(table, paper=paper), "code_check")
     assert mo.table.set_index("file_name")["loaded_files_missing"].isna().tolist() == [False, True]
     assert (
-        "All files loaded in the 1 of 2 code files we could read were present in the repository."
+        "All files loaded by name (web addresses left out) in the 1 of 2 code files we could read "
+        "were present in the repository."
         in report_text(mo)
     )
     # nothing could be read
@@ -1540,7 +1541,8 @@ def test_a_missing_file_may_be_in_a_repository_not_listed_in_full(tmp_path: Path
     mo = module_run(prev, "code_check", download=False)
     report = " ".join(str(x) for x in mo.report)
     assert (
-        "could not be automatically identified in the repository. This may be because a "
+        "could not be automatically identified in the same repository as the script "
+        "(a file you share in another repository is listed here too). This may be because a "
         "repository was listed only in part or not at all" in report
     )
     assert "We could not list every file of 1 repository" in mo.summary_text
@@ -1549,7 +1551,10 @@ def test_a_missing_file_may_be_in_a_repository_not_listed_in_full(tmp_path: Path
     prev.extras.pop("partial_repos")
     mo = module_run(prev, "code_check", download=False)
     report = " ".join(str(x) for x in mo.report)
-    assert "could not be automatically identified in the repository. Check if" in report
+    assert (
+        "could not be automatically identified in the same repository as the script "
+        "(a file you share in another repository is listed here too). Check whether" in report
+    )
     assert "not listed in full" not in report
 
 

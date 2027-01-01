@@ -393,15 +393,14 @@ def test_stat_p_exact_comparator_quirks() -> None:
 
 
 def test_stat_p_nonsig_comparator_quirks() -> None:
-    # the "much less than" sign is not in the significant comparators; "==" is
-    # (U127: metacheck counts "p == .03" as non-significant)
+    # 0.6.1.34+: "≪" is a significant comparator alongside "<", "=<", "≤", "=="
     paper = pc.test_paper(
         ["Double p == .03 here.", "Much less p ≪ .01 here.", "Fine p =< .05 and p ≤ .05."]
     )
     out = module_run(paper, "stat_p_nonsig")
-    assert out.traffic_light == "yellow"
-    assert out.table["p_comp"].tolist() == ["≪"]
-    assert out.summary_table["n_nonsignificant"].tolist() == [1]
+    assert out.traffic_light == "na"
+    assert len(out.table) == 0
+    assert out.summary_table["n_nonsignificant"].tolist() == [0]
 
 
 def test_report_tables_match_r() -> None:

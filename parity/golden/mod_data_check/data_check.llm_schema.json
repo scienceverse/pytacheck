@@ -24,8 +24,10 @@
       "structure",
       "previews",
       "previews_partial",
+      "outlined_tables",
       "memory_stopped",
       "gated_repos",
+      "partial_repos",
       "count_refused",
       "manifest_path",
       "group_no_evidence",
@@ -105,6 +107,7 @@
           "unit_column",
           "rows_per_unit",
           "unit_evidence",
+          "table_columns",
           "answer_set",
           "answer_order",
           "shape",
@@ -962,6 +965,23 @@
             ]
           },
           {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
             "t": "chr",
             "v": [
               null,
@@ -1027,7 +1047,7 @@
           "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
           "::: {.panel-tabset}\n\n## summary.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>note<\/td><td>text<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>pid<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>q3<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">30<\/td><td class=\"dt-right\">10<\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">40<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## pp1.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>q3<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">537<\/td><td class=\"dt-right\">47.795<\/td><td class=\"dt-right\">490<\/td><td class=\"dt-right\">611<\/td><\/tr><tr class=\"even\"><td>trial<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">3.5<\/td><td class=\"dt-right\">1.871<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">6<\/td><\/tr><tr class=\"odd\"><td>v7<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">0.894<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">3<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## pp2.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>q3<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">538<\/td><td class=\"dt-right\">47.795<\/td><td class=\"dt-right\">491<\/td><td class=\"dt-right\">612<\/td><\/tr><tr class=\"even\"><td>trial<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">3.5<\/td><td class=\"dt-right\">1.871<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">6<\/td><\/tr><tr class=\"odd\"><td>v7<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">0.894<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">3<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## pp3.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>q3<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">539<\/td><td class=\"dt-right\">47.795<\/td><td class=\"dt-right\">492<\/td><td class=\"dt-right\">613<\/td><\/tr><tr class=\"even\"><td>trial<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">3.5<\/td><td class=\"dt-right\">1.871<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">6<\/td><\/tr><tr class=\"odd\"><td>v7<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">0.894<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">3<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, and spreadsheet formatting) on the extracted data files.",
-          "We examined 12 columns across 4 data files."
+          "We examined 12 columns across 4 data tables."
         ]
       },
       {
@@ -1677,6 +1697,55 @@
         "names": [
           "paper_id",
           "source_file",
+          "n_rows",
+          "n_cols",
+          "found_cols",
+          "described_cols",
+          "column_types",
+          "column_names"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "source_file",
           "reason"
         ],
         "v": [
@@ -1693,6 +1762,9 @@
             "v": []
           }
         ]
+      },
+      {
+        "t": "null"
       },
       {
         "t": "null"
@@ -1833,6 +1905,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -49,6 +49,7 @@ __all__ = [
 #: :func:`_init_default_model` when this module loads, as ``.onLoad()`` sets it.
 _DEFAULTS: dict[str, Any] = {
     "metacheck.llm_max_calls": 30,
+    "metacheck.llm_max_active": 1,
     "metacheck.llm.use": False,
     "metacheck.osf.delay": 0,
     "metacheck.osf.api": "https://api.osf.io/v2",

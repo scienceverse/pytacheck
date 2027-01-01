@@ -1836,18 +1836,26 @@ def add_bib_match(paper: Any, min_score: float = 50) -> Any:
         from metacheck._r.regex import grepl
 
         net_err_vec = [
-            bool(x)
-            for x in grepl(
-                "offline|connection|timeout|failed|http 5",
-                [None if e is None else str(e).lower() for e in errors],
+            (e is not None) and (not str(e).startswith("HTTP 404")) for e in errors
+        ]
+        no_answer = [
+            ne and bool(x)
+            for ne, x in zip(
+                net_err_vec,
+                grepl(
+                    "offline|connection|timeout|failed|http 5",
+                    [None if e is None else str(e).lower() for e in errors],
+                ),
+                strict=True,
             )
         ]
         n_net = sum(net_err_vec)
         if n_net > 0:
             msg = (
-                f"{n_net} of {n} reference lookups did not complete (network error); "
-                "the bib_match table may be incomplete. Re-run add_bib_match() with a "
-                "stable connection for full data."
+                f"{n_net} of {n} reference lookups did not complete (no connection, or no "
+                "usable answer from Crossref); the bib_match table may be incomplete. Run "
+                "add_bib_match(paper, replace = FALSE) with a stable connection to look them "
+                "up again."
             )
             import warnings
 
@@ -1855,6 +1863,7 @@ def add_bib_match(paper: Any, min_score: float = 50) -> Any:
             logger("add_bib_match", {"network_errors": n_net, "total": n, "msg": msg})
     else:
         net_err_vec = [False] * n
+        no_answer = [False] * n
 
     if "page" in cr_data.columns:
         pages = [_separate_page(p) for p in get("page")]
@@ -1915,36 +1924,53 @@ def add_bib_match(paper: Any, min_score: float = 50) -> Any:
     ).reset_index(drop=True)
 
     cr_pids = get("paper_id")
+    cr_bids = get("bib_id")
 
-    def _paper_looked_up(pid: Any) -> bool:
-        idxs = [i for i, p_i in enumerate(cr_pids) if p_i == pid]
-        return bool(idxs) and not all(net_err_vec[i] for i in idxs)
+    def _add_to_paper(p: Paper) -> Paper:
+        pi = [i for i, p_i in enumerate(cr_pids) if p_i == p.paper_id]
+        looked_up = bool(pi) and not all(no_answer[i] for i in pi)
+        failed = {cr_bids[i] for i in pi if net_err_vec[i]}
+        old = p.bib_match if isinstance(p.bib_match, pd.DataFrame) else None
+        q = p.copy(deep=False)
+        if old is not None and pi and all(net_err_vec[i] for i in pi) and (len(old) > 0 or not looked_up):
+            kept_df = old.copy()
+            if failed:
+                kept_df.attrs["failed_bib_ids"] = sorted(failed)
+            q.bib_match = kept_df
+            return q
 
-    def _attach_meta(df_sub: pd.DataFrame, pid: Any) -> pd.DataFrame:
-        if _paper_looked_up(pid):
-            df_sub.attrs["looked_up"] = True
-            df_sub.attrs["doi_bib_ids"] = [
-                b for p_i, b, h in zip(paper_ids, bib_ids, has_doi, strict=True) if p_i == pid and h
+        sub = (
+            table[table["paper_id"] == p.paper_id]
+            .drop(columns=["paper_id"])
+            .reset_index(drop=True)
+        )
+        doi_ids = [
+            b for p_i, b, h in zip(paper_ids, bib_ids, has_doi, strict=True) if p_i == p.paper_id and h
+        ]
+        if old is not None and len(old) > 0 and "bib_id" in old.columns:
+            new_bids = set(sub["bib_id"].tolist()) if len(sub) > 0 else set()
+            kept_mask = [
+                (b in failed) and (b not in new_bids) for b in old["bib_id"].tolist()
             ]
-        return df_sub
+            if any(kept_mask):
+                kept_rows = old.loc[kept_mask].copy()
+                sub = bind_rows([kept_rows, sub])
+                sub = sub.sort_values("bib_id", kind="stable", na_position="last").reset_index(
+                    drop=True
+                )
+        if looked_up:
+            sub.attrs["looked_up"] = True
+            sub.attrs["doi_bib_ids"] = doi_ids
+            if failed:
+                sub.attrs["failed_bib_ids"] = sorted(failed)
+        q.bib_match = sub
+        return q
 
     if isinstance(paper, Paper):
-        out = paper.copy(deep=False)
-        out.bib_match = _attach_meta(table.drop(columns=["paper_id"]), paper.paper_id)
-        return out
+        return _add_to_paper(paper)
     if is_paper_list(paper):
         papers = paper.values() if isinstance(paper, Mapping) else paper
-        new = []
-        for p in papers:
-            sub = (
-                table[table["paper_id"] == p.paper_id]
-                .drop(columns=["paper_id"])
-                .reset_index(drop=True)
-            )
-            q = p.copy(deep=False)
-            q.bib_match = _attach_meta(sub, p.paper_id)
-            new.append(q)
-        return PaperList(new)
+        return PaperList([_add_to_paper(p) for p in papers])
     return paper
 
 

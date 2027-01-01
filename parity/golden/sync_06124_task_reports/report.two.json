@@ -22,7 +22,7 @@
           "**The names of these files do not say which task they hold.**",
           "We found trials of a task in them, but neither the file names nor the folder names tell which task it is. Put the name of the task, as the paper calls it, in the file name or in the name of the folder, for example `stroop_sub-01.csv` or `stroop/sub-01.csv`.",
           "- trials.csv",
-          "**2 tasks named in the manuscript have no matching data.** The trial-level data may not be shared, may be in a file we could not read, or the files and columns may not carry the name of the task:",
+          "**2 tasks named in the manuscript have no matching data.** The paper may only mention the task, the trial-level data may not be shared or may be in a file we could not read, or the files and columns may not carry the name of the task:",
           "- n-back task",
           "- Simon task"
         ]
@@ -192,6 +192,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

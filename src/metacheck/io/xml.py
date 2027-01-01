@@ -547,6 +547,16 @@ _COLON_NUMBER = regex.compile(
 # eta of a partial or generalized eta squared as "h". "h 2 p < 0.01" and "cis-h 2 p = 0.03" can be a
 # heritability with its p-value, so this form counts only with "=" and without a hyphen before it.
 _P = rf"([Pp](?<!{_W}[Pp])s?(?:[{_WS_INNER}-]values?)?{_WS}++)"
+_P_ALONE = r"((?<![\w.-])[Pp]s?(?:[\s-]values?)?)"
+_LATER_KEYS = regex.compile(rf"{_P_ALONE}(?:[,.]0?\.\d|\s*f\s*0\.\d)")
+_LATER_KEYS_LT = regex.compile(rf"{_P_ALONE},(?=0?\.\d)")
+_LATER_KEYS_GT = regex.compile(rf"{_P_ALONE}\.\s?(?=0?\.\d)")
+_LATER_KEYS_EQ = regex.compile(rf"{_P_ALONE}\s*5\s*(?=0\.\d|1\.0+(?!\d))")
+_LATER_KEYS_LE = regex.compile(rf"{_P_ALONE}\s*f\s*(?=0\.\d)")
+_LATER_O_CHECK = regex.compile(rf"{_P_ALONE}\s*o\s*0\.\d")
+_LATER_O_4 = regex.compile(rf"{_P_ALONE}\s*4\s*(?=0\.\d)")
+_LATER_O = regex.compile(rf"{_P_ALONE}\s*o\s*(?=0\.\d)")
+_LATER_BANG = regex.compile(rf"{_P_ALONE}\s*!\s*(?=0?\.\d)")
 _LATER_SIGNS = tuple(
     (regex.compile(pattern), replacement)
     for pattern, replacement in (
@@ -561,6 +571,45 @@ _LATER_SIGNS = tuple(
         ),
     )
 )
+_PLAIN_SIGNS_RULES = (
+    (regex.compile(r"[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]"), " "),
+    (regex.compile(r"[\u2010\u2011]"), "-"),
+    (regex.compile(r"\u00AD"), ""),
+    (regex.compile(r"[\uFF1C\u02C2]"), "&lt;"),
+    (regex.compile(r"[\uFF1E\u02C3]"), "&gt;"),
+    (regex.compile(r"\uFF1D"), "="),
+    (regex.compile(r"[\u2A7D\u2266]"), "\u2264"),
+    (regex.compile(r"[\u2A7E\u2267]"), "\u2265"),
+)
+_OTHER_C2 = regex.compile(r"(?<=[\s\d)>])\u00C2(?=[\s\d(<])")
+_OTHER_C1 = regex.compile(r"(?<=\d)\u00C1(?=\d)")
+_OTHER_DF = r"(?:\s*[(\[][\d\s.,]+[)\]])"
+_OTHER_FIVE_RULES = tuple(
+    (regex.compile(p), r)
+    for p, r in (
+        (r"((?<![\w.-])(?:[nN]s?|df))(?:\s+5\s+|5)(?=[1-9][\d,]*(?!\w|\.\d))", r"\1 = "),
+        (rf"((?<![\w.-])F{_OTHER_DF}?)\s+5\s+(?=\d*\.\d)", r"\1 = "),
+        (rf"((?<![\w.-])F{_OTHER_DF})5(?=\d*\.\d)", r"\1 = "),
+        (rf"((?<![\w.-])[tz]{_OTHER_DF}?)\s+5\s+(?=(?!2\d)\d*\.\d)", r"\1 = "),
+        (rf"((?<![\w.-])[tz]{_OTHER_DF})5(?=(?!2\d)\d*\.\d)", r"\1 = "),
+        (r"((?<![\w.-])(?:r|R\s?2))\s*5\s*(?=0?\.\d)", r"\1 = "),
+        (r"((?<![\w.-])(?:SD|SEM?|OR|HR|RR|CI))\s*5\s*(?=(?!2\d)\d*\.\d)", r"\1 = "),
+    )
+)
+_OTHER_MEAN_SD = regex.compile(
+    r"(\b(?i:means?|average|median)\s*(?:\([^()<>]{0,20}\)\s*)?)6"
+    r"(?=\s*(?:S\.?\s?[DE]|s\.?\s?[de]\.|s\.?e\.?m|standard))"
+)
+_OTHER_SIX_EQ = regex.compile(r"[=(\[]\s*[\u00C0\u2212-]?\d+\.\d+ 6 \d+\.\d")
+_OTHER_SIX_DEC = regex.compile(r"((?<![\d.])\d+\.\d+\s)6(?=\s\d+\.\d+(?!\.?\d))")
+_OTHER_SIX_INT = regex.compile(r"((?<![\d.])(?<!\d\s)\d+\s)6(?=\s\d+(?:\.\d+)?(?!\.?\d|\s\d))")
+_OTHER_SIX_JOINED = tuple(
+    regex.compile(rf"((?<![\d.])\d+\.\d{{{n}}})6(?=\d+\.\d{{{n}}}(?!\.?\d))") for n in (1, 2, 3)
+)
+_OTHER_IS = r"\s*(?:=|&lt;|&gt;|\u2264|\u2265)\s*[\u00C0\u2212-]?\s?"
+_OTHER_F_TEST = regex.compile(rf"(?<!\w)[Ftr]\s?\u00F0\s?\d[\d.,;:\s]*\u00DE(?={_OTHER_IS}[.:]?\d)")
+_OTHER_DF_TRANS = str.maketrans("\u00F0\u00DE;:", "(),.")
+_PARTIAL_GZH = regex.compile(rf"(\b[Pp]artial\s+)[gZh](?=\s*(?:[pP]\s*)?2{_SHARE})")
 # If a file has "p , .05", a comma after a space or at the start of a cell is a "<" before every
 # number that starts with its point (".001"), and after p, F and t. Before other numbers it can be a
 # comma, as in "CaCl 2 , 0.5 mol" or "2015 , 2016". In such a file "P 5 0.04" is "P = 0.04"; in
@@ -717,6 +766,7 @@ def _repair_squared(text: str) -> str:
     if _HAS_MATH_GREEK.search(text):
         for pattern, replacement in _MATH_GREEK:
             text = pattern.sub(replacement, text)
+    text = _PARTIAL_GZH.sub("\\1\u03b7", text)
     if "\u03b7" in text:
         text = _ETA_MATH_P.sub("\u03b7p", text)
         text = _ETA_REVERSED.sub("\u03b7\\g<1>2", text)
@@ -740,22 +790,64 @@ def _repair_squared(text: str) -> str:
     return text
 
 
+def _plain_signs(text: str) -> str:
+    """Port of ``R/svutils-xml.R::.plain_signs()`` for raw XML text."""
+    for pat, repl in _PLAIN_SIGNS_RULES:
+        text = pat.sub(repl, text)
+    return text
+
+
+def _repair_other_signs(text: str, *, five: bool, six: bool) -> str:
+    """Port of ``R/svutils-xml.R::.repair_other_signs()``."""
+    if "\u00c2" in text:
+        text = _OTHER_C2.sub("\u00d7", text)
+    if "\u00c1" in text:
+        text = _OTHER_C1.sub("\u00b7", text)
+    if five:
+        for pat, repl in _OTHER_FIVE_RULES:
+            text = pat.sub(repl, text)
+    if six and "\u00b1" not in text:
+        if _OTHER_MEAN_SD.search(text) or _OTHER_SIX_EQ.search(text):
+            text = _OTHER_MEAN_SD.sub("\\1\u00b1", text)
+            text = _OTHER_SIX_DEC.sub("\\1\u00b1", text)
+            text = _OTHER_SIX_INT.sub("\\1\u00b1", text)
+        if five:
+            for pat in _OTHER_SIX_JOINED:
+                text = pat.sub("\\1 \u00b1 ", text)
+    if "\u00f0" in text:
+        text = _OTHER_F_TEST.sub(lambda m: m.group(0).translate(_OTHER_DF_TRANS), text)
+    return text
+
+
 def _repair_signs(text: str) -> str:
     """Put back signs Grobid misreads (U281): ``R/svutils-xml.R::.repair_signs()`` and more."""
     has_font = _PI_FONT.search(text) is not None
     if has_font:
         text = text.translate(_PI_CHARACTERS)
-    if "\u00bc" in text and _QUARTER_STAT.search(text):
+    spaced = _LATER_COMMA.search(text) is not None
+    keys = _LATER_KEYS.search(text) is not None
+    quarter = "\u00bc" in text and _QUARTER_STAT.search(text) is not None
+    if quarter:
         text = _QUARTER_EQ.sub("=", text)
         if _COLON_POINT.search(text):
             text = _COLON_NUMBER.sub("\\1.", text)
-    if _LATER_COMMA.search(text):
+    if spaced:
         text = _LATER_COMMA_P.sub("\\1&lt;", text)
         text = _LATER_COMMA_SPACE.sub("\\1&lt;", text)
         text = _LATER_COMMA_FT.sub("\\1&lt;", text)
         text = _LATER_COMMA_EQ.sub("\\1=", text)
+    if keys:
+        text = _LATER_KEYS_LT.sub("\\1 &lt; ", text)
+        text = _LATER_KEYS_GT.sub("\\1 &gt; ", text)
+        text = _LATER_KEYS_EQ.sub("\\1 = ", text)
+        text = _LATER_KEYS_LE.sub("\\1 \u2264 ", text)
+    elif _LATER_O_CHECK.search(text):
+        text = _LATER_O_4.sub("\\1 &gt; ", text)
+    text = _LATER_O.sub("\\1 \u2265 " if keys else "\\1 &lt; ", text)
+    text = _LATER_BANG.sub("\\1 \u2265 ", text)
     for pattern, replacement in _LATER_SIGNS:
         text = pattern.sub(replacement, text)
+    text = _repair_other_signs(text, five=keys or spaced, six=keys or spaced or quarter)
     text = _repair_squared(text)
     if not has_font:
         return text
@@ -832,7 +924,7 @@ def _xml_read_grobid(path: str | PathLike[str], pdf_repairs: bool = True) -> etr
     p = Path(path)
     if not p.exists():
         raise FileNotFoundError("The XML file does not exist.")
-    text = gsub("(https?://)\\s+", "\\1", _read_lines_joined(p))  # whitespace in url
+    text = _plain_signs(gsub("(https?://)\\s+", "\\1", _read_lines_joined(p)))  # whitespace in url
     addresses: list[str] = []
 
     def set_aside(m: Any) -> str:

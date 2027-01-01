@@ -236,18 +236,23 @@ def ref_retraction(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # no
         summary_text = "No citations to articles in the RetractionWatch database were found."
         report = f"{checked_text} {summary_text}{enr_note}"
     else:
-        n = len(table)
-        summary_text = f"You cited {n:d} article{plural(n)} in the RetractionWatch database."
+        n_articles = len({str(d).lower() for d in table["doi"].tolist() if not is_missing(d)})
+        summary_text = (
+            f"You cited {n_articles:d} article{plural(n_articles)} in the RetractionWatch "
+            "database."
+        )
         report_text = (
             f"{checked_text} {summary_text}\n\n"
-            "Check if you are aware of the retraction, correction, or expression of concern "
-            f"for each reference, and consider whether it still supports your claims.{enr_note}"
+            "Check if you are aware of the retraction, correction, expression of concern, or "
+            "reinstatement for each reference, and consider whether it still supports your "
+            f"claims.{enr_note}"
         )
         n_after = int(table["notice_after_paper"].fillna(False).sum())
         if n_after > 0:
             report_text += (
-                f"\n\nFor {n_after:d} of these references every notice is dated after your paper "
-                "was published. A notice dated after your paper could not have been known to you."
+                f"\n\nFor {n_after:d} reference{plural(n_after)} every notice is dated after your "
+                "paper was published. A notice dated after your paper could not have been known "
+                "to you."
             )
         report_table = table.loc[:, ["text", "retractionwatch", "retraction_date"]].copy()
         report_table["text"] = _ref_shown(table["text"], table, paper)

@@ -40,6 +40,7 @@
           "η²",
           "ω²",
           "odds ratio",
+          "or",
           "exp(b)",
           "mean",
           "sd",
@@ -747,6 +748,7 @@
           null,
           null,
           null,
+          null,
           "^stat\\[(stud|welc)\\]$",
           "^stat\\[mann\\]$",
           "^es\\[mann\\]$",
@@ -773,7 +775,7 @@
           "η|ηp²|(^|[^a-z])eta",
           "mcdonald",
           "ω|omega",
-          "odds",
+          "odds|^a?or$|^a?hr$|^a?rr$|^a?irr$|^exp\\((coef|est)\\)$",
           "^rb$|rank.?biserial|biserial",
           "(^|[^a-z])bic([^a-z]|$)|bayesian (information )?criterion",
           "bf|bayes",
@@ -797,6 +799,7 @@
       {
         "t": "chr",
         "v": [
+          null,
           null,
           null,
           null,
@@ -1211,6 +1214,7 @@
           "STATO:0000318",
           "STATO:0000182",
           "STATO:0000182",
+          "STATO:0000182",
           "STATO:0000401",
           "STATO:0000684",
           "STATO:0000684",
@@ -1599,6 +1603,7 @@
           "Glass's delta",
           "eta-squared",
           "omega-squared",
+          "odds ratio",
           "odds ratio",
           "odds ratio",
           "sample mean",
@@ -1991,6 +1996,7 @@
           "omega2",
           "or",
           "or",
+          "or",
           "mean",
           "sd",
           "sd",
@@ -2356,6 +2362,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

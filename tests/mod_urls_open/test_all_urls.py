@@ -35,8 +35,8 @@ def test_all_urls_demo(demo: pc.Paper) -> None:
     assert urls.traffic_light == "info"
     assert "https://osf.io/48ncu" in urls.table["text"].tolist()
     assert urls.module == MODULE
-    assert urls.summary_text is None
-    assert urls.report == ""
+    assert urls.summary_text == f"We found {len(urls.table)} possible URLs."
+    assert urls.report != ""
     assert urls.na_replace == 0
     st = urls.summary_table
     assert st.columns.tolist() == ["paper_id", "urls"]
@@ -344,3 +344,275 @@ def test_all_urls_keeps_table_cell_links() -> None:
     assert out.table["header"].tolist() == ["Methods"]
     assert out.table["section_type"].tolist() == ["method"]
     assert pd.isna(out.table["text_id"].iloc[0])
+
+
+def test_all_urls_ignores_tld_comments_and_split_email_addresses() -> None:
+    paper = pc.test_paper(
+        [
+            "We grew A.under controlled conditions.",
+            "Mail team @ institute.org or see osf.io.",
+            "Contact author@science. ac.uk.",
+            "Contact author@lab.сom.ua.",  # Cyrillic letter in a broken email
+            "Smith et.al measured 34 mol.kg-1.",
+            "The files included run.py and filter_reads.pl.",
+            "fit.co <- model$new()",
+        ]
+    )
+    assert pc.module_run(paper, MODULE).table["url"].tolist() == ["https://osf.io"]
+
+
+def test_doi_suffix_and_independent_domain_in_the_same_sentence() -> None:
+    paper = _with_links(
+        [
+            "The DOI 10.4321/ABC.XYZ/1234 and ABC.XYZ/1234 are distinct.",
+            "A second deposited dataset.",
+            "Email the researcher.",
+            "See https://example.net/data.",
+            "Printed literally as https://10.4321/record.14.",
+        ],
+        [
+            {"text_id": 1, "href": "http://10.4321/ABC.XYZ/1234", "start": 8},
+            {"text_id": 2, "href": "10.4321/record.13"},
+            {"text_id": 3, "href": "https://researcher@example.org"},
+            {"text_id": 4, "href": "https://doi.org/https://example.net/data"},
+            {"text_id": 5, "href": "https://10.4321/record.14"},
+        ],
+    )
+    table = pc.module_run(paper, MODULE).table
+    assert table["url"].tolist() == [
+        "https://doi.org/10.4321/ABC.XYZ/1234",
+        "https://ABC.XYZ/1234",
+        "https://doi.org/10.4321/record.13",
+        "https://example.net/data",
+        "https://10.4321/record.14",
+    ]
+    assert table["source"].tolist() == ["link", "text", "link", "link", "link"]
+
+
+@pytest.mark.parametrize("both_linked", [True, False])
+def test_record_and_file_in_one_sentence_are_separate_links(both_linked: bool) -> None:
+    record = "https://example.org/records/123"
+    archive = record + "/files/research.zip"
+    sentence = f"Record {record} and archive {archive}."
+    paper = _with_links(
+        [sentence],
+        [
+            {"href": target, "start": sentence.index(target), "text_id": 1}
+            for target in ([record, archive] if both_linked else [record])
+        ],
+    )
+    table = pc.module_run(paper, MODULE).table
+    assert table["url"].tolist() == [record, archive]
+    assert table["source"].tolist() == ["link", "link" if both_linked else "text"]
+
+
+@pytest.mark.parametrize("with_end", [True, False])
+def test_linked_label_and_subsequent_printed_url_are_distinct(with_end: bool) -> None:
+    record = "https://example.org/study/23"
+    archive = record + "/file.zip"
+    paper = _with_links(
+        [f"Use here {archive}.", "Download at example.org and see example.org again."],
+        [
+            {
+                "href": record,
+                "start": 4,
+                "end": 8 if with_end else None,
+                "text_id": 1,
+                "link_text": "here",
+            },
+            {
+                "href": record,
+                "start": 12,
+                "end": 23 if with_end else None,
+                "text_id": 2,
+                "link_text": "example.org",
+            },
+        ],
+    )
+    table = pc.module_run(paper, MODULE).table
+    assert table["url"].tolist() == [record, archive, record, "https://example.org"]
+    assert table["source"].tolist() == ["link", "text", "link", "text"]
+
+
+def test_dotted_initials_degrees_units_and_filenames() -> None:
+    paper = pc.test_paper(
+        [
+            "The B.Sc. students measured 40N.cm and 1 ml.kg.-1.",
+            "A.T., J.Ma and R.D. did the analysis.",
+            "Data S2: raw.zip.",
+            "The command compute.sh failed with p..gy.",
+            "See 3exp.it, X.AI, https://raw.zip and https://10.0.0.1/x.",
+        ]
+    )
+    assert pc.module_run(paper, MODULE).table["url"].tolist() == [
+        "https://3exp.it",
+        "https://X.AI",
+        "https://raw.zip",
+        "https://10.0.0.1/x",
+    ]
+
+
+def test_all_urls_preserves_explicit_links_and_joins_wrapped_domains() -> None:
+    paper = pc.test_paper(
+        [
+            "1www.example.org.Copyright 2025.",
+            "Contact the repository at https://exa\u200b mple.net/data.",
+            "See doi:https://doi.org/10.4321/abc\u200b-x.",
+            "Code at https://example.py/ or https://example.net/run_it.py.",
+            "The online survey is at example.pl.",
+        ]
+    )
+    assert pc.module_run(paper, MODULE).table["url"].tolist() == [
+        "https://www.example.org",
+        "https://example.net/data",
+        "https://doi.org/10.4321/abc-x",
+        "https://example.py",
+        "https://example.net/run_it.py",
+        "https://example.pl",
+    ]
+
+
+def test_all_urls_distinguishes_publication_notices_from_research_links() -> None:
+    doi = "10.1234/Article"
+    url = f"https://doi.org/{doi}"
+    licence = "https://creativecommons.org/licenses/by/4.0"
+    paper = _with_links(
+        [
+            f"To view a copy of this licence see {licence}.",
+            f"Licence information for the archived data is at {licence}.",
+            f"{url}.",
+            f"{url}.g001",
+            f"{url}.s001",
+            f"Reanalysed the experiment from {url}.",
+            "The main text links to the figure.",
+            f"{url}2.g001",
+        ],
+        [
+            {"text_id": 1, "href": licence, "link_text": licence},
+            {"text_id": 7, "href": url + ".g001", "link_text": "the figure"},
+        ],
+    )
+    paper.info["doi"] = doi.lower()
+    assert pc.module_run(paper, MODULE).table["text_id"].tolist() == list(range(1, 9))
+    table = pc.module_run(paper, MODULE, scope="article").table
+    assert table["text_id"].tolist() == [2, 5, 6, 7, 8]
+    assert table["url"].tolist() == [licence, url + ".s001", url, url + ".g001", url + "2.g001"]
+
+
+def test_article_scope_omits_publication_history_and_keeps_study_materials() -> None:
+    doi = "10.4321/Study"
+    url = "https://doi.org/" + doi
+    paper = _with_links(
+        [
+            f"Citation: A. Researcher, Journal (2025) {url}.",
+            f"The editorial history of this paper is at {url}.",
+            f"Reviewed preprint v2, author response {url}.2.report1.",
+            "Preprint posted 10 March 2025.",
+            f"See supplementary material in the version of record {url}.s001.",
+            f"See a different version of record {url}9.1.",
+            f"Data supporting this paper are at {url}.",
+            "Article reuse guidelines: example.org/journals-permissions",
+        ],
+        [
+            {"text_id": 4, "href": "https://doi.org/10.4321/pre", "link_text": "10 March 2025"},
+            {
+                "text_id": 8,
+                "href": "https://example.org/journals-permissions",
+                "link_text": "example.org/journals-permissions",
+            },
+        ],
+    )
+    paper["info"]["doi"] = doi
+    assert pc.module_run(paper, MODULE).table["text_id"].tolist() == list(range(1, 9))
+    out = pc.module_run(paper, MODULE, scope="article").table
+    assert out["text_id"].tolist() == [5, 6, 7]
+
+
+def test_article_scope_omits_editorial_profiles_only_in_a_credit_line() -> None:
+    profile = "https://example.org/people/456"
+    report = "https://example.org/report/456"
+    paper = _with_links(
+        ["Reviewed by: A. Editor, see report.", "We sampled profiles such as A. Editor."],
+        [
+            {"text_id": 1, "href": profile, "link_text": "A. Editor"},
+            {"text_id": 1, "href": report, "link_text": "report"},
+            {"text_id": 2, "href": profile, "link_text": "A. Editor"},
+        ],
+    )
+    assert pc.module_run(paper, MODULE).table["url"].tolist() == [profile, report, profile]
+    urls = pc.module_run(paper, MODULE, scope="article").table["url"].tolist()
+    assert urls == [report, profile]
+
+
+def test_article_scope_distinguishes_author_profiles_from_orcid_studies() -> None:
+    url = "https://orcid.org/0000-0001-2345-678X"
+    authors = pc.test_paper([f"A. Researcher {url}"])
+    authors.section["header"] = "ORCID iDs"
+    assert pc.module_run(authors, MODULE).table["url"].tolist() == [url]
+    assert pc.module_run(authors, MODULE, scope="article").table.empty
+    methods = pc.test_paper([f"We verified profiles such as {url}."])
+    assert pc.module_run(methods, MODULE, scope="article").table["url"].tolist() == [url]
+
+
+def test_all_urls_optional_furniture_requires_explicit_location() -> None:
+    paper = _with_links(
+        ["No links in this sentence."],
+        [
+            {"text_id": None, "href": "https://example.org/page"},
+            {"text_id": None, "href": "https://example.org/ref"},
+            {"text_id": None, "href": "https://example.org/unknown"},
+            {"text_id": None, "href": "mailto:editor@example.org"},
+        ],
+    )
+    paper.url["where"] = pd.array(["furniture", "references", None, "furniture"], dtype="string")
+    assert pc.module_run(paper, MODULE).table.empty
+    out = pc.module_run(paper, MODULE, scope="with_furniture")
+    assert out.table["url"].tolist() == ["https://example.org/page"]
+    assert out.table["section_type"].tolist() == ["furniture"]
+    assert pd.isna(out.table["text_id"].iloc[0])
+    assert out.summary_table["urls"].tolist() == [1]
+    with pytest.raises(pc.ModuleError, match="scope"):
+        pc.module_run(paper, MODULE, scope="unknown")
+
+
+def test_all_urls_explicit_destinations_override_url_labels() -> None:
+    paper = _with_links(
+        ["Code at https://example.org/cut.", "The datasets are here."],
+        [
+            {
+                "text_id": 1,
+                "href": "https://example.net/full",
+                "link_text": "https://example.org/cut",
+            },
+            {"text_id": 2, "href": "www.example.org/data", "link_text": "here"},
+        ],
+    )
+    table = pc.module_run(paper, MODULE).table
+    assert table["url"].tolist() == ["https://example.net/full", "https://www.example.org/data"]
+    assert table["link_text"].tolist() == ["https://example.org/cut", "here"]
+    assert table["source"].tolist() == ["link", "link"]
+
+
+def test_all_urls_unicode_hyphen_domain_and_doi_dedup() -> None:
+    paper = _with_links(
+        [
+            "Lamps (natur\u2010nah.de) and doi:10.5281/zenodo.123.",
+        ],
+        [
+            {"text_id": 1, "href": "https://doi.org/10.5281/zenodo.123"},
+        ],
+    )
+    table = pc.module_run(paper, MODULE).table
+    assert table["url"].tolist() == ["https://natur-nah.de", "https://doi.org/10.5281/zenodo.123"]
+    assert table["domain"].tolist() == ["natur-nah.de", "doi.org"]
+
+
+def test_all_urls_keeps_printed_path_beside_labelled_homepage_link() -> None:
+    paper = _with_links(
+        ["The data are on the Open Science Framework: https://osf.io/abcde."],
+        [{"text_id": 1, "href": "https://osf.io/", "link_text": "Open Science Framework"}],
+    )
+    assert set(pc.module_run(paper, MODULE).table["url"].tolist()) == {
+        "https://osf.io/",
+        "https://osf.io/abcde",
+    }

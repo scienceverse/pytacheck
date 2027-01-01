@@ -334,6 +334,7 @@ _STAT_VOCAB_KEY_ROWS: tuple[tuple[str, str, str | None], ...] = (
     ("\u03b7\u00b2", "STATO:0000317", "eta2"),  # eta-squared
     ("\u03c9\u00b2", "STATO:0000318", "omega2"),  # omega-squared
     ("odds ratio", "STATO:0000182", "or"),
+    ("or", "STATO:0000182", "or"),
     ("exp(b)", "STATO:0000182", "or"),  # SPSS logistic regression's own label
     # descriptives / dispersion
     ("mean", "STATO:0000401", "mean"),
@@ -923,7 +924,7 @@ _STAT_VOCAB_PATTERN_ROWS: tuple[tuple[str, str | None, str], ...] = (
     # McDonald's omega is a reliability coefficient, not omega-squared.
     ("mcdonald", None, "without bracket"),
     ("\u03c9|omega", "omega2", "without bracket"),
-    ("odds", "or", "without bracket"),
+    ("odds|^a?or$|^a?hr$|^a?rr$|^a?irr$|^exp\\((coef|est)\\)$", "or", "without bracket"),
     ("^rb$|rank.?biserial|biserial", "rb", "without bracket"),
     # The Bayesian information criterion ("Bayesian (BIC)", "Schwarz's Bayesian
     # Criterion (BIC)") is not a Bayes factor.

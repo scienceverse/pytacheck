@@ -23,6 +23,7 @@
       "scales_extracted",
       "scale_groups",
       "scale_report",
+      "outlined_files",
       "scale_groups_dropped",
       "scale_unassigned",
       "task_files_n",
@@ -235,8 +236,7 @@
         "v": [
           "This module checks whether each extracted data column is documented in a codebook or README, and flags documented variables that never appear in the data.",
           "We examined 1 codebook/README/label source and 4 data columns across 1 file.",
-          "No codebook or README documentation was found, so no data columns could be matched to variable definitions.",
-          "LLM reviewed ambiguous cases (parsed 0 files, matched 0 columns, merged 0 labels).",
+          "No variable definitions could be read from the codebook or README files, so no data columns could be matched. The files may still describe the variables: without a language model, metacheck reads a table with a column of variable names and a column of labels (for example a .csv file), but no running text and no .txt, PDF or Word files.",
           "- 2 text blocks for README.txt exceed the `codebook_max_calls` cap of 1. Set `codebook_max_calls >= 2` to parse them; README.txt was skipped."
         ]
       },
@@ -249,7 +249,7 @@
       {
         "t": "chr",
         "v": [
-          "We found no codebook or README documentation for the 4 extracted data columns."
+          "We found 1 codebook or README file, but could not read variable definitions from it for the 4 extracted data columns."
         ]
       },
       {
@@ -496,6 +496,9 @@
         "t": "null"
       },
       {
+        "t": "null"
+      },
+      {
         "t": "df",
         "nrow": 0,
         "names": [
@@ -686,6 +689,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

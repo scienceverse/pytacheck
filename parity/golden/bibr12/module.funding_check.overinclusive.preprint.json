@@ -39,7 +39,7 @@
       },
       {
         "t": "df",
-        "nrow": 2,
+        "nrow": 1,
         "names": [
           "paper_id",
           "text"
@@ -48,14 +48,12 @@
           {
             "t": "chr",
             "v": [
-              "preprint",
               "preprint"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "Despite the robust support for independent effects of nonverbal expressions on inferences of envy, our studies also have limitations that future research could address.",
               "The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1,"
             ]
           }
@@ -64,8 +62,8 @@
       {
         "t": "chr",
         "v": [
-          "The following funding statement was detected:",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Despite the robust support for independent effects of nonverbal expressions on inferences of envy, our studies also have limitations that future research could address.<\/td><\/tr><tr class=\"even\"><td>The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1,<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "The following text about funding was detected:",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1,<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -181,6 +179,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

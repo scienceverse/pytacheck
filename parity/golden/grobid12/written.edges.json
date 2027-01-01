@@ -157,7 +157,7 @@
       "      \"formatted\": null",
       "    },",
       "    {",
-      "      \"text\": \"Data are on https://osf.io/xyz and at https://osf.io/abc, which is https://osf.io/abc.\",",
+      "      \"text\": \"Data are on the OSF page (https://osf.io/xyz) and at https://osf.io/abc, which is https://osf.io/abc.\",",
       "      \"text_id\": 6,",
       "      \"paragraph_id\": 6,",
       "      \"section_id\": 3,",
@@ -387,8 +387,8 @@
       "      \"href\": \"https://osf.io/xyz\",",
       "      \"link_text\": \"the OSF page\",",
       "      \"text_id\": 6,",
-      "      \"start\": 12,",
-      "      \"end\": 30",
+      "      \"start\": 26,",
+      "      \"end\": 44",
       "    },",
       "    {",
       "      \"url_id\": 2,",
@@ -663,7 +663,7 @@
       "    },",
       "    {",
       "      \"figure_id\": 2,",
-      "      \"label\": \"4\",",
+      "      \"label\": null,",
       "      \"section_id\": null,",
       "      \"text_id\": 19,",
       "      \"image\": null,",
@@ -796,6 +796,6 @@
       "}"
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

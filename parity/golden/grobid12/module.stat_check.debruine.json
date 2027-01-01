@@ -14,7 +14,8 @@
       "traffic_light",
       "summary_text",
       "summary_table",
-      "llm"
+      "llm",
+      "na_replace"
     ],
     "v": [
       {
@@ -37,26 +38,570 @@
       },
       {
         "t": "df",
-        "nrow": 0,
-        "names": [],
-        "v": []
-      },
-      {
-        "t": "chr",
+        "nrow": 14,
+        "names": [
+          "test_type",
+          "df1",
+          "df2",
+          "test_comp",
+          "test_value",
+          "p_comp",
+          "reported_p",
+          "computed_p",
+          "raw",
+          "error",
+          "decision_error",
+          "one_tailed_in_txt",
+          "apa_factor",
+          "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
+          "formatted",
+          "kind",
+          "paper_id",
+          "header",
+          "section_type",
+          "one_sided_fit",
+          "bound_or_variance_fit",
+          "corrected_fit",
+          "note"
+        ],
         "v": [
-          "No detectable t- or F-tests. StatCheck currently only detects statistics written in APA format."
+          {
+            "t": "chr",
+            "v": [
+              "F",
+              "F",
+              "t",
+              "F",
+              "F",
+              "F",
+              "t",
+              "t",
+              "F",
+              "F",
+              "F",
+              "t",
+              "t",
+              "F"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              1,
+              1,
+              null,
+              1,
+              1,
+              1,
+              null,
+              null,
+              1,
+              1,
+              1,
+              null,
+              null,
+              1
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              51,
+              51,
+              17,
+              16,
+              16,
+              16,
+              10,
+              12,
+              23,
+              23,
+              23,
+              52,
+              54,
+              76
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "=",
+              "=",
+              ">",
+              "=",
+              "=",
+              "=",
+              "=",
+              "=",
+              "=",
+              "=",
+              "=",
+              "=",
+              "=",
+              "<"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              7.24,
+              0.52,
+              5.2,
+              4.16,
+              2.6,
+              3.12,
+              2.63,
+              2.13,
+              0.13,
+              0.83,
+              0.13,
+              0.71,
+              2.06,
+              2
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "=",
+              "=",
+              "<",
+              "<",
+              "=",
+              "<",
+              "=",
+              "=",
+              "=",
+              "=",
+              "=",
+              "=",
+              "=",
+              ">"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0.01,
+              0.48,
+              0.001,
+              0.06,
+              0.13,
+              0.1,
+              0.013,
+              0.028,
+              0.73,
+              0.38,
+              0.73,
+              0.48,
+              0.044,
+              0.15
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0.00961550985893356,
+              0.47413451113186,
+              7.22653966024349e-05,
+              0.0582574749520343,
+              0.126411104486003,
+              0.0964058345253127,
+              0.0251621526219363,
+              0.0545548753223455,
+              0.721722310193766,
+              0.371722505179552,
+              0.721722310193766,
+              0.480876110464938,
+              0.0442315926042506,
+              0.161382865885694
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "F(1,51) = 7.24, p = .01",
+              "F(1,51) = 0.52, p = .48",
+              "t(17) > 5.2, p < .001",
+              "F(1,16) = 4.16, p < .06",
+              "F(1,16) = 2.60, p = .13",
+              "F(1,16) = 3.12, p < .10",
+              "t(10) = 2.63, p = 0.013",
+              "t(12) = 2.13, p = 0.028",
+              "F(1, 23)= 0.13, p = 0.73",
+              "F(1, 23)= 0.83, p = 0.38",
+              "F(1, 23)= 0.13, p = 0.73",
+              "t(52) = 0.71, p = 0.48",
+              "t(54) = 2.06, p = 0.044",
+              "F(1, 76)< 2.0, p > 0.15"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              true,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0.33,
+              0.5,
+              0.75,
+              0.75,
+              0.75,
+              0.67,
+              0.67,
+              0.5
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Analysis of the composite scores revealed that participants chose their own self-morphs more often than other participants did [ F(1,51) = 7.24, P = .01] and there was no statistically significant interaction with sex [ F(1,51) = 0.52, P = .48], although men chose slightly fewer self-morphs (M = 1.26, S.D. = 1.25) than women did (M = 1.37, S.D. = 1.25).",
+              "Analysis of the composite scores revealed that participants chose their own self-morphs more often than other participants did [ F(1,51) = 7.24, P = .01] and there was no statistically significant interaction with sex [ F(1,51) = 0.52, P = .48], although men chose slightly fewer self-morphs (M = 1.26, S.D. = 1.25) than women did (M = 1.37, S.D. = 1.25).",
+              "Morphs were made using either the method used by Platek et al. or the method used in the current study. Platek et al.'s method. Participants matched faces within each group at levels greater than chance (all t(17) > 5.2, P < .001).",
+              "Judges matched images of female participants to their self-morphs somewhat more accurately than they matched male participants to their self-morphs [ F(1,16) = 4.16, P < .06], and female judges were no better than male judges at matching participants with their self-morphs [ F(1,16) = 2.60, P = .13].",
+              "Judges matched images of female participants to their self-morphs somewhat more accurately than they matched male participants to their self-morphs [ F(1,16) = 4.16, P < .06], and female judges were no better than male judges at matching participants with their self-morphs [ F(1,16) = 2.60, P = .13].",
+              "Judges were slightly, but not significantly, better at matching participants to self-morphs made using my morphing method than those made using Platek et al.'s method [ F(1,16) = 3.12, P < .10].",
+              "Subjects for both morphing techniques showed more trust in self morphs than in non-self morphs ( p < 0.05), but unself ish plays were not affected by facial resemblance. morphs when playing P1 (t10 = 2.63, p = 0.013), but as P2, they were equally unself ish towards both types of morph (t10 = 0.00, n.s.).",
+              "The 13 subjects who saw shape-only morphs as stimuli behaved similarly, trusting self morphs more than non-self morphs as P1 (t12 = 2.13, p = 0.028), but failing to discriminate between self and non-self morphs as P2 (t12 = 0.37, n.s.) (f igure 4).",
+              "Combining the data for all 24 subjects and using a difference score for number of prosocial plays to self-morphs minus non-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs versus shape-only morphs; F 1,23 = 0.13, p = 0.73), nor were there any statistically signif icant interactions (all p > 0.50).",
+              "Combining the data for all 24 subjects and using a difference score for number of prosocial plays to self-morphs minus non-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs versus shape-only morphs; F 1,23 = 0.13, p = 0.73), nor were there any statistically signif icant interactions (all p > 0.50).",
+              "Combining the data for all 24 subjects and using a difference score for number of prosocial plays to self-morphs minus non-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs versus shape-only morphs; F 1,23 = 0.13, p = 0.73), nor were there any statistically signif icant interactions (all p > 0.50).",
+              "Neither men nor women judged their own other-sex transformed faces as significantly more attractive than other participants judged them (men: t52 = 0.71, p = 0.48, women: t54 = 2.06, p = 0.044; Bonferroni-corrected critical p = 0.0125).",
+              "Neither men nor women judged their own other-sex transformed faces as significantly more attractive than other participants judged them (men: t52 = 0.71, p = 0.48, women: t54 = 2.06, p = 0.044; Bonferroni-corrected critical p = 0.0125).",
+              "Face sex was not a statistically significant main effect (F 1, 76 ¼ 2:92, p = 0.092), nor were there any significant main effects of participant sex or interactions among any of the main factors (all F 1, 76 < 2.0, p > 0.15)."
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              109,
+              109,
+              113,
+              114,
+              114,
+              115,
+              88,
+              89,
+              90,
+              90,
+              90,
+              116,
+              116,
+              120
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              32,
+              32,
+              33,
+              34,
+              34,
+              34,
+              19,
+              19,
+              20,
+              20,
+              20,
+              32,
+              32,
+              34
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              12,
+              12,
+              13,
+              13,
+              13,
+              13,
+              7,
+              7,
+              7,
+              7,
+              7,
+              10,
+              10,
+              10
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "debruine-child",
+              "debruine-child",
+              "debruine-child",
+              "debruine-child",
+              "debruine-child",
+              "debruine-child",
+              "debruine-fret",
+              "debruine-fret",
+              "debruine-fret",
+              "debruine-fret",
+              "debruine-fret",
+              "debruine-sex",
+              "debruine-sex",
+              "debruine-sex"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "3.1. Hypothetical investment decisions",
+              "3.1. Hypothetical investment decisions",
+              "3.2. Resemblance assessment",
+              "3.2. Resemblance assessment",
+              "3.2. Resemblance assessment",
+              "3.2. Resemblance assessment",
+              "3. RESULTS",
+              "3. RESULTS",
+              "3. RESULTS",
+              "3. RESULTS",
+              "3. RESULTS",
+              "3. RESULTS",
+              "3. RESULTS",
+              "3. RESULTS"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "results",
+              "results",
+              "results",
+              "results",
+              "results",
+              "results",
+              "results",
+              "results",
+              "results",
+              "results",
+              "results",
+              "results",
+              "results",
+              "results"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "na"
+          "We detected possible errors in *t*-tests or *F*-tests: the reported p-value does not fit the test statistic and the degrees of freedom, or it is given as p = .000. We only check *t*-tests and *F*-tests, because the accuracy of StatCheck has only been validated for these tests.",
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:10em\"/><col/><col/><\/colgroup><thead><tr><th>Text<\/th><th>Recomputed p<\/th><th>Sentence<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>t(10) = 2.63, p = 0.013<\/td><td>0.02516<\/td><td>Subjects for both morphing techniques showed more trust in self morphs than in non-self morphs ( p &lt; 0.05), but unself ish plays were not affected by facial resemblance. morphs when playing P1 (t10 = 2.63, p = 0.013), but as P2, they were equally unself ish towards both types of morph (t10 = 0.00, n…<\/td><\/tr><tr class=\"even\"><td>t(12) = 2.13, p = 0.028<\/td><td>0.05455<\/td><td>The 13 subjects who saw shape-only morphs as stimuli behaved similarly, trusting self morphs more than non-self morphs as P1 (t12 = 2.13, p = 0.028), but failing to discriminate between self and non-self morphs as P2 (t12 = 0.37, n.s.) (f igure 4).<\/td><\/tr><tr class=\"odd\"><td>F(1, 23)= 0.83, p = 0.38<\/td><td>0.37172<\/td><td>Combining the data for all 24 subjects and using a difference score for number of prosocial plays to self-morphs minus non-self morphs, there were no signif icant effects of sex (F 1,23 = 0.13, p = 0.73), 'race' (white versus nonwhite; F 1,23 = 0.83, p = 0.38) or morph type (shape-colour morphs vers…<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
+          "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nFor metascientific research on the validity of statcheck, and its usefulness to prevent statistical reporting errors, see:\n\nNuijten M, van Assen M, Hartgerink C, Epskamp S, Wicherts J (2017). &ldquo;The validity of the tool &quot;statcheck&quot; in discovering statistical reporting inconsistencies.&rdquo; <a href=\"https://doi.org/10.31234/osf.io/tcxaj\">doi:10.31234/osf.io/tcxaj<\/a>, Preprint.\n\nNuijten M, Wicherts J (2024). &ldquo;Implementing statcheck during peer review is related to a steep decline in statistical-reporting inconsistencies.&rdquo; <em>Advances in Methods and Practices in Psychological Science<\/em>, <b>7<\/b>(2), 25152459241258945. <a href=\"https://doi.org/10.1177/25152459241258945\">doi:10.1177/25152459241258945<\/a>.\n\n:::\n"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "No detectable t- or F-tests. StatCheck currently only detects statistics written in APA format."
+          "red"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "3 possible errors in t-tests or F-tests"
         ]
       },
       {
@@ -79,28 +624,28 @@
             ]
           },
           {
-            "t": "int",
+            "t": "dbl",
+            "v": [
+              6,
+              5,
+              3,
+              0
+            ]
+          },
+          {
+            "t": "dbl",
             "v": [
               0,
-              0,
+              3,
               0,
               0
             ]
           },
           {
-            "t": "int",
+            "t": "dbl",
             "v": [
               0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              0,
-              0,
+              1,
               0,
               0
             ]
@@ -112,9 +657,15 @@
         "v": [
           false
         ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0
+        ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -49,7 +49,11 @@
           "kind",
           "paper_id",
           "header",
-          "section_type"
+          "section_type",
+          "link_text",
+          "url",
+          "domain",
+          "source"
         ],
         "v": [
           {
@@ -131,13 +135,45 @@
               "appendix",
               "appendix"
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "569889P SSXXX10.1177/0956797615569889Catarino et al.Inhibitory Control and Posttraumatic Stress Disorder",
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "http://crossmark.crossref.org/dialog/?doi=10.1177%2F0956797615569889&domain=pdf&date_stamp=2015-04-06",
+              "https://osf.io/t9j8e/?view_only=f171281f212f4435917b16a9e581a73b",
+              "http://pss.sagepub.com/content/by/supplemental-data"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "crossmark.crossref.org",
+              "osf.io",
+              "pss.sagepub.com"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "link",
+              "link",
+              "link"
+            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          ""
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\" data-escape=\"1\"><thead><tr><th>URL<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>http://crossmark.crossref.org/dialog/?doi=10.1177%2F0956797615569889&amp;domain=pdf&amp;date_stamp=2015-04-06<\/td><\/tr><tr class=\"even\"><td>https://osf.io/t9j8e/?view_only=f171281f212f4435917b16a9e581a73b<\/td><\/tr><tr class=\"odd\"><td>http://pss.sagepub.com/content/by/supplemental-data<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -147,7 +183,10 @@
         ]
       },
       {
-        "t": "null"
+        "t": "chr",
+        "v": [
+          "We found 3 possible URLs."
+        ]
       },
       {
         "t": "df",
@@ -185,6 +224,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

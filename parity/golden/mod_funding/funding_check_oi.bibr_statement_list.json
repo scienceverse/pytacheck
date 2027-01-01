@@ -64,7 +64,7 @@
       {
         "t": "chr",
         "v": [
-          "The following funding statement was detected:",
+          "The following text about funding was detected:",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>This research was funded by UKRI grant #202020.<\/td><\/tr><tr class=\"even\"><td>This work was funded by the Test  Research Council (TRC-1).<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
@@ -77,7 +77,7 @@
       {
         "t": "chr",
         "v": [
-          "A funding statement was detected."
+          "A funding statement was detected in 2 of 3 papers."
         ]
       },
       {
@@ -193,6 +193,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

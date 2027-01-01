@@ -20,7 +20,7 @@
       {
         "t": "chr",
         "v": [
-          "Column is 89% numeric but 1 value cannot be parsed: \"NaN\""
+          "Column is 88% numeric but 1 value cannot be parsed: \"NaN\""
         ]
       },
       {
@@ -31,6 +31,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

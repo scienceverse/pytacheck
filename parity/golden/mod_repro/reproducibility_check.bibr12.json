@@ -247,12 +247,12 @@
           "The scripts were ordered by their data dependencies (a script writing a file another reads runs first), `source()` calls, and numeric filename prefixes.",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>ok.R<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### File paths",
-          "Every data path in the code works in the repository as deposited.",
+          "Every data path written out in the code works in the repository as deposited.",
           "#### Missing inputs",
-          "Every data file the code reads is either produced by an earlier script or present in the repository.",
+          "Every data file whose name is written out in the code is either produced by a script or present in the repository. Names built while the code runs, and web addresses, were not checked.",
           "*Executing the code is a separate, opt-in phase (run with `execute = TRUE`). This report describes what a run would involve; it did not run anything.*",
           "#### Reported vs. reproduced",
-          "1 statistical test reported in the manuscript text was checked against the extracted analysis output: 0 matched (0 fully, 0 partially) — 0% found.",
+          "1 statistical test reported in the manuscript was checked against the extracted analysis output: 0 matched (0 fully, 0 partially) — 0% found.",
           "Some reported values were only found alongside OTHER components after being separated from their own originally-reported neighbours (e.g. a mean split from its own confidence interval). The \"Plausible\" column marks whether that split is well-supported: TRUE when the pieces still trace back to the same underlying variable (via the output's own row labels), FALSE when no such link was found — a FALSE match is not necessarily wrong, but is worth checking against its own Source file/Analysis columns before treating it as confirmed.",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Reported<\/th><th>Found<\/th><th>Confidence<\/th><th>Plausible<\/th><th>Matched values<\/th><th>Not matched<\/th><th>Source file<\/th><th>Analysis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>t=3.42 df=28<\/td><td>FALSE<\/td><td>none<\/td><td>yes<\/td><td><\/td><td><\/td><td><\/td><td><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Self-reproducible output (JASP / jamovi / SPSS Viewer / Jupyter notebook)",
@@ -2285,6 +2285,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

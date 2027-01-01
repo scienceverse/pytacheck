@@ -258,7 +258,6 @@
       - "upstream/metacheck/tests/testthat/fixtures/problems/0956797615569889.xml"
       - "upstream/metacheck/tests/testthat/fixtures/problems/0956797617737129.xml"
 - "id": "all_urls.review.formats"
-  "known_divergence": {"kind": "deliberate", "ref": "D82", "reason": "all_urls reads each paper's link table (D82): the version numbers 1.9.12.31 (five papers) and 1.3.5.1 and the glued names publishers.This and OSF.INFERRING are not listed; text glued after a closing bracket is cut off (https://aspredicted.org/i9vw6.pdf for '...pdf).2' and '...pdf).foot_2'); the link printed 'osf .io/6b4ag' (to a local file) is listed as https://osf.io/6b4ag; the reader's two links of a URL cut at a line break before a hyphen are joined (https://CRAN.R-project.org/package=emmeans, where R lists project.org/package=emmeans); in 0956797617737129 the sentences differ (U28: a link text Grobid printed with spaces is its href), so https://osf.io/a5bmw and http://www.osf.io/zmf4c/register/564d31db8c5e4a7c9694b2be are listed where R lists osf.io/a5bmw and osf.io/zmf4c/register/564d31db8c5e4a7c9694b2be; the table has D82's url columns"}
   "module": "all_urls"
   "args":
     "paper":
@@ -493,7 +492,7 @@
         "r": "local({q <- demopaper(); q$paper_id <- \"copy\"; paperlist(q, demopaper())})"
         "py": "(lambda q: (q.__setitem__(\"paper_id\", \"copy\"), pc.PaperList([q, pc.demopaper()]))[1])(pc.demopaper())"
 - "id": "all_urls.review.tricky"
-  "known_divergence": {"kind": "deliberate", "ref": "D82", "reason": "IPv4-shaped numbers (1.2.3.4, 999.999.999.999), the end of a DOI (xyz.abc), file names (data.csv, fig.png) and hosts cut at a letter or scheme the pattern does not read (ve.org/x, ber.de, files.example.net/pub) are not listed; naïve.org/x, über.de and ftp://files.example.net/pub are; the table has D82's url columns (metacheck 0.5.2 no longer lists the e-mail host, U206). Both list HTTPS://osf.io/ABC_def-1: text_search reads the text with .known_host_unbroken() (#695) applied"}
+  "known_divergence": {"kind": "deliberate", "ref": "D82", "reason": "R extract_urls() (0.6.1.35) matches bare and doi:-prefixed DOIs (10.1234/abc, doi:10.5555/xyz.abc), yielding 13 URLs in R vs 11 in pytacheck (whose extract_urls() stays at 0.6.1.24); all other 11 URLs and columns match identically"}
   "module": "all_urls"
   "args":
     "paper":

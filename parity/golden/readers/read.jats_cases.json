@@ -671,7 +671,7 @@
               "This matters for everyone who reads XML.",
               "An opening paragraph without a section, citing Smith (2020).",
               "We recruited 40 participants (see Table 1).1",
-              "Materials are at https://doi.org/10.17605/OSF.IO/XYZ12.",
+              "Materials are at the project page (https://doi.org/10.17605/OSF.IO/XYZ12).",
               "The code is on osf.io/qwert1 (see also www.example.org), e.g. for Fig.1.",
               "The posterior was P(β > 0) = .97, N = 40.",
               "The effect was significant, t(38) = 2.50, p = .017, and the smallest p was 10^−5 (Smith, 2020; Jones et al., 2019; Figure 1).",
@@ -1011,7 +1011,8 @@
           "text_id",
           "start",
           "end",
-          "table_id"
+          "table_id",
+          "where"
         ],
         "v": [
           {
@@ -1057,7 +1058,7 @@
           {
             "t": "int",
             "v": [
-              17,
+              35,
               15,
               39,
               45,
@@ -1067,7 +1068,7 @@
           {
             "t": "int",
             "v": [
-              54,
+              72,
               28,
               54,
               70,
@@ -1076,6 +1077,16 @@
           },
           {
             "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
             "v": [
               null,
               null,
@@ -2659,7 +2670,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "0.6.1.24"
+                  "0.6.1.35"
                 ]
               },
               {
@@ -2710,6 +2721,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

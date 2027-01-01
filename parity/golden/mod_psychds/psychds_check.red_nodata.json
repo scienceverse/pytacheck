@@ -122,7 +122,7 @@
               "outputs/fig1.pdf",
               "unknown/notes.xyz",
               "documentation/bundle.zip",
-              "documentation/CHANGES.md",
+              "CHANGES.md",
               "analysis/x.R"
             ]
           },
@@ -137,7 +137,7 @@
               "present",
               "move",
               "move",
-              "move",
+              "present",
               "present"
             ]
           },
@@ -214,12 +214,12 @@
         "v": [
           "This module checks the repository against the Psych-DS dataset standard. We examined 10 files across 1 study group.",
           "#### Compliance Checklist",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Requirement<\/th><th>Level<\/th><th>Status<\/th><th>Detail<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>dataset_description.json<\/td><td>required<\/td><td>missing<\/td><td>Root metadata file describing the dataset (required).<\/td><\/tr><tr class=\"even\"><td>data/ directory with data files<\/td><td>required<\/td><td>missing<\/td><td>At least one machine-readable data file under data/ (required).<\/td><\/tr><tr class=\"odd\"><td>describable variables (variableMeasured)<\/td><td>required<\/td><td>missing<\/td><td>Data files must have extractable, typed columns to populate variableMeasured (required).<\/td><\/tr><tr class=\"even\"><td>README<\/td><td>recommended<\/td><td>present<\/td><td>A README at the repository root (recommended).<\/td><\/tr><tr class=\"odd\"><td>CHANGES<\/td><td>recommended<\/td><td>present<\/td><td>A CHANGES file logging dataset versions (recommended).<\/td><\/tr><tr class=\"even\"><td>variable descriptions<\/td><td>recommended<\/td><td>missing<\/td><td>Codebook descriptions for variables improve reuse (recommended; see codebook_check).<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Requirement<\/th><th>Level<\/th><th>Status<\/th><th>Detail<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>dataset_description.json<\/td><td>required<\/td><td>missing<\/td><td>Root metadata file describing the dataset (required).<\/td><\/tr><tr class=\"even\"><td>data/ directory with data files<\/td><td>required<\/td><td>missing<\/td><td>At least one machine-readable data file under data/ (required).<\/td><\/tr><tr class=\"odd\"><td>describable variables (variableMeasured)<\/td><td>required<\/td><td>missing<\/td><td>Data files must have columns that can be read, so that variableMeasured can list them (required). This check does not read dataset_description.json, so it cannot say whether they are listed there.<\/td><\/tr><tr class=\"even\"><td>README<\/td><td>recommended<\/td><td>present<\/td><td>A README at the repository root (recommended).<\/td><\/tr><tr class=\"odd\"><td>CHANGES<\/td><td>recommended<\/td><td>present<\/td><td>A CHANGES file logging dataset versions (recommended).<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Target Psych-DS Structure",
-          "The tree below shows the Psych-DS layout this repository should have. Files in <span style=\"color:#c0392b\">red<\/span> are required but missing; files annotated *(move from ...)* exist but need relocating.",
-          "<pre style=\"line-height:1.4\">\n├── analysis/\n│   └── x.R\n├── documentation/\n│   ├── bundle.zip <span style=\"color:#b9770e\">(move from bundle.zip)<\/span>\n│   ├── CHANGES.md <span style=\"color:#b9770e\">(move from CHANGES.md)<\/span>\n│   └── codebook.xlsx <span style=\"color:#b9770e\">(move from codebook.xlsx)<\/span>\n├── materials/\n│   └── stim.png <span style=\"color:#b9770e\">(move from stimuli/stim.png)<\/span>\n├── outputs/\n│   └── fig1.pdf\n├── unknown/\n│   └── notes.xyz <span style=\"color:#b9770e\">(move from notes.xyz)<\/span>\n├── <span style=\"color:#c0392b\">dataset_description.json  ← missing<\/span>\n├── LICENSE <span style=\"color:#b9770e\">(move from docs/LICENSE)<\/span>\n├── LICENSE.txt\n└── README\n<\/pre>",
+          "The tree below shows the Psych-DS layout this repository should have. Files in <span style=\"color:#c0392b\">red<\/span> are missing (`dataset_description.json` is required, `README` and `CHANGES` are recommended); files annotated *(move from ...)* or *(save as CSV from ...)* exist but are in another place or format.",
+          "<pre style=\"line-height:1.4\">\n├── analysis/\n│   └── x.R\n├── documentation/\n│   ├── bundle.zip <span style=\"color:#b9770e\">(move from bundle.zip)<\/span>\n│   └── codebook.xlsx <span style=\"color:#b9770e\">(move from codebook.xlsx)<\/span>\n├── materials/\n│   └── stim.png <span style=\"color:#b9770e\">(move from stimuli/stim.png)<\/span>\n├── results/\n│   └── fig1.pdf <span style=\"color:#b9770e\">(move from outputs/fig1.pdf)<\/span>\n├── CHANGES.md\n├── <span style=\"color:#c0392b\">dataset_description.json  ← missing<\/span>\n├── LICENSE <span style=\"color:#b9770e\">(move from docs/LICENSE)<\/span>\n├── LICENSE.txt\n├── notes.xyz\n└── README\n<\/pre>",
           "#### Suggestions",
-          "- **Add** dataset_description.json — Root metadata file describing the dataset (required).\n- **Add** data/ directory with data files — At least one machine-readable data file under data/ (required).\n- **Add** describable variables (variableMeasured) — Data files must have extractable, typed columns to populate variableMeasured (required).\n- **Move** `docs/LICENSE` → `LICENSE`.\n- **Move** `codebook.xlsx` → `documentation/codebook.xlsx`.\n- **Move** `stimuli/stim.png` → `materials/stim.png`.\n- **Move** `notes.xyz` → `unknown/notes.xyz`.\n- **Move** `bundle.zip` → `documentation/bundle.zip`.\n- ...and 1 more file to relocate.\n- **Add** variable descriptions — Codebook descriptions for variables improve reuse (recommended; see codebook_check)."
+          "- **Add** dataset_description.json — Root metadata file describing the dataset (required).\n- **Add** data/ directory with data files — At least one machine-readable data file under data/ (required).\n- **Add** describable variables (variableMeasured) — Data files must have columns that can be read, so that variableMeasured can list them (required). This check does not read dataset_description.json, so it cannot say whether they are listed there.\n- **Move** `docs/LICENSE` → `LICENSE`.\n- **Move** `codebook.xlsx` → `documentation/codebook.xlsx`.\n- **Move** `stimuli/stim.png` → `materials/stim.png`.\n- **Move** `outputs/fig1.pdf` → `results/fig1.pdf`.\n- **Move** `bundle.zip` → `documentation/bundle.zip`."
         ]
       },
       {
@@ -231,7 +231,7 @@
       {
         "t": "chr",
         "v": [
-          "\n-  0 of 3 required Psych-DS items present; 3 missing.\n-  6 files would need to move to a Psych-DS location.\n-  1 recommended item missing."
+          "\n-  0 of 3 required Psych-DS items present; 3 missing.\n-  5 files are not where the suggested Psych-DS layout puts them."
         ]
       },
       {
@@ -273,13 +273,13 @@
           {
             "t": "int",
             "v": [
-              1
+              0
             ]
           },
           {
             "t": "int",
             "v": [
-              6
+              5
             ]
           }
         ]
@@ -309,6 +309,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

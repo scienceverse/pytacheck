@@ -14,7 +14,8 @@
       "traffic_light",
       "summary_text",
       "summary_table",
-      "llm"
+      "llm",
+      "na_replace"
     ],
     "v": [
       {
@@ -41,19 +42,19 @@
       {
         "t": "chr",
         "v": [
-          "We found 1 preregistration, but the RegCheck comparison failed: paper_text must be a single non-empty string."
+          "No preregistrations that could be read were found on the OSF or AsPredicted, so nothing was compared with the paper. 1 Open-Ended Registration was not compared, as `prereg_check` does not count it as a preregistration."
         ]
       },
       {
         "t": "chr",
         "v": [
-          "fail"
+          "na"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "We found 1 preregistration, but the RegCheck comparison failed: paper_text must be a single non-empty string."
+          "No preregistrations that could be read were found on the OSF or AsPredicted, so nothing was compared with the paper. 1 Open-Ended Registration was not compared, as `prereg_check` does not count it as a preregistration."
         ]
       },
       {
@@ -73,7 +74,7 @@
           {
             "t": "dbl",
             "v": [
-              null
+              0
             ]
           }
         ]
@@ -83,9 +84,15 @@
         "v": [
           false
         ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0
+        ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

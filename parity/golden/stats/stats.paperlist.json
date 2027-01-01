@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 47,
+    "nrow": 48,
     "names": [
       "test_type",
       "df1",
@@ -80,6 +80,7 @@
           "F",
           "F",
           "t",
+          "Chi2",
           "t",
           "t"
         ]
@@ -132,6 +133,7 @@
           3,
           3,
           null,
+          1,
           null,
           null
         ]
@@ -184,6 +186,7 @@
           78,
           78,
           26,
+          null,
           97.7,
           97.2
         ]
@@ -191,6 +194,7 @@
       {
         "t": "chr",
         "v": [
+          "=",
           "=",
           "=",
           "=",
@@ -288,6 +292,7 @@
           20.836,
           4.869,
           1.735,
+          5.24,
           2.9,
           -1.96
         ]
@@ -338,6 +343,7 @@
           "=",
           "=",
           "<",
+          "=",
           "=",
           "=",
           "=",
@@ -392,6 +398,7 @@
           0.001,
           0.004,
           0.094,
+          0.022,
           0.005,
           0.152
         ]
@@ -444,6 +451,7 @@
           5.17866979575035e-10,
           0.0037172307058351,
           0.0945819285964357,
+          0.0220732739712431,
           0.00460939058690088,
           0.05285936397754
         ]
@@ -496,6 +504,7 @@
           "F(3, 78) = 20.836, p < .001",
           "F(3, 78) = 4.869, p = .004",
           "t(26) = 1.735, p = .094",
+          "χ² (1, N = 32) = 5.24, p = .022",
           "t(97.7) = 2.9, p = 0.005",
           "t(97.2) = -1.96, p = 0.152"
         ]
@@ -503,6 +512,7 @@
       {
         "t": "lgl",
         "v": [
+          false,
           false,
           false,
           false,
@@ -601,12 +611,14 @@
           false,
           false,
           false,
+          false,
           false
         ]
       },
       {
         "t": "lgl",
         "v": [
+          false,
           false,
           false,
           false,
@@ -705,6 +717,7 @@
           1,
           1,
           1,
+          1,
           1
         ]
       },
@@ -756,6 +769,7 @@
           "No main effect of saccade amplitude on judgment appeared, F(1, 26) = 1.122, p = .299, ηp² = .041, but there was an effect of stimuli type, F(3, 78) = 20.836, p < .001, ηp² = .445 (Ms = 4.06°, 3.33°, 4.31°, and 3.44° for classrooms, pools, restaurants, and roads, respectively), and an interaction, F(3, 78) = 4.869, p = .004, ηp² = .158, with restaurants having a trend for longer saccades during subordinate categorizations (M = 4.62°) than during basic categorizations (M = 3.99°), t(26) = 1.735, p = .094.",
           "No main effect of saccade amplitude on judgment appeared, F(1, 26) = 1.122, p = .299, ηp² = .041, but there was an effect of stimuli type, F(3, 78) = 20.836, p < .001, ηp² = .445 (Ms = 4.06°, 3.33°, 4.31°, and 3.44° for classrooms, pools, restaurants, and roads, respectively), and an interaction, F(3, 78) = 4.869, p = .004, ηp² = .158, with restaurants having a trend for longer saccades during subordinate categorizations (M = 4.62°) than during basic categorizations (M = 3.99°), t(26) = 1.735, p = .094.",
           "No main effect of saccade amplitude on judgment appeared, F(1, 26) = 1.122, p = .299, ηp² = .041, but there was an effect of stimuli type, F(3, 78) = 20.836, p < .001, ηp² = .445 (Ms = 4.06°, 3.33°, 4.31°, and 3.44° for classrooms, pools, restaurants, and roads, respectively), and an interaction, F(3, 78) = 4.869, p = .004, ηp² = .158, with restaurants having a trend for longer saccades during subordinate categorizations (M = 4.62°) than during basic categorizations (M = 3.99°), t(26) = 1.735, p = .094.",
+          "Eight of the T-participants (50% of the group) exhausted the resource completely, compared with only 2 of the T+ participants (12.5%), χ² (1, N = 32) = 5.24, p = .022.",
           "On average researchers in the experimental (app) condition made fewer mistakes (M = 9.12) than researchers in the control (checklist) condition (M = 10.9), t(97.7) = 2.9, p = 0.005, d = 0.59.",
           "On average researchers in the experimental condition found the app marginally significantly more useful (M = 5.06) than researchers in the control condition found the checklist (M = 4.5), t(97.2) = -1.96, p = 0.152."
         ]
@@ -808,6 +822,7 @@
           115,
           115,
           115,
+          108,
           15,
           16
         ]
@@ -815,6 +830,7 @@
       {
         "t": "int",
         "v": [
+          1,
           1,
           1,
           1,
@@ -912,6 +928,7 @@
           14,
           14,
           14,
+          7,
           4,
           4
         ]
@@ -919,6 +936,7 @@
       {
         "t": "int",
         "v": [
+          null,
           null,
           null,
           null,
@@ -1017,57 +1035,6 @@
           "No main effect of saccade amplitude on judgment appeared, F(1, 26) = 1.122, p = .299, ηp² = .041, but there was an effect of stimuli type, F(3, 78) = 20.836, p &lt; .001, ηp² = .445 (Ms = 4.06°, 3.33°, 4.31°, and 3.44° for classrooms, pools, restaurants, and roads, respectively), and an interaction, F(3, 78) = 4.869, p = .004, ηp² = .158, with restaurants having a trend for longer saccades during subordinate categorizations (M = 4.62°) than during basic categorizations (M = 3.99°), t(26) = 1.735, p = .094.",
           "No main effect of saccade amplitude on judgment appeared, F(1, 26) = 1.122, p = .299, ηp² = .041, but there was an effect of stimuli type, F(3, 78) = 20.836, p &lt; .001, ηp² = .445 (Ms = 4.06°, 3.33°, 4.31°, and 3.44° for classrooms, pools, restaurants, and roads, respectively), and an interaction, F(3, 78) = 4.869, p = .004, ηp² = .158, with restaurants having a trend for longer saccades during subordinate categorizations (M = 4.62°) than during basic categorizations (M = 3.99°), t(26) = 1.735, p = .094.",
           null,
-          null
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
           null,
           null
         ]
@@ -1075,6 +1042,59 @@
       {
         "t": "chr",
         "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
           "0956797613520608",
           "0956797613520608",
           "0956797613520608",
@@ -1120,6 +1140,7 @@
           "0956797614522816",
           "0956797614522816",
           "0956797614522816",
+          "0956797614527830",
           "to_err_is_human",
           "to_err_is_human"
         ]
@@ -1172,6 +1193,7 @@
           "Behavior verification",
           "Behavior verification",
           "Behavior verification",
+          "Tryptophan depletion and resourcedilemma outcomes",
           "Procedure",
           "Procedure"
         ]
@@ -1224,12 +1246,13 @@
           "results",
           "results",
           "results",
+          "results",
           "method",
           "method"
         ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

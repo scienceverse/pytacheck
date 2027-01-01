@@ -364,7 +364,7 @@
               "Emotional Expression: Advances in Basic Emotion Theory",
               "<b>lmerTest<\/b> Package: Tests in Linear Mixed Effects Models",
               "Envy takes you further: The influence of benign envy on risk taking",
-              "Performing high‐powered studies efficiently with sequential analyses",
+              "Performing high-powered studies efficiently with sequential analyses",
               "The Evil Queen's Dilemma: Linking Narcissistic Admiration and Rivalry to Benign and Malicious Envy",
               "Accuracy and bias in the social perception of envy.",
               "Reading emotions, reading people: Emotion perception and inferences drawn from perceived emotions",
@@ -1722,7 +1722,7 @@
               null,
               null,
               null,
-              "This entry contains two references, which were read from the PDF as one, so it was not checked."
+              "This entry contains two references, which were read as one, so it was not checked."
             ]
           },
           {
@@ -3618,8 +3618,8 @@
         "v": [
           "",
           "### Entries that could not be read reliably\n",
-          "These entries were not read correctly from the PDF, so they were not checked: check them by hand against the original source. A reading problem is usually a limitation of the PDF reading, not an error in the reference list.\n",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:60%\"/><col style=\"width:40%\"/><\/colgroup><thead><tr><th>Entry<\/th><th>Problem<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Wickham, H., &amp; Henry, L. (2019). tidyr: Easily tidy data with \"spread()\" and \"gather()\" functions. https://CRAN.R-project.org/package=tidyr Witkower, Z., &amp; Tracy, J. L. (2019). Bodily communication of emotion: Evidence for extrafacial behavioral expressions and available coding systems. Emotion Revi…<\/td><td>This entry contains two references, which were read from the PDF as one, so it was not checked.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
+          "These entries were not read correctly, so they were not checked: check them by hand against the original source. A reading problem is usually a limitation of reading the file, not an error in the reference list.\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:60%\"/><col style=\"width:40%\"/><\/colgroup><thead><tr><th>Entry<\/th><th>Problem<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Wickham, H., &amp; Henry, L. (2019). tidyr: Easily tidy data with \"spread()\" and \"gather()\" functions. https://CRAN.R-project.org/package=tidyr Witkower, Z., &amp; Tracy, J. L. (2019). Bodily communication of emotion: Evidence for extrafacial behavioral expressions and available coding systems. Emotion Revi…<\/td><td>This entry contains two references, which were read as one, so it was not checked.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
           "### Other references without a DOI\n",
           "These references have no DOI, and no record found for them matches the reference closely enough for its DOI to be suggested; the table gives the reason. Where the closest record is linked, check whether it is the cited work before using its DOI; one marked (?) is Crossref's best guess and is more likely to be another work.\n",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:55%\"/><col style=\"width:30%\"/><col style=\"width:15%\"/><\/colgroup><thead><tr><th>Reference as printed<\/th><th>Why not suggested<\/th><th>Closest record<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Chan, C-h., Chan, G. C. H., Leeper, T. J., &amp; Becker, J. (2018). rio: A Swiss-army knife for data file I/O. https://CRAN.R-project.org/ package=rio<\/td><td>Not searched: this paper's references were not looked up in Crossref.<\/td><td><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
@@ -3634,7 +3634,7 @@
       {
         "t": "chr",
         "v": [
-          "The references were not looked up at Crossref, so their accuracy was not checked. 75 include a DOI and 1 does not. 1 entry could not be read reliably from the PDF and is listed in the report."
+          "The references were not looked up at Crossref, so their accuracy was not checked. 75 include a DOI and 1 does not. 1 entry could not be read reliably and is listed in the report."
         ]
       },
       {
@@ -3708,6 +3708,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

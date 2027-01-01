@@ -23,6 +23,7 @@ Column indices (``col``, :func:`_table_matrix_cols`) are 1-based, as in R.
 from __future__ import annotations
 
 import re
+from html.parser import HTMLParser
 from itertools import groupby
 from typing import Any
 
@@ -390,45 +391,211 @@ def _table_tests_one(
     return tests
 
 
+class _HtmlTableParser(HTMLParser):
+    """Parse HTML ``<table>`` rows, expanding ``colspan``/``rowspan`` and tracking ``<thead>``."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.rows: list[tuple[list[tuple[str, int, int, bool]], bool]] = []
+        self._in_thead = 0
+        self._in_tr = False
+        self._in_cell = False
+        self._cell_is_th = False
+        self._cell_colspan = 1
+        self._cell_rowspan = 1
+        self._cell_parts: list[str] = []
+        self._cur_cells: list[tuple[str, int, int, bool]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        if t == "thead":
+            self._in_thead += 1
+        elif t == "tr":
+            self._in_tr = True
+            self._cur_cells = []
+        elif t in ("td", "th") and self._in_tr:
+            self._in_cell = True
+            self._cell_is_th = t == "th"
+            ad = {k.lower(): v for k, v in attrs}
+            self._cell_colspan = self._parse_span(ad.get("colspan"))
+            self._cell_rowspan = self._parse_span(ad.get("rowspan"))
+            self._cell_parts = []
+        elif t == "br" and self._in_cell:
+            self._cell_parts.append(" ")
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t == "thead":
+            self._in_thead = max(0, self._in_thead - 1)
+        elif t in ("td", "th") and self._in_cell:
+            txt = re.sub(r"\s+", " ", "".join(self._cell_parts)).strip()
+            self._cur_cells.append((txt, self._cell_colspan, self._cell_rowspan, self._cell_is_th))
+            self._in_cell = False
+            self._cell_parts = []
+        elif t == "tr" and self._in_tr:
+            if self._cur_cells:
+                self.rows.append((self._cur_cells, self._in_thead > 0))
+            self._in_tr = False
+            self._cur_cells = []
+
+    def handle_data(self, data: str) -> None:
+        if self._in_cell:
+            self._cell_parts.append(data)
+
+    @staticmethod
+    def _parse_span(raw: str | None) -> int:
+        if raw is None:
+            return 1
+        try:
+            v = int(raw.strip())
+            return v if v >= 1 else 1
+        except ValueError:
+            return 1
+
+
+def _table_html_contents(html: Any) -> tuple[list[list[str]], int] | None:
+    """Parse an HTML ``<table>`` fragment into ``(rows, header_rows)`` when ``contents`` is empty.
+
+    Mirrors ``R/match-table.R::.table_html_contents()``: expands ``colspan`` /
+    ``rowspan`` across header and body cells, and drops repeated ``<thead>``
+    rows from multi-page continued HTML tables.
+    """
+    if not isinstance(html, str) or "<tr" not in html.lower():
+        return None
+    parser = _HtmlTableParser()
+    try:
+        parser.feed(html)
+        parser.close()
+    except Exception:
+        return None
+    if len(parser.rows) < 2:
+        return None
+
+    spans: dict[int, tuple[int, str]] = {}
+    out_rows: list[list[str]] = []
+    in_thead: list[bool] = []
+    all_th: list[bool] = []
+    seen_body = False
+
+    for raw_cells, tr_thead in parser.rows:
+        if tr_thead and seen_body:
+            spans.clear()
+            continue
+        if not tr_thead:
+            seen_body = True
+        row: list[str] = []
+        col = 0
+
+        def _drain_spans(target_row: list[str] = row) -> None:
+            nonlocal col
+            while col in spans:
+                rem, txt = spans[col]
+                target_row.append(txt)
+                if rem <= 1:
+                    del spans[col]
+                else:
+                    spans[col] = (rem - 1, txt)
+                col += 1
+
+        _drain_spans()
+        for txt, cs, rs, _ in raw_cells:
+            _drain_spans()
+            for off in range(cs):
+                c_idx = col + off
+                row.append(txt)
+                if rs > 1:
+                    spans[c_idx] = (rs - 1, txt)
+            col += cs
+        if spans:
+            max_sp = max(spans)
+            while col <= max_sp:
+                if col in spans:
+                    rem, txt = spans[col]
+                    row.append(txt)
+                    if rem <= 1:
+                        del spans[col]
+                    else:
+                        spans[col] = (rem - 1, txt)
+                else:
+                    row.append("")
+                col += 1
+        out_rows.append(row)
+        in_thead.append(tr_thead)
+        all_th.append(all(is_th for _, _, _, is_th in raw_cells))
+
+    if len(out_rows) < 2:
+        return None
+    width = max(len(r) for r in out_rows)
+    if width == 0:
+        return None
+    out_rows = [r + [""] * (width - len(r)) for r in out_rows]
+
+    if in_thead[0]:
+        n_hdr = sum(1 for _ in next(groupby(in_thead))[1])
+    elif all_th[0]:
+        n_hdr = sum(1 for _ in next(groupby(all_th))[1])
+    else:
+        n_hdr = 1
+    if n_hdr >= len(out_rows):
+        n_hdr = 1
+    return out_rows, n_hdr
+
+
+def _table_effective_contents(
+    tab: pd.DataFrame, i: int, default_depth: Any = 1
+) -> tuple[list[list[Any]], Any] | None:
+    """Return ``(rows, header_rows)`` for table row *i*, falling back to ``table.html``."""
+    ct = tab["contents"].iloc[i] if "contents" in tab.columns else None
+    rows = _as_rows(ct)
+    if rows is not None and len(rows) >= 2:
+        return rows, default_depth
+    if "html" in tab.columns:
+        parsed = _table_html_contents(tab["html"].iloc[i])
+        if parsed is not None:
+            html_rows, html_hdr = parsed
+            depth: Any = html_hdr
+            if "header_rows" in tab.columns:
+                raw_hr = _scalar(tab["header_rows"].iloc[i])
+                if isinstance(raw_hr, int | float) and 1 <= int(raw_hr) < len(html_rows):
+                    depth = int(raw_hr)
+            return html_rows, depth
+    return None
+
+
 def _table_tests(paper: Any) -> list[dict[str, Any]]:
-    """Build reported-test elements from a paper's table contents.
+    """Build reported-test elements from a paper's table contents (or HTML fallback).
 
     Port of ``R/match-table.R::.table_tests()``: for every table with parsed
-    ``contents``, types each cell (header, caption, value shape), then bundles
-    a row's typed cells into one test -- or, for a matrix-shaped table, each
-    matrix cell into its own test. Used by
-    :func:`~metacheck.statout.match_reported.match_reported_output` with
+    ``contents`` (or ``html`` when ``contents`` is empty), types each cell
+    (header, caption, value shape), then bundles a row's typed cells into one
+    test -- or, for a matrix-shaped table, each matrix cell into its own test.
+    Used by :func:`~metacheck.statout.match_reported.match_reported_output` with
     ``include_tables=True``.
     """
     tab = paper.get("table") if hasattr(paper, "get") else None
-    if not isinstance(tab, pd.DataFrame) or len(tab) == 0 or "contents" not in tab.columns:
+    if (
+        not isinstance(tab, pd.DataFrame)
+        or len(tab) == 0
+        or not ({"contents", "html"} & set(tab.columns))
+    ):
         return []
     from metacheck.io.bibr12 import is_bibr12
 
-    contents = tab["contents"].tolist()
     has_sid = "section_id" in tab.columns
     has_tid = "table_id" in tab.columns
     section_ids = tab["section_id"].tolist() if has_sid else [None] * len(tab)
-    # a table without a table_id is numbered by its position (R's -(NULL *
-    # 1000000L + ri) is integer(0), which fails match_reported_output(); U142)
     table_ids = tab["table_id"].tolist() if has_tid else list(range(1, len(tab) + 1))
-    # The table's own caption. Older papers from Grobid have no caption
-    # column: their caption is the text rows sharing the table's section_id
-    # (Grobid's figDesc); R reads only those text rows for any paper that is
-    # not bibr 12.x, ignoring a caption column the table has (U143). In a
-    # 12.x paper section_id is the section the table is printed in, so the
-    # caption column is the only source. Without a section_id column the
-    # caption is unknown (R fails, dropping every table test; U142).
     v12 = is_bibr12(paper)
     captions = tab["caption"].tolist() if "caption" in tab.columns else [None] * len(tab)
     depths = _table_contents_depths(paper)
     out: list[dict[str, Any]] = []
     for i in range(len(tab)):
-        content = contents[i]
-        if content is None:
+        eff = _table_effective_contents(tab, i, depths[i])
+        if eff is None:
             continue
+        content, depth = eff
         caption = _scalar(captions[i])
         if not v12 and (caption is None or caption == "") and has_sid:
             caption = _table_caption(paper, _scalar(section_ids[i]))
-        out.extend(_table_tests_one(table_ids[i], content, caption, depths[i]))
+        out.extend(_table_tests_one(table_ids[i], content, caption, depth))
     return out

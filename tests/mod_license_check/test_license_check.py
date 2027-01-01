@@ -90,8 +90,11 @@ def test_all_rights_reserved() -> None:
 
 def test_no_license() -> None:
     out = pc.module_run(pc.test_paper(["We ran a study."]), MODULE)
-    assert (out.traffic_light, out.summary_text) == ("na", "No license was found.")
-    assert out.summary_table["open"].tolist() == [False]
+    assert (out.traffic_light, out.summary_text) == (
+        "na",
+        "We found no license of the paper that this check knows.",
+    )
+    assert out.summary_table["open"].isna().all()
 
 
 def test_paper_list() -> None:
@@ -101,5 +104,6 @@ def test_paper_list() -> None:
     out = pc.module_run(papers, MODULE)
     assert out.traffic_light == "info"
     assert out.summary_text == (
-        "1 of 2 papers have an open license; 1 have no license that could be found."
+        "1 of 2 papers have an open license; for 1 we found no license of the paper that "
+        "this check knows."
     )

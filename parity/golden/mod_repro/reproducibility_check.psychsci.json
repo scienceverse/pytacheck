@@ -3,6 +3,7 @@
   "ok": true,
   "error": null,
   "warnings": [
+    "Repository https://github.com/Lak-ens/to_err_is_human was not listed: GitHub did not answer.",
     "Could not download https://researchbox.org/4377: download failed (An unexpected request was made:\nPOST https://researchbox.org/download_files.php {\"files\":[1,4,3,2],\"box_id\":\"4377\",\"reference\":\"9lIb_TUNQlGGZy506lOlTp3wABeGmiRoblvLLJQmaQo\"}\nExpected mock file: researchbox.org/download_files.php-00e5b5-POST.*)"
   ],
   "value": {
@@ -47,7 +48,7 @@
       {
         "t": "chr",
         "v": [
-          "Ran the reproducibility check on 4 papers (up to 1 at a time): 0 ok, 0 red, 0 errors."
+          "Ran the reproducibility check on 4 papers (up to 1 at a time): 0 ok, 0 red, 0 errors, 4 without code to check."
         ]
       },
       {
@@ -59,7 +60,7 @@
       {
         "t": "chr",
         "v": [
-          "Ran the reproducibility check on 4 papers (up to 1 at a time): 0 ok, 0 red, 0 errors."
+          "Ran the reproducibility check on 4 papers (up to 1 at a time): 0 ok, 0 red, 0 errors, 4 without code to check."
         ]
       },
       {
@@ -1871,6 +1872,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -52,6 +52,7 @@ _RESULT_COLUMNS = (
     "source",
     "text_id",
     "text",
+    "error",
 )
 
 

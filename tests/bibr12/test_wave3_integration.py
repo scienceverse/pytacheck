@@ -602,8 +602,8 @@ def test_accuracy_d176_and_d177_pinned_values() -> None:
     root = Path(__file__).resolve().parents[2]
     preprint = pc.read(root / "upstream/metacheck/tests/testthat/fixtures/bibr12/preprint.json")
     es = pc.module_run(preprint, "stat_effect_size")
-    assert es.summary_table["ttests_with_es"].tolist() == [51]
-    assert len(es.table) == 117
+    assert es.summary_table["ttests_with_es"].tolist() == [49]
+    assert len(es.table) == 121
     t_rows = es.table[es.table["test"] == "t-test"]
     by_text_id = set(zip(t_rows["text_id"].tolist(), t_rows["test_text"].tolist(), strict=True))
     assert (285, "t(97) = -3.37") in by_text_id
@@ -640,7 +640,7 @@ def test_ref_consistency_incomplete_gating_and_citation_linking() -> None:
                     "text_id": pd.Series([1, 2], dtype="Int64"),
                     "paragraph_id": pd.Series([1, 2], dtype="Int64"),
                     "section_id": pd.Series([1, 2], dtype="Int64"),
-                    "text": pd.Series(["Some text.", "Uncited ref (2020)."], dtype="string"),
+                    "text": pd.Series(["Some text.", "Smith, A. (2020). Uncited work."], dtype="string"),
                 }
             ),
             "section": pd.DataFrame(
@@ -650,7 +650,9 @@ def test_ref_consistency_incomplete_gating_and_citation_linking() -> None:
                     "section_type": ["intro", "references"],
                 }
             ),
-            "bib": pd.DataFrame([{"bib_id": 1, "text_id": 2, "doi": None}]),
+            "bib": pd.DataFrame(
+                [{"bib_id": 1, "text_id": 2, "doi": None, "authors": "Smith, A.", "year": "2020"}]
+            ),
             "xref": pd.DataFrame(
                 {
                     "xref_id": pd.Series([], dtype="Int64"),

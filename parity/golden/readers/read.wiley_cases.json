@@ -679,7 +679,7 @@
               "Test Research Council, Grant/Award Number: TRC-1",
               "Smith, A. B. (2020). A study of tests. Test Journal, 3, 1–10. https://doi.org/10.1234/tj.2020.1",
               "Jones, C., & Lee, D. (2019). Testing in the field. In E. Editor (Ed.), The Book of Tests (pp. 5–9). Book Press.",
-              "Byron, A. (2026). Data from: A test of reading Wiley XML. Dryad, https://doi.org/10.5061/dryad‐test",
+              "Byron, A. (2026). Data from: A test of reading Wiley XML. Dryad, https://doi.org/10.5061/dryad-test",
               "Figure 1 Mean hiding time of R. dalmatina per treatment.",
               "Table 1 Hiding time by treatment a Predator cue added.",
               "A footnote in the text."
@@ -945,7 +945,8 @@
           "text_id",
           "start",
           "end",
-          "table_id"
+          "table_id",
+          "where"
         ],
         "v": [
           {
@@ -998,6 +999,14 @@
           },
           {
             "t": "int",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
             "v": [
               null,
               null,
@@ -2500,7 +2509,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "0.6.1.24"
+                  "0.6.1.35"
                 ]
               },
               {
@@ -2551,6 +2560,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

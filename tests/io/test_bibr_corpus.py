@@ -516,6 +516,7 @@ def test_bibr_batch_output_directories_and_force_dedup(
 ) -> None:
     p1_old = _sample_v13("p1", "Old Title", "Old text.")
     p1_new = _sample_v13("p1", "New Title", "New text.")
+    p1_new["url"] = [{"url_id": 1, "href": "https://example.org", "where": "furniture"}]
     p2 = _sample_v13("p2", "Second Paper", "Second text.")
 
     # 1. `bibr batch --format jsonl-zst` root dir (<out>/shards/ + run_info.json + outcomes.jsonl)
@@ -570,8 +571,9 @@ def test_bibr_batch_output_directories_and_force_dedup(
             }
         ]
     }
-    with monkeypatch.context() as mp:
-        _install_fake_pyarrow(mp, store)
+    # JSONL round trips below can use the real pyarrow.Codec for Zstandard.
+    with monkeypatch.context() as parquet:
+        _install_fake_pyarrow(parquet, store)
         assert corpus.resolve_corpus_source(pq_out) == ("parquet", tables_dir)
         assert corpus.is_parquet_corpus_dir(pq_out)
         assert pc.list_corpus_paper_ids(pq_out) == ["p1"]
@@ -603,6 +605,7 @@ def test_bibr_batch_output_directories_and_force_dedup(
     roundtrip = pc.read_corpus(out_single)
     assert [p.paper_id for p in roundtrip] == ["p1", "p2"]
     assert roundtrip[0].title == "New Title"
+    assert roundtrip[0].url["where"].tolist() == ["furniture"]
 
     out_shards = tmp_path / "export_shards"
     written = pc.write_jsonl_corpus(read_zst, out_shards, shard_size=1)

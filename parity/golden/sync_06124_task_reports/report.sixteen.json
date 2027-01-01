@@ -32,7 +32,7 @@
           "- a task that its files do not name: `t.csv`; response time `rt`",
           "- a task that its files do not name: `t.csv`; response time `rt`",
           "- a task that its files do not name: `t.csv`; response time `rt`",
-          "- and 1 more tasks",
+          "- and 1 more task",
           "**The names of these files do not say which task they hold.**",
           "We found trials of a task in them, but neither the file names nor the folder names tell which task it is. Put the name of the task, as the paper calls it, in the file name or in the name of the folder, for example `stroop_sub-01.csv` or `stroop/sub-01.csv`.",
           "- t.csv",
@@ -468,6 +468,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

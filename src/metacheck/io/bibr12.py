@@ -1,29 +1,30 @@
-"""bibr export schema 12.x: read and write (port of ``R/import-bibr12.R``).
+"""bibr export schema 12.x / 13.x: read and write (port of ``R/import-bibr12.R``).
 
-bibr export schema 12.0 is the schema pytacheck targets. A JSON file with a
-root ``schema_version`` is read here; any version other than 12.x stops with
-metacheck's error (so bibr 11.x files are refused, as in metacheck), and files
-without a root ``schema_version`` (bibr v10.x and older, metacheck's demo and
-fixture papers) are read by the older reader exactly as before. The error also
-says what to do. A later 12.x may add keys and enum values: unknown keys are
-ignored, and an unknown enum value is kept and logged once (bibr's forward policy).
+bibr export schemas 12.x and 13.x are read natively here. A JSON file with a
+root ``schema_version`` starting with ``12.`` or ``13.`` is read here; any
+other version (e.g. bibr 11.x) stops with metacheck's error, and files without
+a root ``schema_version`` (bibr v10.x and older, metacheck's demo and fixture
+papers) are read by the older reader exactly as before. A later minor version
+may add keys and enum values: unknown keys are ignored, and an unknown enum
+value is kept and logged once (bibr's forward policy).
 
-A paper read from a 12.x file keeps metacheck's own names where it has them --
-the 12.x ``metadata`` and ``source`` objects make the ``info`` table and
-``metadata_match`` is ``info_match`` -- and the 12.x names and meanings
+A paper read from a 12.x/13.x file keeps metacheck's own names where it has
+them -- the ``metadata`` and ``source`` objects make the ``info`` table and
+``metadata_match`` is ``info_match`` -- and the 12.x/13.x names and meanings
 everywhere else: ``xref_id`` is the row's own key and ``target_id`` the row it
 cites, and a caption or footnote is a text row with no section that
 ``figure``, ``table`` or ``footnote`` points at with ``text_id``. The export's
 ``extraction`` block is kept as ``paper["extraction"]``. Degrees of freedom are
 kept in their parentheses (``"(28)"``), as metacheck's statistics code
-expects; 12.x writes them bare (``"28"``).
+expects; 12.x/13.x writes them bare (``"28"``).
 
-:func:`_paper_to_bibr12` and :func:`_bibr12_json` write a paper back as a 12.0
-file with the values metacheck's ``paper_write(schema_version = "12.0")`` writes,
-except that pytacheck names itself, not metacheck, as the ``converter``, and
-writes a double that 15 significant digits would change in full (U22). The text
-is plain JSON written by ``orjson`` (two-space indentation, one array value per
-line), not jsonlite's layout (D64).
+:func:`paper_to_bibr12` and :func:`bibr12_json` write a paper back as a 12.0,
+12.6, or 13.0 export with the values metacheck's ``paper_write()`` writes,
+except that pytacheck names itself as the ``converter``, and writes a double
+that 15 significant digits would change in full (U22). When writing strict
+13.0 drops populated 12.6 fields, ``METACHECK_V13_DROPPED_FIELDS`` is recorded
+in ``extraction.warnings``, a ``UserWarning`` is emitted, and callers may pass
+``sidecar=True`` to preserve them losslessly in ``<stem>.v126-extras.json``.
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ import hashlib
 import math
 import os
 import re
+import warnings
 from collections.abc import Mapping, Sequence
 from os import PathLike
 from pathlib import Path, PurePath
@@ -199,6 +201,7 @@ BIBR12_COLS: dict[str, dict[str, str]] = {
         "start": "int",
         "end": "int",
         "table_id": "int",  # 12.5: a link printed in a table cell
+        "where": "chr",  # 13.0: body, references, table, furniture
     },
     "bib": {
         "bib_id": "int",
@@ -496,6 +499,7 @@ BIBR13_TABLES: dict[str, str] = BIBR12_TABLES
 # Columns added in bibr 13.0 (stripped when writing 12.0 or 12.6).
 _V13_ONLY_COLS: dict[str, tuple[str, ...]] = {
     "text": ("kind",),
+    "url": ("where",),
 }
 
 _WRITE_ORDER_13 = (
@@ -1532,16 +1536,188 @@ def _paren_df(df: Any) -> str | None:
     return f"({s})"
 
 
-def read_bibr12(file_path: str | PathLike[str], include_images: bool = False) -> Paper:
-    """Port of ``R/import-bibr12.R::.read_bibr12()``: read a bibr export schema 12.x file.
+def _bibr13_sidecar_path(file_path: str | PathLike[str]) -> Path:
+    """Companion sidecar path for lossless preservation of 12.6 fields dropped on strict 13.0 write."""
+    p = Path(file_path)
+    stem = p.name[:-5] if p.name.lower().endswith(".json") else p.name
+    return p.with_name(f"{stem}.v126-extras.json")
+
+
+def _merge_v13_sidecar(x: Mapping[str, Any], sidecar_path: Path) -> dict[str, Any]:
+    """Merge a companion ``.v126-extras.json`` sidecar back into a parsed v13 JSON dict."""
+    try:
+        sc = orjson.loads(sidecar_path.read_bytes())
+    except Exception:
+        return dict(x)
+    if not isinstance(sc, Mapping):
+        return dict(x)
+    if (
+        sc.get("paper_id") is not None
+        and x.get("paper_id") is not None
+        and str(sc["paper_id"]) != str(x["paper_id"])
+    ):
+        return dict(x)
+    merged = dict(x)
+    sc_meta = sc.get("metadata")
+    if isinstance(sc_meta, Mapping) and isinstance(merged.get("metadata"), Mapping):
+        meta = dict(merged["metadata"])
+        for k, v in sc_meta.items():
+            if meta.get(k) is None:
+                meta[k] = v
+        merged["metadata"] = meta
+    sc_rel = sc.get("related")
+    if isinstance(sc_rel, list) and not merged.get("related"):
+        merged["related"] = sc_rel
+    id_cols = {"funding": "funding_id", "bib": "bib_id", "figure": "figure_id"}
+    sc_tables = sc.get("tables")
+    if isinstance(sc_tables, Mapping):
+        for tbl, entries in sc_tables.items():
+            rows = merged.get(tbl)
+            if not isinstance(rows, list) or not isinstance(entries, list):
+                continue
+            id_col = id_cols.get(tbl)
+            if id_col is None:
+                continue
+            new_rows = [dict(r) if isinstance(r, Mapping) else r for r in rows]
+            by_id = {
+                str(r.get(id_col)): idx
+                for idx, r in enumerate(new_rows)
+                if isinstance(r, dict) and r.get(id_col) is not None
+            }
+            for entry in entries:
+                if not isinstance(entry, Mapping):
+                    continue
+                eid = entry.get(id_col)
+                idx = by_id.get(str(eid)) if eid is not None else None
+                if idx is None:
+                    continue
+                for col, val in entry.items():
+                    if col != id_col:
+                        new_rows[idx][col] = val
+            merged[tbl] = new_rows
+    return merged
+
+
+def collect_v13_dropped_126(
+    paper: Paper, meta_cols: Mapping[str, list[Any]] | None = None
+) -> tuple[list[str], dict[str, Any] | None]:
+    """Collect populated 12.6 fields omitted by strict bibr 13.0 export.
+
+    Returns ``(dropped_field_names, extras_payload_or_None)``.
+    """
+    pid = as_str(paper.paper_id)
+    if meta_cols is None:
+        info = paper.info
+        meta_cols = _bibr12_columns(
+            {c: info[c] for c in BIBR12_COLS["metadata"] if c in info.columns},
+            BIBR12_COLS["metadata"],
+            1,
+        )
+    dropped: list[str] = []
+    extras: dict[str, Any] = {"paper_id": pid, "schema_version": "13.0-extras"}
+
+    # 1. Dropped 12.6 metadata fields (14 fields not in _V13_METADATA_COLS)
+    v13_meta_set = set(_V13_METADATA_COLS)
+    meta_extras: dict[str, Any] = {}
+    for col, typ in BIBR12_COLS["metadata"].items():
+        if col in v13_meta_set:
+            continue
+        vals = meta_cols.get(col)
+        if not vals:
+            continue
+        v0 = vals[0]
+        if typ in _SCALAR_SCHEMA:
+            sv = _json_scalar(v0)
+            if sv is None or (isinstance(sv, str) and not sv.strip()):
+                continue
+            dropped.append(f"metadata.{col}")
+            meta_extras[col] = sv
+        else:
+            if not v0:
+                continue
+            dropped.append(f"metadata.{col}")
+            meta_extras[col] = list(v0)
+    if meta_extras:
+        extras["metadata"] = meta_extras
+
+    # 2. Dropped 12.6 table columns (funding.recipients, bib.relation, figure.alt_text/image_file)
+    id_cols = {"funding": "funding_id", "bib": "bib_id", "figure": "figure_id"}
+    tbl_extras: dict[str, list[dict[str, Any]]] = {}
+    for tbl, drop_cols in _V13_DROP_126.items():
+        df = paper.get(BIBR12_TABLES[tbl])
+        if not isinstance(df, pd.DataFrame) or not len(df):
+            continue
+        id_col = id_cols[tbl]
+        for col in drop_cols:
+            if col not in df.columns:
+                continue
+            typ = BIBR12_COLS[tbl][col]
+            entries: list[dict[str, Any]] = []
+            for row_idx in range(len(df)):
+                raw_v = df[col].iloc[row_idx]
+                if typ in ("chr[]", "int[]"):
+                    if isinstance(raw_v, np.ndarray):
+                        raw_v = raw_v.tolist()
+                    items = (
+                        [x for x in raw_v if not is_missing(x) and str(x).strip()]
+                        if isinstance(raw_v, list | tuple)
+                        else []
+                    )
+                    if not items:
+                        continue
+                    out_val: Any = items
+                else:
+                    sv = _json_scalar(raw_v)
+                    if sv is None or (isinstance(sv, str) and not sv.strip()):
+                        continue
+                    out_val = sv
+                rid = (
+                    _json_scalar(df[id_col].iloc[row_idx])
+                    if id_col in df.columns
+                    else row_idx + 1
+                )
+                entries.append({id_col: rid, col: out_val})
+            if entries:
+                dropped.append(f"{tbl}.{col}")
+                tbl_extras.setdefault(tbl, []).extend(entries)
+    if tbl_extras:
+        extras["tables"] = tbl_extras
+
+    # 3. Dropped 12.6 `related` table
+    rel = paper.get("related")
+    if isinstance(rel, pd.DataFrame) and len(rel):
+        dropped.append("related")
+        rel_cols = _bibr12_columns(
+            {c: rel[c] for c in BIBR12_COLS["related"] if c in rel.columns},
+            BIBR12_COLS["related"],
+            len(rel),
+        )
+        extras["related"] = _rows_out(rel_cols, BIBR12_COLS["related"])
+
+    return dropped, (extras if dropped else None)
+
+
+def read_bibr12(
+    file_path: str | PathLike[str],
+    include_images: bool = False,
+    *,
+    read_sidecar: bool = True,
+) -> Paper:
+    """Port of ``R/import-bibr12.R::.read_bibr12()``: read a bibr export schema 12.x/13.x file.
 
     Called by :func:`metacheck.papers.read_bibr` for a file with a root
-    ``schema_version``; any version other than 12.x raises metacheck's error.
-    Figure images are dropped unless *include_images* is true.
+    ``schema_version``; any version other than 12.x or 13.x raises metacheck's
+    error. Figure images are dropped unless *include_images* is true. When
+    *read_sidecar* is true and a companion ``<stem>.v126-extras.json`` exists,
+    its preserved 12.6 fields are restored automatically.
     """
     x = orjson.loads(Path(file_path).read_bytes())
     if not isinstance(x, Mapping):
         raise ValueError(f"{os.path.basename(file_path)} is not a bibr export (a JSON object)")
+    if read_sidecar:
+        sc_path = _bibr13_sidecar_path(file_path)
+        if sc_path.is_file():
+            x = _merge_v13_sidecar(x, sc_path)
     return _bibr12_from_json(x, include_images, os.path.basename(file_path))
 
 
@@ -1797,6 +1973,15 @@ def paper_to_bibr12(
                 "unknown" if t in ("footnote", "figure", "table") else t
                 for t in tables["section"]["section_type"]
             ]
+        # Strict bibr v13 schema requires non-null booleans for author.corresponding and bib.is_in_press
+        if tables["author"]["corresponding"]:
+            tables["author"]["corresponding"] = [
+                bool(v) if v is not None else False for v in tables["author"]["corresponding"]
+            ]
+        if tables["bib"]["is_in_press"]:
+            tables["bib"]["is_in_press"] = [
+                bool(v) if v is not None else False for v in tables["bib"]["is_in_press"]
+            ]
 
     # match rows made by metacheck's add_bib_match() have the older columns
     for tbl in ("bib_match", "metadata_match"):
@@ -1862,6 +2047,20 @@ def paper_to_bibr12(
         BIBR12_COLS["metadata"],
         1,
     )
+    if write_v13:
+        dropped_fields, _ = collect_v13_dropped_126(paper, meta_cols)
+        if dropped_fields:
+            msg = (
+                "Strict bibr 13.0 export omitted populated 12.6 field(s): "
+                + ", ".join(dropped_fields)
+            )
+            warnings_out.append({"code": "METACHECK_V13_DROPPED_FIELDS", "message": msg})
+            warnings.warn(
+                f"{msg} (paper '{pid}'). Pass sidecar=True to paper_write(), write_bibr12(), "
+                "or write_jsonl_corpus() to preserve them losslessly.",
+                UserWarning,
+                stacklevel=2,
+            )
     metadata: dict[str, Any] = {}
     meta_iter = (
         [(c, BIBR12_COLS["metadata"][c]) for c in _V13_METADATA_COLS]
@@ -1992,20 +2191,24 @@ def write_bibr12(
     *,
     allow_downgrade: bool = False,
     allow_minor: bool = False,
+    sidecar: bool = False,
 ) -> Path:
-    """Write *paper* as a bibr 12.x/13.x file (``write_json()`` of ``.paper_to_bibr12()``)."""
+    """Write *paper* as a bibr 12.x/13.x file (``write_json()`` of ``.paper_to_bibr12()``).
+
+    When ``target_version == "13.0"`` and ``sidecar=True``, any populated 12.6
+    fields omitted by strict 13.0 are written losslessly to a companion
+    ``<stem>.v126-extras.json`` file.
+    """
     path = Path(json_path)
-    path.write_bytes(
-        (
-            bibr12_json(
-                paper_to_bibr12(
-                    paper,
-                    target_version=target_version,
-                    allow_downgrade=allow_downgrade,
-                    allow_minor=allow_minor,
-                )
-            )
-            + "\n"
-        ).encode("utf-8")
+    payload = paper_to_bibr12(
+        paper,
+        target_version=target_version,
+        allow_downgrade=allow_downgrade,
+        allow_minor=allow_minor,
     )
+    path.write_bytes((bibr12_json(payload) + "\n").encode("utf-8"))
+    if sidecar and target_version == "13.0":
+        _, extras = collect_v13_dropped_126(paper)
+        if extras is not None:
+            _bibr13_sidecar_path(path).write_bytes((bibr12_json(extras) + "\n").encode("utf-8"))
     return path

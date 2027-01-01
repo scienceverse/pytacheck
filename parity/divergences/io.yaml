@@ -56,26 +56,11 @@
 "bibr12_review/read.version.v12_0_1": *df
 "bibr12_review/read.version.v12_5_number": *df
 "bibr12_review/read.version.v12_array": *df
-"grobid12/.grobid_to_bibr.0956797615569889": &u28_15569889
-  kind: r_bug_fixed
-  ref: U28
-  reason: "the words Grobid drew the crossmark link around in a body paragraph ('569889P SSXXX10.1177/0956797615569889Catarino et al.Inhibitory Control and Posttraumatic Stress Disorder') are kept with the href printed after them, where metacheck replaces them with the href (U28), so that text row is longer and the url and xref offsets after it shift"
-"grobid12/.grobid_to_bibr.0956797617737129": &u28_17737129
-  kind: r_bug_fixed
-  ref: U28
-  reason: "link words Grobid drew the Supplemental Material URL around ('Supplemental Material', 'Fig', and whole clauses such as 'both indices, r(68) = .58, p < .001') are kept with the href printed after them, where metacheck replaces them with the href; link texts Grobid printed with spaces ('osf.io/  a5bmw/', 'osf  .io/zmf4c/...') are replaced by the href as in the other rows (metacheck's sub() looks for the unrepaired link text and leaves them as printed), and a ';' Grobid put inside a link is kept (U28); so 8 text rows, the url and xref offsets and the eq rows of the statistics in the kept words (4 more) differ"
-"grobid12/write_read.0956797617737129": *u28_17737129
-"grobid12/.grobid_to_bibr.edges": &u28_edges
-  kind: r_bug_fixed
-  ref: U28
-  reason: "the link words 'the OSF page' are kept with the href printed after them, where metacheck replaces them with the href (U28), so that text row and its url offsets differ"
-"grobid12/write_read.edges": *u28_edges
 "grobid12/paper_table.upstream.eq": &u28_upstream
   kind: r_bug_fixed
-  ref: U28
-  reason: "in 0956797615569889 and 0956797617737129 the link words Grobid drew a URL around are kept with the href printed after them (metacheck replaces the words with the href), link texts Grobid printed with spaces are replaced by the href and a ';' inside a link is kept (U28), so those text rows, the url and xref offsets and the eq rows of the statistics in the kept words (2651 -> 2655) differ; also the decimal point read as ':' and a '=' read as '\u00bc' after a number that ends in 6 are put back in debruine-sex (U281; metacheck leaves both), so its text rows and the places of its citations differ and more eq rows are found"
+  ref: U281
+  reason: "the decimal point read as ':' and a '=' read as '\u00bc' after a number that ends in 6 are put back in debruine-sex (U281; metacheck leaves '\u00bc' after 6), so its text rows and the places of its citations differ and more eq rows are found"
 "grobid12/paper_table.upstream.text": *u28_upstream
-"grobid12/paper_table.upstream.url": *u28_upstream
 "grobid12/paper_table.upstream.xref": *u28_upstream
 "grobid12/.grobid_to_bibr.io.edge_body":
   kind: r_bug_fixed
@@ -138,21 +123,17 @@
   kind: deliberate
   ref: D64
   reason: "orjson writes the file: one array value per line, 100000.0 and 1e-5, no '<\\/' (jsonlite: inline arrays, 100000, 1e-05); also the link words 'the OSF page' are kept with the href printed after them, where metacheck replaces them with the href (U28), so that text row and its url offsets differ"
-"grobid12/module.all_urls.demo": &module_d82
-  kind: deliberate
-  ref: D82
-  reason: "the conversion matches metacheck's; all_urls reads the paper's url table and adds plain-text URLs that are not one of its links, and adds the link_text, url, domain and source columns (D82), so its rows and counts differ"
-"grobid12/module.all_urls.preprint": *module_d82
-"grobid12/module.all_urls.published": *module_d82
+# D82 (all_urls reading bibr's link table by default) was adopted upstream in metacheck
+# (use_bibr = TRUE); grobid12/module.all_urls.{demo,preprint,published} now match R identically.
 "grobid12_review/module.all_p_values.review": &module_u28
   kind: r_bug_fixed
   ref: U28
   reason: "the module runs on the conversion of the review fixtures, where Grobid's <s> sentence tags are unwrapped, so segmented paragraphs are split into sentences (U28) and the text and text_id of its rows differ"
 "grobid12_review/module.stat_check.review": *module_u28
 "grobid12_review/module.all_urls.review":
-  kind: deliberate
-  ref: D82
-  reason: "all_urls reads the paper's url table and adds plain-text URLs that are not one of its links (D82): it does not list 'note.With' (a dotted name, not a URL) and lists v12_edges' https://osf.io/abc at its link once where metacheck's text matches find it twice, with D82's link_text, url, domain and source columns; the review_sentences row's text_id differs because segmented paragraphs are split into sentences (U28)"
+  kind: r_bug_fixed
+  ref: U28
+  reason: "all_urls URLs and columns now match R; only the review_sentences rows' text_id differs because segmented paragraphs are split into sentences (U28)"
 "grobid12_review/written.review_header": &d64_orcid
   kind: deliberate
   ref: D64
@@ -180,13 +161,8 @@
 
 # 'ps' p-values (U204) ---------------------------------------------------------
 
-# all_urls reads the paper's link table (D82); these were U206 (e-mail addresses) until metacheck
-# fixed that itself (4a61888) ---------------------------------------------------
-"bibr12/module.all_urls.preprint": &d82_bibr12_urls
-  kind: deliberate
-  ref: D82
-  reason: "the version number 1.9.12.31 is not a URL (metacheck lists it), full.json's link with the text 'data' is listed as https://example.org/data and the dotted name pwr.t.test is not (mixed); the table has D82's link_text, url, domain and source columns"
-"bibr12/module.all_urls.mixed": *d82_bibr12_urls
+# D82 adopted upstream in metacheck (use_bibr = TRUE): bibr12/module.all_urls.{preprint,mixed}
+# now match R identically.
 "bibr12_review/read.edge_numeric_id": &u281
   kind: r_bug_fixed
   ref: U249
@@ -219,8 +195,9 @@
 "grobid12/.grobid_to_bibr.apis.tue.9c61e4": *signs
 "grobid12/.grobid_to_bibr.apis.hf.9c61e4": *signs
 "grobid12/grobid_to_bibr.null_save.dir": *signs
-"grobid12/module.all_p_values.debruine": *signs
 "grobid12/module.ethics_check.debruine": *signs
+"grobid12/module.stat_check.debruine": *signs
+"grobid12/module.stat_effect_size.debruine": *signs
 "grobid12/module.stat_p_exact.debruine": *signs
 "grobid12/module.stat_p_nonsig.debruine": *signs
 "io/.grobid_to_bibr.debruine.debruine-sex": *signs

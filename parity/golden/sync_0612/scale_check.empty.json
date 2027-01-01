@@ -102,7 +102,7 @@
       {
         "t": "chr",
         "v": [
-          "We found no columns in the shared data that could be the items of a scale."
+          "We found no data columns in which to look for scales and experimental tasks."
         ]
       },
       {
@@ -143,19 +143,19 @@
             ]
           },
           {
-            "t": "int",
+            "t": "dbl",
             "v": [
               0
             ]
           },
           {
-            "t": "int",
+            "t": "dbl",
             "v": [
               0
             ]
           },
           {
-            "t": "int",
+            "t": "dbl",
             "v": [
               0
             ]
@@ -204,6 +204,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

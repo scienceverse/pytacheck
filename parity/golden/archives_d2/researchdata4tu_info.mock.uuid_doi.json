@@ -2,13 +2,16 @@
   "id": "researchdata4tu_info.mock.uuid_doi",
   "ok": true,
   "error": null,
-  "warnings": [],
+  "warnings": [
+    "ce413614-1c82-4e81-90c0-323aa7d2fabd could not be read: doi.org did not answer"
+  ],
   "value": {
     "t": "df",
     "nrow": 2,
     "names": [
       "researchdata4tu_url",
       "researchdata4tu_id",
+      "error",
       "title",
       "doi",
       "publication_date",
@@ -39,14 +42,21 @@
       {
         "t": "chr",
         "v": [
-          "A uuid-only dataset",
+          "doi.org did not answer",
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
           "Wind tunnel measurements"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "10.4121/ce413614-1c82-4e81-90c0-323aa7d2fabd",
+          null,
           "10.4121/16766929.v1"
         ]
       },
@@ -69,8 +79,7 @@
         "names": null,
         "v": [
           {
-            "t": "chr",
-            "v": []
+            "t": "null"
           },
           {
             "t": "chr",
@@ -98,7 +107,7 @@
       {
         "t": "chr",
         "v": [
-          "",
+          null,
           ""
         ]
       },
@@ -121,9 +130,7 @@
         "names": null,
         "v": [
           {
-            "t": "list",
-            "names": null,
-            "v": []
+            "t": "null"
           },
           {
             "t": "list",
@@ -184,6 +191,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

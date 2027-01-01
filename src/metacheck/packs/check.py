@@ -22,10 +22,15 @@ advice.
 
 from __future__ import annotations
 
+import ast
 import copy
 import functools
+import importlib
+import importlib.util
 import os
 import re
+import subprocess
+import sys
 import warnings
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass, replace
@@ -399,17 +404,300 @@ def _preset_issues(pack: Any) -> list[CheckIssue]:
     return out
 
 
+def _is_type_checking_guard(node: ast.If) -> bool:
+    test = node.test
+    if isinstance(test, ast.Name) and test.id == "TYPE_CHECKING":
+        return True
+    return (
+        isinstance(test, ast.Attribute)
+        and test.attr == "TYPE_CHECKING"
+        and isinstance(test.value, ast.Name)
+    )
+
+
+def _handles_import_error(handlers: Sequence[ast.ExceptHandler]) -> bool:
+    for h in handlers:
+        if h.type is None:
+            return True
+        names: list[str] = []
+        if isinstance(h.type, ast.Name):
+            names.append(h.type.id)
+        elif isinstance(h.type, ast.Tuple):
+            names.extend(e.id for e in h.type.elts if isinstance(e, ast.Name))
+        if set(names) & {"ImportError", "ModuleNotFoundError", "Exception"}:
+            return True
+    return False
+
+
+def _iter_runtime_imports(node: ast.AST) -> Iterable[ast.Import | ast.ImportFrom]:
+    """Yield every ``import`` / ``from ... import`` executed at runtime (incl. function bodies).
+
+    Skips ``if TYPE_CHECKING:`` blocks and ``try: ... except ImportError:`` optional fallbacks.
+    """
+    if isinstance(node, ast.If) and _is_type_checking_guard(node):
+        for stmt in node.orelse:
+            yield from _iter_runtime_imports(stmt)
+        return
+    if isinstance(node, ast.Try) and _handles_import_error(node.handlers):
+        for branch in (*node.handlers, *node.orelse, *node.finalbody):
+            yield from _iter_runtime_imports(branch)
+        return
+    if isinstance(node, ast.Import | ast.ImportFrom):
+        yield node
+        return
+    for child in ast.iter_child_nodes(node):
+        yield from _iter_runtime_imports(child)
+
+
+def _defined_top_level_names(path: Path) -> set[str] | None:
+    """Names bound at module scope in *path* (for static local-import verification)."""
+    try:
+        tree = ast.parse(path.read_bytes(), filename=path.name)
+    except (OSError, SyntaxError, ValueError):
+        return None
+    names: set[str] = set()
+    for stmt in tree.body:
+        if isinstance(stmt, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+            names.add(stmt.name)
+        elif isinstance(stmt, ast.Assign):
+            for tgt in stmt.targets:
+                if isinstance(tgt, ast.Name):
+                    names.add(tgt.id)
+                elif isinstance(tgt, ast.Tuple | ast.List):
+                    names.update(e.id for e in tgt.elts if isinstance(e, ast.Name))
+        elif isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name):
+            names.add(stmt.target.id)
+        elif isinstance(stmt, ast.Import | ast.ImportFrom):
+            for a in stmt.names:
+                if a.name == "*":
+                    return None  # wildcard re-export; cannot prove absence statically
+                names.add(a.asname or a.name.split(".")[0])
+    return names
+
+
+def _resolve_local_target(root: Path, rel_file: Path, level: int, mod: str | None) -> Path | None:
+    """Resolve a pack-local relative or top-level module name to a file/package under *root*."""
+    if level > 0:
+        base = rel_file.parent
+        for _ in range(level - 1):
+            base = base.parent
+        parts = mod.split(".") if mod else []
+    else:
+        if not mod:
+            return None
+        base = Path()
+        parts = mod.split(".")
+    target = (root / base).joinpath(*parts)
+    if (target.with_suffix(".py")).is_file():
+        return target.with_suffix(".py")
+    if (target / "__init__.py").is_file():
+        return target / "__init__.py"
+    return None
+
+
+def _check_first_party_import(
+    rel: str, mod_name: str, symbols: Sequence[str] | None = None
+) -> list[CheckIssue]:
+    """Verify a ``metacheck.*`` / ``pytacheck.*`` module and every imported symbol exist."""
+    out: list[CheckIssue] = []
+    try:
+        mod = importlib.import_module(mod_name)
+    except Exception as exc:
+        return [_err("import", rel, f"cannot import '{mod_name}': {type(exc).__name__}: {exc}")]
+    for sym in symbols or ():
+        if sym == "*":
+            continue
+        if hasattr(mod, sym):
+            continue
+        try:
+            importlib.import_module(f"{mod_name}.{sym}")
+        except Exception:
+            out.append(_err("import", rel, f"cannot import '{sym}' from '{mod_name}'"))
+    return out
+
+
+def _code_import_issues(root: Path, *, skip_syntax_stems: set[str] | None = None) -> list[CheckIssue]:
+    """Verify syntax, first-party imports/symbols, and local imports across ALL ``.py`` files."""
+    from metacheck.packs.scan import FIRST_PARTY
+
+    out: list[CheckIssue] = []
+    skip_dirs = {".git", "__pycache__", ".pytest_cache"}
+    top_local = {
+        p.stem
+        for p in root.iterdir()
+        if (p.is_file() and p.suffix == ".py")
+        or (p.is_dir() and not p.name.startswith(".") and (p / "__init__.py").is_file())
+    }
+    py_files: list[Path] = []
+    for folder, dirs, names in os.walk(root):
+        dirs[:] = sorted(d for d in dirs if d not in skip_dirs)
+        for name in sorted(names):
+            if name.endswith(".py"):
+                full = Path(folder) / name
+                if not full.is_symlink():
+                    py_files.append(full)
+
+    seen_errors: set[tuple[str, str, str]] = set()
+
+    def _add(issue: CheckIssue) -> None:
+        key = (issue.code, issue.where, issue.message)
+        if key not in seen_errors:
+            seen_errors.add(key)
+            out.append(issue)
+
+    for full in py_files:
+        rel_path = full.relative_to(root)
+        rel = rel_path.as_posix()
+        try:
+            tree = ast.parse(full.read_bytes(), filename=rel)
+        except (OSError, SyntaxError, ValueError) as exc:
+            if skip_syntax_stems and rel_path.parent == Path() and full.stem in skip_syntax_stems:
+                continue
+            _add(_err("syntax", rel, f"{type(exc).__name__}: {exc}"))
+            continue
+
+        for node in _iter_runtime_imports(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    top = alias.name.split(".")[0]
+                    if top in FIRST_PARTY:
+                        for iss in _check_first_party_import(rel, alias.name):
+                            _add(iss)
+            elif isinstance(node, ast.ImportFrom):
+                if node.module == "__future__":
+                    continue
+                if node.level == 0 and node.module:
+                    top = node.module.split(".")[0]
+                    if top in FIRST_PARTY:
+                        syms = [a.name for a in node.names]
+                        for iss in _check_first_party_import(rel, node.module, syms):
+                            _add(iss)
+                        continue
+                    if top in top_local:
+                        target = _resolve_local_target(root, rel_path, 0, node.module)
+                        if target is None:
+                            _add(_err("import", rel, f"cannot find pack module '{node.module}'"))
+                            continue
+                        defined = _defined_top_level_names(target)
+                        if defined is not None:
+                            pkg_dir = target.parent if target.name == "__init__.py" else None
+                            for a in node.names:
+                                if a.name == "*" or a.name in defined:
+                                    continue
+                                if pkg_dir is not None and (
+                                    (pkg_dir / f"{a.name}.py").is_file()
+                                    or (pkg_dir / a.name / "__init__.py").is_file()
+                                ):
+                                    continue
+                                _add(
+                                    _err(
+                                        "import",
+                                        rel,
+                                        f"cannot import '{a.name}' from '{node.module}'",
+                                    )
+                                )
+                elif node.level > 0:
+                    if not node.module:
+                        for a in node.names:
+                            if a.name == "*":
+                                continue
+                            if _resolve_local_target(root, rel_path, node.level, a.name) is None:
+                                mod_desc = "." * node.level
+                                _add(
+                                    _err(
+                                        "import",
+                                        rel,
+                                        f"cannot import '{a.name}' from '{mod_desc}'",
+                                    )
+                                )
+                        continue
+                    target = _resolve_local_target(root, rel_path, node.level, node.module)
+                    if target is None:
+                        mod_desc = "." * node.level + node.module
+                        _add(_err("import", rel, f"cannot resolve relative import '{mod_desc}'"))
+                        continue
+                    defined = _defined_top_level_names(target)
+                    if defined is not None:
+                        pkg_dir = target.parent if target.name == "__init__.py" else None
+                        for a in node.names:
+                            if a.name == "*" or a.name in defined:
+                                continue
+                            if pkg_dir is not None and (
+                                (pkg_dir / f"{a.name}.py").is_file()
+                                or (pkg_dir / a.name / "__init__.py").is_file()
+                            ):
+                                continue
+                            mod_desc = "." * node.level + node.module
+                            _add(_err("import", rel, f"cannot import '{a.name}' from '{mod_desc}'"))
+    return out
+
+
+def _test_issues(root: Path) -> list[CheckIssue]:
+    """Run the pack's ``tests/`` suite with pytest when test files exist."""
+    # Guard against recursion when a pack's own test suite invokes pack_check()
+    if os.environ.get("PYTACHECK_PACK_CHECK_TESTS"):
+        return []
+    tests_dir = root / "tests"
+    if not tests_dir.is_dir():
+        return []
+    test_files = [
+        p
+        for p in tests_dir.rglob("*.py")
+        if "__pycache__" not in p.parts
+        and not p.is_symlink()
+        and (p.name.startswith("test_") or p.name.endswith("_test.py"))
+    ]
+    if not test_files:
+        return []
+    if importlib.util.find_spec("pytest") is None:
+        return [_warn("tests", "tests/", "pytest is not installed; skipping pack tests")]
+    env = dict(os.environ)
+    env["PYTACHECK_PACK_CHECK_TESTS"] = str(root)
+    env.setdefault("METACHECK_CONCEPTS", "llm")
+    existing_pp = env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = f"{root}{os.pathsep}{existing_pp}" if existing_pp else str(root)
+    try:
+        res = subprocess.run(  # noqa: S603 - local pack test verification
+            [sys.executable, "-m", "pytest", "-q", "--tb=short", "--no-header", str(tests_dir)],
+            cwd=str(root),
+            env=env,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=180,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return [_err("tests", "tests/", "pack tests timed out after 180 s")]
+    except OSError as exc:
+        return [_err("tests", "tests/", f"could not run pytest: {exc}")]
+    # exit 0 = all passed; exit 5 = no tests collected (e.g. helper-only stub file)
+    if res.returncode in (0, 5):
+        return []
+    tail = "\n".join(
+        line
+        for line in (res.stdout + "\n" + res.stderr).splitlines()
+        if line.strip()
+    )[-600:]
+    return [_err("tests", "tests/", f"pack tests failed (exit {res.returncode}): {tail}")]
+
+
 def pack_check(
     path: str | os.PathLike[str] = ".",
     *,
     run: bool = True,
     papers: Iterable[tuple[str, Any]] | None = None,
     on_module: Callable[[str], None] | None = None,
+    run_tests: bool = True,
 ) -> list[CheckIssue]:
     """Check a pack folder; returns the issues found (errors and warnings).
 
-    ``run=False`` skips running the modules. Modules that require
-    ``network`` or ``llm`` are not run (a warning says so).
+    ``run=False`` skips running the modules and pack tests, while still
+    checking manifests, files, syntax, static imports/symbols across all
+    ``.py`` files (including ``_*.py`` helpers, lazy imports, and ``tests/``),
+    module loading, metadata, and presets. Modules that require ``network`` or
+    ``llm`` are not executed (a warning says so), though their imports and
+    symbols are still verified.
     """
     from metacheck.packs.registry import _path_pack, load_module, overlay
     from metacheck.packs.scan import module_metadata
@@ -433,6 +721,7 @@ def pack_check(
         pack = _path_pack(manifest["name"], {"path": str(root)}, "pack check")
     except PackError as exc:
         return [*issues, _err("manifest", "pack.json", str(exc))]
+    syntax_stems: set[str] = set()
     test_papers = list(papers) if papers is not None else None
     with use(allow_local=True), overlay(pack):
         for mod in pack.modules():
@@ -441,6 +730,8 @@ def pack_check(
             meta = module_metadata(root / f"{mod}.py")
             static = _static_issues(root, mod, meta)
             issues += static
+            if any(i.code == "syntax" for i in static):
+                syntax_stems.add(mod)
             if any(i.code in ("syntax", "metadata") for i in static):
                 continue
             try:
@@ -460,5 +751,8 @@ def pack_check(
             if test_papers is None:
                 test_papers = check_papers()
             issues += run_issues(spec, test_papers)
+        issues += _code_import_issues(root, skip_syntax_stems=syntax_stems)
         issues += _preset_issues(pack)
+    if run and run_tests:
+        issues += _test_issues(root)
     return issues

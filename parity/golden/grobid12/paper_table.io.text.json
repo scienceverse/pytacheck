@@ -44,7 +44,7 @@
           "The effect was rp² = .05 and ηp² = .10 and ηG² = .2, with R²M = .3, χ 2 ( 12 ) = 4.5, r( 45) = .30, dz = 0.4 and BF10 = 3.2.",
           "Prior work by J. K. Rowling (p. 45) and Smith (2020) found effects1. see also results reported earlier.",
           "This one ends without a stop and continues in the next paragraph.",
-          "Data are at https://osf.io/abcde and https://github.com/a/b.",
+          "Data are at https://osf.io/abcde and the GitHub repo (https://github.com/a/b).",
           "Participants (N = 40) were tested.",
           "A second sentence?",
           "Yes!",
@@ -85,7 +85,7 @@
           "First 1 paragraph.",
           "Second sentence.",
           "Again 1 with a literal {{ref1-1}} token and 2 more.",
-          "Twice (A, 2000) and (A, 2000) in one 1 sentence.",
+          "Twice (A, 2000) and (A, 2000) in one {{ref2-1}} sentence.",
           "Literal {{ref9-9}} only.",
           "A reference. 1999.",
           "See the table.",
@@ -124,7 +124,7 @@
           "Müller and Ångström report (Smith 2020; Jones 2021) and (Missing 1999) and (Empty 2000).1 We saw (Twice) and (Twice) again.",
           "See (1), this, that and Fig 3, Figure 4, Table 1a and Table 2.",
           "We found t(20) <> 2.10 and r ≤= .5, p =< .05 and F(1, 2) == 3.",
-          "Data are on https://osf.io/xyz and at https://osf.io/abc, which is https://osf.io/abc.",
+          "Data are on the OSF page (https://osf.io/xyz) and at https://osf.io/abc, which is https://osf.io/abc.",
           "We thank the reviewers.",
           "Everything is open.",
           "None.",
@@ -987,6 +987,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

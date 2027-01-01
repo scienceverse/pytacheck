@@ -24,8 +24,10 @@
       "structure",
       "previews",
       "previews_partial",
+      "outlined_tables",
       "memory_stopped",
       "gated_repos",
+      "partial_repos",
       "count_refused",
       "manifest_path",
       "group_no_evidence",
@@ -105,6 +107,7 @@
           "unit_column",
           "rows_per_unit",
           "unit_evidence",
+          "table_columns",
           "answer_set",
           "answer_order",
           "shape",
@@ -2362,6 +2365,51 @@
             ]
           },
           {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
             "t": "chr",
             "v": [
               null,
@@ -2511,13 +2559,14 @@
           "#### Descriptives Overview\n\nWe found 9 columns with at least one missing value. 3 columns are empty (no values in any row); store data without empty columns.",
           "::: {.panel-tabset}\n\n## messy.xlsx\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>empty<\/td><td>empty<\/td><td>empty<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">100<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>grp<\/td><td>text<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>val<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">25<\/td><td class=\"dt-right\">12.91<\/td><td class=\"dt-right\">10<\/td><td class=\"dt-right\">40<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## messy.fods\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>note<\/td><td>empty<\/td><td>empty<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">100<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>group<\/td><td>text<\/td><td>nominal<\/td><td>condition<\/td><td>condition<\/td><td><\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">60<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>score<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">10<\/td><td class=\"dt-right\">10<\/td><td class=\"dt-right\">30<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## messy.ods\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>note<\/td><td>empty<\/td><td>empty<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">100<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>group<\/td><td>text<\/td><td>nominal<\/td><td>condition<\/td><td>condition<\/td><td><\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">60<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>score<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">10<\/td><td class=\"dt-right\">10<\/td><td class=\"dt-right\">30<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## offset.xlsx\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>acc<\/td><td>numeric<\/td><td>nominal<\/td><td>accuracy<\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">8<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">0.75<\/td><td class=\"dt-right\">0.463<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td>rt<\/td><td>numeric<\/td><td>ratio<\/td><td>reaction_time<\/td><td>measure<\/td><td>milliseconds<\/td><td class=\"dt-right\">8<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">8<\/td><td class=\"dt-right\">575<\/td><td class=\"dt-right\">122.474<\/td><td class=\"dt-right\">400<\/td><td class=\"dt-right\">750<\/td><\/tr><tr class=\"odd\"><td>subject<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">8<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">8<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## legacy.xls [mtcars]\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>am<\/td><td>numeric<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">32<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">0.406<\/td><td class=\"dt-right\">0.499<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td>carb<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">32<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">2.812<\/td><td class=\"dt-right\">1.615<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">8<\/td><\/tr><tr class=\"odd\"><td>cyl<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">32<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">6.188<\/td><td class=\"dt-right\">1.786<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">8<\/td><\/tr><tr class=\"even\"><td>disp<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">32<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">27<\/td><td class=\"dt-right\">230.722<\/td><td class=\"dt-right\">123.939<\/td><td class=\"dt-right\">71.1<\/td><td class=\"dt-right\">472<\/td><\/tr><tr class=\"odd\"><td>drat<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">32<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">22<\/td><td class=\"dt-right\">3.597<\/td><td class=\"dt-right\">0.535<\/td><td class=\"dt-right\">2.76<\/td><td class=\"dt-right\">4.93<\/td><\/tr><tr class=\"even\"><td>gear<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">32<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3.688<\/td><td class=\"dt-right\">0.738<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"odd\"><td>hp<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">32<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">22<\/td><td class=\"dt-right\">146.688<\/td><td class=\"dt-right\">68.563<\/td><td class=\"dt-right\">52<\/td><td class=\"dt-right\">335<\/td><\/tr><tr class=\"even\"><td>mpg<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">32<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">25<\/td><td class=\"dt-right\">20.091<\/td><td class=\"dt-right\">6.027<\/td><td class=\"dt-right\">10.4<\/td><td class=\"dt-right\">33.9<\/td><\/tr><tr class=\"odd\"><td>qsec<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">32<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">30<\/td><td class=\"dt-right\">17.849<\/td><td class=\"dt-right\">1.787<\/td><td class=\"dt-right\">14.5<\/td><td class=\"dt-right\">22.9<\/td><\/tr><tr class=\"even\"><td>vs<\/td><td>numeric<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">32<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">0.438<\/td><td class=\"dt-right\">0.504<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td>wt<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">32<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">29<\/td><td class=\"dt-right\">3.217<\/td><td class=\"dt-right\">0.978<\/td><td class=\"dt-right\">1.513<\/td><td class=\"dt-right\">5.424<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## twosheets.xlsx\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>cond<\/td><td>text<\/td><td>nominal<\/td><td>condition<\/td><td>condition<\/td><td><\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>pid<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>score<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">3.567<\/td><td class=\"dt-right\">0.653<\/td><td class=\"dt-right\">2.8<\/td><td class=\"dt-right\">4.4<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## legacy.xls [quakes]\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>depth<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">1000<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">422<\/td><td class=\"dt-right\">311.371<\/td><td class=\"dt-right\">215.535<\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\">680<\/td><\/tr><tr class=\"even\"><td>lat<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">1000<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">721<\/td><td class=\"dt-right\">-20.643<\/td><td class=\"dt-right\">5.029<\/td><td class=\"dt-right\">-38.59<\/td><td class=\"dt-right\">-10.72<\/td><\/tr><tr class=\"odd\"><td>long<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">1000<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">605<\/td><td class=\"dt-right\">179.462<\/td><td class=\"dt-right\">6.069<\/td><td class=\"dt-right\">165.67<\/td><td class=\"dt-right\">188.13<\/td><\/tr><tr class=\"even\"><td>mag<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">1000<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">22<\/td><td class=\"dt-right\">4.62<\/td><td class=\"dt-right\">0.403<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">6.4<\/td><\/tr><tr class=\"odd\"><td>stations<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">1000<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">102<\/td><td class=\"dt-right\">33.418<\/td><td class=\"dt-right\">21.9<\/td><td class=\"dt-right\">10<\/td><td class=\"dt-right\">132<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## legacy.xls [chickwts]\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>feed<\/td><td>text<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">71<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>weight<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">71<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">66<\/td><td class=\"dt-right\">261.31<\/td><td class=\"dt-right\">78.074<\/td><td class=\"dt-right\">108<\/td><td class=\"dt-right\">423<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## clean.ods\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>value<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1.5<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">0.5<\/td><td class=\"dt-right\">2.5<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## clean.xlsx\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>score<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2.2<\/td><td class=\"dt-right\">1.1<\/td><td class=\"dt-right\">1.1<\/td><td class=\"dt-right\">3.3<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, and spreadsheet formatting) on the extracted data files.",
-          "We examined 40 columns across 10 data files.",
+          "We examined 40 columns across 10 data tables.",
           "#### Issues Identified",
           "12 file/column combinations have at least one issue.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Column<\/th><th>Issues<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>broken.xlsx<\/td><td>(whole file)<\/td><td><span title='The file could not be parsed as a .xlsx workbook.'>⚠️ Unreadable — The file could not be parsed as a <\/span><\/td><\/tr><tr class=\"even\"><td>coding.xlsx<\/td><td>(whole file)<\/td><td><span title='This file reads as a table but is not a usable dataset (100% of columns are free text, not variables). Store the data as a plain rectangular table (one header row, one column per variable) with a codebook.'>📐 Not a rectangular dataset — This file reads as a table but is not a usable dataset (100% of col...<\/span><\/td><\/tr><tr class=\"odd\"><td>coding.xlsx<\/td><td>coding<\/td><td><span title='3 fully empty rows inside the data range.'>⬜ Empty rows — 3 fully empty rows inside the data range<\/span><\/td><\/tr><tr class=\"even\"><td>legacy.xls<\/td><td>(whole file)<\/td><td><span title='Legacy .xls format: colour, merged cells and empty rows/columns cannot be inspected. Convert to .xlsx or .ods for a full check.'>⚠️ Un-inspectable (.xls) — Legacy <\/span><\/td><\/tr><tr class=\"odd\"><td>messy.fods<\/td><td>Results<\/td><td><span title='2 cells use fill colour to encode information; colour is lost on CSV export.'>🎨 Colour coding — 2 cells use fill colour to encode information<\/span><br><span title='1 column is empty or has a blank header.'>⬜ Empty or unnamed columns — 1 column is empty or has a blank header<\/span><br><span title='2 fully empty rows inside the data range.'>⬜ Empty rows — 2 fully empty rows inside the data range<\/span><br><span title='1 merged range (A6:B6) breaks the rectangular grid.'>🔗 Merged cells — 1 merged range (A6:B6) breaks the rectangular grid<\/span><\/td><\/tr><tr class=\"even\"><td>messy.fods<\/td><td>note<\/td><td><span title='Column is empty: all 5 values are missing.'>⬜ Empty column — Column is empty: all 5 values are missing<\/span><\/td><\/tr><tr class=\"odd\"><td>messy.ods<\/td><td>Results<\/td><td><span title='2 cells use fill colour to encode information; colour is lost on CSV export.'>🎨 Colour coding — 2 cells use fill colour to encode information<\/span><br><span title='1 column is empty or has a blank header.'>⬜ Empty or unnamed columns — 1 column is empty or has a blank header<\/span><br><span title='2 fully empty rows inside the data range.'>⬜ Empty rows — 2 fully empty rows inside the data range<\/span><br><span title='1 merged range (A6:B6) breaks the rectangular grid.'>🔗 Merged cells — 1 merged range (A6:B6) breaks the rectangular grid<\/span><\/td><\/tr><tr class=\"even\"><td>messy.ods<\/td><td>note<\/td><td><span title='Column is empty: all 5 values are missing.'>⬜ Empty column — Column is empty: all 5 values are missing<\/span><\/td><\/tr><tr class=\"odd\"><td>messy.xlsx<\/td><td>Data<\/td><td><span title='2 cells use fill colour to encode information; colour is lost on CSV export.'>🎨 Colour coding — 2 cells use fill colour to encode information<\/span><br><span title='1 column is empty or has a blank header.'>⬜ Empty or unnamed columns — 1 column is empty or has a blank header<\/span><br><span title='1 merged range (A7:B7) breaks the rectangular grid.'>🔗 Merged cells — 1 merged range (A7:B7) breaks the rectangular grid<\/span><\/td><\/tr><tr class=\"even\"><td>messy.xlsx<\/td><td>empty<\/td><td><span title='Column is empty: all 4 values are missing.'>⬜ Empty column — Column is empty: all 4 values are missing<\/span><\/td><\/tr><tr class=\"odd\"><td>offset.xlsx<\/td><td>(whole file)<\/td><td><span title='The column header is on row 2; above it is a partial label row (Experiment 1 export). Remove the row above the header so the first row of the sheet is the column header — otherwise the file reads with invented column names (…1, …4) and the data mis-types.'>📋 Header not on first row — The column header is on row 2<\/span><\/td><\/tr><tr class=\"even\"><td>offset.xlsx<\/td><td>Sheet1<\/td><td><span title='2 columns are empty or have a blank header.'>⬜ Empty or unnamed columns — 2 columns are empty or have a blank header<\/span><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Column<\/th><th>Issues<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>broken.xlsx<\/td><td>(whole file)<\/td><td><span title='The file could not be parsed as a .xlsx workbook.'>⚠️ Unreadable — The file could not be parsed as a <\/span><\/td><\/tr><tr class=\"even\"><td>coding.xlsx<\/td><td>(whole file)<\/td><td><span title='This file reads as a table but is not a usable dataset (100% of columns are free text, not variables). Store the data as a plain rectangular table (one header row, one column per variable) with a codebook.'>📐 Not a rectangular dataset — This file reads as a table but is not a usable dataset (100% of col...<\/span><\/td><\/tr><tr class=\"odd\"><td>coding.xlsx<\/td><td>coding<\/td><td><span title='3 fully empty rows inside the data range.'>⬜ Empty rows — 3 fully empty rows inside the data range<\/span><\/td><\/tr><tr class=\"even\"><td>legacy.xls<\/td><td>(whole file)<\/td><td><span title='Legacy .xls format: colour, merged cells and empty rows/columns cannot be inspected. Convert to .xlsx or .ods for a full check.'>⚠️ Un-inspectable (.xls) — Legacy <\/span><\/td><\/tr><tr class=\"odd\"><td>messy.fods<\/td><td>Results<\/td><td><span title='2 cells have a fill colour; if the colour carries information, it is lost on CSV export.'>🎨 Colour coding — 2 cells have a fill colour<\/span><br><span title='1 column is empty or has a blank header.'>⬜ Empty or unnamed columns — 1 column is empty or has a blank header<\/span><br><span title='2 fully empty rows inside the data range.'>⬜ Empty rows — 2 fully empty rows inside the data range<\/span><br><span title='1 merged range (A6:B6) breaks the rectangular grid.'>🔗 Merged cells — 1 merged range (A6:B6) breaks the rectangular grid<\/span><\/td><\/tr><tr class=\"even\"><td>messy.fods<\/td><td>note<\/td><td><span title='Column is empty: all 5 values are missing.'>⬜ Empty column — Column is empty: all 5 values are missing<\/span><\/td><\/tr><tr class=\"odd\"><td>messy.ods<\/td><td>Results<\/td><td><span title='2 cells have a fill colour; if the colour carries information, it is lost on CSV export.'>🎨 Colour coding — 2 cells have a fill colour<\/span><br><span title='1 column is empty or has a blank header.'>⬜ Empty or unnamed columns — 1 column is empty or has a blank header<\/span><br><span title='2 fully empty rows inside the data range.'>⬜ Empty rows — 2 fully empty rows inside the data range<\/span><br><span title='1 merged range (A6:B6) breaks the rectangular grid.'>🔗 Merged cells — 1 merged range (A6:B6) breaks the rectangular grid<\/span><\/td><\/tr><tr class=\"even\"><td>messy.ods<\/td><td>note<\/td><td><span title='Column is empty: all 5 values are missing.'>⬜ Empty column — Column is empty: all 5 values are missing<\/span><\/td><\/tr><tr class=\"odd\"><td>messy.xlsx<\/td><td>Data<\/td><td><span title='2 cells have a fill colour; if the colour carries information, it is lost on CSV export.'>🎨 Colour coding — 2 cells have a fill colour<\/span><br><span title='1 column is empty or has a blank header.'>⬜ Empty or unnamed columns — 1 column is empty or has a blank header<\/span><br><span title='1 merged range (A7:B7) breaks the rectangular grid.'>🔗 Merged cells — 1 merged range (A7:B7) breaks the rectangular grid<\/span><\/td><\/tr><tr class=\"even\"><td>messy.xlsx<\/td><td>empty<\/td><td><span title='Column is empty: all 4 values are missing.'>⬜ Empty column — Column is empty: all 4 values are missing<\/span><\/td><\/tr><tr class=\"odd\"><td>offset.xlsx<\/td><td>(whole file)<\/td><td><span title='The column header is on row 2; above it is a partial label row (Experiment 1 export). Remove the row above the header so the first row of the sheet is the column header — otherwise the file reads with invented column names (…1, …4) and the data mis-types.'>📋 Header not on first row — The column header is on row 2<\/span><\/td><\/tr><tr class=\"even\"><td>offset.xlsx<\/td><td>Sheet1<\/td><td><span title='2 columns are empty or have a blank header.'>⬜ Empty or unnamed columns — 2 columns are empty or have a blank header<\/span><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Spreadsheet Formatting",
-          "We examined 10 spreadsheet files in the repository; 7 have at least one formatting issue.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Sheet<\/th><th>Issue<\/th><th>Detail<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>broken.xlsx<\/td><td data-na=\"1\"><\/td><td>Unreadable<\/td><td>The file could not be parsed as a .xlsx workbook.<\/td><\/tr><tr class=\"even\"><td>coding.xlsx<\/td><td data-na=\"1\"><\/td><td>Not a rectangular dataset<\/td><td>This file reads as a table but is not a usable dataset (100% of columns are free text, not variables). Store the data as a plain rectangular table (one header row, one column per variable) with a codebook.<\/td><\/tr><tr class=\"odd\"><td>coding.xlsx<\/td><td>coding<\/td><td>Empty rows<\/td><td>3 fully empty rows inside the data range.<\/td><\/tr><tr class=\"even\"><td>legacy.xls<\/td><td data-na=\"1\"><\/td><td>Un-inspectable (.xls)<\/td><td>Legacy .xls format: colour, merged cells and empty rows/columns cannot be inspected. Convert to .xlsx or .ods for a full check.<\/td><\/tr><tr class=\"odd\"><td>messy.fods<\/td><td>Results<\/td><td>Colour coding<\/td><td>2 cells use fill colour to encode information; colour is lost on CSV export.<\/td><\/tr><tr class=\"even\"><td>messy.fods<\/td><td>Results<\/td><td>Merged cells<\/td><td>1 merged range (A6:B6) breaks the rectangular grid.<\/td><\/tr><tr class=\"odd\"><td>messy.fods<\/td><td>Results<\/td><td>Empty rows<\/td><td>2 fully empty rows inside the data range.<\/td><\/tr><tr class=\"even\"><td>messy.fods<\/td><td>Results<\/td><td>Empty or unnamed columns<\/td><td>1 column is empty or has a blank header.<\/td><\/tr><tr class=\"odd\"><td>messy.ods<\/td><td>Results<\/td><td>Colour coding<\/td><td>2 cells use fill colour to encode information; colour is lost on CSV export.<\/td><\/tr><tr class=\"even\"><td>messy.ods<\/td><td>Results<\/td><td>Merged cells<\/td><td>1 merged range (A6:B6) breaks the rectangular grid.<\/td><\/tr><tr class=\"odd\"><td>messy.ods<\/td><td>Results<\/td><td>Empty rows<\/td><td>2 fully empty rows inside the data range.<\/td><\/tr><tr class=\"even\"><td>messy.ods<\/td><td>Results<\/td><td>Empty or unnamed columns<\/td><td>1 column is empty or has a blank header.<\/td><\/tr><tr class=\"odd\"><td>messy.xlsx<\/td><td>Data<\/td><td>Colour coding<\/td><td>2 cells use fill colour to encode information; colour is lost on CSV export.<\/td><\/tr><tr class=\"even\"><td>messy.xlsx<\/td><td>Data<\/td><td>Merged cells<\/td><td>1 merged range (A7:B7) breaks the rectangular grid.<\/td><\/tr><tr class=\"odd\"><td>messy.xlsx<\/td><td>Data<\/td><td>Empty or unnamed columns<\/td><td>1 column is empty or has a blank header.<\/td><\/tr><tr class=\"even\"><td>offset.xlsx<\/td><td data-na=\"1\"><\/td><td>Header not on first row<\/td><td>The column header is on row 2; above it is a partial label row (Experiment 1 export). Remove the row above the header so the first row of the sheet is the column header — otherwise the file reads with invented column names (…1, …4) and the data mis-types.<\/td><\/tr><tr class=\"odd\"><td>offset.xlsx<\/td><td>Sheet1<\/td><td>Empty or unnamed columns<\/td><td>2 columns are empty or have a blank header.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "We examined 10 spreadsheet files in the repository; 5 have at least one formatting issue.",
+          "Colour, merged cells and empty rows/columns could not be inspected in 2 spreadsheet files (an old .xls file, or one that could not be parsed).",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Sheet<\/th><th>Issue<\/th><th>Detail<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>broken.xlsx<\/td><td data-na=\"1\"><\/td><td>Unreadable<\/td><td>The file could not be parsed as a .xlsx workbook.<\/td><\/tr><tr class=\"even\"><td>coding.xlsx<\/td><td data-na=\"1\"><\/td><td>Not a rectangular dataset<\/td><td>This file reads as a table but is not a usable dataset (100% of columns are free text, not variables). Store the data as a plain rectangular table (one header row, one column per variable) with a codebook.<\/td><\/tr><tr class=\"odd\"><td>coding.xlsx<\/td><td>coding<\/td><td>Empty rows<\/td><td>3 fully empty rows inside the data range.<\/td><\/tr><tr class=\"even\"><td>legacy.xls<\/td><td data-na=\"1\"><\/td><td>Un-inspectable (.xls)<\/td><td>Legacy .xls format: colour, merged cells and empty rows/columns cannot be inspected. Convert to .xlsx or .ods for a full check.<\/td><\/tr><tr class=\"odd\"><td>messy.fods<\/td><td>Results<\/td><td>Colour coding<\/td><td>2 cells have a fill colour; if the colour carries information, it is lost on CSV export.<\/td><\/tr><tr class=\"even\"><td>messy.fods<\/td><td>Results<\/td><td>Merged cells<\/td><td>1 merged range (A6:B6) breaks the rectangular grid.<\/td><\/tr><tr class=\"odd\"><td>messy.fods<\/td><td>Results<\/td><td>Empty rows<\/td><td>2 fully empty rows inside the data range.<\/td><\/tr><tr class=\"even\"><td>messy.fods<\/td><td>Results<\/td><td>Empty or unnamed columns<\/td><td>1 column is empty or has a blank header.<\/td><\/tr><tr class=\"odd\"><td>messy.ods<\/td><td>Results<\/td><td>Colour coding<\/td><td>2 cells have a fill colour; if the colour carries information, it is lost on CSV export.<\/td><\/tr><tr class=\"even\"><td>messy.ods<\/td><td>Results<\/td><td>Merged cells<\/td><td>1 merged range (A6:B6) breaks the rectangular grid.<\/td><\/tr><tr class=\"odd\"><td>messy.ods<\/td><td>Results<\/td><td>Empty rows<\/td><td>2 fully empty rows inside the data range.<\/td><\/tr><tr class=\"even\"><td>messy.ods<\/td><td>Results<\/td><td>Empty or unnamed columns<\/td><td>1 column is empty or has a blank header.<\/td><\/tr><tr class=\"odd\"><td>messy.xlsx<\/td><td>Data<\/td><td>Colour coding<\/td><td>2 cells have a fill colour; if the colour carries information, it is lost on CSV export.<\/td><\/tr><tr class=\"even\"><td>messy.xlsx<\/td><td>Data<\/td><td>Merged cells<\/td><td>1 merged range (A7:B7) breaks the rectangular grid.<\/td><\/tr><tr class=\"odd\"><td>messy.xlsx<\/td><td>Data<\/td><td>Empty or unnamed columns<\/td><td>1 column is empty or has a blank header.<\/td><\/tr><tr class=\"even\"><td>offset.xlsx<\/td><td data-na=\"1\"><\/td><td>Header not on first row<\/td><td>The column header is on row 2; above it is a partial label row (Experiment 1 export). Remove the row above the header so the first row of the sheet is the column header — otherwise the file reads with invented column names (…1, …4) and the data mis-types.<\/td><\/tr><tr class=\"odd\"><td>offset.xlsx<\/td><td>Sheet1<\/td><td>Empty or unnamed columns<\/td><td>2 columns are empty or have a blank header.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "Spreadsheet formatting such as colour, merged cells, and blank rows/columns is not preserved when data are read programmatically or exported to CSV. Store data as a plain rectangular table (one header row, one column per variable, no colour-encoded meaning) so it is machine-readable."
         ]
       },
@@ -2530,7 +2579,7 @@
       {
         "t": "chr",
         "v": [
-          "\n-  We classified 10 files: 10 data.\n-  We found 10 tabular data files and extracted 40 columns from 8 of them.\n-  We grouped the files into 1 study group (ex1).\n-  1 file read as a table but is not a usable rectangular dataset (coding.xlsx: 100% of columns are free text, not variables). No columns were extracted and they were not sent to the LLM. Share the underlying data as a plain rectangular table (one header row, one column per variable) with a codebook: coding.xlsx. We ran automated data-quality checks on 40 columns; 3 columns have at least one potential issue (3 columns with no observed values (entirely empty)). 7 of 10 spreadsheet files have at least one formatting issue (colour coding, merged cells, empty rows/columns, or an offset header)."
+          "\n-  We classified 10 files: 10 data.\n-  We found 10 tabular data files and extracted 40 columns from 8 of them.\n-  We grouped the files into 1 study group (ex1).\n-  1 file read as a table but is not a usable rectangular dataset (coding.xlsx: 100% of columns are free text, not variables). No columns were extracted. Share the underlying data as a plain rectangular table (one header row, one column per variable) with a codebook: coding.xlsx. We ran automated data-quality checks on 40 columns; 3 columns have at least one potential issue (3 columns with no observed values (entirely empty)). 5 of 10 spreadsheet files have at least one formatting issue (colour coding, merged cells, empty rows/columns, or an offset header). Colour, merged cells and empty rows/columns could not be inspected in 2 spreadsheet files (an old .xls file, or one that could not be parsed)."
         ]
       },
       {
@@ -2772,15 +2821,15 @@
               "This file reads as a table but is not a usable dataset (100% of columns are free text, not variables). Store the data as a plain rectangular table (one header row, one column per variable) with a codebook.",
               "3 fully empty rows inside the data range.",
               "Legacy .xls format: colour, merged cells and empty rows/columns cannot be inspected. Convert to .xlsx or .ods for a full check.",
-              "2 cells use fill colour to encode information; colour is lost on CSV export.",
+              "2 cells have a fill colour; if the colour carries information, it is lost on CSV export.",
               "1 merged range (A6:B6) breaks the rectangular grid.",
               "2 fully empty rows inside the data range.",
               "1 column is empty or has a blank header.",
-              "2 cells use fill colour to encode information; colour is lost on CSV export.",
+              "2 cells have a fill colour; if the colour carries information, it is lost on CSV export.",
               "1 merged range (A6:B6) breaks the rectangular grid.",
               "2 fully empty rows inside the data range.",
               "1 column is empty or has a blank header.",
-              "2 cells use fill colour to encode information; colour is lost on CSV export.",
+              "2 cells have a fill colour; if the colour carries information, it is lost on CSV export.",
               "1 merged range (A7:B7) breaks the rectangular grid.",
               "1 column is empty or has a blank header.",
               "The column header is on row 2; above it is a partial label row (Experiment 1 export). Remove the row above the header so the first row of the sheet is the column header — otherwise the file reads with invented column names (…1, …4) and the data mis-types.",
@@ -9195,6 +9244,55 @@
         "names": [
           "paper_id",
           "source_file",
+          "n_rows",
+          "n_cols",
+          "found_cols",
+          "described_cols",
+          "column_types",
+          "column_names"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "source_file",
           "reason"
         ],
         "v": [
@@ -9236,6 +9334,34 @@
           },
           {
             "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "repo_url",
+          "files_listed",
+          "reason"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "lgl",
             "v": []
           }
         ]
@@ -9386,6 +9512,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.1.35",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

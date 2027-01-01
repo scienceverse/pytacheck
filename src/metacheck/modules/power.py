@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import pandas as pd
@@ -15,37 +16,80 @@ from metacheck.text import text_search
 # select paragraphs with power/powers/powered (will not match e.g., powerful)
 _POWER_PATTERN = r"\bpower(ed|s)?\b"
 
+# words for a sensitivity analysis; "sensitivity" alone is often that of a
+# test, a person or a tooth (#715)
+_SENSITIVITY_PATTERN = (
+    r"\bsensitivity[- ](analys|calculat|curve"
+    r"|to detect .{0,30}(effect|interaction|difference|\b[dfr] ?=))"
+    r"|\bsensitivity[^\w.;]+([a-z]+[^\w.;]+){0,6}(g\W?)?power"
+    r"|\beffect( size)?s? detectable"
+)
+
+# statistical power is a number without a unit, unlike the power of a laser
+# (0.5 to 1 W), a lens (0.75 D) or a brain signal (0.5-4 Hz)
+_NO_UNIT = (
+    r"(?![\d.]*(([^\w.;]|and|or|to)+[\d.]+)*"
+    r" ?([kmgn\u00b5\u03bc]?(w(atts?)?|v|hz)|dbm?|d|diopt(re|er)s?|hp)"
+    r"[2\u00b2]?(?![a-z0-9])(?! ?=))"
+)
+
+# a value of statistical power, e.g., power (1-beta) was set to at least 80%
+_POWER_VALUE = (
+    r"power(ed)?( \([^)]{1,30}\))?"
+    r"( (was|is|be|would|will|level|set|fixed|estimated?|calculated|reached|exceeded"
+    r"|as|at|of|to|the|study|trial|test|about|approximately|around|equal"
+    r"|at least|over|above|below|more than|greater than))*"
+    rf"[^\w.;]{{0,5}}(0?\.[5-9]{_NO_UNIT}|[0-9.]+ ?%)"
+)
+
 # phrases that should also be in the paragraph
 _POWER_WORDS = [
     "power analy",
     "effect size",
     "sized? effect",
     "sample[- ]size",
-    "g[-* ]?power",
-    "a[- ]?priori",
+    r"\bg[-* ]?power",
+    r"a[- ]?priori\b",
     "a[- ]?posteriori",
     "post[- ]?hoc",
-    "sensitivity",
+    _SENSITIVITY_PATTERN,
     "pwr",
     "statistical power",
     "to detect",
-    "achieve",
+    r"achiev\w* .{0,15}power",
     "(small|medium|large) effect",
-    "observed power",
-    "a power of",
-    "%",
-    r"power\s*=",
+    "(observed|retrospective) power",
+    rf"\ba power of{_NO_UNIT}",
+    r"(?<!lens |iol |iol\) )power[- ](calculation|estimation)",
+    r"(%|(?<![0-9]|the )0?\.[5-9][0-9]*) ((overall|study|test) )?power(ed)?\b(?! law)",
+    r"(?<![0-9])0?\.[5-9][0-9]* power level",
+    _POWER_VALUE,
+    rf"(?<!threshold |thresholding )power\s*={_NO_UNIT}",
 ]
 
 # only keep paragraphs with a number: digits, but not years
-_NUMERIC_PATTERN = r"\b(?!\d{4}\b)\d+(?:[.,]\d+)?\b"
+_NUMERIC_PATTERN = r"\b(?!(?:19|20)\d{2}\b)\d+(?:[.,]\d+)?\b"
+
+# "post hoc" and the like count only when they are said of the power itself,
+# not of tests or of the study (#715)
+_POSTHOC = r"(post[- ]?hoc|a[- ]?posteriori|retrospectively)"
+_GAP = r"[^\w.,;]{1,3}"
+_WORDS = r"(([^\w.;]|\.(?=\d))+\w+){0,5}([^\w.;]|\.(?=\d))+"
+_POSTHOC_POWER = (
+    rf"({_POSTHOC},?({_GAP}(the|our|of|statistical|observed|achieved|[\d.]+"
+    rf"|(analys|assess|calculat|comput|determin|estimat|evaluat|simulat)\w*))*"
+    rf"|\bretrospective( statistical| observed| achieved)?){_GAP}(g\W?)?power\b"
+    rf"|\bpower\b{_WORDS}{_POSTHOC}(?=[^\w -]|$| (analysis|and|as|at|based"
+    r"|by|for|from|in|is|on|to|using|was|were|with)\b)"
+    r"|post[- ]?hoc sample[- ]size"
+)
 
 # regex classification of the power analysis type (dplyr::case_when order)
 _POWER_TYPES = (
-    ("a[- ]?priori", "apriori"),
-    ("sensitivity", "sensitivity"),
+    (r"a[- ]?priori\b", "apriori"),
+    (_SENSITIVITY_PATTERN, "sensitivity"),
     ("compromise power", "compromise"),
-    ("a[- ]?posteriori|post[- ]?hoc|retrospective", "posthoc"),
+    (_POSTHOC_POWER, "posthoc"),
 )
 
 # important terms highlighted in the report's text table
@@ -74,24 +118,24 @@ _GUIDANCE = [
     "designed to detect an effect of this size.",
     "For an a-priori power analysis, where the sample size is determined, reporting all "
     "information would look like:",
-    "> An a priori power analysis for an independent samples t-test, conducted using the "
+    "> An a priori power analysis for a two-sided independent samples t-test, conducted using the "
     "pwr.t.test function from pwr (Champely, 2020), indicated that for a Cohen's d = 0.5, an "
-    "alpha level of 0.05, and a desired power level of 80% required at least 64 participants "
+    "alpha level of 0.05, and a desired power level of 80%, at least 64 participants are required "
     "in each group.",
     "For a sensitivity power analysis, this sentence would look like:",
-    "> A sensitivity power analysis for an independent samples t-test, conducted using the "
-    "pwr.t.test function from pwr (Champely, 2020), indicated that with 64 participants in "
-    "each group, and an alpha level of 0.05, a desired power level of 80% was reached for an "
-    "effect size of d = 0.5.",
+    "> A sensitivity power analysis for a two-sided independent samples t-test, conducted using the "
+    "pwr.t.test function from pwr (Champely, 2020), indicated that with 64 participants in each "
+    "group, and an alpha level of 0.05, a desired power level of 80% was reached for an effect "
+    "size of d = 0.5.",
 ]
 
 _NO_LLM_TEXT = (
-    "You chose to not use an LLM to assess if all information was reported, so please check "
+    "No LLM was used to assess if all information was reported, so please check "
     "for all required information manually."
 )
 
 _NOT_STRUCTURED_TEXT = (
-    "(The provider does not support structured outputs for this schema; used prompt-based "
+    "(Structured output did not work for this request; used prompt-based "
     "extraction instead.)"
 )
 
@@ -212,7 +256,7 @@ def power(paper: Any, seed: Any = 8675309, llm: bool | None = None) -> dict[str,
 
     # find potential power analyses ----
     potential_power = text_search(paper, _POWER_PATTERN, return_="paragraph")
-    potential_power = text_search(potential_power, _POWER_WORDS, return_="paragraph")
+    potential_power = text_search(potential_power, _POWER_WORDS, return_="paragraph", perl=True)
     potential_power = text_search(potential_power, _NUMERIC_PATTERN, return_="paragraph", perl=True)
 
     llm_cols = list(LLM_COLS)
@@ -319,14 +363,18 @@ def power(paper: Any, seed: Any = 8675309, llm: bool | None = None) -> dict[str,
             dtype="string",
         )
 
-        summary_text = f"We detected {n} potential power {plural(n, 'analysis', 'analyses')}."
+        summary_text = (
+            f"We detected {n} potential power {plural(n, 'analysis', 'analyses')}."
+            if use_llm
+            else f"We detected {n} paragraph{plural(n)} that may contain a power analysis."
+        )
         summary_table = _summary_table(table)
 
         report = [
             *report_text,
             scroll_table(info_table, maxrows=5),
             observed_power_text,
-            scroll_table(text_table, maxrows=5),
+            scroll_table(text_table, maxrows=5, maxchars=math.inf),
             collapse_section(_GUIDANCE),
         ]
 
