@@ -27,14 +27,35 @@ LLM_COLS = (
     "software",
 )
 
+# The question to the model. It says what does not count as a power analysis of the authors' own
+# study, because that is where the earlier question went wrong: of 164 paragraphs that it wrongly
+# called a power analysis, 119 were general remarks about power, 24 mentions of an analysis reported
+# elsewhere and 20 sample sizes justified in another way. Metacheck tested it on 401 hand-coded
+# paragraphs with gpt-oss:120b: the earlier question called 130 of 236 other paragraphs a power
+# analysis and found 151 of 160 real ones, this one 57 of 238 and 140 of 161. The wording is fragile:
+# with another opening sentence the model repeated itself until the server stopped it in 39 of 51
+# paragraphs, so test a change of wording before using it.
 _STRUCTURED_PROMPT = (
-    "Identify power analyses from excerpts of scientific manuscripts. Use null/omit a field "
-    "when information is missing, do not invent values. For the statistical test, effect size "
-    "metric and software, use one of the suggested values when it fits, and otherwise give the "
-    "name as written in the text. A paragraph may contain no power analysis, or more than one "
-    "-- return one entry in power_analyses per power analysis actually described, and an empty "
-    "array if the paragraph only references a power analysis presented elsewhere, or "
-    "explicitly states that no power analysis was run."
+    "You read one paragraph of a scientific manuscript and report the power analyses that the "
+    "authors carried out for their own study. A power analysis is a calculation or simulation "
+    "that relates the sample size of the authors' own study to an effect size, an alpha level "
+    "and statistical power, and that the paragraph reports with at least one of its numbers or "
+    "its outcome. Return an empty array when the paragraph has none. These are NOT power "
+    "analyses of the authors' own study: (1) general remarks about power without a calculation "
+    "(the study was underpowered, had low or sufficient power, a larger sample would increase "
+    "power); (2) the power of other studies: an original study that is being replicated, "
+    "earlier studies, the studies in a review, meta-analysis, survey or replication project, "
+    "even when numbers are given; (3) papers about statistical methods: simulation studies and "
+    "method comparisons that report the power or error rates of tests, models or procedures, "
+    "power curves, and captions of such figures and tables; (4) teaching material, worked or "
+    "hypothetical examples ('imagine', 'suppose', 'you') and general advice about power "
+    "analysis; (5) a remark that a power analysis was done or is reported elsewhere, or that "
+    "none was done, without any of its numbers; (6) a sample size that is justified in another "
+    "way: a rule of thumb, the sample sizes of earlier studies, the available resources, or a "
+    "stopping rule without a power calculation; (7) power in another sense: physical power, "
+    "power output, spectral power, social or political power. Return one entry per power "
+    "analysis that is reported. Use null for a field that the paragraph does not state; never "
+    "guess or compute a value."
 )
 
 _PREFACE = (
@@ -192,44 +213,61 @@ def _power_type_spec() -> Any:
         power_analyses=type_array(
             type_object(
                 power_type=type_string(
-                    "The type of power analysis, one of 'apriori', 'sensitivity', 'posthoc' or "
-                    "'unknown'. 'apriori' calculates the required sample size to achieve a "
-                    "desired power given an effect size, statistical test, and alpha level. "
-                    "'sensitivity' estimates, given a sample size, which effect sizes a design "
-                    "has sufficient power to detect. 'posthoc' (observed/retrospective power) "
-                    "computes achieved power for an empirically observed effect size. Use "
-                    "'unknown' if a power analysis is present but its type cannot be determined."
+                    "The type of power analysis: 'apriori', 'sensitivity', 'posthoc' or "
+                    "'unknown'. 'apriori': the analysis was used to decide the sample size "
+                    "(the text says how many participants are needed or required, or that the "
+                    "sample size was determined, planned or based on the analysis). "
+                    "'sensitivity': the sample size was already fixed or collected, and the "
+                    "text says which effect size can be detected with that sample, or how much "
+                    "power that sample gives for an assumed effect size. 'posthoc': the power "
+                    "was computed from the effect size that was observed in this same study's "
+                    "data (observed, achieved or retrospective power). 'unknown': the text "
+                    "gives a sample size and the power it provides, and does not say whether "
+                    "the sample size came from the analysis or was fixed before it. The words "
+                    "'a priori' alone do not make an analysis 'apriori' when the sample was "
+                    "already fixed."
                 ),
                 statistical_test=type_string(
-                    "The statistical test used: one of 'paired t-test', 'unpaired t-test', "
-                    "'one-sample t-test', '1-way ANOVA', '2-way ANOVA', '3-way ANOVA', "
-                    "'MANOVA', 'regression', 'chi-square', 'correlation', or else the test's "
-                    "name as written in the text.",
+                    "The statistical test of the power analysis: one of 'paired t-test', "
+                    "'unpaired t-test', 'one-sample t-test', '1-way ANOVA', '2-way ANOVA', "
+                    "'3-way ANOVA', 'MANOVA', 'regression', 'chi-square', 'correlation', or "
+                    "else the test's name as written in the text.",
                     required=False,
                 ),
                 sample_size=type_number(
-                    "The sample size determined by or used in the power analysis. Give the "
-                    "total number if this is expressed as number per group.",
+                    "The sample size that the power analysis gave or used, as the number "
+                    "written in the text. Do not multiply or add numbers.",
                     required=False,
                 ),
+                sample_size_is=type_string(
+                    "What the sample_size number is: 'total' (the whole sample), 'per group' "
+                    "(per group, condition, cell or arm) or 'unclear' (the text does not say).",
+                    required=False,
+                ),
+                # without this field the model repeated itself until the server stopped it, in 30 of
+                # 500 paragraphs
                 alpha_level=type_number(
-                    "The alpha threshold used to determine significance.",
+                    "The alpha level of the power analysis, as a number between 0 and 1.",
                     required=False,
                 ),
                 power=type_number(
-                    "The statistical power, expressed as a number between 0 and 1.",
+                    "The statistical power, as a number between 0 and 1 (80% is 0.8).",
                     required=False,
                 ),
                 effect_size=type_number(
-                    "The numeric effect size used in or determined from the power analysis.",
+                    "The effect size used in or found by the power analysis, as the number "
+                    "written in the text.",
                     required=False,
                 ),
                 effect_size_metric=type_string(
                     "The effect size metric: one of 'Cohen's d', 'Hedges' g', 'Cohen's f', "
-                    "'partial eta squared', 'eta squared', 'unstandardised' (for "
-                    "raw/non-standardized effects), or else the metric as written in the text.",
+                    "'partial eta squared', 'eta squared', 'unstandardised' (for raw effects), "
+                    "or else the metric as written in the text.",
                     required=False,
                 ),
+                # The software is read from the text itself (rule_software()), which was right more often
+                # than the model (261 against 194 of 270). The model's answer is only used to tell which
+                # of several names in one paragraph belongs to which power analysis.
                 software=type_string(
                     "The software used to conduct the power analysis, as named in the text "
                     "(e.g. 'G*Power', 'pwr', 'simr', 'Superpower', 'PASS', 'POWSIM'), or "
@@ -237,7 +275,7 @@ def _power_type_spec() -> Any:
                     required=False,
                 ),
             ),
-            description="Power analyses found in the text. Empty array if none.",
+            description="The power analyses of the authors' own study that the paragraph reports. Empty array if none.",
         )
     )
 
@@ -681,6 +719,9 @@ def _power_llm_extract(potential_power: pd.DataFrame, seed: Any) -> dict[str, An
             text_col="text",
             model=llm_model(),
             params={"seed": seed},
+            # every text field is a name or a category: without a limit the model sometimes
+            # repeated a software name thousands of times (#956)
+            max_chars=100,
         )
     except Exception:
         structured_result = None
