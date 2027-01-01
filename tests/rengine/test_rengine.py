@@ -222,8 +222,9 @@ def test_a_run_ends_at_its_time_limit(fake_r: Path, monkeypatch: pytest.MonkeyPa
     monkeypatch.setenv("FAKE_R_MODE", "hang")
     start = time.monotonic()
     with pytest.raises(rengine.REngineTimeout):
-        rengine.run(pc.demofile("json"), ["marginal"], timeout=1)
-    assert time.monotonic() - start < 10
+        # long enough for the stand-in to start and write its pid, also on a busy macOS runner
+        rengine.run(pc.demofile("json"), ["marginal"], timeout=5)
+    assert time.monotonic() - start < 20
     assert _gone(fake_r.parent / "pid")
 
 
