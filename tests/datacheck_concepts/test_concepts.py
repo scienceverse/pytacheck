@@ -283,6 +283,13 @@ def test_an_unloadable_model_is_no_classifier(
     assert concepts.load_classifier(str(tmp_path)) is None  # no concept_model.json
 
 
+def test_tokenizers_has_the_methods_the_classifier_calls() -> None:
+    """tokenizers 1.0 removed them; a failed load only falls back to the rules, unseen in CI."""
+    tokenizer = pytest.importorskip("tokenizers").Tokenizer
+    for method in ("from_file", "no_padding", "enable_truncation", "encode_batch"):
+        assert hasattr(tokenizer, method), method
+
+
 @pytest.mark.skipif(
     not os.environ.get("METACHECK_TEST_CONCEPT_MODEL"),
     reason="METACHECK_TEST_CONCEPT_MODEL (an exported model directory) is not set",
