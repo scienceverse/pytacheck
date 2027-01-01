@@ -519,10 +519,10 @@
           "[Ff]inancial aid(|s)",
           "[Ff]inancial sponsorship(|s)",
           "[Ff]inancial support(|s) and sponsorship(|s)",
-          "\\b[Gg]rant support(|s)",
-          "\\b[Gg]rant assistance",
-          "\\b[Gg]rant aid(|s)",
-          "\\b[Gg]rant sponsorship(|s)"
+          "[Gg]rant support(|s)",
+          "[Gg]rant assistance",
+          "[Gg]rant aid(|s)",
+          "[Gg]rant sponsorship(|s)"
         ]
       },
       {
@@ -568,12 +568,11 @@
           "F(?i)inancial information(?-i)",
           "F(?i)inancial statement(|s)(?-i)",
           "F(?i)inanciamento(?-i)",
-          "\\bG(?i)rants(?-i)",
-          "\\bG(?i)rant(?-i)(?! (?!(No|Nos|Nr|Numbers?|Ref|Reference|Agreement|Contract|Awards?|Holders?|Recipients?|Programs?|Programme|Projects?|Scheme|Agency|Council|Commission|Foundation|Funds?|Funding|Challenges?|Support|Sponsor|Sponsorship|Assistance|Aid|In|From|By)\\b)[A-Z][a-z]+\\b(?!( \\w+){0,3}[ -][A-Z]{0,4}[0-9]{2}))",
-          "\\bG(?i)rant sponsor(|s|ship(|s))(?-i)",
-          "\\bG(?i)rant support(|s)(?-i)",
-          "\\bG(?i)rant assistance(?-i)",
-          "\\bG(?i)rant aid(|s)(?-i)"
+          "G(?i)rant(|s)(?-i)",
+          "G(?i)rant sponsor(|s|ship(|s))(?-i)",
+          "G(?i)rant support(|s)(?-i)",
+          "G(?i)rant assistance(?-i)",
+          "G(?i)rant aid(|s)(?-i)"
         ]
       },
       {
@@ -612,13 +611,10 @@
       {
         "t": "chr",
         "v": [
-          "\\b[Gg]rants",
-          "\\bgrant",
-          "\\bGrant(?! (?!(No|Nos|Nr|Numbers?|Ref|Reference|Agreement|Contract|Awards?|Holders?|Recipients?|Programs?|Programme|Projects?|Scheme|Agency|Council|Commission|Foundation|Funds?|Funding|Challenges?|Support|Sponsor|Sponsorship|Assistance|Aid|In|From|By)\\b)[A-Z][a-z]+\\b(?!( \\w+){0,3}[ -][A-Z]{0,4}[0-9]{2}))",
+          "[Gg]rant(|s)",
           "(?<![Ss]pecialty) [Ff]ellowship(|s)",
           "[Aa]ward(|s|ing)",
-          "(?<!Google )(?<!Semantic )Scholar(|s)",
-          "[Ss]cholarship(|s)",
+          "[Ss]cholar(|s|ship|ships)",
           "[Ee]ndowment(|s)",
           "[Ss]tipend(|s)",
           "[Bb]ursar(y|ies)"
@@ -648,17 +644,14 @@
           "[Ff]inancial aid(|s)",
           "[Ff]inancial sponsorship(|s)",
           "[Ff]inancial support(|s) and sponsorship(|s)",
-          "\\b[Gg]rant support(|s)",
-          "\\b[Gg]rant assistance",
-          "\\b[Gg]rant aid(|s)",
-          "\\b[Gg]rant sponsorship(|s)",
-          "\\b[Gg]rants",
-          "\\bgrant",
-          "\\bGrant(?! (?!(No|Nos|Nr|Numbers?|Ref|Reference|Agreement|Contract|Awards?|Holders?|Recipients?|Programs?|Programme|Projects?|Scheme|Agency|Council|Commission|Foundation|Funds?|Funding|Challenges?|Support|Sponsor|Sponsorship|Assistance|Aid|In|From|By)\\b)[A-Z][a-z]+\\b(?!( \\w+){0,3}[ -][A-Z]{0,4}[0-9]{2}))",
+          "[Gg]rant support(|s)",
+          "[Gg]rant assistance",
+          "[Gg]rant aid(|s)",
+          "[Gg]rant sponsorship(|s)",
+          "[Gg]rant(|s)",
           "(?<![Ss]pecialty) [Ff]ellowship(|s)",
           "[Aa]ward(|s|ing)",
-          "(?<!Google )(?<!Semantic )Scholar(|s)",
-          "[Ss]cholarship(|s)",
+          "[Ss]cholar(|s|ship|ships)",
           "[Ee]ndowment(|s)",
           "[Ss]tipend(|s)",
           "[Bb]ursar(y|ies)"
@@ -682,17 +675,14 @@
           "[Ff]inancial aid(|s)",
           "[Ff]inancial sponsorship(|s)",
           "[Ff]inancial support(|s) and sponsorship(|s)",
-          "\\b[Gg]rant support(|s)",
-          "\\b[Gg]rant assistance",
-          "\\b[Gg]rant aid(|s)",
-          "\\b[Gg]rant sponsorship(|s)",
-          "\\b[Gg]rants",
-          "\\bgrant",
-          "\\bGrant(?! (?!(No|Nos|Nr|Numbers?|Ref|Reference|Agreement|Contract|Awards?|Holders?|Recipients?|Programs?|Programme|Projects?|Scheme|Agency|Council|Commission|Foundation|Funds?|Funding|Challenges?|Support|Sponsor|Sponsorship|Assistance|Aid|In|From|By)\\b)[A-Z][a-z]+\\b(?!( \\w+){0,3}[ -][A-Z]{0,4}[0-9]{2}))",
+          "[Gg]rant support(|s)",
+          "[Gg]rant assistance",
+          "[Gg]rant aid(|s)",
+          "[Gg]rant sponsorship(|s)",
+          "[Gg]rant(|s)",
           "(?<![Ss]pecialty) [Ff]ellowship(|s)",
           "[Aa]ward(|s|ing)",
-          "(?<!Google )(?<!Semantic )Scholar(|s)",
-          "[Ss]cholarship(|s)",
+          "[Ss]cholar(|s|ship|ships)",
           "[Ee]ndowment(|s)",
           "[Ss]tipend(|s)",
           "[Bb]ursar(y|ies)"
@@ -849,13 +839,10 @@
           "[Pp]rogram(|s)",
           "[Aa]lliance(|s)",
           "[Aa]gency",
-          "\\b[Gg]rants",
-          "\\bgrant",
-          "\\bGrant(?! (?!(No|Nos|Nr|Numbers?|Ref|Reference|Agreement|Contract|Awards?|Holders?|Recipients?|Programs?|Programme|Projects?|Scheme|Agency|Council|Commission|Foundation|Funds?|Funding|Challenges?|Support|Sponsor|Sponsorship|Assistance|Aid|In|From|By)\\b)[A-Z][a-z]+\\b(?!( \\w+){0,3}[ -][A-Z]{0,4}[0-9]{2}))",
+          "[Gg]rant(|s)",
           "(?<![Ss]pecialty) [Ff]ellowship(|s)",
           "[Aa]ward(|s|ing)",
-          "(?<!Google )(?<!Semantic )Scholar(|s)",
-          "[Ss]cholarship(|s)",
+          "[Ss]cholar(|s|ship|ships)",
           "[Ee]ndowment(|s)",
           "[Ss]tipend(|s)",
           "[Bb]ursar(y|ies)"
@@ -1196,6 +1183,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

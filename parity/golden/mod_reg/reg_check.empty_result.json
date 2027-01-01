@@ -41,7 +41,7 @@
       {
         "t": "chr",
         "v": [
-          "We found 1 preregistration, but the RegCheck comparison failed: the language model gave no judgement."
+          "We found 1 preregistration, but the RegCheck comparison failed."
         ]
       },
       {
@@ -53,7 +53,7 @@
       {
         "t": "chr",
         "v": [
-          "We found 1 preregistration, but the RegCheck comparison failed: the language model gave no judgement."
+          "We found 1 preregistration, but the RegCheck comparison failed."
         ]
       },
       {
@@ -86,6 +86,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -106,7 +106,7 @@
               "no",
               "no",
               "no",
-              "not counted"
+              "yes"
             ]
           },
           {
@@ -151,7 +151,7 @@
               null,
               null,
               null,
-              "Column that the survey or experiment software probably added."
+              "Export machinery / paradata column (not a measured variable)."
             ]
           },
           {
@@ -196,7 +196,7 @@
               null,
               null,
               null,
-              null
+              "Exclude_for_timing"
             ]
           },
           {
@@ -388,9 +388,104 @@
             ]
           }
         ]
+      },
+      {
+        "t": "df",
+        "nrow": 23,
+        "names": [
+          "Variable",
+          "Label",
+          "Source"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "Age",
+              "Gender",
+              "Heard_of_procedure",
+              "Previously_participated_in_RHI",
+              "S1_sync",
+              "S1_async",
+              "S2_sync",
+              "S2_async",
+              "S3_sync",
+              "S3_async",
+              "C1_sync",
+              "C1_async",
+              "C2_sync",
+              "C2_async",
+              "C3_sync",
+              "C3_async",
+              "C4_sync",
+              "C4_async",
+              "C5_sync",
+              "C5_async",
+              "C6_sync",
+              "C6_async",
+              "Experiment"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "sample.jasp",
+              "sample.jasp",
+              "sample.jasp",
+              "sample.jasp",
+              "sample.jasp",
+              "sample.jasp",
+              "sample.jasp",
+              "sample.jasp",
+              "sample.jasp",
+              "sample.jasp",
+              "sample.jasp",
+              "sample.jasp",
+              "sample.jasp",
+              "sample.jasp",
+              "sample.jasp",
+              "sample.jasp",
+              "sample.jasp",
+              "sample.jasp",
+              "sample.jasp",
+              "sample.jasp",
+              "sample.jasp",
+              "sample.jasp",
+              "sample.omv"
+            ]
+          }
+        ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

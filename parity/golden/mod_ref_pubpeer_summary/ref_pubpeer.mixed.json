@@ -46,7 +46,9 @@
           "text",
           "total_comments",
           "url",
-          "users"
+          "users",
+          "last_comment",
+          "notices"
         ],
         "v": [
           {
@@ -97,14 +99,28 @@
               "Jane Doe, John Roe",
               "Aioliops Novaeguineae, Hoya Camphorifolia"
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "We checked 5 of 6 references; 1 had no DOI. You cited 2 references with comments in PubPeer.\n\nPubPeer is a platform for post-publication peer review. We have filtered out PubPeer comments by 'Statcheck'. The table below links to the comments:",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Reference<\/th><th class=\"dt-right\">Comments<\/th><th>Commenters<\/th><th>PubPeer Link<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Reference 2. https://doi.org/10.9999/pp.one<\/td><td class=\"dt-right\">2<\/td><td>Jane Doe, John Roe<\/td><td><a href='https://pubpeer.com/publications/PP.ONE' target='_blank'>link<\/a><\/td><\/tr><tr class=\"even\"><td>Reference 5. https://doi.org/10.1177/0956797614520714<\/td><td class=\"dt-right\">2<\/td><td>Aioliops Novaeguineae, Hoya Camphorifolia<\/td><td><a href='https://pubpeer.com/publications/3FA648ECECB88454C91804F09E2E56' target='_blank'>link<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "We checked 5 of 6 references; 1 had no DOI. You cited 2 references with comments in PubPeer.\n\nPubpeer is a platform for post-publication peer review. We have filtered out Pubpeer comments by 'Statcheck'. You can check out the comments by visiting the URLs below:",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Reference<\/th><th class=\"n\">Comments<\/th><th>Commenters<\/th><th>Last Comment<\/th><th>PubPeer Link<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Reference 2. https://doi.org/10.9999/pp.one<\/td><td class=\"n\">2<\/td><td>Jane Doe, John Roe<\/td><td><\/td><td><a href='https://pubpeer.com/publications/PP.ONE' target='_blank'>link<\/a><\/td><\/tr><tr class=\"even\"><td>Reference 5. https://doi.org/10.1177/0956797614520714<\/td><td class=\"n\">2<\/td><td>Aioliops Novaeguineae, Hoya Camphorifolia<\/td><td><\/td><td><a href='https://pubpeer.com/publications/3FA648ECECB88454C91804F09E2E56' target='_blank'>link<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -155,6 +171,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

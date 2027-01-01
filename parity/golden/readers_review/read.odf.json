@@ -567,7 +567,7 @@
               "The participants completed the task, t(38) = 2.50, p = .017.",
               "The participants completed the task, t(38) = 2.50, p = .017.",
               "The participants completed the task, t(38) = 2.50, p = .017.",
-              "See https://osf.io/abcde.",
+              "See OSF (https://osf.io/abcde).",
               "A note."
             ]
           },
@@ -716,13 +716,13 @@
           {
             "t": "int",
             "v": [
-              4
+              9
             ]
           },
           {
             "t": "int",
             "v": [
-              24
+              29
             ]
           },
           {
@@ -1075,7 +1075,8 @@
         "names": [
           "footnote_id",
           "label",
-          "text_id"
+          "text_id",
+          "type"
         ],
         "v": [
           {
@@ -1094,6 +1095,12 @@
             "t": "int",
             "v": [
               5
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
             ]
           }
         ]
@@ -1962,7 +1969,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "0.6.1.24"
+                  "0.6.2.30"
                 ]
               },
               {
@@ -1991,6 +1998,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

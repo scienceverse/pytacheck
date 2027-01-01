@@ -27,7 +27,7 @@
           "- `version-hx` (from the files): `version-hx.csv`; response time `rt_8`, accuracy `correct`",
           "- `version-ix` (from the files): `version-ix.csv`; response time `rt_9`, accuracy `correct`",
           "- `version-jx` (from the files): `version-jx.csv`; response time `rt_10`, accuracy `correct`",
-          "**These files lie in one folder and have the same response time and accuracy columns, but their names differ, so we describe them as separate tasks (each name with its first file).**",
+          "**These files lie in one folder and have the same columns, but their names differ, so we describe them as separate tasks (each name with its first file).**",
           "If they are one task (for example its blocks, its conditions, or the versions of the program that ran it), give them one shared name and put what differs behind it: `nback_block-1_sub-01.csv`, `nback_block-2_sub-01.csv`. If they are different tasks, give each the name of its task.",
           "- `version-ax` (version-ax.csv); `version-bx` (version-bx.csv); `version-cx` (version-cx.csv); `version-dx` (version-dx.csv); `version-ex` (version-ex.csv); `version-fx` (version-fx.csv); `version-gx` (version-gx.csv); `version-hx` (version-hx.csv) and 2 more"
         ]
@@ -317,6 +317,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

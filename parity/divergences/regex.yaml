@@ -33,11 +33,6 @@
   kind: c_quirk
   ref: D29
   reason: "caseless matching of the long s: TRE's towlower/towupper do not match 'ſ' to s, the regex module's case folding does, so '(one-ſided)' counts as one-sided"
-"mod_power_review/power.review.tricky": &a_priori
-  kind: c_quirk
-  ref: D29
-  reason: "caseless matching of 'İ': the regex module folds it to i, so 'A PRİORİ' is found (and highlighted) as 'a priori' (R's PCRE2 does not fold it)"
-"mod_power_review/power.review.tricky.tables": *a_priori
 "mod_coi_review/coi_check_oi.turkish_dotted_i":
   kind: c_quirk
   ref: D29

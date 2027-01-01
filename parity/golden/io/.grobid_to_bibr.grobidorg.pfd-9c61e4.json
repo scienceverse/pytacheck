@@ -2042,8 +2042,7 @@
           "text_id",
           "start",
           "end",
-          "table_id",
-          "where"
+          "table_id"
         ],
         "v": [
           {
@@ -2072,10 +2071,6 @@
           },
           {
             "t": "int",
-            "v": []
-          },
-          {
-            "t": "chr",
             "v": []
           }
         ]
@@ -3954,7 +3949,8 @@
         "names": [
           "footnote_id",
           "label",
-          "text_id"
+          "text_id",
+          "type"
         ],
         "v": [
           {
@@ -3982,6 +3978,15 @@
               182,
               183,
               184
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
             ]
           }
         ]
@@ -4173,20 +4178,20 @@
               "p",
               "p",
               "p",
-              "t",
+              "t52",
               "p",
-              "t",
+              "t54",
               "p",
-              "t",
+              "t52",
               "p",
-              "t",
-              "p",
-              "p",
+              "t54",
               "p",
               "p",
               "p",
               "p",
-              "F",
+              "p",
+              "p",
+              "76",
               "p",
               "p"
             ]
@@ -4200,20 +4205,20 @@
               null,
               null,
               null,
-              "(52)",
-              null,
-              "(54)",
-              null,
-              "(52)",
-              null,
-              "(54)",
               null,
               null,
               null,
               null,
               null,
               null,
-              "(1, 76)",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null,
               null
             ]
@@ -5010,7 +5015,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "0.6.1.35"
+                  "0.6.2.30"
                 ]
               },
               {
@@ -5082,6 +5087,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -6,7 +6,7 @@
 "mod_p_values/all_p_values.duplicate_paragraph": &d60
   kind: deliberate
   ref: D60
-  reason: a paragraph repeated word for word counts once, so its p-values are listed once; metacheck lists them again for each copy (4 rows here, 2 in pytacheck)
+  reason: a paragraph repeated word for word counts once, so its p-values are listed once; metacheck lists them again for each copy (4 rows here, 2 in pytacheck) (also D185)
 "mod_p_values/stat_p_exact.duplicate_paragraph": *d60
 "mod_p_values/stat_p_nonsig.duplicate_paragraph": *d60
 # the statcheck port on plain Python values and scipy (D78): the rule for infinite degrees of
@@ -80,7 +80,7 @@
 "mod_urls_open/all_urls.synthetic":
   kind: deliberate
   ref: D82
-  reason: R extract_urls() (0.6.1.35) matches doi:10.1234/abc.def in plain text; pytacheck's extract_urls() stays at 0.6.1.24 so all_urls lists the 3 non-DOI URLs here (4 in R)
+  reason: metacheck lists the DOI doi:10.1234/abc.def, printed without https://doi.org/, and a file name; all_urls lists the 3 links (also D187)
 # (D83, open_practices' own reading of bibr's data availability statement, is superseded: metacheck
 # 0.5.1 reads and sorts the statement itself (data_statement_kind), and pytacheck's open_practices follows
 # metacheck 0.5.2. Its marks on bibr12/grobid12 module.open_practices.* and mod_urls_open{,_review}
@@ -98,13 +98,13 @@
 "bibr12/module.stat_effect_size.preprint": &d176
   kind: deliberate
   ref: D176
-  reason: stat_effect_size supplements extract_eq() with bibr structured stat/eq rows in sentence order, recovering t-tests split by whitespace after a minus sign; metacheck misses them
+  reason: stat_effect_size supplements extract_eq() with bibr structured stat/eq rows in sentence order, recovering t-tests split by whitespace after a minus sign; metacheck misses them (also D185)
 "bibr12/module.stat_effect_size.mixed": *d176
 # ref_consistency surfaces bibr citation_linking diagnostics and extraction quality notes (D177)
 "bibr12/module.ref_consistency.preprint": &d177
   kind: deliberate
   ref: D177
-  reason: ref_consistency surfaces bibr extraction.diagnostics.citation_linking rejection counts in its report; metacheck ignores extraction diagnostics
+  reason: ref_consistency surfaces bibr extraction.diagnostics.citation_linking rejection counts in its report; metacheck ignores extraction diagnostics (also D184)
 "bibr12/module.ref_consistency.PMC4383902": *d177
 "bibr12/module.ref_consistency.list": *d177
 "bibr12/module.ref_consistency.mixed": *d177

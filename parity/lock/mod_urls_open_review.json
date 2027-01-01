@@ -1,5 +1,20 @@
 {
-"all_urls.review.tricky": {"r": "c75569a17cf838f1", "py": "d664c4c31cbedc8c", "diff": ["summary_table.urls[]", "summary_text[]", "table"]},
-"open_practices.review.formats": {"r": "ece61b2a4d476569", "py": "3e9734a2a66da00b", "diff": ["summary_table.code_statements[]", "summary_table.data_statement[]", "summary_table.materials_statements[]", "summary_table.prereg_statements[][]", "table"]},
-"open_practices.review.single_0956797617737129": {"r": "34ebbeccdd88321a", "py": "a81a1d786a310710", "diff": ["summary_table.code_statements[]", "summary_table.data_statement[]", "summary_table.materials_statements[]", "summary_table.prereg_statements[][]", "table"]}
+"all_urls.review.chain_after_open_practices": {"r": "7f727b17e7c1d038", "py": "d7b450a02ebf8b55", "diff": ["summary_text", "table"]},
+"all_urls.review.chain_after_open_practices_none": {"r": "6728bf9a869a14f0", "py": "4ed2fe0fd1ace4f8", "diff": ["summary_text", "table"]},
+"all_urls.review.chain_after_open_practices_twice": {"r": "5923cdbd6ce5cd6b", "py": "7310727e25cfd650", "diff": ["summary_text", "table"]},
+"all_urls.review.chain_single_after_open_practices": {"r": "f3db72a460cb5f5c", "py": "803b27d92e96faa1", "diff": ["summary_text", "table"]},
+"all_urls.review.chain_twice": {"r": "923bf2e4ebfcfa3c", "py": "37ebb315fc80f105", "diff": ["summary_text", "table"]},
+"all_urls.review.demo_copy": {"r": "4a52bfb469b9625a", "py": "878f28711d166b64", "diff": ["summary_table.urls[]", "summary_text", "table"]},
+"all_urls.review.dup_sections": {"r": "967995e980459a27", "py": "d7f2b460c437de8d", "diff": ["summary_text", "table"]},
+"all_urls.review.empty_list": {"r": "969bf6bd57f53118", "py": "3f6a5c6b639ff40e", "diff": ["summary_text", "table"]},
+"all_urls.review.formats": {"r": "6d24787ec3796e23", "py": "6cad6be6c01f847b", "diff": ["summary_table.urls[]", "summary_text", "table"]},
+"all_urls.review.list_order": {"r": "85127049e8548731", "py": "8f29499863982ca4", "diff": ["summary_text", "table"]},
+"all_urls.review.list_with_empty": {"r": "83735cd57aca4a62", "py": "ead7439fb66febb0", "diff": ["summary_text", "table"]},
+"all_urls.review.na_text": {"r": "5ddae3e53c641c0a", "py": "f3b87d7585456f27", "diff": ["summary_text", "table"]},
+"all_urls.review.sections": {"r": "632c3bb4cc22717b", "py": "14946dd919c8a95e", "diff": ["summary_text", "table"]},
+"all_urls.review.tricky": {"r": "c3d6b5c9a91e821c", "py": "4d5c4d1f38a0f431", "diff": ["summary_table.urls[]", "summary_text", "table"]},
+"open_practices.review.formats": {"r": "0b7c90569bb0fa11", "py": "9ecb624e547ee22a", "diff": ["table.place[]", "table.text_id[]"]},
+"open_practices.review.single_apa": {"r": "d741ee566d1a22b1", "py": "b787bd6233647344", "diff": ["table.place[]"]},
+"open_practices.review.single_preprint_pdf_tei": {"r": "282d499976957fd0", "py": "5d994fcb6cc2e88b", "diff": ["table.place[]", "table.text_id[]"]},
+"open_practices.review.single_published_pdf_tei": {"r": "ff73e8898d85d093", "py": "567be0b04009afa9", "diff": ["table.place[]", "table.text_id[]"]}
 }

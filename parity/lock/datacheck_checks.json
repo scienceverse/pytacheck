@@ -1,3 +1,6 @@
 {
+"data_check_numeric_in_text.basic": {"r": "486556c463d88606", "py": "32b89113e5219fd1", "diff": ["message[]"]},
+"data_check_numeric_in_text.nan_inf": {"r": "570274e38f9fa513", "py": "207e57745ffa61a1", "diff": ["message[]"]},
+"fixture_profile.files.readxl_deaths.xlsx": {"r": "dacdafdb60c1d99b", "py": "b7ec3cc78f2ed167", "diff": ["columns[].numeric_in_text.message[]"]},
 "fixture_profile.files.whitespace.csv": {"r": "2f3b49f1e221f237", "py": "4c7f0be66638e219", "diff": ["strip_nrow[]"]}
 }

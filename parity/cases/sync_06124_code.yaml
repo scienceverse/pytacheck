@@ -1052,10 +1052,6 @@
     "code_text":
       "$chr":
       - "x = to_tensor(Image.open(\"photo_01.png\"))"
-  "known_divergence":
-    "kind": "r_bug_fixed"
-    "ref": "U359"
-    "reason": "to_tensor() saves nothing, so the photo it is given is fetched; metacheck takes every to_*() for a call that saves a file"
 - "id": "repro_unsaved_code.writes_then_reads"
   "r": "metacheck:::.repro_unsaved_code"
   "py": "metacheck.repro.layout._repro_unsaved_code"
@@ -1112,10 +1108,6 @@
       "$expr":
         "r": "nrow(metacheck:::.key_find(paste0(strrep('\\u0130zmir ', 6000), 'OPENROUTER_API_KEY=sk-or-v1-', strrep('0123456789abcdef', 4), ' end')))"
         "py": "len(__import__('metacheck.keys', fromlist=['_'])._key_find('\\u0130zmir ' * 6000 + 'OPENROUTER_API_KEY=sk-or-v1-' + '0123456789abcdef' * 4 + ' end'))"
-  "known_divergence":
-    "kind": "r_bug_fixed"
-    "ref": "U360"
-    "reason": "every character keeps its place in the text in lower case, so the part of the text that is searched holds the key; the second .tolower_long() of metacheck makes two characters of each \"\u0130\", and after more than 5,000 of them the key lies outside that part"
 # --- names with "\u0130" and Greek names in the code (.tolower_long() beside tolower()) ---
 - "id": "repro_named_in_code.names"
   "r": "metacheck:::.repro_named_in_code"
@@ -1142,10 +1134,6 @@
     "code_text":
       "$chr":
       - "d <- haven::read_sav(\"data/\u0130zmir.sav\")"
-  "known_divergence":
-    "kind": "r_bug_fixed"
-    "ref": "U361"
-    "reason": "a file name in small letters is compared with the code in small letters made in the same way, so \"\u0130zmir\" finds \"\u0130zmir\"; metacheck lowers the code with stringi and the name with tolower(), which give two characters and one for \"\u0130\"; there the file counts as unread, and the paper gets a red light for SPSS data without syntax"
 - "id": "repro_archive_text.folder"
   "r": "metacheck:::.repro_archive_text"
   "py": "metacheck.repro.layout._repro_archive_text"
@@ -1182,10 +1170,6 @@
       "$list":
       - "$chr":
         - "files <- list.files(\"\u0130zmir\")"
-  "known_divergence":
-    "kind": "r_bug_fixed"
-    "ref": "U361"
-    "reason": "a file name in small letters is compared with the code in small letters made in the same way, so \"\u0130zmir\" finds \"\u0130zmir\"; metacheck lowers the code with stringi and the name with tolower(), which give two characters and one for \"\u0130\"; there the sentence on the archive the run unpacked is missing"
 - "id": "repro_archive_text.greek_folder"
   "r": "metacheck:::.repro_archive_text"
   "py": "metacheck.repro.layout._repro_archive_text"

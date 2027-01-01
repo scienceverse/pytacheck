@@ -217,12 +217,12 @@
   "r": "identity"
   "py": "tests.report.parity_helpers.identity"
   "args":
-    "x": {"$expr": {"r": "report_table(data.frame(a = c('x', 'y', 'z'), b = c(TRUE, FALSE, NA), my_col = c('p', 'q', 'r')))$x$options[c('dom', 'pageLength', 'columnDefs')]", "py": "{k: __import__('metacheck.report.blocks', fromlist=['x']).report_table(pd.DataFrame({'a': ['x', 'y', 'z'], 'b': pd.Series([True, False, None], dtype='boolean'), 'my_col': ['p', 'q', 'r']})).options[k] for k in ['dom', 'pageLength', 'columnDefs']}"}}
+    "x": {"$expr": {"r": "withr::with_options(list(metacheck.report_type = 'full'), report_table(data.frame(a = c('x', 'y', 'z'), b = c(TRUE, FALSE, NA), my_col = c('p', 'q', 'r')))$x$options[c('dom', 'pageLength', 'columnDefs')])", "py": "{k: __import__('metacheck.report.blocks', fromlist=['x']).report_table(pd.DataFrame({'a': ['x', 'y', 'z'], 'b': pd.Series([True, False, None], dtype='boolean'), 'my_col': ['p', 'q', 'r']})).options[k] for k in ['dom', 'pageLength', 'columnDefs']}"}}
 - "id": "report_table.names"
   "r": "identity"
   "py": "tests.report.parity_helpers.identity"
   "args":
-    "x": {"$expr": {"r": "{t <- report_table(data.frame(my_col = c('a\\nb', 'c'), n_x = 1:2)); list(names = names(t$x$data), data = t$x$data[[1]])}", "py": "(lambda t: {'names': list(t.data.columns), 'data': t.data.iloc[:, 0].tolist()})(__import__('metacheck.report.blocks', fromlist=['x']).report_table(pd.DataFrame({'my_col': ['a\\nb', 'c'], 'n_x': [1, 2]})))"}}
+    "x": {"$expr": {"r": "withr::with_options(list(metacheck.report_type = 'full'), {t <- report_table(data.frame(my_col = c('a\\nb', 'c'), n_x = 1:2)); list(names = names(t$x$data), data = t$x$data[[1]])})", "py": "(lambda t: {'names': list(t.data.columns), 'data': t.data.iloc[:, 0].tolist()})(__import__('metacheck.report.blocks', fromlist=['x']).report_table(pd.DataFrame({'my_col': ['a\\nb', 'c'], 'n_x': [1, 2]})))"}}
 
 # --- .html_sniff_kind() with bytes that are not UTF-8 --------------------------------------
 - "id": "html_sniff_kind.invalid_utf8"

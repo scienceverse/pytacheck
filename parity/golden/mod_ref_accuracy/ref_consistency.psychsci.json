@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 11,
+        "nrow": 19,
         "names": [
           "paper_id",
           "bib_id",
@@ -54,11 +54,19 @@
               "0956797613520608",
               "0956797613520608",
               "0956797613520608",
+              "0956797613520608",
+              "0956797613520608",
+              "0956797614522816",
               "0956797614527830",
               "to_err_is_human",
               "to_err_is_human",
               "to_err_is_human",
+              "to_err_is_human",
               "0956797613520608",
+              "0956797613520608",
+              "0956797614522816",
+              "0956797614522816",
+              "0956797614527830",
               "0956797614527830",
               "0956797614527830"
             ]
@@ -66,32 +74,48 @@
           {
             "t": "int",
             "v": [
+              6,
               8,
+              9,
               10,
               26,
               35,
               7,
+              7,
+              1,
               2,
               4,
               5,
               null,
               null,
+              null,
+              null,
+              null,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              "Cook, R., Bird, G., Catmur, C., Press, C., & Heyes, C. M. (in press). Mirror neurons: From origin to function. Behavioral & Brain Sciences.",
               "di Pellegrino, G., Fadiga, L., Fogassi, L., Gallese, V., & Rizzolatti, G. (1992). Understanding motor events: A neurophysiologi- cal study. Experimental Brain Research, 91, 176-180.",
+              "Frith, C. D., & Singer, T. (2008). The role of social cognition in decision making. Philosophical Transactions of the Royal Society B: Biological Sciences, 363, 3875-3886.",
               "Gallese, V., Fadiga, L., Fogassi, L., & Rizzolatti, G. (1996). Action recognition in the premotor cortex. Brain, 119, 593-609.",
               "Marquardt, T., & Sussman, H. (1984). The elusive lesion-apraxia of speech link in Broca's aphasia. In J. C. Rosenbek, M. R. McNeil, & A. E. Aronson (Eds.), Apraxia of speech: Physiology, acoustics, linguistics, management (pp. 91- 112). San Diego, CA: College-Hill Press.",
               "Rizzolatti, G., Fadiga, L., Gallese, V., & Fogassi, L. (1996). Premotor cortex and the recognition of motor actions. Cognitive Brain Research, 3, 131-141.",
+              "Greene, M. R., & Oliva, A. (2009b). Recognition of natural scenes from global properties: Seeing the forest without representing the trees. Cognitive Psychology, 58, 137-179.",
               "Committee on the Human Dimensions of Global Change. (2002). The drama of the commons (E. Ostrom, T. Dietz, N. Dolsak, & P. C. Stern, Eds.). Washington, DC: National Academies Press.",
+              "DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.",
               "Eagly, Alice H., and Wendy Wood. 1999. \"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.",
               "Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.",
               "Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.",
               null,
               null,
+              null,
+              null,
+              null,
+              null,
               null
             ]
           },
@@ -106,8 +130,16 @@
               null,
               null,
               null,
+              null,
+              null,
+              null,
+              null,
+              "Cook, Bird, Catmur, Press, and Heyes (in press",
               "Marquart & Sussman, 1984;",
+              ", 2009b;",
+              "(Greene & Oliva, 2009b;",
               "Change, 2002;",
+              "(Raven's Standard Progressive Matrices Sets A, B, C, D, & E;",
               "Change, 2002;"
             ]
           },
@@ -122,8 +154,16 @@
               null,
               null,
               null,
+              null,
+              null,
+              null,
+              null,
+              "Because identifying the goals of bodily movements is a complex process that likely involves multiple components, we agree with Cook, Bird, Catmur, Press, and Heyes (in press) that research on the contribution of the MNS to action understanding must attempt to isolate and operationalize distinct components of action understanding.",
               "Third, lesion studies have confirmed that patients with lesions in more dorsal areas of PMC have greater difficulties performing hand actions, whereas patients with more ventral lesions have greater difficulties performing mouth actions (Basso, Capitani, Della Sala, Laiacona, & Spinnler, 1987;Marquart & Sussman, 1984;Pazzaglia, Smania, Corato, & Aglioti, 2008).",
+              "These incredible scene-processing speeds have often led researchers to treat categorization as a perceptually driven process with semantic meaning passively emerging in a set hierarchy as critical properties become available to the visual system (Fei-Fei, Iyer, Koch, & Perona, 2007;Greene & Oliva, 2009a, 2009b;Joubert, Rousselet, Fize, & Fabre-Thorpe, 2007;Loschky & Larson, 2010;Oliva & Torralba, 2001;Rousselet, Joubert, & Fabre-Thorpe, 2005;Schyns & Oliva, 1994;Torralba & Oliva, 2003), perhaps as a result of a feed-forward network (Delorme, Richard, & Fabre-Thorpe, 2000;Serre, Oliva, & Poggio, 2007;Thorpe, Fize, & Marlot, 1996;VanRullen & Thorpe, 2002).",
+              "Several candidates have emerged, such as the spatial regularities between volumetric forms (Biederman,1987(Biederman, , 1995) ) or the variety of simple image statistics at low spatial resolutions (Greene & Oliva, 2009b;Oliva & Torralba,2001, 2006;Schyns & Oliva, 1994).",
               "Humans, like other socialized species, must work together to manage the exploitation of valuable but finite resources (Committee on the Human Dimensions of Global Change, 2002;Ostrom, 2009).",
+              "Participants completed measures of cognitive ability (Raven's Standard Progressive Matrices Sets A, B, C, D, & E;Raven, 1996) and impulsivity (Barratt Impulsiveness Scale; Patton, Stanford, & Barratt, 1995).",
               "Our laboratory multiplayer resource-dilemma game was also only a very approximate model of real-world resource dilemmas, as it involved no immediate survival or economic imperatives (Committee on the Human Dimensions of Global Change, 2002;Gardiner, 2001;Ostrom, 2009) or sanctions known to promote socially cooperative behavior in common-pool problems (Fehr & Gächter, 2002)."
             ]
           }
@@ -132,10 +172,8 @@
       {
         "t": "chr",
         "v": [
-          "This module relies on the references and citations having been read correctly from the file. Anything it flags may be a false positive, so check it against the paper.",
-          "The link between citation and reference was not read for 3 citations and 4 references, but we found the other half by authors and year, or by number; these are not listed.",
-          "We left out 1 text marked as a citation: a date, a personal communication, or without a year or a number.",
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">bib_<wbr>id<\/th><th>type<\/th><th>contents<\/th><th>reference or sentence<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">8<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>di Pellegrino, G., Fadiga, L., Fogassi, L., Gallese, V., & Rizzolatti, G. (1992). Understanding motor events: A neurophysiologi- cal study. Experimental Brain Research, 91, 176-180.<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">10<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Gallese, V., Fadiga, L., Fogassi, L., & Rizzolatti, G. (1996). Action recognition in the premotor cortex. Brain, 119, 593-609.<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">26<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Marquardt, T., & Sussman, H. (1984). The elusive lesion-apraxia of speech link in Broca's aphasia. In J. C. Rosenbek, M. R. McNeil, & A. E. Aronson (Eds.), Apraxia of speech: Physiology, acoustics, linguistics, management (pp. 91- 112). San Diego, CA: College-Hill Press.<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">35<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Rizzolatti, G., Fadiga, L., Gallese, V., & Fogassi, L. (1996). Premotor cortex and the recognition of motor actions. Cognitive Brain Research, 3, 131-141.<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">7<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Committee on the Human Dimensions of Global Change. (2002). The drama of the commons (E. Ostrom, T. Dietz, N. Dolsak, & P. C. Stern, Eds.). Washington, DC: National Academies Press.<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Eagly, Alice H., and Wendy Wood. 1999. \"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">4<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">5<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\" data-na=\"1\"><\/td><td>missing<\/td><td>Marquart & Sussman, 1984;<\/td><td>… in more dorsal areas of PMC have greater difficulties performing hand actions, whereas patients with more ventral lesions have greater difficulties performing mouth actions (Basso, Capitani, Della Sala, Laiacona, & Spinnler, 1987;Marquart & Sussman, 1984;Pazzaglia, Smania, Corato, & Aglioti, 2008).<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\" data-na=\"1\"><\/td><td>missing<\/td><td>Change, 2002;<\/td><td>Humans, like other socialized species, must work together to manage the exploitation of valuable but finite resources (Committee on the Human Dimensions of Global Change, 2002;Ostrom, 2009).<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\" data-na=\"1\"><\/td><td>missing<\/td><td>Change, 2002;<\/td><td>Our laboratory multiplayer resource-dilemma game was also only a very approximate model of real-world resource dilemmas, as it involved no immediate survival or economic imperatives (Committee on the Human Dimensions of Global Change, 2002;Gardiner, 2001;Ostrom, 2009) or sanctions known to promote s…<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n"
+          "This module relies on Grobid correctly parsing the references. There are likely to be some false positives.",
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"n\">bib_<wbr>id<\/th><th>type<\/th><th>contents<\/th><th>reference<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"n\">6<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Cook, R., Bird, G., Catmur, C., Press, C., & Heyes, C. M. (in press). Mirror neurons: From origin to function. Behavioral & Brain Sciences.<\/td><\/tr><tr class=\"even\"><td class=\"n\">8<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>di Pellegrino, G., Fadiga, L., Fogassi, L., Gallese, V., & Rizzolatti, G. (1992). Understanding motor events: A neurophysiologi- cal study. Experimental Brain Research, 91, 176-180.<\/td><\/tr><tr class=\"odd\"><td class=\"n\">9<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Frith, C. D., & Singer, T. (2008). The role of social cognition in decision making. Philosophical Transactions of the Royal Society B: Biological Sciences, 363, 3875-3886.<\/td><\/tr><tr class=\"even\"><td class=\"n\">10<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Gallese, V., Fadiga, L., Fogassi, L., & Rizzolatti, G. (1996). Action recognition in the premotor cortex. Brain, 119, 593-609.<\/td><\/tr><tr class=\"odd\"><td class=\"n\">26<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Marquardt, T., & Sussman, H. (1984). The elusive lesion-apraxia of speech link in Broca's aphasia. In J. C. Rosenbek, M. R. McNeil, & A. E. Aronson (Eds.), Apraxia of speech: Physiology, acoustics, linguistics, management (pp. 91- 112). San Diego, CA: College-Hill Press.<\/td><\/tr><tr class=\"even\"><td class=\"n\">35<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Rizzolatti, G., Fadiga, L., Gallese, V., & Fogassi, L. (1996). Premotor cortex and the recognition of motor actions. Cognitive Brain Research, 3, 131-141.<\/td><\/tr><tr class=\"odd\"><td class=\"n\">7<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Greene, M. R., & Oliva, A. (2009b). Recognition of natural scenes from global properties: Seeing the forest without representing the trees. Cognitive Psychology, 58, 137-179.<\/td><\/tr><tr class=\"even\"><td class=\"n\">7<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Committee on the Human Dimensions of Global Change. (2002). The drama of the commons (E. Ostrom, T. Dietz, N. Dolsak, & P. C. Stern, Eds.). Washington, DC: National Academies Press.<\/td><\/tr><tr class=\"odd\"><td class=\"n\">1<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.<\/td><\/tr><tr class=\"even\"><td class=\"n\">2<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Eagly, Alice H., and Wendy Wood. 1999. \"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.<\/td><\/tr><tr class=\"odd\"><td class=\"n\">4<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.<\/td><\/tr><tr class=\"even\"><td class=\"n\">5<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.<\/td><\/tr><tr class=\"odd\"><td class=\"n\" data-na=\"1\"><\/td><td>missing<\/td><td>Cook, Bird, Catmur, Press, and Heyes (in press<\/td><td>Because identifying the goals of bodily movements is a complex process that likely involves multiple components, we agree with Cook, Bird, Catmur, Press, and Heyes (in press) that research on the contribution of the MNS to action understanding must attempt to isolate and operationalize distinct comp…<\/td><\/tr><tr class=\"even\"><td class=\"n\" data-na=\"1\"><\/td><td>missing<\/td><td>Marquart & Sussman, 1984;<\/td><td>… in more dorsal areas of PMC have greater difficulties performing hand actions, whereas patients with more ventral lesions have greater difficulties performing mouth actions (Basso, Capitani, Della Sala, Laiacona, & Spinnler, 1987;Marquart & Sussman, 1984;Pazzaglia, Smania, Corato, & Aglioti, 2008).<\/td><\/tr><tr class=\"odd\"><td class=\"n\" data-na=\"1\"><\/td><td>missing<\/td><td>, 2009b;<\/td><td>…merging in a set hierarchy as critical properties become available to the visual system (Fei-Fei, Iyer, Koch, & Perona, 2007;Greene & Oliva, 2009a, 2009b;Joubert, Rousselet, Fize, & Fabre-Thorpe, 2007;Loschky & Larson, 2010;Oliva & Torralba, 2001;Rousselet, Joubert, & Fabre-Thorpe, 2005;Schyns & Oli…<\/td><\/tr><tr class=\"even\"><td class=\"n\" data-na=\"1\"><\/td><td>missing<\/td><td>(Greene & Oliva, 2009b;<\/td><td>Several candidates have emerged, such as the spatial regularities between volumetric forms (Biederman,1987(Biederman, , 1995) ) or the variety of simple image statistics at low spatial resolutions (Greene & Oliva, 2009b;Oliva & Torralba,2001, 2006;Schyns & Oliva, 1994).<\/td><\/tr><tr class=\"odd\"><td class=\"n\" data-na=\"1\"><\/td><td>missing<\/td><td>Change, 2002;<\/td><td>Humans, like other socialized species, must work together to manage the exploitation of valuable but finite resources (Committee on the Human Dimensions of Global Change, 2002;Ostrom, 2009).<\/td><\/tr><tr class=\"even\"><td class=\"n\" data-na=\"1\"><\/td><td>missing<\/td><td>(Raven's Standard Progressive Matrices Sets A, B, C, D, & E;<\/td><td>Participants completed measures of cognitive ability (Raven's Standard Progressive Matrices Sets A, B, C, D, & E;Raven, 1996) and impulsivity (Barratt Impulsiveness Scale; Patton, Stanford, & Barratt, 1995).<\/td><\/tr><tr class=\"odd\"><td class=\"n\" data-na=\"1\"><\/td><td>missing<\/td><td>Change, 2002;<\/td><td>Our laboratory multiplayer resource-dilemma game was also only a very approximate model of real-world resource dilemmas, as it involved no immediate survival or economic imperatives (Committee on the Human Dimensions of Global Change, 2002;Gardiner, 2001;Ostrom, 2009) or sanctions known to promote s…<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n"
         ]
       },
       {
@@ -147,7 +185,7 @@
       {
         "t": "chr",
         "v": [
-          "At least one citation could not be linked to a bibliography entry, or at least one bibliography entry has no citation linked to it"
+          "There are cross-references that are not in the bibliography and/or bibliography entries not cross-referenced in the text"
         ]
       },
       {
@@ -158,9 +196,7 @@
           "n_bib",
           "n_xrefs",
           "n_missing",
-          "n_extra",
-          "n_matched",
-          "n_unread"
+          "n_extra"
         ],
         "v": [
           {
@@ -193,37 +229,19 @@
           {
             "t": "int",
             "v": [
-              1,
-              0,
               2,
+              2,
+              3,
               0
             ]
           },
           {
             "t": "int",
             "v": [
-              4,
-              0,
+              6,
               1,
-              3
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              3,
-              3,
-              0,
-              1
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              0,
-              0,
-              0,
-              0
+              1,
+              4
             ]
           }
         ]
@@ -242,6 +260,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

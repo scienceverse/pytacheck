@@ -63,10 +63,10 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
           "one_sided_fit",
-          "bound_or_variance_fit",
-          "corrected_fit",
-          "note"
+          "bound_or_variance_fit"
         ],
         "v": [
           {
@@ -208,27 +208,27 @@
             ]
           },
           {
-            "t": "lgl",
+            "t": "chr",
             "v": [
-              false
+              "body"
             ]
           },
           {
-            "t": "lgl",
-            "v": [
-              false
-            ]
-          },
-          {
-            "t": "lgl",
-            "v": [
-              false
-            ]
-          },
-          {
-            "t": "lgl",
+            "t": "int",
             "v": [
               null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
             ]
           }
         ]
@@ -301,6 +301,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

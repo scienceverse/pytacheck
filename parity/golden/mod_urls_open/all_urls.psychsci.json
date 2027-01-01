@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 7,
+        "nrow": 8,
         "names": [
           "text",
           "text_id",
@@ -50,10 +50,8 @@
           "paper_id",
           "header",
           "section_type",
-          "link_text",
-          "url",
-          "domain",
-          "source"
+          "place",
+          "table_id"
         ],
         "v": [
           {
@@ -65,7 +63,8 @@
               "https://github.com/Lak-ens/to_err_is_human",
               "https://researchbox.org/4377",
               "https://osf.io/5tbm9",
-              "https://osf.io/629bx"
+              "https://osf.io/629bx",
+              "pwr.t.test"
             ]
           },
           {
@@ -77,7 +76,8 @@
               20,
               20,
               21,
-              21
+              21,
+              28
             ]
           },
           {
@@ -89,7 +89,8 @@
               8,
               8,
               9,
-              9
+              9,
+              14
             ]
           },
           {
@@ -101,12 +102,14 @@
               6,
               6,
               6,
-              6
+              6,
+              9
             ]
           },
           {
             "t": "int",
             "v": [
+              null,
               null,
               null,
               null,
@@ -125,12 +128,14 @@
               null,
               null,
               null,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
               null,
               null,
               null,
@@ -149,6 +154,7 @@
               "to_err_is_human",
               "to_err_is_human",
               "to_err_is_human",
+              "to_err_is_human",
               "to_err_is_human"
             ]
           },
@@ -161,7 +167,8 @@
               "Data Availability",
               "Data Availability",
               "Data Availability",
-              "Data Availability"
+              "Data Availability",
+              "Results"
             ]
           },
           {
@@ -173,12 +180,27 @@
               "data_availability",
               "data_availability",
               "data_availability",
-              "data_availability"
+              "data_availability",
+              "appendix"
             ]
           },
           {
             "t": "chr",
             "v": [
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
               null,
               null,
               null,
@@ -187,49 +209,13 @@
               null,
               null
             ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "https://sagepub.com/content/by/supplemental-data",
-              "https://osf.io/48ncu",
-              "https://aspredicted.org/by8i8v.pdf",
-              "https://github.com/Lak-ens/to_err_is_human",
-              "https://researchbox.org/4377",
-              "https://osf.io/5tbm9",
-              "https://osf.io/629bx"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "sagepub.com",
-              "osf.io",
-              "aspredicted.org",
-              "github.com",
-              "researchbox.org",
-              "osf.io",
-              "osf.io"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "text",
-              "link",
-              "link",
-              "link",
-              "link",
-              "link",
-              "link"
-            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\" data-escape=\"1\"><thead><tr><th>URL<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>https://sagepub.com/content/by/supplemental-data<\/td><\/tr><tr class=\"even\"><td>https://osf.io/48ncu<\/td><\/tr><tr class=\"odd\"><td>https://aspredicted.org/by8i8v.pdf<\/td><\/tr><tr class=\"even\"><td>https://github.com/Lak-ens/to_err_is_human<\/td><\/tr><tr class=\"odd\"><td>https://researchbox.org/4377<\/td><\/tr><tr class=\"even\"><td>https://osf.io/5tbm9<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/629bx<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          ""
         ]
       },
       {
@@ -239,10 +225,7 @@
         ]
       },
       {
-        "t": "chr",
-        "v": [
-          "We found 7 possible URLs."
-        ]
+        "t": "null"
       },
       {
         "t": "df",
@@ -267,7 +250,7 @@
               0,
               0,
               1,
-              6
+              7
             ]
           }
         ]
@@ -286,6 +269,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

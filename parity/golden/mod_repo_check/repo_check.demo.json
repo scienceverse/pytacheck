@@ -3,6 +3,7 @@
   "ok": true,
   "error": null,
   "warnings": [
+    "Repository https://github.com/Lak-ens/to_err_is_human was not listed: GitHub did not answer.",
     "Could not download https://researchbox.org/4377: download failed (HTTP 404)"
   ],
   "value": {
@@ -1251,14 +1252,15 @@
         "t": "chr",
         "v": [
           "#### Repositories that could not be checked",
-          "These repositories are linked in the paper, but their contents could not be retrieved, so nothing below describes them. When the reason is that the platform did not answer, running the check again later may work.",
+          "These repositories are linked in the paper, but their contents could not be retrieved, so nothing below describes them. When the reason is that the platform did not answer (\"unreachable\") or did not give the record (\"HTTP\" and a number), the repository may well exist, and running the check again later may work.",
           "- https://osf.io/5tbm9: private",
+          "- https://github.com/Lak-ens/to_err_is_human: GitHub did not answer",
           "- https://researchbox.org/4377: ResearchBox did not serve the box: download failed (HTTP 404)",
           "#### Partly Listed Repositories\n\nThe OSF refused part of the listing of https://osf.io/pngda (56 files listed), also when asked again, so what this report says about its files describes only the part that was listed. Run the check again later.",
           "#### Whose Deposits",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Cited in<\/th><th>Whose<\/th><th>Why<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://osf.io/48ncu' target='_blank'>osf.io/48ncu<\/a><\/td><td>text<\/td><td>the authors', for this paper<\/td><td>a link in the main text, not shown to be anyone else's<\/td><\/tr><tr class=\"even\"><td><a href='https://osf.io/5tbm9' target='_blank'>osf.io/5tbm9<\/a><\/td><td>text<\/td><td>the authors', for this paper<\/td><td>a link in the main text, not shown to be anyone else's<\/td><\/tr><tr class=\"odd\"><td><a href='https://osf.io/629bx' target='_blank'>osf.io/629bx<\/a><\/td><td>text<\/td><td>the authors', for this paper<\/td><td>a link in the main text, not shown to be anyone else's<\/td><\/tr><tr class=\"even\"><td><a href='https://github.com/Lak-ens/to_err_is_human' target='_blank'>github.com/Lak-ens/to_err_is_human<\/a><\/td><td>text<\/td><td>the authors', for this paper<\/td><td>a link in the main text, not shown to be anyone else's<\/td><\/tr><tr class=\"odd\"><td><a href='https://researchbox.org/4377' target='_blank'>researchbox.org/4377<\/a><\/td><td>text<\/td><td>the authors', for this paper<\/td><td>a link in the main text, not shown to be anyone else's<\/td><\/tr><tr class=\"even\"><td><a href='10.5281/zenodo.2669586' target='_blank'>10.5281/zenodo.2669586<\/a><\/td><td>reference list<\/td><td>the authors' earlier code<\/td><td>an older reference by the authors<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Repositories",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Platform<\/th><th>Error<\/th><th class=\"dt-right\">All Files<\/th><th class=\"dt-right\">Data Files<\/th><th class=\"dt-right\">Code Files<\/th><th class=\"dt-right\">READMEs<\/th><th class=\"dt-right\">Archives<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://osf.io/5tbm9' target='_blank'>osf.io/5tbm9<\/a><\/td><td>osf<\/td><td>private<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"even\"><td><a href='https://osf.io/629bx' target='_blank'>osf.io/629bx<\/a><\/td><td>osf<\/td><td data-na=\"1\"><\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td><a href='https://researchbox.org/4377' target='_blank'>researchbox.org/4377<\/a><\/td><td>researchbox<\/td><td>ResearchBox did not serve the box: download failed (HTTP 404)<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"even\"><td><a href='https://osf.io/pngda' target='_blank'>osf.io/pngda<\/a><\/td><td>osf<\/td><td data-na=\"1\"><\/td><td class=\"dt-right\">56<\/td><td class=\"dt-right\">16<\/td><td class=\"dt-right\">26<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Platform<\/th><th>Error<\/th><th class=\"n\">All Files<\/th><th class=\"n\">Data Files<\/th><th class=\"n\">Code Files<\/th><th class=\"n\">READMEs<\/th><th class=\"n\">Archives<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://osf.io/5tbm9' target='_blank'>osf.io/5tbm9<\/a><\/td><td>osf<\/td><td>private<\/td><td class=\"n\">0<\/td><td class=\"n\">0<\/td><td class=\"n\">0<\/td><td class=\"n\">0<\/td><td class=\"n\">0<\/td><\/tr><tr class=\"even\"><td><a href='https://osf.io/629bx' target='_blank'>osf.io/629bx<\/a><\/td><td>osf<\/td><td data-na=\"1\"><\/td><td class=\"n\">4<\/td><td class=\"n\">1<\/td><td class=\"n\">2<\/td><td class=\"n\">0<\/td><td class=\"n\">1<\/td><\/tr><tr class=\"odd\"><td><a href='https://github.com/Lak-ens/to_err_is_human' target='_blank'>github.com/Lak-ens/to_err_is_human<\/a><\/td><td>github<\/td><td>GitHub did not answer<\/td><td class=\"n\">0<\/td><td class=\"n\">0<\/td><td class=\"n\">0<\/td><td class=\"n\">0<\/td><td class=\"n\">0<\/td><\/tr><tr class=\"even\"><td><a href='https://researchbox.org/4377' target='_blank'>researchbox.org/4377<\/a><\/td><td>researchbox<\/td><td>ResearchBox did not serve the box: download failed (HTTP 404)<\/td><td class=\"n\">0<\/td><td class=\"n\">0<\/td><td class=\"n\">0<\/td><td class=\"n\">0<\/td><td class=\"n\">0<\/td><\/tr><tr class=\"odd\"><td><a href='https://osf.io/pngda' target='_blank'>osf.io/pngda<\/a><\/td><td>osf<\/td><td data-na=\"1\"><\/td><td class=\"n\">56<\/td><td class=\"n\">16<\/td><td class=\"n\">26<\/td><td class=\"n\">5<\/td><td class=\"n\">2<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Files",
           "\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>File<\/th><th>Size<\/th><th>Type<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>https://osf.io/629bx<\/td><td><a href='https://osf.io/download/6935bc117049c887a125cb25/' target='_blank'>bad.R<\/a><\/td><td>172 B<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>https://osf.io/629bx<\/td><td><a href='https://osf.io/download/uq347/' target='_blank'>bad.Rmd<\/a><\/td><td>413 B<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/629bx<\/td><td><a href='https://osf.io/download/6935c4679ca0f02ea72a1a31/' target='_blank'>example2.csv<\/a><\/td><td>5 B<\/td><td>data<\/td><\/tr><tr class=\"even\"><td>https://osf.io/629bx<\/td><td><a href='https://osf.io/download/6976438ff9da155d0565c720/' target='_blank'>Archive.zip<\/a><\/td><td>6.4 kB<\/td><td>archive<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/3a58t/' target='_blank'>README<\/a><\/td><td>30 B<\/td><td>readme<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/w72ch/' target='_blank'>papercheck.png<\/a><\/td><td>1.6 MB<\/td><td>image<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/akh76/' target='_blank'>DESCRIPTION<\/a><\/td><td>867 B<\/td><td>other<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6979344e74d28a1d4cee7be5/' target='_blank'>good-example.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6891f2f7157709eae14783e1/' target='_blank'>README.md<\/a><\/td><td>—<\/td><td>readme<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/696a9633e299dcc1178da14e/' target='_blank'>README.md<\/a><\/td><td>887 B<\/td><td>readme<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/696a965bf325b1d0f38da106/' target='_blank'>code.zip<\/a><\/td><td>2.7 kB<\/td><td>archive<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/75qgk/' target='_blank'>processed-data.csv<\/a><\/td><td>185 B<\/td><td>data<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/kz37n/' target='_blank'>data-13.csv<\/a><\/td><td>185 B<\/td><td>data<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/a5umt/' target='_blank'>data-12.csv<\/a><\/td><td>185 B<\/td><td>data<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/dwqxt/' target='_blank'>data-11.csv<\/a><\/td><td>185 B<\/td><td>data<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/hxjkp/' target='_blank'>data-10.csv<\/a><\/td><td>185 B<\/td><td>data<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/rm9jq/' target='_blank'>data-09.csv<\/a><\/td><td>185 B<\/td><td>data<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/fmtpv/' target='_blank'>data-08.csv<\/a><\/td><td>185 B<\/td><td>data<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/dnwhm/' target='_blank'>data-07.csv<\/a><\/td><td>185 B<\/td><td>data<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6ns3w/' target='_blank'>data-06.csv<\/a><\/td><td>185 B<\/td><td>data<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/uxj6r/' target='_blank'>data-04.csv<\/a><\/td><td>185 B<\/td><td>data<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/5guks/' target='_blank'>data-05.csv<\/a><\/td><td>185 B<\/td><td>data<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/b7pr2/' target='_blank'>data-02.csv<\/a><\/td><td>185 B<\/td><td>data<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/e3phu/' target='_blank'>data-03.csv<\/a><\/td><td>185 B<\/td><td>data<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/48mgp/' target='_blank'>data-14.csv<\/a><\/td><td>185 B<\/td><td>data<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/5vk7y/' target='_blank'>data-01.csv<\/a><\/td><td>185 B<\/td><td>data<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/k6gbt/' target='_blank'>data.xlsx<\/a><\/td><td>9.1 kB<\/td><td>data<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/ez87j/' target='_blank'>README<\/a><\/td><td>52 B<\/td><td>readme<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713cd7/' target='_blank'>01.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713cd9/' target='_blank'>02.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713cdb/' target='_blank'>03.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713cdd/' target='_blank'>04.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713cdf/' target='_blank'>05.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713ce1/' target='_blank'>06.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713ce3/' target='_blank'>07.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713ce5/' target='_blank'>08.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713ce7/' target='_blank'>09.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713ce9/' target='_blank'>10.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713ceb/' target='_blank'>11.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713ced/' target='_blank'>12.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713cef/' target='_blank'>13.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713cf1/' target='_blank'>14.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713cf3/' target='_blank'>15.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713cf5/' target='_blank'>16.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713cf7/' target='_blank'>17.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713cf9/' target='_blank'>18.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713cfb/' target='_blank'>19.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713cfd/' target='_blank'>20.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713cff/' target='_blank'>21.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713d01/' target='_blank'>22.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713d03/' target='_blank'>23.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713d05/' target='_blank'>24.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6a1c53b43e54533937713d07/' target='_blank'>25.R<\/a><\/td><td>—<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/69793452a632b245cf52acac/' target='_blank'>Archive.zip<\/a><\/td><td>—<\/td><td>archive<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/6892329b18e02c5277810aa9/' target='_blank'>file.txt<\/a><\/td><td>—<\/td><td>text<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/hn9fs/' target='_blank'>test-1.txt<\/a><\/td><td>12 B<\/td><td>text<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/qfvpy/' target='_blank'>README<\/a><\/td><td>58 B<\/td><td>readme<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/b7eds/' target='_blank'>test-2.txt<\/a><\/td><td>12 B<\/td><td>text<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/zyf34/' target='_blank'>test-3.txt<\/a><\/td><td>12 B<\/td><td>text<\/td><\/tr><tr class=\"even\"><td>https://osf.io/pngda<\/td><td><a href='https://osf.io/download/3wv7h/' target='_blank'>test-4.txt<\/a><\/td><td>12 B<\/td><td>text<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### README Files\n\nREADME files are a way to document the contents and structure of a folder, helping users locate the information they need. You can use a README to document changes to a repository, and explain how files are named. Please consider adding a README to each repository or including 'README' in the name of your overview document.",
@@ -1276,7 +1278,7 @@
       {
         "t": "chr",
         "v": [
-          "\n-  We could not check 2 repositories: https://osf.io/5tbm9 (private); https://researchbox.org/4377 (ResearchBox did not serve the box: download failed (HTTP 404)).\n-  We listed only part of 1 OSF project, because the OSF refused part of the listing; run the check again.\n-  We found 60 files in 4 repositories.\n-  We found 5 README files and 1 repository without READMEs.\n-  We found 3 archive files.\n-  We could not classify 1 file."
+          "\n-  We could not check 3 repositories: https://osf.io/5tbm9 (private); https://github.com/Lak-ens/to_err_is_human (GitHub did not answer); https://researchbox.org/4377 (ResearchBox did not serve the box: download failed (HTTP 404)).\n-  We listed only part of 1 OSF project, because the OSF refused part of the listing; run the check again.\n-  We found 60 files in 5 repositories.\n-  We found 5 README files and 1 repository without READMEs.\n-  We found 3 archive files.\n-  We could not classify 1 file."
         ]
       },
       {
@@ -1315,13 +1317,13 @@
           {
             "t": "int",
             "v": [
-              4
+              5
             ]
           },
           {
             "t": "int",
             "v": [
-              2
+              3
             ]
           },
           {
@@ -1555,7 +1557,7 @@
       },
       {
         "t": "df",
-        "nrow": 2,
+        "nrow": 3,
         "names": [
           "paper_id",
           "repo_url",
@@ -1567,6 +1569,7 @@
             "t": "chr",
             "v": [
               "to_err_is_human",
+              "to_err_is_human",
               "to_err_is_human"
             ]
           },
@@ -1574,6 +1577,7 @@
             "t": "chr",
             "v": [
               "https://osf.io/5tbm9",
+              "https://github.com/Lak-ens/to_err_is_human",
               "https://researchbox.org/4377"
             ]
           },
@@ -1581,6 +1585,7 @@
             "t": "chr",
             "v": [
               "osf",
+              "github",
               "researchbox"
             ]
           },
@@ -1588,6 +1593,7 @@
             "t": "chr",
             "v": [
               "private",
+              "GitHub did not answer",
               "ResearchBox did not serve the box: download failed (HTTP 404)"
             ]
           }
@@ -1891,7 +1897,7 @@
               "to_err_is_human",
               "to_err_is_human",
               "to_err_is_human",
-              null
+              "to_err_is_human"
             ]
           },
           {
@@ -1900,7 +1906,7 @@
               "own_this",
               "own_this",
               null,
-              null
+              "own_this"
             ]
           },
           {
@@ -1909,7 +1915,7 @@
               "own",
               "own",
               null,
-              null
+              "own"
             ]
           },
           {
@@ -1918,7 +1924,7 @@
               "a link in the main text, not shown to be anyone else's",
               "a link in the main text, not shown to be anyone else's",
               null,
-              null
+              "a link in the main text, not shown to be anyone else's"
             ]
           }
         ]
@@ -2668,6 +2674,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

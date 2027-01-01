@@ -630,7 +630,7 @@
       },
       {
         "t": "df",
-        "nrow": 7,
+        "nrow": 8,
         "names": [
           "text",
           "text_id",
@@ -650,12 +650,27 @@
               "A simple table is shown in Table 1.",
               "The quadratic formula is: x = −b ± sqrt(b2−4ac)/2a (1)",
               "Jane Smith, John Doe. (2020). A foundational study. Journal of Examples, 12, 1-10. https://doi.org/10.1234/example.2020.001",
-              "Table 1: Example results"
+              "Table 1: Example results",
+              "jane.doe@example.edu"
             ]
           },
           {
             "t": "int",
             "v": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
               1,
               2,
               3,
@@ -672,26 +687,16 @@
               1,
               2,
               3,
-              4,
-              5,
-              6
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              1,
-              1,
-              2,
-              3,
               3,
               4,
+              null,
               null
             ]
           },
           {
             "t": "int",
             "v": [
+              null,
               null,
               null,
               null,
@@ -710,12 +715,14 @@
               null,
               null,
               null,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
               null,
               null,
               null,
@@ -795,8 +802,7 @@
           "text_id",
           "start",
           "end",
-          "table_id",
-          "where"
+          "table_id"
         ],
         "v": [
           {
@@ -825,10 +831,6 @@
           },
           {
             "t": "int",
-            "v": []
-          },
-          {
-            "t": "chr",
             "v": []
           }
         ]
@@ -1304,24 +1306,37 @@
       },
       {
         "t": "df",
-        "nrow": 0,
+        "nrow": 1,
         "names": [
           "footnote_id",
           "label",
-          "text_id"
+          "text_id",
+          "type"
         ],
         "v": [
           {
             "t": "int",
-            "v": []
+            "v": [
+              1
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null
+            ]
           },
           {
             "t": "int",
-            "v": []
+            "v": [
+              8
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "corresp"
+            ]
           }
         ]
       },
@@ -2139,7 +2154,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "0.6.1.35"
+                  "0.6.2.30"
                 ]
               },
               {
@@ -2190,6 +2205,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

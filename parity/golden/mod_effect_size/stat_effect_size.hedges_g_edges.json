@@ -194,7 +194,7 @@
           {
             "t": "chr",
             "v": [
-              "0.452903909476958",
+              "0.64050285123411",
               null,
               null,
               null
@@ -248,7 +248,7 @@
           {
             "t": "chr",
             "v": [
-              "n = 41",
+              null,
               null,
               null,
               null
@@ -257,7 +257,7 @@
           {
             "t": "chr",
             "v": [
-              "match_under_assumptions",
+              "no_match",
               "indeterminate",
               "indeterminate",
               null
@@ -266,7 +266,7 @@
           {
             "t": "chr",
             "v": [
-              "paired_dz",
+              "none",
               "none",
               "none",
               null
@@ -275,7 +275,7 @@
           {
             "t": "chr",
             "v": [
-              "Match under paired-samples dz assumption.",
+              "No match under tested assumptions (paired dz, independent equal-n, independent unequal-n range, each also with Hedges' small-sample correction). Tolerance = 0.01. A no-match can occur when fewer than 2 decimal places are reported.",
               "No parseable d effect size found.",
               "No parseable d effect size found.",
               null
@@ -367,24 +367,24 @@
       {
         "t": "chr",
         "v": [
-          "We recommend checking the sentences below, and adding any missing effect sizes.",
-          "For t-tests with a reported effect size, coherence checks yielded 1 match under assumptions.",
-          "For F-tests with a reported effect size, coherence checks yielded 1 indeterminate case.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Gain, t(40) = 2.9, gain = 0.45.<\/td><\/tr><tr class=\"even\"><td>Gram, t(40) = 2.9, g/kg = 0.45.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "We recommend checking the sentences below, and add any missing effect sizes.",
+          "For t-tests with a reported d, coherence checks yielded 1 no match.",
+          "For F-tests with a reported eta-squared or R-squared effect size, coherence checks yielded 1 indeterminate case.",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:20%\"/><col style=\"width:80%\"/><\/colgroup><thead><tr><th>Reported Test<\/th><th>Sentence<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>t(40) = 2.9<\/td><td>Gain, t(40) = 2.9, gain = 0.45.<\/td><\/tr><tr class=\"even\"><td>t(40) = 2.9<\/td><td>Gram, t(40) = 2.9, g/kg = 0.45.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nFor metascientific articles demonstrating that effect sizes are often not reported:\n\n* Peng, C.-Y. J., Chen, L.-T., Chiang, H.-M., & Chiang, Y.-C. (2013). The Impact of APA and AERA Guidelines on Effect Size Reporting. Educational Psychology Review, 25(2), 157–209. doi:[10.1007/s10648-013-9218-2](https://doi.org/10.1007/s10648-013-9218-2).\n\nFor educational material on reporting effect sizes:\n\n* [Guide to Effect Sizes and Confidence Intervals](https://matthewbjane.quarto.pub/guide-to-effect-sizes-and-confidence-intervals/)\n\n:::\n",
-          "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Sentence<\/th><th>Effect Size<\/th><th>Reported Test<\/th><th>Test Type<\/th><th>d Coherence<\/th><th>d Assumption<\/th><th>d Coherence Note<\/th><th>eta Coherence<\/th><th>eta Assumption<\/th><th>eta Coherence Note<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Inequality, t(40) = 2.9, g > 0.4.<\/td><td>g > 0.4<\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>Gain, t(40) = 2.9, gain = 0.45.<\/td><td data-na=\"1\"><\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>indeterminate<\/td><td>none<\/td><td>No parseable d effect size found.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>Gram, t(40) = 2.9, g/kg = 0.45.<\/td><td data-na=\"1\"><\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>indeterminate<\/td><td>none<\/td><td>No parseable d effect size found.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>g in F-test, F(1, 20) = 4.1, g = 0.45.<\/td><td>g = 0.45<\/td><td>F(1, 20) = 4.1<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>indeterminate<\/td><td>none<\/td><td>Effect size reported but not verifiable from F and degrees of freedom alone.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
+          "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Sentence<\/th><th>Effect Size<\/th><th>Reported Test<\/th><th>Test Type<\/th><th>d Coherence<\/th><th>d Assumption<\/th><th>d Coherence Note<\/th><th>eta Coherence<\/th><th>eta Assumption<\/th><th>eta Coherence Note<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Inequality, t(40) = 2.9, g > 0.4.<\/td><td>g > 0.4<\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>no_match<\/td><td>none<\/td><td>No match under tested assumptions (paired dz, independent equal-n, independent unequal-n range, each also with Hedges' small-sample correction). Tolerance = 0.01. A no-match can occur when fewer than 2 decimal places are reported.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>Gain, t(40) = 2.9, gain = 0.45.<\/td><td data-na=\"1\"><\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>indeterminate<\/td><td>none<\/td><td>No parseable d effect size found.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>Gram, t(40) = 2.9, g/kg = 0.45.<\/td><td data-na=\"1\"><\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>indeterminate<\/td><td>none<\/td><td>No parseable d effect size found.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>g in F-test, F(1, 20) = 4.1, g = 0.45.<\/td><td>g = 0.45<\/td><td>F(1, 20) = 4.1<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>indeterminate<\/td><td>none<\/td><td>Effect size reported but not verifiable from F and degrees of freedom alone.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "yellow"
+          "red"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "We found 2 t-tests and/or F-tests without an effect size in the same sentence. Check these tests in the table below, and consider adding effect sizes that are not given elsewhere."
+          "We found 2 t-tests and/or F-tests where effect sizes are not reported. Check these tests in the table below, and consider adding effect sizes."
         ]
       },
       {
@@ -444,6 +444,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

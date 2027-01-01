@@ -50,10 +50,8 @@
           "paper_id",
           "header",
           "section_type",
-          "link_text",
-          "url",
-          "domain",
-          "source"
+          "place",
+          "table_id"
         ],
         "v": [
           {
@@ -219,6 +217,22 @@
           {
             "t": "chr",
             "v": [
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "figure_caption",
+              "figure_caption"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
               null,
               null,
               null,
@@ -231,61 +245,13 @@
               null,
               null
             ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "http://europepmc.org",
-              "http://www.ncbi.nlm.nih.gov/pmc/about/pmci/",
-              "http://www.ntis.gov/products/agricola.aspx",
-              "http://europepmc.org/FtpSite",
-              "http://orcid.org",
-              "http://europepmc.org/orcid/import",
-              "http://europepmc.org/LabsLink",
-              "http://europepmc.org/LabsLink",
-              "http://europepmc.org/Funders/",
-              "http://datadryad.org",
-              "http://www.ebi.ac.uk/Tools/biojs/registry"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "europepmc.org",
-              "ncbi.nlm.nih.gov",
-              "ntis.gov",
-              "europepmc.org",
-              "orcid.org",
-              "europepmc.org",
-              "europepmc.org",
-              "europepmc.org",
-              "europepmc.org",
-              "datadryad.org",
-              "ebi.ac.uk"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "link",
-              "link",
-              "link",
-              "link",
-              "link",
-              "link",
-              "link",
-              "link",
-              "link",
-              "text",
-              "text"
-            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\" data-escape=\"1\"><thead><tr><th>URL<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>http://europepmc.org<\/td><\/tr><tr class=\"even\"><td>http://www.ncbi.nlm.nih.gov/pmc/about/pmci/<\/td><\/tr><tr class=\"odd\"><td>http://www.ntis.gov/products/agricola.aspx<\/td><\/tr><tr class=\"even\"><td>http://europepmc.org/FtpSite<\/td><\/tr><tr class=\"odd\"><td>http://orcid.org<\/td><\/tr><tr class=\"even\"><td>http://europepmc.org/orcid/import<\/td><\/tr><tr class=\"odd\"><td>http://europepmc.org/LabsLink<\/td><\/tr><tr class=\"even\"><td>http://europepmc.org/LabsLink<\/td><\/tr><tr class=\"odd\"><td>http://europepmc.org/Funders/<\/td><\/tr><tr class=\"even\"><td>http://datadryad.org<\/td><\/tr><tr class=\"odd\"><td>http://www.ebi.ac.uk/Tools/biojs/registry<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          ""
         ]
       },
       {
@@ -295,10 +261,7 @@
         ]
       },
       {
-        "t": "chr",
-        "v": [
-          "We found 11 possible URLs."
-        ]
+        "t": "null"
       },
       {
         "t": "df",
@@ -336,6 +299,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

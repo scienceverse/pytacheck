@@ -292,7 +292,7 @@ def power(paper: Any, seed: Any = 8675309, llm: bool | None = None) -> dict[str,
             llm_failed = True
             model, structured = llm_model(), True
             unchecked = _power_unchecked(potential_power, [True] * n_potential)
-            table = potential_power.iloc[:0]
+            table = apply_rules(potential_power.iloc[:0])
         else:
             model, structured = classified.model, classified.structured
             checked = classified.table

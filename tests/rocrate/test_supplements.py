@@ -208,3 +208,27 @@ def test_supplement_files_blocks_ssrf_urls_and_redirects(monkeypatch: pytest.Mon
     assert redir_route.call_count == 1
     assert out["file_url"].isna().all()
     assert set(out["source"]) == {"no address for automatic download"}
+
+
+def test_an_error_of_europe_pmc_is_not_kept_as_no_files(monkeypatch: pytest.MonkeyPatch) -> None:
+    """An error status with a JSON body is no answer, so the next run asks again."""
+    import httpx
+
+    from metacheck import http
+    from metacheck.archives import info_cache
+
+    kept: list[object] = []
+    monkeypatch.setattr(info_cache, "_repo_info_cache_get", lambda *_a: None)
+    monkeypatch.setattr(info_cache, "_repo_info_cache_put", lambda *a: kept.append(a))
+    hit = {"doi": "10.1/a", "pmcid": "PMC1", "hasSuppl": "Y"}
+    answers = iter(
+        [
+            httpx.Response(503, json={"resultList": {"result": []}}),
+            httpx.Response(200, json={"resultList": {"result": [hit]}}),
+        ]
+    )
+    monkeypatch.setattr(http, "request", lambda *_a, **_k: next(answers))
+    assert S._europepmc_supplements("10.1/a", cache=True) is None
+    assert kept == []
+    assert S._europepmc_supplements("10.1/a", cache=True) == "PMC1"
+    assert len(kept) == 1

@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 0,
+    "nrow": 3,
     "names": [
       "code",
       "line"
@@ -13,14 +13,22 @@
     "v": [
       {
         "t": "chr",
-        "v": []
+        "v": [
+          "bysort idu: gen run = _n",
+          "gen year_run = birthyear + run",
+          "stset run , id(idu) failure(died_run==1) enter(age_interview)"
+        ]
       },
       {
         "t": "int",
-        "v": []
+        "v": [
+          86,
+          87,
+          91
+        ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

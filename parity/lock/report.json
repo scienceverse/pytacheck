@@ -1,7 +1,12 @@
 {
-"scroll_table.colwidths_chr": {"r": "e0f4fe646a7933b1", "py": "7a175577a340a8df", "diff": ["[]"]},
-"scroll_table.colwidths_frac": {"r": "fe31ae6aa282a4bd", "py": "8000d14c62316070", "diff": ["[]"]},
-"scroll_table.colwidths_na": {"r": "61ca8b3e99704d62", "py": "d2867b75a7331987", "diff": ["[]"]},
+"report.qmd.args": {"r": "efa3acbe264f1068", "py": "5f730f4530f8ecbb", "diff": ["file[]", "output.marginal.report[]"]},
+"report.qmd.demo": {"r": "aa063da92f36990f", "py": "4fd87d7701df1a85", "diff": ["file[]", "output.marginal.report[]"]},
+"report_qmd.test_paper.na_and_fail_only": {"r": "287e3dead375db84", "py": "37b5d8c9ad8bab97", "diff": ["[]"]},
+"report_repository.default_modules": {"r": "433d236cc0155b18", "py": "a02e11cf43cdb116", "diff": ["file[]", "output.code_check.report[]", "output.codebook_check.report[]", "output.codebook_check.summary_text[]", "output.data_check.outlined_tables", "output.data_check.partial_repos", "output.data_check.report[]", "output.data_check.table"]},
+"report_repository.stand_in": {"r": "7f6d3f4b382b116d", "py": "5ea19c30656ff9cd", "diff": ["file[]"]},
+"scroll_table.colwidths_chr": {"r": "b2e42624b4e93916", "py": "963ef71ae2265bdf", "diff": ["[]"]},
+"scroll_table.colwidths_frac": {"r": "3af01e089ed058bb", "py": "262db637b91ec3e1", "diff": ["[]"]},
+"scroll_table.colwidths_na": {"r": "4ced1fc1a17caaaf", "py": "b49d2a932ee6b2e0", "diff": ["[]"]},
 "scroll_table.escape": {"r": "81776f399c3d2934", "py": "daab0d36df2c95fd", "diff": ["[]"]},
-"scroll_table.limits_cells": {"r": "1758b5ee5ab6a5e3", "py": "f319f769819de51c", "diff": ["[]"]}
+"scroll_table.limits_cells": {"r": "e75c0907e1b938c1", "py": "9fb8f3ef8db04874", "diff": ["[]"]}
 }

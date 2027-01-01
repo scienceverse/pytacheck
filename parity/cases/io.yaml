@@ -226,7 +226,7 @@
     "save_path": {"$null": true}
   "compare": {"ignore": ["extraction.converter"]}
 - "id": "grobid_to_bibr.null_save.multiple_with_failure"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U17", "reason": "the preprint and the corrupt file convert as in metacheck; in edge_body a nested div's paragraphs are not repeated in the outer div (metacheck's text rows 11-15 repeat rows 6-10), so later text_ids and the bib, figure, table, footnote, url, xref and eq rows pointing at them shift, and the METACHECK_XREF_TYPE_UNMAPPED warning counts 1 reference where metacheck counts the repeated one twice (U17); also the link words 'the GitHub repo' are kept with the href printed after them (metacheck replaces them with the href; U28)"}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U17", "reason": "the preprint and the corrupt file convert as in metacheck; in edge_body a nested div's paragraphs are not repeated in the outer div (metacheck's text rows 11-15 repeat rows 6-10), so later text_ids and the bib, figure, table, footnote, url, xref and eq rows pointing at them shift, and the METACHECK_XREF_TYPE_UNMAPPED warning counts 1 reference where metacheck counts the repeated one twice (U17); also the link words 'the GitHub repo' are kept with the href printed after them (metacheck replaces them with the href; U28) (also D186)"}
   "r": "grobid_to_bibr"
   "py": "metacheck.io.grobid.grobid_to_bibr"
   "args":

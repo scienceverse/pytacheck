@@ -41,7 +41,7 @@
       {
         "t": "chr",
         "v": [
-          "We found 1 preregistration, but the RegCheck comparison failed: Could not connect to the local RegCheck server at http://localhost:8000.\nStart it first with regcheck_start_local(), then try again.\nSee http://www.scienceverse.org/metacheck_book/ for setup instructions."
+          "We found 1 preregistration, but the RegCheck comparison failed: Could not connect to the local RegCheck server at http://localhost:8000.\nStart it first with regcheck_start_local(), then try again.\nSee http://www.scienceverse.org/metacheck_book/ for setup instructions.."
         ]
       },
       {
@@ -53,7 +53,7 @@
       {
         "t": "chr",
         "v": [
-          "We found 1 preregistration, but the RegCheck comparison failed: Could not connect to the local RegCheck server at http://localhost:8000.\nStart it first with regcheck_start_local(), then try again.\nSee http://www.scienceverse.org/metacheck_book/ for setup instructions."
+          "We found 1 preregistration, but the RegCheck comparison failed: Could not connect to the local RegCheck server at http://localhost:8000.\nStart it first with regcheck_start_local(), then try again.\nSee http://www.scienceverse.org/metacheck_book/ for setup instructions.."
         ]
       },
       {
@@ -64,7 +64,6 @@
           "preregistration",
           "project_without_registration",
           "open_ended_not_counted",
-          "aspredicted_not_read",
           "not_preregistered",
           "not_preregistered_statement",
           "registered_report",
@@ -84,12 +83,6 @@
             "t": "dbl",
             "v": [
               1
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              0
             ]
           },
           {
@@ -156,6 +149,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

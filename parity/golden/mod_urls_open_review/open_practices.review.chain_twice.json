@@ -50,6 +50,8 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
           "data",
           "code",
           "materials",
@@ -126,6 +128,20 @@
             "v": [
               "unknown",
               "unknown"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "body",
+              "body"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null
             ]
           },
           {
@@ -904,6 +920,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

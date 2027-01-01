@@ -16,6 +16,7 @@
       "summary_table",
       "llm",
       "funders",
+      "matched_funders",
       "na_replace"
     ],
     "v": [
@@ -39,7 +40,7 @@
       },
       {
         "t": "df",
-        "nrow": 4,
+        "nrow": 6,
         "names": [
           "paper_id",
           "text"
@@ -48,6 +49,8 @@
           {
             "t": "chr",
             "v": [
+              "preprint.cermine",
+              "published.cermine",
               "debruine-fret",
               "debruine-sex",
               "debruine-tnl",
@@ -57,6 +60,8 @@
           {
             "t": "chr",
             "v": [
+              "Despite the robust support for independent effects of nonverbal expressions on inferences of envy, our studies also have limitations that future research could address.",
+              "Despite the robust support for independent effects of nonverbal expressions on inferences of envy, our studies also have limitations that future research could address.",
               "Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the National Sciences and Engineering Research Council of Canada to M. Daly.",
               "Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the Natural Sciences and Engineering Research Council of Canada to M. Daly.",
               "Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the Natural Sciences and Engineering Research Council of Canada to M. Daly.",
@@ -68,8 +73,8 @@
       {
         "t": "chr",
         "v": [
-          "The following text about funding was detected:",
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the National Sciences and Engineering Research Council of Canada to M. Daly.<\/td><\/tr><tr class=\"even\"><td>Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the Natural Sciences and Engineering Research Council of Canada to M. Daly.<\/td><\/tr><tr class=\"odd\"><td>Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the Natural Sciences and Engineering Research Council of Canada to M. Daly.<\/td><\/tr><tr class=\"even\"><td>The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1, LA 4029/2-1).<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "The following funding statement was detected:",
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Despite the robust support for independent effects of nonverbal expressions on inferences of envy, our studies also have limitations that future research could address.<\/td><\/tr><tr class=\"even\"><td>Despite the robust support for independent effects of nonverbal expressions on inferences of envy, our studies also have limitations that future research could address.<\/td><\/tr><tr class=\"odd\"><td>Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the National Sciences and Engineering Research Council of Canada to M. Daly.<\/td><\/tr><tr class=\"even\"><td>Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the Natural Sciences and Engineering Research Council of Canada to M. Daly.<\/td><\/tr><tr class=\"odd\"><td>Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the Natural Sciences and Engineering Research Council of Canada to M. Daly.<\/td><\/tr><tr class=\"even\"><td>The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1, LA 4029/2-1).<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -81,7 +86,7 @@
       {
         "t": "chr",
         "v": [
-          "A funding statement was detected in 4 of 6 papers."
+          "A funding statement was detected."
         ]
       },
       {
@@ -114,7 +119,7 @@
               true,
               true,
               true,
-              false,
+              true,
               true
             ]
           },
@@ -125,7 +130,7 @@
               "text",
               "text",
               "text",
-              null,
+              "text",
               "text"
             ]
           },
@@ -200,6 +205,45 @@
         ]
       },
       {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "service",
+          "score",
+          "funder",
+          "funder_doi",
+          "award_ids"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
         "t": "list",
         "names": [
           "funding_found"
@@ -215,6 +259,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

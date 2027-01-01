@@ -18,10 +18,8 @@
       "structure",
       "previews",
       "previews_partial",
-      "outlined_tables",
       "memory_stopped",
       "gated_repos",
-      "partial_repos",
       "count_refused",
       "group_no_evidence",
       "doc_sheets"
@@ -98,7 +96,6 @@
           "unit_column",
           "rows_per_unit",
           "unit_evidence",
-          "table_columns",
           "answer_set",
           "answer_order",
           "shape",
@@ -1181,28 +1178,6 @@
               "identifier by its name",
               "identifier by its name",
               "identifier by its name"
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null
             ]
           },
           {
@@ -8164,55 +8139,6 @@
         "names": [
           "paper_id",
           "source_file",
-          "n_rows",
-          "n_cols",
-          "found_cols",
-          "described_cols",
-          "column_types",
-          "column_names"
-        ],
-        "v": [
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "list",
-            "names": null,
-            "v": []
-          }
-        ]
-      },
-      {
-        "t": "df",
-        "nrow": 0,
-        "names": [
-          "paper_id",
-          "source_file",
           "reason"
         ],
         "v": [
@@ -8229,9 +8155,6 @@
             "v": []
           }
         ]
-      },
-      {
-        "t": "null"
       },
       {
         "t": "null"
@@ -8300,6 +8223,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

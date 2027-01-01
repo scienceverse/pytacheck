@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 5,
+        "nrow": 4,
         "names": [
           "text",
           "text_id",
@@ -50,6 +50,8 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
           "data",
           "code",
           "materials",
@@ -63,7 +65,6 @@
             "v": [
               "Data,, are available,, at https://osf.io/x.",
               "The code is available at https://github.com/x/y.",
-              "The code\n\nis available at https://github.com/x/y.",
               "Data can be found on the open science framework.",
               "Materials were shared by reasonable request."
             ]
@@ -72,7 +73,6 @@
             "t": "int",
             "v": [
               1,
-              2,
               2,
               3,
               4
@@ -84,7 +84,6 @@
               1,
               1,
               1,
-              1,
               1
             ]
           },
@@ -94,14 +93,12 @@
               1,
               1,
               1,
-              1,
               1
             ]
           },
           {
             "t": "int",
             "v": [
-              null,
               null,
               null,
               null,
@@ -113,7 +110,6 @@
             "v": [
               "Data , , are available , , at https://osf.io/x.",
               "The code<~p~>is available at https://github.com/x/y.",
-              "The code<~p~>is available at https://github.com/x/y.",
               "Data can be found on the open\n\nscience framework.",
               "Materials were shared by\n  reasonable\trequest."
             ]
@@ -124,14 +120,12 @@
               null,
               null,
               null,
-              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
-              "6c4258abe0fec3",
               "6c4258abe0fec3",
               "6c4258abe0fec3",
               "6c4258abe0fec3",
@@ -144,7 +138,6 @@
               "Test",
               "Test",
               "Test",
-              "Test",
               "Test"
             ]
           },
@@ -154,15 +147,31 @@
               "unknown",
               "unknown",
               "unknown",
-              "unknown",
               "unknown"
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "body",
+              "body",
+              "body",
+              "body"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
             "t": "lgl",
             "v": [
               true,
-              false,
               false,
               true,
               false
@@ -173,7 +182,6 @@
             "v": [
               false,
               true,
-              true,
               false,
               false
             ]
@@ -181,7 +189,6 @@
           {
             "t": "lgl",
             "v": [
-              false,
               false,
               false,
               false,
@@ -194,14 +201,12 @@
               false,
               false,
               false,
-              false,
               false
             ]
           },
           {
             "t": "lgl",
             "v": [
-              false,
               false,
               false,
               false,
@@ -211,7 +216,6 @@
           {
             "t": "chr",
             "v": [
-              "repository",
               "repository",
               "repository",
               "repository",
@@ -224,8 +228,8 @@
         "t": "chr",
         "v": [
           "Data was openly shared for this article, based on the following text:\n\n> Data,, are available,, at https://osf.io/x.\n\n> Data can be found on the open science framework.",
-          "Code was openly shared for this article, based on the following text:\n\n> The code is available at https://github.com/x/y.\n\n> The code\n\nis available at https://github.com/x/y.",
-          "Some of the data, code or materials are shared on request. Please consider a repository instead, under restriction if need be, so that the files are stored and in principle accessible in the future. This is based on the following text:\n\n> Materials were shared by reasonable request."
+          "Code was openly shared for this article, based on the following text:\n\n> The code is available at https://github.com/x/y.",
+          "Some materials are shared on request, which is not an acceptable method of sharing. This is based on the following text:\n\n> Materials were shared by reasonable request."
         ]
       },
       {
@@ -351,8 +355,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "The code is available at https://github.com/x/y.",
-                  "The code\n\nis available at https://github.com/x/y."
+                  "The code is available at https://github.com/x/y."
                 ]
               }
             ]
@@ -520,6 +523,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

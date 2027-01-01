@@ -774,13 +774,13 @@
               "<span title='SPSS \"Select Cases\" filter variable: 10 of 12 rows are selected (value 1). The reported analyses likely used only the selected rows; re-apply this filter to reproduce them.'>🧮 SPSS filter variable — SPSS \"Select Cases\" filter variable: 10 of 12 rows are selected (va...<\/span>",
               "<span title='Column name suggests geographic coordinates. Review before sharing.'>🌍 Geographic coordinates — Column name suggests geographic coordinates<\/span>",
               "<span title='Column name suggests geographic coordinates. Review before sharing.'>🌍 Geographic coordinates — Column name suggests geographic coordinates<\/span>",
-              "<span title='Column is 91% numeric but 1 value cannot be parsed: \"n/a\"'>#️⃣ Numeric as text — Column is 91% numeric but 1 value cannot be parsed: \"n/a\"<\/span>"
+              "<span title='Column is 92% numeric but 1 value cannot be parsed: \"n/a\"'>#️⃣ Numeric as text — Column is 92% numeric but 1 value cannot be parsed: \"n/a\"<\/span>"
             ]
           }
         ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

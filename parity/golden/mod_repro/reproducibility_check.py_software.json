@@ -339,11 +339,11 @@
           "This module also assesses whether the paper's Python code could be run on its data. It performs static analysis only here: **no code is run**. We examined 4 Python code files.",
           "#### Run order",
           "No ordering signal (no data dependency, `source()`-equivalent, or numeric filename prefix) distinguishes the run order of these files. They may need to run in a specific order that could not be determined automatically — check this before running.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>analysis.py<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td>tests/check_rows.py<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td>serve.py<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td>setup.py<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"n\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"n\">1<\/td><td>analysis.py<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"even\"><td class=\"n\">2<\/td><td>tests/check_rows.py<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"odd\"><td class=\"n\">3<\/td><td>serve.py<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"even\"><td class=\"n\">4<\/td><td>setup.py<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### File paths",
-          "Every data path written out in the code works in the repository as deposited.",
+          "Every data path in the code works in the repository as deposited.",
           "#### Missing inputs",
-          "Every data file whose name is written out in the code is either produced by a script or present in the repository. Names built while the code runs, and web addresses, were not checked.",
+          "Every data file the code reads is either produced by an earlier script or present in the repository.",
           "#### Files not run on their own",
           "2 files are not part of the analysis but of software (a package, its tests or documentation, a tool, a web application), so they were not run or counted as scripts.",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Why<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>tests/check_rows.py<\/td><td>It is a test of the software, not part of the analysis.<\/td><\/tr><tr class=\"even\"><td>setup.py<\/td><td>It is a test of a package or the file that installs it, not part of the analysis.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
@@ -663,6 +663,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

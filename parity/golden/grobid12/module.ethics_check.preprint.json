@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 7,
+        "nrow": 17,
         "names": [
           "text",
           "text_id",
@@ -50,6 +50,9 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
+          "ethics_kind",
           "ethics",
           "sign",
           "live_data"
@@ -59,35 +62,65 @@
             "t": "chr",
             "v": [
               "The studies were conducted in accordance with the Declaration of Helsinki and received ethics approval from the Institutional Review Board of the University of Amsterdam (2018 -SP-8824, 2018-SP-9418).",
+              "In Studies 1 and 2, targets turned with an emotional or neutral expression either toward a person silhouette or a valuable object, and participants rated targets' envy.",
+              "In Study 3, participants performed the same task with more realistic stimuli.",
+              "Ninety students from different majors at a Dutch university and volunteers participated in Study 1.",
               "Their mean age was 23.89 years (SD = 8.77, range: 18 -68; 25 male).",
+              "We invited participants to a study investigating inferences of persons' emotional states.",
               "Participants were randomly allocated to one of nine objects, namely a bike, a car, a bachelor thesis grade, a laptop, a phone, a trophy, a tv, a vacation spot, or a watch.",
+              "In the pretest, participants rated the objects on a scale from 1 (not at all) to 7 (very much) with respect to how attractive they are, how much they are associated with high status in society, and how easy it would be to imagine possessing them.",
+              "As participants judged the standardized emotional displays of expressers and not the expressers themselves, we reasoned that judgments would not vary much across them.",
+              "Ninety-eight students from different majors of a Dutch university and volunteers participated in Study 2.",
               "Their mean age was 24.53 years (SD = 10, range: 17 -69; 23 male).",
+              "In informal conversations after the study, participants especially indicated that the benign envy item may capture malicious envy as well, just not as explicitly.",
+              "All participants saw four pictures combining the manipulation of the expressed emotion and attention allocation in a within-subjects design, allowing to run the same analyses as in Studies 1 and 2.",
               "Four hundred and ninety-five US workers from Amazon Mechanical Turk participated in Study 3.",
               "Their mean age was 35.67 years (SD = 11.2, range: 19 -73; 311 male, 183 female, one other).",
+              "We invited participants to a study investigating how people interpret situations.",
               "We selected these pictures based on a pretest with MTurk workers (N = 59)."
             ]
           },
           {
             "t": "int",
             "v": [
-              105,
-              117,
-              121,
-              217,
+              104,
+              11,
+              12,
+              115,
+              116,
+              118,
+              120,
+              125,
+              167,
+              215,
+              216,
+              270,
+              317,
+              322,
               323,
-              324,
-              340
+              332,
+              339
             ]
           },
           {
             "t": "int",
             "v": [
               19,
+              1,
+              1,
+              22,
               22,
               24,
+              24,
+              25,
+              33,
               47,
+              47,
+              60,
+              68,
               70,
               70,
+              72,
               73
             ]
           },
@@ -95,11 +128,21 @@
             "t": "int",
             "v": [
               5,
+              1,
+              1,
+              8,
               8,
               9,
+              9,
+              9,
+              12,
               16,
+              16,
+              20,
+              22,
               24,
               24,
+              25,
               25
             ]
           },
@@ -112,24 +155,10 @@
               null,
               null,
               null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
               null,
               null,
               null,
               null,
-              null,
-              null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
               null,
               null,
               null,
@@ -142,6 +171,60 @@
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "preprint",
+              "preprint",
+              "preprint",
+              "preprint",
+              "preprint",
+              "preprint",
+              "preprint",
+              "preprint",
+              "preprint",
+              "preprint",
               "preprint",
               "preprint",
               "preprint",
@@ -155,11 +238,21 @@
             "t": "chr",
             "v": [
               "The Current Research",
+              "Abstract",
+              "Abstract",
+              "Participants",
               "Participants",
               "Materials and Procedure",
+              "Materials and Procedure",
+              "Materials and Procedure",
+              "Exploratory Analyses",
               "Participants",
               "Participants",
+              "Exploratory Analyses",
+              "Study 3",
               "Participants",
+              "Participants",
+              "Materials and Procedure",
               "Materials and Procedure"
             ]
           },
@@ -167,8 +260,18 @@
             "t": "chr",
             "v": [
               "intro",
+              "abstract",
+              "abstract",
               "method",
               "method",
+              "method",
+              "method",
+              "method",
+              "results",
+              "method",
+              "method",
+              "results",
+              "discussion",
               "method",
               "method",
               "method",
@@ -176,9 +279,85 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "approval",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
             "t": "lgl",
             "v": [
               true,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null,
               null,
               null,
@@ -191,6 +370,16 @@
             "t": "chr",
             "v": [
               null,
+              "own",
+              "own",
+              "own",
+              "own",
+              "own",
+              "own",
+              "own",
+              "own",
+              "own",
+              "own",
               "own",
               "own",
               "own",
@@ -208,6 +397,16 @@
               true,
               true,
               true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
               true
             ]
           }
@@ -216,7 +415,7 @@
       {
         "t": "chr",
         "v": [
-          "The paper appears to report data that the authors plan to collect or have collected from people or animals, and it has an ethics statement.\n\nWe based this on:\n\n> Their mean age was 23.89 years (SD = 8.77, range: 18 -68; 25 male).\n\n> Participants were randomly allocated to one of nine objects, namely a bike, a car, a bachelor thesis grade, a laptop, a phone, a trophy, a tv, a vacation spot, or a watch.\n\n> Their mean age was 24.53 years (SD = 10, range: 17 -69; 23 male).\n\nEthics statement:\n\n> The studies were conducted in accordance with the Declaration of Helsinki and received ethics approval from the Institutional Review Board of the University of Amsterdam (2018 -SP-8824, 2018-SP-9418)."
+          "The paper appears to report data that the authors collected from people or animals, and it has an ethics statement.\n\nWe based this on:\n\n> In Studies 1 and 2, targets turned with an emotional or neutral expression either toward a person silhouette or a valuable object, and participants rated targets' envy.\n\n> In Study 3, participants performed the same task with more realistic stimuli.\n\n> Ninety students from different majors at a Dutch university and volunteers participated in Study 1.\n\nEthics statement:\n\n> The studies were conducted in accordance with the Declaration of Helsinki and received ethics approval from the Institutional Review Board of the University of Amsterdam (2018 -SP-8824, 2018-SP-9418)."
         ]
       },
       {
@@ -228,7 +427,7 @@
       {
         "t": "chr",
         "v": [
-          "All papers that appeared to report, or may report, data about people or animals that need an ethics statement contained one."
+          "All papers that appeared to report data about people or animals that need an ethics statement contained one."
         ]
       },
       {
@@ -237,12 +436,14 @@
         "names": [
           "paper_id",
           "ethics_approved",
+          "ethics_kind",
           "ethics_statements",
           "data_source",
           "needs_ethics",
           "data_source_signs",
           "data_source_statements",
-          "ethics_source"
+          "ethics_source",
+          "ethics_flag"
         ],
         "v": [
           {
@@ -255,6 +456,12 @@
             "t": "lgl",
             "v": [
               true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "approval"
             ]
           },
           {
@@ -294,11 +501,21 @@
               {
                 "t": "chr",
                 "v": [
+                  "In Studies 1 and 2, targets turned with an emotional or neutral expression either toward a person silhouette or a valuable object, and participants rated targets' envy.",
+                  "In Study 3, participants performed the same task with more realistic stimuli.",
+                  "Ninety students from different majors at a Dutch university and volunteers participated in Study 1.",
                   "Their mean age was 23.89 years (SD = 8.77, range: 18 -68; 25 male).",
+                  "We invited participants to a study investigating inferences of persons' emotional states.",
                   "Participants were randomly allocated to one of nine objects, namely a bike, a car, a bachelor thesis grade, a laptop, a phone, a trophy, a tv, a vacation spot, or a watch.",
+                  "In the pretest, participants rated the objects on a scale from 1 (not at all) to 7 (very much) with respect to how attractive they are, how much they are associated with high status in society, and how easy it would be to imagine possessing them.",
+                  "As participants judged the standardized emotional displays of expressers and not the expressers themselves, we reasoned that judgments would not vary much across them.",
+                  "Ninety-eight students from different majors of a Dutch university and volunteers participated in Study 2.",
                   "Their mean age was 24.53 years (SD = 10, range: 17 -69; 23 male).",
+                  "In informal conversations after the study, participants especially indicated that the benign envy item may capture malicious envy as well, just not as explicitly.",
+                  "All participants saw four pictures combining the manipulation of the expressed emotion and attention allocation in a within-subjects design, allowing to run the same analyses as in Studies 1 and 2.",
                   "Four hundred and ninety-five US workers from Amazon Mechanical Turk participated in Study 3.",
                   "Their mean age was 35.67 years (SD = 11.2, range: 19 -73; 311 male, 183 female, one other).",
+                  "We invited participants to a study investigating how people interpret situations.",
                   "We selected these pictures based on a pretest with MTurk workers (N = 59)."
                 ]
               }
@@ -308,6 +525,12 @@
             "t": "chr",
             "v": [
               "text"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
             ]
           }
         ]
@@ -334,6 +557,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

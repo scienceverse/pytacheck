@@ -1,6 +1,21 @@
 {
-"psychds_check.review.na_name_code_nopath": {"r": "a4583bbbc16f13ab", "py": "abccc0ab940fa6eb", "diff": ["report[]"]},
-"psychds_check.review.na_name_readme_na_path": {"r": "d3aea5bf6d8005be", "py": "9db1a9a1b9f1a31b", "diff": ["report[]"]},
-"psychds_check.review.no_name_no_path": {"r": "a74d9695f8938ef8", "py": "78debbce3df9b8e8", "diff": ["report[]"]},
-"psychds_check.review.no_name_no_path_no_type": {"r": "434e9b519c5ee357", "py": "0e108c768375d3f7", "diff": ["report[]"]}
+"psychds_check.review.dup_targets": {"r": "4eb27e3b15418273", "py": "ac6bffe7f91bdd42", "diff": ["report[]", "summary_text[]"]},
+"psychds_check.review.exactly_five": {"r": "b89b5d9e0ea37215", "py": "7ae2e1613eab2c3a", "diff": ["report[]", "summary_text[]"]},
+"psychds_check.review.exactly_five.via_marginal": {"r": "08800159b68d93bf", "py": "06908eabd06c07f5", "diff": ["report[]", "summary_text[]"]},
+"psychds_check.review.ext_edge": {"r": "536fc081e3e79a09", "py": "aec31e14df4da462", "diff": ["report[]", "summary_text[]", "traffic_light[]"]},
+"psychds_check.review.ext_edge.llm_use_false": {"r": "536fc081e3e79a09", "py": "aec31e14df4da462", "diff": ["report[]", "summary_text[]", "traffic_light[]"]},
+"psychds_check.review.ext_edge.llm_use_true": {"r": "3559f97fdbef370c", "py": "0d1a98c9e64d89fd", "diff": ["report[]", "summary_text[]", "traffic_light[]"]},
+"psychds_check.review.icu_names": {"r": "efe3a74334d11b10", "py": "415db2dc34f01f57", "diff": ["report[]", "summary_table.recommended_missing[]", "summary_text[]"]},
+"psychds_check.review.multi_odd_groups": {"r": "882e3b200805aed0", "py": "f284dee74eeb05b3", "diff": ["report[]", "summary_text[]"]},
+"psychds_check.review.na_name_code_nopath": {"r": "a4583bbbc16f13ab", "py": "1f8e04fe48c143e6", "diff": ["report[]", "summary_table.recommended_missing[]", "summary_text[]"]},
+"psychds_check.review.na_name_code_path": {"r": "e9ae8dfc61760d71", "py": "e4eaaa597deff5ec", "diff": ["report[]", "summary_table.recommended_missing[]", "summary_text[]"]},
+"psychds_check.review.na_name_data_path": {"r": "91e6a393b0ee292a", "py": "dbc456a851cc9bdf", "diff": ["report[]", "summary_table.recommended_missing[]", "summary_text[]"]},
+"psychds_check.review.na_name_readme_na_path": {"r": "d3aea5bf6d8005be", "py": "6e8309f766b88bc2", "diff": ["report[]", "summary_table.recommended_met[]"]},
+"psychds_check.review.no_name_license_second": {"r": "f8b7915a09ace578", "py": "a0bd60f53eedaa3c", "diff": ["report[]", "summary_table.recommended_missing[]", "summary_text[]"]},
+"psychds_check.review.no_name_na_type_first": {"r": "7489089a552206f6", "py": "a8192a7b0f2ddd9c", "diff": ["report[]", "summary_table.misplaced_n[]", "summary_table.recommended_missing[]", "summary_text[]"]},
+"psychds_check.review.no_name_no_path": {"r": "a74d9695f8938ef8", "py": "63af1629cc3381ad", "diff": ["report[]", "summary_table.recommended_missing[]", "summary_text[]"]},
+"psychds_check.review.no_name_no_path_no_type": {"r": "434e9b519c5ee357", "py": "a3e354e1b0a1bb24", "diff": ["report[]", "summary_table.recommended_missing[]", "summary_text[]"]},
+"psychds_check.review.no_name_readme": {"r": "cd1e4535609721d7", "py": "97dbfc827db76bb8", "diff": ["report[]", "summary_table.recommended_met[]", "summary_text[]"]},
+"psychds_check.review.one_file": {"r": "4c538a63fa4cd25f", "py": "1af0bcab47a3a9ff", "diff": ["report[]", "summary_table.recommended_missing[]", "summary_text[]"]},
+"psychds_check.review.slug_edge": {"r": "27062510e52065f3", "py": "fb0e34d287562119", "diff": ["report[]", "summary_text[]", "traffic_light[]"]}
 }

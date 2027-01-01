@@ -646,7 +646,7 @@
             "v": [
               "Probamos el formato de SciELO.",
               "The participants completed the task, t(38) = 2.50, p = .017.",
-              "Los datos están en https://osf.io/abcde.",
+              "Los datos están en OSF (https://osf.io/abcde).",
               "Participaron 40 personas.",
               "Primer punto.",
               "Segundo punto.",
@@ -851,13 +851,13 @@
           {
             "t": "int",
             "v": [
-              19
+              24
             ]
           },
           {
             "t": "int",
             "v": [
-              39
+              44
             ]
           },
           {
@@ -1346,7 +1346,8 @@
         "names": [
           "footnote_id",
           "label",
-          "text_id"
+          "text_id",
+          "type"
         ],
         "v": [
           {
@@ -1359,6 +1360,10 @@
           },
           {
             "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
             "v": []
           }
         ]
@@ -2187,7 +2192,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "0.6.1.24"
+                  "0.6.2.30"
                 ]
               },
               {
@@ -2238,6 +2243,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

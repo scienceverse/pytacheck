@@ -59,7 +59,7 @@
 "grobid12/paper_table.upstream.eq": &u28_upstream
   kind: r_bug_fixed
   ref: U281
-  reason: "the decimal point read as ':' and a '=' read as '\u00bc' after a number that ends in 6 are put back in debruine-sex (U281; metacheck leaves '\u00bc' after 6), so its text rows and the places of its citations differ and more eq rows are found"
+  reason: "the decimal point read as ':' and a '=' read as '\u00bc' after a number that ends in 6 are put back in debruine-sex (U281; metacheck leaves '\u00bc' after 6), so its text rows and the places of its citations differ and more eq rows are found (also D186)"
 "grobid12/paper_table.upstream.text": *u28_upstream
 "grobid12/paper_table.upstream.xref": *u28_upstream
 "grobid12/.grobid_to_bibr.io.edge_body":
@@ -69,7 +69,7 @@
 "grobid12/grobid_to_bibr.null_save.multiple_with_failure":
   kind: r_bug_fixed
   ref: U17
-  reason: "the preprint and the corrupt file convert as in metacheck; in edge_body a nested div's paragraphs are not repeated in the outer div (metacheck's text rows 11-15 repeat rows 6-10), so later text_ids and the bib, figure, table, footnote, url, xref and eq rows pointing at them shift, and the METACHECK_XREF_TYPE_UNMAPPED warning counts 1 reference where metacheck counts the repeated one twice (U17); also the link words 'the GitHub repo' are kept with the href printed after them (metacheck replaces them with the href; U28)"
+  reason: "the preprint and the corrupt file convert as in metacheck; in edge_body a nested div's paragraphs are not repeated in the outer div (metacheck's text rows 11-15 repeat rows 6-10), so later text_ids and the bib, figure, table, footnote, url, xref and eq rows pointing at them shift, and the METACHECK_XREF_TYPE_UNMAPPED warning counts 1 reference where metacheck counts the repeated one twice (U17); also the link words 'the GitHub repo' are kept with the href printed after them (metacheck replaces them with the href; U28) (also D186)"
 "grobid12/.grobid_to_bibr.io.figure_twice": &u17_figure_twice
   kind: r_bug_fixed
   ref: U17
@@ -81,7 +81,7 @@
 "grobid12/paper_table.io.bib": &u17_pt_io
   kind: r_bug_fixed
   ref: U17
-  reason: "of the bound io fixtures, edge_body's nested-div paragraphs are not repeated (metacheck repeats 5 text rows, which shifts every later text_id and the bib, table, figure, footnote, url and xref rows pointing at them and adds the eq rows found in them; U17), and the link words 'the GitHub repo' (edge_body) and 'the OSF page' (v12_edges) are kept with the href printed after them, where metacheck replaces them with the href (U28)"
+  reason: "of the bound io fixtures, edge_body's nested-div paragraphs are not repeated (metacheck repeats 5 text rows, which shifts every later text_id and the bib, table, figure, footnote, url and xref rows pointing at them and adds the eq rows found in them; U17), and the link words 'the GitHub repo' (edge_body) and 'the OSF page' (v12_edges) are kept with the href printed after them, where metacheck replaces them with the href (U28) (also D186)"
 "grobid12/paper_table.io.eq": *u17_pt_io
 "grobid12/paper_table.io.figure": *u17_pt_io
 "grobid12/paper_table.io.footnote": *u17_pt_io
@@ -128,12 +128,12 @@
 "grobid12_review/module.all_p_values.review": &module_u28
   kind: r_bug_fixed
   ref: U28
-  reason: "the module runs on the conversion of the review fixtures, where Grobid's <s> sentence tags are unwrapped, so segmented paragraphs are split into sentences (U28) and the text and text_id of its rows differ"
+  reason: "the module runs on the conversion of the review fixtures, where Grobid's <s> sentence tags are unwrapped, so segmented paragraphs are split into sentences (U28) and the text and text_id of its rows differ (also D185)"
 "grobid12_review/module.stat_check.review": *module_u28
 "grobid12_review/module.all_urls.review":
   kind: r_bug_fixed
   ref: U28
-  reason: "all_urls URLs and columns now match R; only the review_sentences rows' text_id differs because segmented paragraphs are split into sentences (U28)"
+  reason: "all_urls URLs and columns now match R; only the review_sentences rows' text_id differs because segmented paragraphs are split into sentences (U28) (also D187)"
 "grobid12_review/written.review_header": &d64_orcid
   kind: deliberate
   ref: D64
@@ -144,11 +144,6 @@
   reason: "Grobid's <s> sentence tags are unwrapped, so segmented paragraphs are split into sentences (R keeps each paragraph as one row with 3-space runs, captions as 'First.Second.')"
 "grobid12_review/write_read.review_sentences": *sentences
 "grobid12_review/written.review_sentences": *sentences
-"grobid12_review/.grobid_to_bibr.review_urls": &urls
-  kind: r_bug_fixed
-  ref: U28
-  reason: "each URL is printed only at its own link, once (R: 'https://https://osf.io/q2.io/q2' and link texts replaced in other rows and references); a link in words keeps them with the href after them ('osf https://osf.io/q2'), and a URL without a target leaves its rows alone (R: NA)"
-"grobid12_review/write_read.review_urls": *urls
 "grobid12_review/written.review_urls": &d64_urls
   kind: deliberate
   ref: D64
@@ -183,7 +178,7 @@
 "bibr12_review/ref_table.edge_types": &u364_two_records
   kind: r_bug_fixed
   ref: U364
-  reason: the first of the two references has two records in bib_match, and the second record has no DOI; metacheck lists the reference twice, once without its DOI
+  reason: the first of the two references has two records in bib_match, and the second record has no DOI; metacheck lists the reference twice, once without its DOI (also D184)
 "bibr12_review/module.ref_summary.edge_types": *u364_two_records
 
 # signs Grobid misread and metacheck leaves (U281), in one article of metacheck's own test data:
@@ -191,7 +186,7 @@
 "grobid12/.grobid_to_bibr.debruine-sex": &signs
   kind: r_bug_fixed
   ref: U281
-  reason: "the decimal point read as ':' and a '=' read as '\u00bc' after a number that ends in 6 are put back in debruine-sex ('mean age = 19:2' -> 'mean age = 19.2', 'p = 0:92' -> 'p = 0.92' and 'F 1, 76 \u00bc 8:0' -> 'F 1,76 = 8.0'); metacheck puts back the other '\u00bc' only, so the texts and the places of citations in them differ and the checks find more results"
+  reason: "the decimal point read as ':' and a '=' read as '\u00bc' after a number that ends in 6 are put back in debruine-sex ('mean age = 19:2' -> 'mean age = 19.2', 'p = 0:92' -> 'p = 0.92' and 'F 1, 76 \u00bc 8:0' -> 'F 1,76 = 8.0'); metacheck puts back the other '\u00bc' only, so the texts and the places of citations in them differ and the checks find more results (also D186) (also D185)"
 "grobid12/.grobid_to_bibr.apis.tue.9c61e4": *signs
 "grobid12/.grobid_to_bibr.apis.hf.9c61e4": *signs
 "grobid12/grobid_to_bibr.null_save.dir": *signs

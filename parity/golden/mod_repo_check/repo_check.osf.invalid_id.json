@@ -133,12 +133,12 @@
         "t": "chr",
         "v": [
           "#### Repositories that could not be checked",
-          "These repositories are linked in the paper, but their contents could not be retrieved, so nothing below describes them. When the reason is that the platform did not answer, running the check again later may work.",
+          "These repositories are linked in the paper, but their contents could not be retrieved, so nothing below describes them. When the reason is that the platform did not answer (\"unreachable\") or did not give the record (\"HTTP\" and a number), the repository may well exist, and running the check again later may work.",
           "- https://osf.io/abc: not a valid OSF link",
           "#### Whose Deposits",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Cited in<\/th><th>Whose<\/th><th>Why<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://osf.io/abc' target='_blank'>osf.io/abc<\/a><\/td><td>text<\/td><td>the authors', for this paper<\/td><td>a link in the main text, not shown to be anyone else's<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Repositories",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Platform<\/th><th>Error<\/th><th class=\"dt-right\">All Files<\/th><th class=\"dt-right\">Data Files<\/th><th class=\"dt-right\">Code Files<\/th><th class=\"dt-right\">READMEs<\/th><th class=\"dt-right\">Archives<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://osf.io/abc' target='_blank'>osf.io/abc<\/a><\/td><td>osf<\/td><td>not a valid OSF link<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Platform<\/th><th>Error<\/th><th class=\"n\">All Files<\/th><th class=\"n\">Data Files<\/th><th class=\"n\">Code Files<\/th><th class=\"n\">READMEs<\/th><th class=\"n\">Archives<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://osf.io/abc' target='_blank'>osf.io/abc<\/a><\/td><td>osf<\/td><td>not a valid OSF link<\/td><td class=\"n\">0<\/td><td class=\"n\">0<\/td><td class=\"n\">0<\/td><td class=\"n\">0<\/td><td class=\"n\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "",
           "README files were found in all repositories."
         ]
@@ -1043,6 +1043,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

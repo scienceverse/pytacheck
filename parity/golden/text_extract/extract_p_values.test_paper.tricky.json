@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 28,
+    "nrow": 26,
     "names": [
       "text",
       "text_id",
@@ -34,14 +34,12 @@
           "p ≈ .06",
           "p = n.s.",
           "p=ns",
-          "p = N.S. ",
           "p = 2.2e-16",
           "p < 1.5 x 10^-5",
           "p = 3 × 10^-4",
           "p < .05",
           "p-value = .03",
           "pvalue < .04",
-          "p value = .05",
           "p=.5e-2",
           "p = 1.000",
           "p = .000",
@@ -67,12 +65,10 @@
           2,
           3,
           3,
-          3,
           4,
           4,
           4,
           4,
-          5,
           5,
           5,
           6,
@@ -117,8 +113,6 @@
           1,
           1,
           1,
-          1,
-          1,
           1
         ]
       },
@@ -150,16 +144,12 @@
           1,
           1,
           1,
-          1,
-          1,
           1
         ]
       },
       {
         "t": "int",
         "v": [
-          null,
-          null,
           null,
           null,
           null,
@@ -199,12 +189,10 @@
           "The effect held (P = 0.0001; p ≤ .05; p ≥ .10; p ≈ .06).",
           "Not significant (p = n.s.), p=ns, p = N.S. and p = n. s.",
           "Not significant (p = n.s.), p=ns, p = N.S. and p = n. s.",
-          "Not significant (p = n.s.), p=ns, p = N.S. and p = n. s.",
           "Scientific: p = 2.2e-16, p < 1.5 x 10^-5, p = 3 × 10^-4, p < .05e - 3",
           "Scientific: p = 2.2e-16, p < 1.5 x 10^-5, p = 3 × 10^-4, p < .05e - 3",
           "Scientific: p = 2.2e-16, p < 1.5 x 10^-5, p = 3 × 10^-4, p < .05e - 3",
           "Scientific: p = 2.2e-16, p < 1.5 x 10^-5, p = 3 × 10^-4, p < .05e - 3",
-          "p-values: p-value = .03, pvalue < .04, p value = .05",
           "p-values: p-value = .03, pvalue < .04, p value = .05",
           "p-values: p-value = .03, pvalue < .04, p value = .05",
           "Unicode minus p = −0.05 and p=.5e-2",
@@ -249,16 +237,12 @@
           null,
           null,
           null,
-          null,
-          null,
           null
         ]
       },
       {
         "t": "chr",
         "v": [
-          "6c4258abe0fec3",
-          "6c4258abe0fec3",
           "6c4258abe0fec3",
           "6c4258abe0fec3",
           "6c4258abe0fec3",
@@ -315,16 +299,12 @@
           "Test",
           "Test",
           "Test",
-          "Test",
-          "Test",
           "Test"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "unknown",
-          "unknown",
           "unknown",
           "unknown",
           "unknown",
@@ -381,8 +361,6 @@
           "body",
           "body",
           "body",
-          "body",
-          "body",
           "body"
         ]
       },
@@ -398,13 +376,11 @@
           "=",
           "=",
           "=",
-          "=",
           "<",
           "=",
           "<",
           "=",
           "<",
-          "=",
           "=",
           "=",
           "=",
@@ -430,14 +406,12 @@
           0.06,
           null,
           null,
-          null,
           2.2e-16,
           1.5e-05,
           0.0003,
           0.05,
           0.03,
           0.04,
-          0.05,
           0.005,
           1,
           0,
@@ -480,13 +454,11 @@
           null,
           null,
           null,
-          null,
-          null,
           null
         ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

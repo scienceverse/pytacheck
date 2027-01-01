@@ -50,6 +50,8 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
           "data",
           "code",
           "materials",
@@ -119,6 +121,18 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "body"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
             "t": "lgl",
             "v": [
               true
@@ -161,7 +175,7 @@
         "v": [
           "Data was openly shared for this article, based on the following text:\n\n> Data are available at https://osf.io/hk4yq/; raw data on request.",
           "We did not detect open sharing of code, which could be because there is no code related to this article, or the repository is not recognized by our code. If there is code, please consider sharing it in a repository.",
-          "Some of the data, code or materials are shared on request. Please consider a repository instead, under restriction if need be, so that the files are stored and in principle accessible in the future. This is based on the following text:\n\n> Data are available at https://osf.io/hk4yq/; raw data on request."
+          "Some materials are shared on request, which is not an acceptable method of sharing. This is based on the following text:\n\n> Data are available at https://osf.io/hk4yq/; raw data on request."
         ]
       },
       {
@@ -454,6 +468,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -50,6 +50,9 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
+          "ethics_kind",
           "ethics",
           "sign",
           "live_data"
@@ -116,6 +119,24 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "body"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "not_needed"
+            ]
+          },
+          {
             "t": "lgl",
             "v": [
               true
@@ -138,7 +159,7 @@
       {
         "t": "chr",
         "v": [
-          "The paper does not appear to report data about individual people or animals (we found no method part, no sample description and no p-values, and at most one sign that the authors collected data), so we do not expect an ethics statement.\n\nEthics statement:\n\n> No ethical approval was required for the completion of the study as there were no human or animal subjects used for the conduct of the research."
+          "The paper does not appear to report data about individual people or animals (we found no method part, no sample description and no statistical results, and at most one sign that the authors collected data), so we do not expect an ethics statement.\n\nEthics statement:\n\n> No ethical approval was required for the completion of the study as there were no human or animal subjects used for the conduct of the research."
         ]
       },
       {
@@ -159,12 +180,14 @@
         "names": [
           "paper_id",
           "ethics_approved",
+          "ethics_kind",
           "ethics_statements",
           "data_source",
           "needs_ethics",
           "data_source_signs",
           "data_source_statements",
-          "ethics_source"
+          "ethics_source",
+          "ethics_flag"
         ],
         "v": [
           {
@@ -177,6 +200,12 @@
             "t": "lgl",
             "v": [
               true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "not_needed"
             ]
           },
           {
@@ -226,6 +255,12 @@
             "v": [
               "text"
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
           }
         ]
       },
@@ -251,6 +286,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

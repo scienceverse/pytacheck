@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 1,
+        "nrow": 2,
         "names": [
           "text",
           "text_id",
@@ -50,87 +50,228 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
+          "points",
           "power_type",
+          "type_unclear",
+          "statistical_test",
+          "sample_size_is",
+          "sample_size",
+          "alpha_level",
+          "power",
+          "effect_size",
+          "effect_size_metric",
+          "effect_size_metric_other",
+          "software",
           "complete",
-          "power_id"
+          "described",
+          "light",
+          "power_id",
+          "study"
         ],
         "v": [
           {
             "t": "chr",
             "v": [
+              "An a priori power analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that for a Cohen's d = 0.5, an alpha level of 0.05, and a desired power level of 80% required at least 64 participants in each group. A sensitivity power analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that with 64 participants in each group, and an alpha level of 0.05, a desired power level of 80% was reached for an effect size of d = 0.5.",
               "An a priori power analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that for a Cohen's d = 0.5, an alpha level of 0.05, and a desired power level of 80% required at least 64 participants in each group. A sensitivity power analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that with 64 participants in each group, and an alpha level of 0.05, a desired power level of 80% was reached for an effect size of d = 0.5."
             ]
           },
           {
             "t": "lgl",
             "v": [
+              null,
               null
             ]
           },
           {
             "t": "int",
             "v": [
+              1,
               1
             ]
           },
           {
             "t": "int",
             "v": [
+              1,
               1
             ]
           },
           {
             "t": "lgl",
             "v": [
+              null,
               null
             ]
           },
           {
             "t": "lgl",
             "v": [
+              null,
               null
             ]
           },
           {
             "t": "lgl",
             "v": [
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              "p1",
               "p1"
             ]
           },
           {
             "t": "chr",
             "v": [
+              "Test",
               "Test"
             ]
           },
           {
             "t": "chr",
             "v": [
+              "unknown",
               "unknown"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "apriori"
             ]
           },
           {
             "t": "lgl",
             "v": [
+              null,
               null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              21,
+              21
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "apriori",
+              "sensitivity"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "unpaired t-test",
+              "unpaired t-test"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "per group"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "64"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.05",
+              "0.05"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.8",
+              "0.8"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.5",
+              "0.5"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Cohen's d",
+              "Cohen's d"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "pwr",
+              "pwr"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "brief",
+              "brief"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "yellow",
+              "green"
             ]
           },
           {
             "t": "int",
             "v": [
-              1
+              1,
+              2
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
             ]
           }
         ]
@@ -138,11 +279,18 @@
       {
         "t": "chr",
         "v": [
-          "No LLM was used to assess if all information was reported, so please check for all required information manually.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>power_<wbr>type<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>apriori<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
-          "",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>An <strong>a priori<\/strong> <strong>power<\/strong> analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that for a Cohen's d = 0.5, an alpha level of 0.05, and a desired <strong>power<\/strong> level of 80% required at least 64 participants in each group. A <strong>sensitivity<\/strong> <strong>power<\/strong> analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that with 64 participants in each group, and an alpha level of 0.05, a desired <strong>power<\/strong> level of 80% was reached for an effect size of d = 0.5.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
-          "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nPower analyses need to contain the following information to be interpretable: the type of power analysis, the statistical test, the software used, sample size, critical alpha criterion, power level, effect size, and an effect size metric. In addition, it is recommended to make sure the power analysis is reproducible (by sharing the code, or a screenshot, of the power analysis), and to provide good arguments for why the study was designed to detect an effect of this size.\n\nFor an a-priori power analysis, where the sample size is determined, reporting all information would look like:\n\n> An a priori power analysis for a two-sided independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that for a Cohen's d = 0.5, an alpha level of 0.05, and a desired power level of 80%, at least 64 participants are required in each group.\n\nFor a sensitivity power analysis, this sentence would look like:\n\n> A sensitivity power analysis for a two-sided independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that with 64 participants in each group, and an alpha level of 0.05, a desired power level of 80% was reached for an effect size of d = 0.5.\n\n:::\n"
+          "You chose to not use an LLM, so the power analyses were found from their wording alone and their values were read by fixed rules. The rules do not read every wording: a value that is missing below may be stated in the paper in words that the rules do not recognise. Where a paragraph gives several values of one kind, all of them are shown.",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"n\">power_<wbr>id<\/th><th>described<\/th><th>power_<wbr>type<\/th><th>statistical_<wbr>test<\/th><th>sample_<wbr>size<\/th><th>sample_<wbr>size_<wbr>is<\/th><th>alpha_<wbr>level<\/th><th>power<\/th><th>effect_<wbr>size<\/th><th>effect_<wbr>size_<wbr>metric<\/th><th>software<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"n\">1<\/td><td>brief<\/td><td>apriori<\/td><td>unpaired t-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>0.05<\/td><td>0.8<\/td><td>0.5<\/td><td>Cohen's d<\/td><td>pwr<\/td><\/tr><tr class=\"even\"><td class=\"n\">2<\/td><td>brief<\/td><td>sensitivity<\/td><td>unpaired t-test<\/td><td>64<\/td><td>per group<\/td><td>0.05<\/td><td>0.8<\/td><td>0.5<\/td><td>Cohen's d<\/td><td>pwr<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "We could not find the sample size of power analysis 1. Please check that the sample size that the power analysis gave, or the sample size it was computed for, is stated.",
+          "You reported a sensitivity power analysis. The effect size that a study can detect is most informative when it is compared with a [smallest effect size of interest](https://lakens.github.io/statistical_inferences/09-equivalencetest.html#sec-sesoi): explain which effect sizes would be large enough to matter, and whether the study could detect them.",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>power_<wbr>id<\/th><th>text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>1;2<\/td><td>An <strong>a priori<\/strong> <strong>power<\/strong> analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that for a Cohen's d = 0.5, an alpha level of 0.05, and a desired <strong>power<\/strong> level of 80% required at least 64 participants in each group. A <strong>sensitivity<\/strong> <strong>power<\/strong> analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that with 64 participants in each group, and an alpha level of 0.05, a desired <strong>power<\/strong> level of 80% was reached for an effect size of d = 0.5.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "A power analysis can only be interpreted and repeated when it states the alpha level, the power and the effect size. We also recommend stating the type of power analysis, the sample size and whether it is the total or the number per group, the measure of the effect size, the statistical test and the software. In addition, it is recommended to make the power analysis reproducible (by sharing the code, or a screenshot, of the power analysis), and to give good arguments for why the study was designed to detect an effect of this size.",
+          "This check reads the values by fixed rules, and the rules cannot detect every wording. Reporting each value unambiguously helps the rules, and your readers, to find all important information. Wordings that the rules read:",
+          "- **Type:** \"An a priori power analysis was performed.\" or \"A sensitivity power analysis was performed.\"\n- **Alpha level:** \"We used an alpha level of 0.05.\"\n- **Power:** \"The desired power was 80%.\"\n- **Effect size and its measure:** \"The effect size was Cohen's d = 0.5.\"\n- **Sample size:** \"The required total sample size was 128 participants (64 per group).\"\n- **Statistical test:** \"The power analysis was computed for an independent samples t-test.\"\n- **Software:** \"The power analysis was performed in G*Power 3.1.\"",
+          "In one sentence, for an a priori power analysis:",
+          "> An a priori power analysis for an independent samples t-test, conducted in G*Power 3.1, indicated that a total sample size of 128 participants (64 per group) is required to detect an effect size of Cohen's d = 0.5 with 80% power at an alpha level of 0.05.",
+          "And for a sensitivity power analysis:",
+          "> A sensitivity power analysis for a paired t-test, conducted with the pwr package in R, indicated that with a total sample size of 90 participants and an alpha level of 0.05, the study had 80% power to detect an effect size of Cohen's d = 0.3."
         ]
       },
       {
@@ -154,7 +302,7 @@
       {
         "t": "chr",
         "v": [
-          "We detected 1 paragraph that may contain a power analysis."
+          "We found 2 power analyses. For 1 we recommend additions."
         ]
       },
       {
@@ -163,7 +311,17 @@
         "names": [
           "paper_id",
           "power_n",
-          "power_complete"
+          "power_complete",
+          "power_statistical_test",
+          "power_sample_size",
+          "power_alpha_level",
+          "power_power",
+          "power_effect_size",
+          "power_effect_size_metric",
+          "power_software",
+          "power_studies",
+          "power_studies_without",
+          "power_none_stated"
         ],
         "v": [
           {
@@ -175,13 +333,73 @@
           {
             "t": "int",
             "v": [
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
               1
             ]
           },
           {
             "t": "int",
             "v": [
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
               null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
             ]
           }
         ]
@@ -196,15 +414,17 @@
         "t": "dbl",
         "v": [
           0,
+          0,
           0
         ],
         "names": [
           "power_n",
-          "power_unchecked"
+          "power_unchecked",
+          "power_none_stated"
         ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

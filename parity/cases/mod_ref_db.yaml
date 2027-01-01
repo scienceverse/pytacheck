@@ -260,7 +260,7 @@
   "module": "ref_miscitation"
   "args": {"paper": {"$paper": "demo"}}
 - "id": "ref_miscitation.demo.custom_db"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U117", "reason": "The database's reference (bib 2 of the demo) has no in-text citation: it says 'No in-text citations were detected.' instead of '*1 Instance:* > NA' (U117, kept)."}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U117", "reason": "The database's reference (bib 2 of the demo) has no in-text citation: it says 'No in-text citations were detected.' instead of '*1 Instance:* > NA' (U117, kept). (also D184)"}
   "module": "ref_miscitation"
   "args":
     "paper": {"$paper": "demo"}
@@ -270,7 +270,7 @@
         "reftext": ["The full reference (this is a test)"]
         "warning": ["Lorem ipsum this is a test..."]
 - "id": "ref_miscitation.demo.two_db"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U117", "reason": "Reference A of the database (bib 1 of the demo) has no in-text citation: it says 'No in-text citations were detected.' instead of '*1 Instance:* > NA' (U117, kept)."}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U117", "reason": "Reference A of the database (bib 1 of the demo) has no in-text citation: it says 'No in-text citations were detected.' instead of '*1 Instance:* > NA' (U117, kept). (also D184)"}
   "module": "ref_miscitation"
   "args":
     "paper": {"$paper": "demo"}
@@ -296,7 +296,7 @@
         "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); demo_no_refs()"
         "py": "__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]).demo_no_refs()"
 - "id": "ref_miscitation.instances"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U117", "reason": "A reference without an in-text citation in a paper is not quoted as '> NA' or counted as an instance (metacheck quotes every row of the join)."}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U117", "reason": "A reference without an in-text citation in a paper is not quoted as '> NA' or counted as an instance (metacheck quotes every row of the join). (also D184)"}
   "module": "ref_miscitation"
   "args":
     "paper":

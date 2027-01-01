@@ -153,7 +153,7 @@
               "HEDGES' G = 0.45",
               "g = .453",
               "g = -0.9",
-              "g = 0.95",
+              "g = 0.95; g = 0.45",
               "g = 0.56",
               "g = 0.61",
               "g = 0.44; d = 0.45"
@@ -298,18 +298,18 @@
           {
             "t": "chr",
             "v": [
-              "0.11001454449299",
-              "0.218217890235992",
-              "0.557258916483173",
-              "0.452903909476958",
-              "0.452903909476958",
-              "0.452903909476958",
-              "0.452903909476958",
-              "0.449013255066937",
-              "0.452903909476958",
-              "0.557258916483173",
-              "0.608289952791156",
-              "0.452903909476958"
+              "0.155584060880284",
+              "0.308606699924184",
+              "0.788083117443839",
+              "0.64050285123411",
+              "0.64050285123411",
+              "0.64050285123411",
+              "0.64050285123411",
+              "0.635000635000952",
+              "0.64050285123411",
+              "0.788083117443839",
+              "0.860251901092542",
+              "0.64050285123411"
             ]
           },
           {
@@ -408,7 +408,7 @@
               "n = 41",
               "n = 41",
               "n1 = 13, n2 = 19, N = 32",
-              "n1 = 14, n2 = 28, N = 42",
+              "n = 41",
               "n = 24",
               "n = 24",
               "n = 41"
@@ -442,7 +442,7 @@
               "paired_dz",
               "paired_dz",
               "independent_unequal_n_range",
-              "independent_unequal_n_range",
+              "paired_dz",
               "paired_dz",
               "paired_dz",
               "paired_dz"
@@ -459,7 +459,7 @@
               "Match under paired-samples dz assumption.",
               "Match under paired-samples dz assumption.",
               "Match under independent-samples unequal-n range assumption (closest split n1 = 13, n2 = 19, N = 32).",
-              "Match under independent-samples unequal-n range assumption (closest split n1 = 14, n2 = 28, N = 42).",
+              "Match under paired-samples dz assumption.",
               "Match under paired-samples dz assumption.",
               "Match under paired-samples dz assumption.",
               "Match under paired-samples dz assumption."
@@ -624,9 +624,9 @@
         "t": "chr",
         "v": [
           "All tests had effect sizes, but some effect sizes do not match the reported test statistic.",
-          "For t-tests with a reported effect size, coherence checks yielded 11 matches under assumptions, 1 no match.",
+          "For t-tests with a reported d, coherence checks yielded 11 matches under assumptions, 1 no match.",
           "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nFor metascientific articles demonstrating that effect sizes are often not reported:\n\n* Peng, C.-Y. J., Chen, L.-T., Chiang, H.-M., & Chiang, Y.-C. (2013). The Impact of APA and AERA Guidelines on Effect Size Reporting. Educational Psychology Review, 25(2), 157–209. doi:[10.1007/s10648-013-9218-2](https://doi.org/10.1007/s10648-013-9218-2).\n\nFor educational material on reporting effect sizes:\n\n* [Guide to Effect Sizes and Confidence Intervals](https://matthewbjane.quarto.pub/guide-to-effect-sizes-and-confidence-intervals/)\n\n:::\n",
-          "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"5\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"5\" selected>5<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Sentence<\/th><th>Effect Size<\/th><th>Reported Test<\/th><th>Test Type<\/th><th>d Coherence<\/th><th>d Assumption<\/th><th>d Coherence Note<\/th><th>eta Coherence<\/th><th>eta Assumption<\/th><th>eta Coherence Note<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>A was bigger than B, t(124) = 1.23, p 0.013, Hedges' g = 0.34.<\/td><td>Hedges' g = 0.34<\/td><td>t(124) = 1.23<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>independent_unequal_n_range<\/td><td>Match under independent-samples unequal-n range assumption (closest split n1 = 15, n2 = 111, N = 126).<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>A was bigger than B, t(20) = 1.00, p 0.32, Hedges' g = 3.00.<\/td><td>Hedges' g = 3.00<\/td><td>t(20) = 1.00<\/td><td>t-test<\/td><td>no_match<\/td><td>none<\/td><td>No match under tested assumptions (paired dz, independent equal-n, independent unequal-n range, each also with Hedges' small-sample correction). Tolerance = 0.01. A no-match can occur when fewer than 2 decimal places are reported.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>Bare g, t(23) = 2.73, p 0.013, g = 0.56.<\/td><td>g = 0.56<\/td><td>t(23) = 2.73<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>Curly, t(40) = 2.9, Hedges’ g = 0.45.<\/td><td>Hedges’ g = 0.45<\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>No apostrophe, t(40) = 2.9, Hedges g = 0.45.<\/td><td>Hedges g = 0.45<\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>Upper, t(40) = 2.9, HEDGES' G = 0.45.<\/td><td>HEDGES' G = 0.45<\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>Leading dot, t(40) = 2.9, g = .453.<\/td><td>g = .453<\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>Negative, t(30) = -2.5, g = -0.9.<\/td><td>g = -0.9<\/td><td>t(30) = -2.5<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>independent_unequal_n_range<\/td><td>Match under independent-samples unequal-n range assumption (closest split n1 = 13, n2 = 19, N = 32).<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>Two g, t(40) = 2.9, g = 0.95; g = 0.45.<\/td><td>g = 0.95<\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>independent_unequal_n_range<\/td><td>Match under independent-samples unequal-n range assumption (closest split n1 = 14, n2 = 28, N = 42).<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>Two tests, t(23) = 2.73; t(23) = 2.98, g = 0.56; g = 0.61.<\/td><td>g = 0.56<\/td><td>t(23) = 2.73<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>Two tests, t(23) = 2.73; t(23) = 2.98, g = 0.56; g = 0.61.<\/td><td>g = 0.61<\/td><td>t(23) = 2.98<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>g and d, t(40) = 2.9, g = 0.44, d = 0.45.<\/td><td>g = 0.44; d = 0.45<\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
+          "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"5\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"5\" selected>5<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Sentence<\/th><th>Effect Size<\/th><th>Reported Test<\/th><th>Test Type<\/th><th>d Coherence<\/th><th>d Assumption<\/th><th>d Coherence Note<\/th><th>eta Coherence<\/th><th>eta Assumption<\/th><th>eta Coherence Note<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>A was bigger than B, t(124) = 1.23, p 0.013, Hedges' g = 0.34.<\/td><td>Hedges' g = 0.34<\/td><td>t(124) = 1.23<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>independent_unequal_n_range<\/td><td>Match under independent-samples unequal-n range assumption (closest split n1 = 15, n2 = 111, N = 126).<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>A was bigger than B, t(20) = 1.00, p 0.32, Hedges' g = 3.00.<\/td><td>Hedges' g = 3.00<\/td><td>t(20) = 1.00<\/td><td>t-test<\/td><td>no_match<\/td><td>none<\/td><td>No match under tested assumptions (paired dz, independent equal-n, independent unequal-n range, each also with Hedges' small-sample correction). Tolerance = 0.01. A no-match can occur when fewer than 2 decimal places are reported.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>Bare g, t(23) = 2.73, p 0.013, g = 0.56.<\/td><td>g = 0.56<\/td><td>t(23) = 2.73<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>Curly, t(40) = 2.9, Hedges’ g = 0.45.<\/td><td>Hedges’ g = 0.45<\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>No apostrophe, t(40) = 2.9, Hedges g = 0.45.<\/td><td>Hedges g = 0.45<\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>Upper, t(40) = 2.9, HEDGES' G = 0.45.<\/td><td>HEDGES' G = 0.45<\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>Leading dot, t(40) = 2.9, g = .453.<\/td><td>g = .453<\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>Negative, t(30) = -2.5, g = -0.9.<\/td><td>g = -0.9<\/td><td>t(30) = -2.5<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>independent_unequal_n_range<\/td><td>Match under independent-samples unequal-n range assumption (closest split n1 = 13, n2 = 19, N = 32).<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>Two g, t(40) = 2.9, g = 0.95; g = 0.45.<\/td><td>g = 0.95; g = 0.45<\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>Two tests, t(23) = 2.73; t(23) = 2.98, g = 0.56; g = 0.61.<\/td><td>g = 0.56<\/td><td>t(23) = 2.73<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>Two tests, t(23) = 2.73; t(23) = 2.98, g = 0.56; g = 0.61.<\/td><td>g = 0.61<\/td><td>t(23) = 2.98<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>g and d, t(40) = 2.9, g = 0.44, d = 0.45.<\/td><td>g = 0.44; d = 0.45<\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
         ]
       },
       {
@@ -638,7 +638,7 @@
       {
         "t": "chr",
         "v": [
-          "All effect sizes were reported, but some appear inconsistent with the test statistic. This can be because the effect size is not clearly labeled (e.g., d, instead of d_rm), because the effect size is not reported with enough precision (e.g., 0.3 instead of 0.32), or because the effect size is incorrectly reported."
+          "All effect sizes were reported, but some appear inconsistent with the test statistic. This can be because the effect size is not clearly labeled (e.g., d, instead of d_rm), because the effect sizes is not reported with enough precisions (e.g., 0.3 instead of 0.32), or because the effect size is incorrectly reported."
         ]
       },
       {
@@ -698,6 +698,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

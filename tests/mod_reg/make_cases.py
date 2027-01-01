@@ -436,7 +436,7 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     (
         "empty_text",
         "a paper without text",
-        {**one(osf("5xysn"), "p_blank", [" ", ""]), "fake": "real"},
+        {**one(osf("5xysn"), "p_blank", [" ", ""]), "fake": "echo"},
     ),
     (
         "connfail",

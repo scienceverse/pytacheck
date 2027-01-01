@@ -14,7 +14,8 @@
       "traffic_light",
       "summary_text",
       "summary_table",
-      "llm"
+      "llm",
+      "na_replace"
     ],
     "v": [
       {
@@ -88,7 +89,7 @@
       {
         "t": "chr",
         "v": [
-          "0 of 2 papers have an open license; for 2 we found no license of the paper that this check knows."
+          "0 of 2 papers have an open license; 2 have no license that could be found."
         ]
       },
       {
@@ -97,7 +98,8 @@
         "names": [
           "paper_id",
           "license",
-          "open"
+          "open",
+          "found_by"
         ],
         "v": [
           {
@@ -117,6 +119,13 @@
           {
             "t": "lgl",
             "v": [
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               null,
               null
             ]
@@ -128,9 +137,23 @@
         "v": [
           false
         ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "open"
+        ],
+        "v": [
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          }
+        ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

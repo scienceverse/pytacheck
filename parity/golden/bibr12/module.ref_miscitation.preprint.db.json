@@ -88,7 +88,7 @@
       {
         "t": "chr",
         "v": [
-          "We checked 69 of 78 references; 9 had no DOI. Check that your text describes each paper below correctly. This module does not judge how a paper is cited, so correct citations are listed too.",
+          "We checked 69 of 78 references; 9 had no DOI.",
           "**10.18637/jss.v082.i13**\n\nlmerTest\n\nCheck it\n\n*1 Instance:*\n\n> We conducted the analyses in R (R Core Team, 2019; version 3.6.3) using the packages psych (Revelle, 2018; version 1.9.12.31), ez (Lawrence, 2016; version 4.4-0), afex (Singmann et al., 2020; version 0.27-2), emmeans (Lenth, 2019; version 1.4.5) and lmerTest (Kuznetsova et al., 2017; version 3.1-1)."
         ]
       },
@@ -101,7 +101,7 @@
       {
         "t": "chr",
         "v": [
-          "We found 1 commonly miscited paper among the references."
+          "We found 1 citation to papers that are commonly miscited."
         ]
       },
       {
@@ -134,6 +134,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

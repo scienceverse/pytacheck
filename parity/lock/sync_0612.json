@@ -1,0 +1,9 @@
+{
+"prereg.registration_ids.none": {"r": "2bb874e6576b757c", "py": "5ec3e60cb4391016", "diff": ["<root>"]},
+"ref_accuracy.offline.demo": {"r": "278a518ec94ace9b", "py": "616db12d150ed9ef", "diff": ["report[]"]},
+"report.ref_checked_text": {"r": "acea6db0788c6c47", "py": "cd03920426b06ade", "diff": ["[]"]},
+"scale_check.empty": {"r": "9a3d8f1ef5070898", "py": "635878f15b1b6704", "diff": ["summary_text[]"]},
+"scale_check.local_basic": {"r": "78a8b7940099520a", "py": "cb8a311067c5da57", "diff": ["report[]"]},
+"scale_check.local_panas": {"r": "edcf45d21e9c013e", "py": "c2ba9a48fb5b01ab", "diff": ["report[]", "summary_text[]"]},
+"scale_check.local_scales_mixed": {"r": "e70c404e1be4a0b6", "py": "71ae7a9b207ec1cc", "diff": ["report[]", "summary_text[]"]}
+}

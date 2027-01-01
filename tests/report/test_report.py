@@ -274,6 +274,27 @@ def test_module_report(demo):
     assert repr(module_output).startswith("Marginal Significance")
 
 
+def test_module_report_takes_the_form_of_the_report_type(demo):
+    """One output, written as each kind of report; only the full one needs a script (D132)."""
+    from metacheck.report.blocks import report_type
+
+    out = module_run(demo, "marginal")
+    forms, before = {}, report_type()
+    try:
+        for kind in ("checklist", "simple", "full"):
+            report_type(kind)
+            forms[kind] = module_report(out)
+    finally:
+        report_type(before)
+    for kind in ("checklist", "simple"):
+        assert 'class="dt-static' in forms[kind]
+        assert 'collapse="true"' not in forms[kind]  # nothing that needs a script to open
+    assert "::: {.callout" not in forms["checklist"]
+    assert "<summary>How It Works</summary>" in forms["checklist"]
+    assert 'class="dt-static' not in forms["full"]
+    assert '::: {.callout-note title="How It Works" collapse="true"}' in forms["full"]
+
+
 def test_module_report_howitworks(demo, test_module):
     module_output = module_run(demo, test_module("rp_validation"))
     rep = module_report(module_output)

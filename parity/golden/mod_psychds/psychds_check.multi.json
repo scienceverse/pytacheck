@@ -111,13 +111,13 @@
             "t": "chr",
             "v": [
               "README.md",
-              "study-ex1/README.txt",
+              "study-ex1/documentation/study1_README.txt",
               "study-ex1/data/study-s1_data.csv",
               "study-ex2/data/study-s2_data.csv",
               "study-ex1/analysis/an1.R",
               "study-ex1/materials/shared.pdf",
               "LICENSE",
-              "ro-crate-metadata.json",
+              "analysis/ro-crate-metadata.json",
               "study-pilot1/analysis/p.sps"
             ]
           },
@@ -131,7 +131,7 @@
               "move",
               "move",
               "present",
-              "present",
+              "move",
               "move"
             ]
           },
@@ -210,12 +210,12 @@
         "v": [
           "This module checks the repository against the Psych-DS dataset standard. We examined 9 files across 3 study groups.",
           "#### Compliance Checklist",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Requirement<\/th><th>Level<\/th><th>Status<\/th><th>Detail<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>dataset_description.json<\/td><td>required<\/td><td>missing<\/td><td>Root metadata file describing the dataset (required).<\/td><\/tr><tr class=\"even\"><td>data/ directory with data files<\/td><td>required<\/td><td>present<\/td><td>At least one machine-readable data file under data/ (required).<\/td><\/tr><tr class=\"odd\"><td>describable variables (variableMeasured)<\/td><td>required<\/td><td>present<\/td><td>Data files must have columns that can be read, so that variableMeasured can list them (required). This check does not read dataset_description.json, so it cannot say whether they are listed there.<\/td><\/tr><tr class=\"even\"><td>README<\/td><td>recommended<\/td><td>present<\/td><td>A README at the repository root (recommended).<\/td><\/tr><tr class=\"odd\"><td>CHANGES<\/td><td>recommended<\/td><td>missing<\/td><td>A CHANGES file logging dataset versions (recommended).<\/td><\/tr><tr class=\"even\"><td>variable descriptions<\/td><td>recommended<\/td><td>present<\/td><td>Codebook descriptions for variables improve reuse (recommended; see codebook_check).<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Requirement<\/th><th>Level<\/th><th>Status<\/th><th>Detail<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>dataset_description.json<\/td><td>required<\/td><td>missing<\/td><td>Root metadata file describing the dataset (required).<\/td><\/tr><tr class=\"even\"><td>data/ directory with data files<\/td><td>required<\/td><td>present<\/td><td>At least one machine-readable data file under data/ (required).<\/td><\/tr><tr class=\"odd\"><td>describable variables (variableMeasured)<\/td><td>required<\/td><td>present<\/td><td>Data files must have extractable, typed columns to populate variableMeasured (required).<\/td><\/tr><tr class=\"even\"><td>README<\/td><td>recommended<\/td><td>present<\/td><td>A README at the repository root (recommended).<\/td><\/tr><tr class=\"odd\"><td>CHANGES<\/td><td>recommended<\/td><td>missing<\/td><td>A CHANGES file logging dataset versions (recommended).<\/td><\/tr><tr class=\"even\"><td>variable descriptions<\/td><td>recommended<\/td><td>present<\/td><td>Codebook descriptions for variables improve reuse (recommended; see codebook_check).<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Target Psych-DS Structure",
-          "The tree below shows the Psych-DS layout this repository should have. Files in <span style=\"color:#c0392b\">red<\/span> are missing (`dataset_description.json` is required, `README` and `CHANGES` are recommended); files annotated *(move from ...)* or *(save as CSV from ...)* exist but are in another place or format.",
-          "<pre style=\"line-height:1.4\">\n├── study-ex1/\n│   ├── analysis/\n│   │   └── an1.R <span style=\"color:#b9770e\">(move from study1/an1.R)<\/span>\n│   ├── data/\n│   │   └── study-s1_data.csv <span style=\"color:#b9770e\">(move from study1/data/s1.csv)<\/span>\n│   ├── materials/\n│   │   └── shared.pdf <span style=\"color:#b9770e\">(move from materials/shared.pdf)<\/span>\n│   ├── <span style=\"color:#c0392b\">CHANGES  ← missing<\/span>\n│   ├── <span style=\"color:#c0392b\">dataset_description.json  ← missing<\/span>\n│   └── README.txt <span style=\"color:#b9770e\">(move from study1/README.txt)<\/span>\n├── study-ex2/\n│   ├── data/\n│   │   └── study-s2_data.csv <span style=\"color:#b9770e\">(save as CSV from study2/s2.xlsx)<\/span>\n│   ├── <span style=\"color:#c0392b\">CHANGES  ← missing<\/span>\n│   └── <span style=\"color:#c0392b\">dataset_description.json  ← missing<\/span>\n├── study-pilot1/\n│   ├── analysis/\n│   │   └── p.sps <span style=\"color:#b9770e\">(move from pilot/p.sps)<\/span>\n│   ├── <span style=\"color:#c0392b\">CHANGES  ← missing<\/span>\n│   └── <span style=\"color:#c0392b\">dataset_description.json  ← missing<\/span>\n├── <span style=\"color:#c0392b\">CHANGES  ← missing<\/span>\n├── LICENSE\n├── README.md\n└── ro-crate-metadata.json\n<\/pre>",
+          "The tree below shows the Psych-DS layout this repository should have. Files in <span style=\"color:#c0392b\">red<\/span> are required but missing; files annotated *(move from ...)* exist but need relocating.",
+          "<pre style=\"line-height:1.4\">\n├── analysis/\n│   └── ro-crate-metadata.json <span style=\"color:#b9770e\">(move from ro-crate-metadata.json)<\/span>\n├── study-ex1/\n│   ├── analysis/\n│   │   └── an1.R <span style=\"color:#b9770e\">(move from study1/an1.R)<\/span>\n│   ├── data/\n│   │   └── study-s1_data.csv <span style=\"color:#b9770e\">(move from study1/data/s1.csv)<\/span>\n│   ├── documentation/\n│   │   └── study1_README.txt <span style=\"color:#b9770e\">(move from study1/README.txt)<\/span>\n│   ├── materials/\n│   │   └── shared.pdf <span style=\"color:#b9770e\">(move from materials/shared.pdf)<\/span>\n│   ├── <span style=\"color:#c0392b\">CHANGES  ← missing<\/span>\n│   └── <span style=\"color:#c0392b\">dataset_description.json  ← missing<\/span>\n├── study-ex2/\n│   ├── data/\n│   │   └── study-s2_data.csv <span style=\"color:#b9770e\">(move from study2/s2.xlsx)<\/span>\n│   ├── <span style=\"color:#c0392b\">CHANGES  ← missing<\/span>\n│   └── <span style=\"color:#c0392b\">dataset_description.json  ← missing<\/span>\n├── study-pilot1/\n│   ├── analysis/\n│   │   └── p.sps <span style=\"color:#b9770e\">(move from pilot/p.sps)<\/span>\n│   ├── <span style=\"color:#c0392b\">CHANGES  ← missing<\/span>\n│   └── <span style=\"color:#c0392b\">dataset_description.json  ← missing<\/span>\n├── <span style=\"color:#c0392b\">CHANGES  ← missing<\/span>\n├── LICENSE\n└── README.md\n<\/pre>",
           "#### Suggestions",
-          "- **Add** dataset_description.json — Root metadata file describing the dataset (required).\n- **Move** `study1/README.txt` → `study-ex1/README.txt`.\n- **Move** `study1/data/s1.csv` → `study-ex1/data/study-s1_data.csv`.\n- **Save** the table in `study2/s2.xlsx` as a CSV file, `study-ex2/data/study-s2_data.csv`, and keep the original next to it.\n- **Move** `study1/an1.R` → `study-ex1/analysis/an1.R`.\n- **Move** `materials/shared.pdf` → `study-ex1/materials/shared.pdf`.\n- ...and 1 more file to relocate.\n- **Add** CHANGES — A CHANGES file logging dataset versions (recommended)."
+          "- **Add** dataset_description.json — Root metadata file describing the dataset (required).\n- **Move** `study1/README.txt` → `study-ex1/documentation/study1_README.txt`.\n- **Move** `study1/data/s1.csv` → `study-ex1/data/study-s1_data.csv`.\n- **Move** `study2/s2.xlsx` → `study-ex2/data/study-s2_data.csv`.\n- **Move** `study1/an1.R` → `study-ex1/analysis/an1.R`.\n- **Move** `materials/shared.pdf` → `study-ex1/materials/shared.pdf`.\n- ...and 2 more files to relocate.\n- **Add** CHANGES — A CHANGES file logging dataset versions (recommended)."
         ]
       },
       {
@@ -227,7 +227,7 @@
       {
         "t": "chr",
         "v": [
-          "\n-  2 of 3 required Psych-DS items present; 1 missing.\n-  6 files are not where the suggested Psych-DS layout puts them.\n-  1 recommended item missing."
+          "\n-  2 of 3 required Psych-DS items present; 1 missing.\n-  7 files would need to move to a Psych-DS location.\n-  1 recommended item missing."
         ]
       },
       {
@@ -275,7 +275,7 @@
           {
             "t": "int",
             "v": [
-              6
+              7
             ]
           }
         ]
@@ -305,6 +305,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

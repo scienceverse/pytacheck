@@ -64,7 +64,7 @@
 # They read tests/io/fixtures/dir_case, a copy of the XML fixtures kept apart so
 # that adding a fixture to tests/io/fixtures does not change these goldens.
 - "id": "grobid_to_bibr.dir.null_save"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U17", "reason": "the folder's TEI files convert as in metacheck except edge_body, whose nested-div paragraphs are not repeated (later text_ids, xref/eq rows and the unmapped-xref count follow) and whose link words 'the GitHub repo' are kept with the href after them (U28), and figure_twice, whose headless first div with two 'Figure N' sentences is a figure section (metacheck: intro)"}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U17", "reason": "the folder's TEI files convert as in metacheck except edge_body, whose nested-div paragraphs are not repeated (later text_ids, xref/eq rows and the unmapped-xref count follow) and whose link words 'the GitHub repo' are kept with the href after them (U28), and figure_twice, whose headless first div with two 'Figure N' sentences is a figure section (metacheck: intro) (also D186)"}
   "r": "grobid_to_bibr"
   "py": "metacheck.io.grobid.grobid_to_bibr"
   "args":
@@ -281,7 +281,7 @@
     "file_path": {"$file": "tests/io/fixtures/dotonly"}
     "api_url": "unused"
 - "id": "convert.xml_dir"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U17", "reason": "the folder's TEI files convert as in metacheck except edge_body, whose nested-div paragraphs are not repeated (later text_ids, xref/eq rows and the unmapped-xref count follow) and whose link words 'the GitHub repo' are kept with the href after them (U28), and figure_twice, whose headless first div with two 'Figure N' sentences is a figure section (metacheck: intro)"}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U17", "reason": "the folder's TEI files convert as in metacheck except edge_body, whose nested-div paragraphs are not repeated (later text_ids, xref/eq rows and the unmapped-xref count follow) and whose link words 'the GitHub repo' are kept with the href after them (U28), and figure_twice, whose headless first div with two 'Figure N' sentences is a figure section (metacheck: intro) (also D186)"}
   "r": "convert"
   "py": "metacheck.io.convert.convert"
   "args":

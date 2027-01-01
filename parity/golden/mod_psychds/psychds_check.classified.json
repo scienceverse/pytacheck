@@ -142,7 +142,7 @@
               "materials/img1.png",
               "outputs/fig1.pdf",
               "unknown/notes.xyz",
-              "CHANGES.md",
+              "documentation/CHANGES.md",
               "dataset_description.json",
               "data/study-scores_data.csv",
               "data/eeg.npy",
@@ -162,7 +162,7 @@
               "move",
               "move",
               "move",
-              "present",
+              "move",
               "present",
               "move",
               "present",
@@ -269,24 +269,24 @@
         "v": [
           "This module checks the repository against the Psych-DS dataset standard. We examined 15 files across 1 study group.",
           "#### Compliance Checklist",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Requirement<\/th><th>Level<\/th><th>Status<\/th><th>Detail<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>dataset_description.json<\/td><td>required<\/td><td>present<\/td><td>Root metadata file describing the dataset (required).<\/td><\/tr><tr class=\"even\"><td>data/ directory with data files<\/td><td>required<\/td><td>present<\/td><td>At least one machine-readable data file under data/ (required).<\/td><\/tr><tr class=\"odd\"><td>describable variables (variableMeasured)<\/td><td>required<\/td><td>present<\/td><td>Data files must have columns that can be read, so that variableMeasured can list them (required). This check does not read dataset_description.json, so it cannot say whether they are listed there.<\/td><\/tr><tr class=\"even\"><td>README<\/td><td>recommended<\/td><td>present<\/td><td>A README at the repository root (recommended).<\/td><\/tr><tr class=\"odd\"><td>CHANGES<\/td><td>recommended<\/td><td>present<\/td><td>A CHANGES file logging dataset versions (recommended).<\/td><\/tr><tr class=\"even\"><td>variable descriptions<\/td><td>recommended<\/td><td>present<\/td><td>Codebook descriptions for variables improve reuse (recommended; see codebook_check).<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Requirement<\/th><th>Level<\/th><th>Status<\/th><th>Detail<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>dataset_description.json<\/td><td>required<\/td><td>present<\/td><td>Root metadata file describing the dataset (required).<\/td><\/tr><tr class=\"even\"><td>data/ directory with data files<\/td><td>required<\/td><td>present<\/td><td>At least one machine-readable data file under data/ (required).<\/td><\/tr><tr class=\"odd\"><td>describable variables (variableMeasured)<\/td><td>required<\/td><td>present<\/td><td>Data files must have extractable, typed columns to populate variableMeasured (required).<\/td><\/tr><tr class=\"even\"><td>README<\/td><td>recommended<\/td><td>present<\/td><td>A README at the repository root (recommended).<\/td><\/tr><tr class=\"odd\"><td>CHANGES<\/td><td>recommended<\/td><td>present<\/td><td>A CHANGES file logging dataset versions (recommended).<\/td><\/tr><tr class=\"even\"><td>variable descriptions<\/td><td>recommended<\/td><td>present<\/td><td>Codebook descriptions for variables improve reuse (recommended; see codebook_check).<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Target Psych-DS Structure",
-          "The tree below shows the Psych-DS layout this repository should have. Files in <span style=\"color:#c0392b\">red<\/span> are missing (`dataset_description.json` is required, `README` and `CHANGES` are recommended); files annotated *(move from ...)* or *(save as CSV from ...)* exist but are in another place or format.",
-          "<pre style=\"line-height:1.4\">\n├── analysis/\n│   └── model.R\n├── data/\n│   ├── eeg.npy\n│   ├── study-raw_data.csv <span style=\"color:#b9770e\">(save as CSV from data/raw.sav)<\/span>\n│   └── study-scores_data.csv <span style=\"color:#b9770e\">(save as CSV from data/scores.xlsx)<\/span>\n├── documentation/\n│   ├── codebook.csv <span style=\"color:#b9770e\">(move from data/codebook.csv)<\/span>\n│   ├── codebook.xlsx <span style=\"color:#b9770e\">(move from docs/codebook.xlsx)<\/span>\n│   └── survey.qsf <span style=\"color:#b9770e\">(move from materials/survey.qsf)<\/span>\n├── materials/\n│   └── img1.png <span style=\"color:#b9770e\">(move from stimuli/img1.png)<\/span>\n├── results/\n│   ├── fig1.pdf\n│   └── table.html <span style=\"color:#b9770e\">(move from output/table.html)<\/span>\n├── CHANGES.md\n├── dataset_description.json\n├── LICENSE\n├── notes.xyz\n└── README.md\n<\/pre>",
+          "The tree below shows the Psych-DS layout this repository should have. Files in <span style=\"color:#c0392b\">red<\/span> are required but missing; files annotated *(move from ...)* exist but need relocating.",
+          "<pre style=\"line-height:1.4\">\n├── analysis/\n│   └── model.R\n├── data/\n│   ├── eeg.npy\n│   ├── study-raw_data.csv <span style=\"color:#b9770e\">(move from data/raw.sav)<\/span>\n│   └── study-scores_data.csv <span style=\"color:#b9770e\">(move from data/scores.xlsx)<\/span>\n├── documentation/\n│   ├── CHANGES.md <span style=\"color:#b9770e\">(move from CHANGES.md)<\/span>\n│   ├── codebook.csv <span style=\"color:#b9770e\">(move from data/codebook.csv)<\/span>\n│   ├── codebook.xlsx <span style=\"color:#b9770e\">(move from docs/codebook.xlsx)<\/span>\n│   └── survey.qsf <span style=\"color:#b9770e\">(move from materials/survey.qsf)<\/span>\n├── materials/\n│   └── img1.png <span style=\"color:#b9770e\">(move from stimuli/img1.png)<\/span>\n├── outputs/\n│   ├── fig1.pdf <span style=\"color:#b9770e\">(move from results/fig1.pdf)<\/span>\n│   └── table.html <span style=\"color:#b9770e\">(move from output/table.html)<\/span>\n├── unknown/\n│   └── notes.xyz <span style=\"color:#b9770e\">(move from notes.xyz)<\/span>\n├── dataset_description.json\n├── LICENSE\n└── README.md\n<\/pre>",
           "#### Suggestions",
-          "- **Save** the table in `data/raw.sav` as a CSV file, `data/study-raw_data.csv`, and keep the original next to it.\n- **Move** `docs/codebook.xlsx` → `documentation/codebook.xlsx`.\n- **Move** `stimuli/img1.png` → `materials/img1.png`.\n- **Save** the table in `data/scores.xlsx` as a CSV file, `data/study-scores_data.csv`, and keep the original next to it.\n- **Move** `materials/survey.qsf` → `documentation/survey.qsf`.\n- ...and 2 more files to relocate.\n- **Document** the 3 of 6 data columns without a codebook description (see codebook_check)."
+          "- **Move** `data/raw.sav` → `data/study-raw_data.csv`.\n- **Move** `docs/codebook.xlsx` → `documentation/codebook.xlsx`.\n- **Move** `stimuli/img1.png` → `materials/img1.png`.\n- **Move** `results/fig1.pdf` → `outputs/fig1.pdf`.\n- **Move** `notes.xyz` → `unknown/notes.xyz`.\n- ...and 5 more files to relocate.\n- **Document** the 3 of 6 data columns without a codebook description (see codebook_check)."
         ]
       },
       {
         "t": "chr",
         "v": [
-          "yellow"
+          "green"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "\n-  3 of 3 required Psych-DS items present; 0 missing.\n-  No folder has both a `dataset_description.json` and a data file with a Psych-DS name, such as `data/study-1_data.csv`.\n-  7 files are not where the suggested Psych-DS layout puts them."
+          "This repository already contains the files required for a Psych-DS dataset."
         ]
       },
       {
@@ -334,7 +334,7 @@
           {
             "t": "int",
             "v": [
-              7
+              10
             ]
           }
         ]
@@ -364,6 +364,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

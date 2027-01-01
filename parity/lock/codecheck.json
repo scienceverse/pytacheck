@@ -11,5 +11,9 @@
 "code_extract_r.text.params.doc2": {"r": "b7c5a8de63ce4525", "py": "9226c4f4b567a245", "diff": ["[]"]},
 "code_extract_r.text.unbalanced.doc0": {"r": "9333b8d2a314ce0b", "py": "1fa3d5e2966009cb", "diff": ["<root>"]},
 "code_extract_r.text.unbalanced.doc1": {"r": "218b2e02d6a3067e", "py": "9469aad822863298", "diff": ["<root>"]},
-"code_extract_r.text.unbalanced.doc2": {"r": "1111e3a01ded318d", "py": "9469aad822863298", "diff": ["[]"]}
+"code_extract_r.text.unbalanced.doc2": {"r": "1111e3a01ded318d", "py": "9469aad822863298", "diff": ["[]"]},
+"code_library_lines.my_langs_analysis_do": {"r": "409b2f47b28170cc", "py": "482e18aa18f3a74a", "diff": ["<root>"]},
+"code_library_lines.sample.SPSS": {"r": "3a4a03669f0d4ca3", "py": "1e033efd3f1b9192", "diff": ["<root>"]},
+"code_library_lines.sample.Stata": {"r": "3a30da93a8c0d9bf", "py": "f97f9662faf75d47", "diff": ["<root>"]},
+"code_library_lines.study_1_script_do": {"r": "8d668007facfe134", "py": "1e033efd3f1b9192", "diff": ["<root>"]}
 }

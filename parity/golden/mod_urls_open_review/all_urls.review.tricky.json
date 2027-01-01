@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 13,
+        "nrow": 16,
         "names": [
           "text",
           "text_id",
@@ -50,24 +50,25 @@
           "paper_id",
           "header",
           "section_type",
-          "link_text",
-          "url",
-          "domain",
-          "source"
+          "place",
+          "table_id"
         ],
         "v": [
           {
             "t": "chr",
             "v": [
               "HTTPS://osf.io/ABC_def-1",
-              "10.1234/abc",
+              "1.2.3.4",
+              "999.999.999.999",
               "www.site.co.uk/path?x=1&y=2#frag",
               "https://osf.io/x",
               "https://a.bc/d",
-              "doi:10.5555/xyz.abc",
-              "naïve.org/x",
-              "über.de",
-              "ftp://files.example.net/pub",
+              "xyz.abc",
+              "data.csv",
+              "fig.png",
+              "ve.org/x",
+              "ber.de",
+              "files.example.net/pub",
               "https://osf.io/abc",
               "https://osf.io/d,e,f",
               "https://osf.io/abc",
@@ -79,10 +80,13 @@
             "v": [
               1,
               3,
+              3,
               4,
               5,
               5,
               5,
+              6,
+              6,
               7,
               7,
               8,
@@ -107,21 +111,6 @@
               1,
               1,
               1,
-              1
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
               1,
               1,
               1,
@@ -131,6 +120,30 @@
           {
             "t": "int",
             "v": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
               null,
               null,
               null,
@@ -151,10 +164,13 @@
             "v": [
               "See HTTPS://OSF.IO/ABC_def-1/ and http://localhost:8080/x.",
               "Values 1.2.3.4 and 999.999.999.999 and 10.1234/abc.",
+              "Values 1.2.3.4 and 999.999.999.999 and 10.1234/abc.",
               "Visit www.site.co.uk/path?x=1&y=2#frag today.",
               "Links (https://osf.io/x), <https://a.bc/d> and [doi:10.5555/xyz.abc].",
               "Links (https://osf.io/x), <https://a.bc/d> and [doi:10.5555/xyz.abc].",
               "Links (https://osf.io/x), <https://a.bc/d> and [doi:10.5555/xyz.abc].",
+              "The file data.csv and script analysis.R and fig.png were used.",
+              "The file data.csv and script analysis.R and fig.png were used.",
               "Café.com and naïve.org/x and über.de are sites.",
               "Café.com and naïve.org/x and über.de are sites.",
               "Mail me at someone@example.com or ftp://files.example.net/pub.",
@@ -179,6 +195,9 @@
               null,
               null,
               null,
+              null,
+              null,
+              null,
               null
             ]
           },
@@ -197,12 +216,18 @@
               "6c4258abe0fec3",
               "6c4258abe0fec3",
               "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
               "6c4258abe0fec3"
             ]
           },
           {
             "t": "chr",
             "v": [
+              "Test",
+              "Test",
+              "Test",
               "Test",
               "Test",
               "Test",
@@ -233,12 +258,39 @@
               "unknown",
               "unknown",
               "unknown",
+              "unknown",
+              "unknown",
+              "unknown",
               "unknown"
             ]
           },
           {
             "t": "chr",
             "v": [
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
               null,
               null,
               null,
@@ -253,67 +305,13 @@
               null,
               null
             ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "HTTPS://osf.io/ABC_def-1",
-              "https://doi.org/10.1234/abc",
-              "https://www.site.co.uk/path?x=1&y=2#frag",
-              "https://osf.io/x",
-              "https://a.bc/d",
-              "https://doi.org/10.5555/xyz.abc",
-              "https://naïve.org/x",
-              "https://über.de",
-              "ftp://files.example.net/pub",
-              "https://osf.io/abc",
-              "https://osf.io/d,e,f",
-              "https://osf.io/abc",
-              "https://github.com"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "osf.io",
-              "doi.org",
-              "site.co.uk",
-              "osf.io",
-              "a.bc",
-              "doi.org",
-              "naïve.org",
-              "über.de",
-              "files.example.net",
-              "osf.io",
-              "osf.io",
-              "osf.io",
-              "github.com"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "text",
-              "text",
-              "text",
-              "text",
-              "text",
-              "text",
-              "text",
-              "text",
-              "text",
-              "text",
-              "text",
-              "text",
-              "text"
-            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\" data-escape=\"1\"><thead><tr><th>URL<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>HTTPS://osf.io/ABC_def-1<\/td><\/tr><tr class=\"even\"><td>https://doi.org/10.1234/abc<\/td><\/tr><tr class=\"odd\"><td>https://www.site.co.uk/path?x=1&amp;y=2#frag<\/td><\/tr><tr class=\"even\"><td>https://osf.io/x<\/td><\/tr><tr class=\"odd\"><td>https://a.bc/d<\/td><\/tr><tr class=\"even\"><td>https://doi.org/10.5555/xyz.abc<\/td><\/tr><tr class=\"odd\"><td>https://naïve.org/x<\/td><\/tr><tr class=\"even\"><td>https://über.de<\/td><\/tr><tr class=\"odd\"><td>ftp://files.example.net/pub<\/td><\/tr><tr class=\"even\"><td>https://osf.io/abc<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/d,e,f<\/td><\/tr><tr class=\"even\"><td>https://osf.io/abc<\/td><\/tr><tr class=\"odd\"><td>https://github.com<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          ""
         ]
       },
       {
@@ -323,10 +321,7 @@
         ]
       },
       {
-        "t": "chr",
-        "v": [
-          "We found 13 possible URLs."
-        ]
+        "t": "null"
       },
       {
         "t": "df",
@@ -345,7 +340,7 @@
           {
             "t": "int",
             "v": [
-              13
+              16
             ]
           }
         ]
@@ -364,6 +359,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

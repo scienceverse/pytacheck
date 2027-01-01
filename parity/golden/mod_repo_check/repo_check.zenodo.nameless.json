@@ -175,7 +175,7 @@
           "#### Whose Deposits",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Cited in<\/th><th>Whose<\/th><th>Why<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://zenodo.org/records/5559002' target='_blank'>zenodo.org/records/5559002<\/a><\/td><td>text<\/td><td>the authors', for this paper<\/td><td>a link in the main text, not shown to be anyone else's<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Repositories",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Platform<\/th><th class=\"dt-right\">All Files<\/th><th class=\"dt-right\">Data Files<\/th><th class=\"dt-right\">Code Files<\/th><th class=\"dt-right\">READMEs<\/th><th class=\"dt-right\">Archives<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://zenodo.org/records/5559002' target='_blank'>zenodo.org/records/5559002<\/a><\/td><td>zenodo<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Platform<\/th><th class=\"n\">All Files<\/th><th class=\"n\">Data Files<\/th><th class=\"n\">Code Files<\/th><th class=\"n\">READMEs<\/th><th class=\"n\">Archives<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://zenodo.org/records/5559002' target='_blank'>zenodo.org/records/5559002<\/a><\/td><td>zenodo<\/td><td class=\"n\">1<\/td><td class=\"n\">1<\/td><td class=\"n\">0<\/td><td class=\"n\">0<\/td><td class=\"n\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Files",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>File<\/th><th>Size<\/th><th>Type<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>https://zenodo.org/records/5559002<\/td><td><a href='https://zenodo.org/api/records/5559002/files/data.csv/content' target='_blank'>data.csv<\/a><\/td><td>10 B<\/td><td>data<\/td><\/tr><tr class=\"even\"><td>https://zenodo.org/records/5559002<\/td><td data-na=\"1\"><\/td><td>1 B<\/td><td>other<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### README Files\n\nREADME files are a way to document the contents and structure of a folder, helping users locate the information they need. You can use a README to document changes to a repository, and explain how files are named. Please consider adding a README to each repository or including 'README' in the name of your overview document.",
@@ -1181,6 +1181,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

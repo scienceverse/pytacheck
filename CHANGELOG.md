@@ -9,6 +9,46 @@ package's. The R commit each release is compared against is in
 
 - **Fixed (reports):** with markdown-it-py 4.3 or later, a plain `<` in a text took everything up to the next tag of the paragraph with it: `small (p < .05) and <em>large</em>` became `small (p <em>large</em>`. With 4.4 or later the library's own rules for tags are used again.
 
+### Upstream sync: metacheck 0.6.1.24 → 0.6.2.30 (`dev` at 96d834fd)
+
+The parity checks now compare with metacheck 0.6.2.30. Four changes alter what an existing script gets:
+
+- **Changed:** `report()` and `module_report()` write the checklist report by default, as metacheck does: the details of each check are folded, and the tables are static. `report_type("full")` gives the report of before.
+- **Changed:** `text_search()` also searches the cells of a paper's tables, and so does every check. Each row is one line of text, in which a value below a heading that names a statistic is written as in a sentence. Tests and effect sizes that stand only in a table are found now, so `stat_check`, `stat_effect_size` and the p-value checks list more. `text_search(tables=False)` leaves them out. On 150 labelled papers, recall rises from 0.90 to 0.94 for p-values in tables and from 0.77 to 0.87 for the tests `stat_check` checks. `stat_effect_size` now also lists rows that are no tests, such as "Adj. R²" below a column "t" (U382, as in metacheck).
+- **Changed:** `power` reports only the paragraphs in which the authors set out a power analysis for their own study. Most values are read from the text by rules, and a language model is asked twice: what the paragraph is about, and for the values. On 150 labelled papers, F1 rises from 0.52 to 0.78: no false alarm (23 before), 5 of 14 analyses missed (1 before).
+- **Changed:** `ethics_check` says what kind of statement a paper has, what kind of data it uses, and how sure it is (`ethics_kind`, `data_source`, `ethics_flag`). With a language model the light can be red. On the same papers, F1 for "needs a statement" rises from 0.79 to 0.93.
+
+Statistics and text:
+
+- **Added:** `study_sections()` and `study_paragraphs()` say which study or experiment each section and paragraph belongs to.
+- **Changed:** `marginal` knows more ways to call a p-value marginal and leaves out sentences that do not (F1 0.33 to 1.0, on 5 cases).
+- **Changed:** `stats()` and `stat_check` read numbers as `extract_p_values()` does: decimal commas, raised points and powers of ten. `stat_check` says when a flagged p-value can be one that was corrected for several comparisons.
+- **Added:** "n.s." directly after a test statistic is read as a p-value without a value, letters of Unicode's mathematical alphabets are read as ordinary letters, and formulas in Elsevier's XML are read as printed.
+- **Fixed:** the subscript t of another symbol ("R t = 1.35") is no t-test.
+- **Changed:** `stat_p_nonsig` has more flags and its advice follows the sentence. One model call that fails no longer makes the whole check count as failed.
+- **Added:** the tables of Taylor & Francis's XML (OASIS model) are read with their cells, and every author note of a publisher's XML is kept as a footnote.
+
+References, repositories and data:
+
+- **Added:** `ref_pubpeer` gives the date of the last comment and PubPeer's notices. `ref_retraction`, `ref_pubpeer`, `ref_replication` and `ref_miscitation` say for how many references the search for a DOI failed.
+- **Added:** `repo_check(resolve_unknown_dois=True)` and `repo_check(datacite_reverse=True)` find deposits through DOIs of unknown repositories and through DataCite (`unknown_doi_links()`, `datacite_related_deposits()`).
+- **Changed:** a repository, DOI or registration is reported as one that does not exist only when the archive says so. A refusal or an error is named as such. A service that asks for a wait of more than 5 minutes is left out, with a message (`metacheck.max_retry_wait`).
+- **Changed:** in a repository larger than the download limit, code, readmes and codebooks are downloaded first. All repositories of a paper together get at most twice the time limit of one, and many files of a GitHub or GitLab repository are fetched with git when it is installed.
+- **Fixed:** tar archives with many files or special file names are unpacked, and a link to a file outside the archive is not followed.
+- **Changed:** `data_check` and `codebook_check` no longer run for hours on a text file with one very long line, the metadata of very large repositories are made faster, and a report shows the first 20 rows of each data file.
+- **Changed:** `reproducibility_check` downloads the files that the code names, keeps the log of each program, and does not prepare a run for which too little time is left.
+- **Fixed:** `reg_check` works with the current RegCheck server. Do not use earlier results of `client="ollama"`: the local server gave the model the code of a PDF file instead of the text. `"groq"` is no longer a client, and comparisons that failed are counted as failed.
+
+Kept from metacheck's branch `shadow/audit-2-metacheck` (Jakub Werner's corrections, which `dev` does not have; `docs/UPSTREAM_ISSUES.md`, D182 to D197):
+
+- **Changed:** the texts of all checks say what was counted and what the check could not know.
+- **Fixed:** `ref_consistency` looks for the other half of a lost link before it reports a reference as not cited, `add_bib_match()` keeps earlier matches when a lookup fails, and an effect size belongs to the test it stands next to.
+- **Fixed:** more statements are found and fewer other sentences are taken for one (conflicts of interest, funding, ethics, licences, shared data). A mention of where the disclosure forms are is no longer taken for a statement of interests (D189).
+- **Fixed:** values of columns with personal information are left out of the description of a data file, and a table with more than 5,000 columns is described in outline.
+- **Added:** `all_urls(scope=)`, and `use_bibr=True` by default in `all_urls`, `coi_check`, `ethics_check`, `funding_check` and `open_practices`.
+
+Faults of metacheck 0.6.2.30 that pytacheck does not have: `d_rm` is 1.41 times too high (`U386`), spaces get lost between elements of a publisher's XML (`U381`), and table rows count in the test for a paper's language (`U383`).
+
 ## 0.4.0a3
 
 Third pre-release on PyPI. Compared against the R package at commit

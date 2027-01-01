@@ -245,15 +245,15 @@
       {
         "t": "chr",
         "v": [
-          "This module assesses whether the paper's code could be run on its data, and — because `execute = TRUE` — **also tried to run it**. We examined 1 R code file.",
+          "This module assesses whether the paper's code could be run on its data, and — because `execute = TRUE` — **actually ran it**. We examined 1 R code file.",
           "#### Run order",
           "The scripts were ordered by their data dependencies (a script writing a file another reads runs first), `source()` calls, and numeric filename prefixes.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>model_object.R<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"n\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"n\">1<\/td><td>model_object.R<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### File paths",
-          "Every data path written out in the code works in the repository as deposited.",
+          "Every data path in the code works in the repository as deposited.",
           "#### Execution",
           "**The code was run.** Each script ran in an isolated subprocess against a throwaway copy of the repository, in the run order above, with a 60-second per-script timeout. Of 1 script: 1 ran without error, 0 errored, 0 timed out, 0 could not run because one of its own dependencies is unavailable, 0 did not parse. Running against current package versions: a break can reflect version drift, which argues for pinning versions.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Outcome<\/th><th>Detail<\/th><th class=\"dt-right\">Time (s)<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>model_object.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Outcome<\/th><th>Detail<\/th><th class=\"n\">Time (s)<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>model_object.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"n\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "*Expand a row below to see the output each script produced.*",
           "::: {.callout-tip title=\"Output — model_object.R (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n<pre class=\"repro-output\">&gt; dat &lt;- read.csv(\"data.csv\")\n&gt; m &lt;- lm(x ~ g, data = dat)\n&gt; anova(m)\nAnalysis of Variance Table\n\nResponse: x\n          Df Sum Sq Mean Sq F value  Pr(&gt;F)  \ng          1     21    21.0      15 0.01172 *\nResiduals  5      7     1.4                  \n---\nSignif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1\n&gt; s &lt;- summary(m)\n&gt; s$coefficients[2, , drop = FALSE]\n   Estimate Std. Error  t value   Pr(&gt;|t|)\ngb      3.5  0.9036961 3.872983 0.01172481<\/pre>\n\n:::\n"
         ]
@@ -802,8 +802,7 @@
                                   "Estimate",
                                   "Std. Error",
                                   "t value",
-                                  "Pr(>|t|)",
-                                  "df"
+                                  "Pr(>|t|)"
                                 ],
                                 "v": [
                                   {
@@ -829,12 +828,6 @@
                                     "v": [
                                       0.0327199355509337
                                     ]
-                                  },
-                                  {
-                                    "t": "int",
-                                    "v": [
-                                      5
-                                    ]
                                   }
                                 ]
                               }
@@ -859,8 +852,7 @@
                                   "Estimate",
                                   "Std. Error",
                                   "t value",
-                                  "Pr(>|t|)",
-                                  "df"
+                                  "Pr(>|t|)"
                                 ],
                                 "v": [
                                   {
@@ -885,12 +877,6 @@
                                     "t": "dbl",
                                     "v": [
                                       0.0117248110039546
-                                    ]
-                                  },
-                                  {
-                                    "t": "int",
-                                    "v": [
-                                      5
                                     ]
                                   }
                                 ]
@@ -1660,8 +1646,7 @@
                                       "estimate",
                                       "std_error",
                                       "t_value",
-                                      "pr_t",
-                                      "df"
+                                      "pr_t"
                                     ],
                                     "v": [
                                       {
@@ -1859,55 +1844,6 @@
                                             ]
                                           }
                                         ]
-                                      },
-                                      {
-                                        "t": "list",
-                                        "names": [
-                                          "result_id",
-                                          "statistic",
-                                          "value",
-                                          "value_text",
-                                          "stato_label",
-                                          "stato_iri"
-                                        ],
-                                        "v": [
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "model_object_r_l4_1_r1_df"
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "df"
-                                            ]
-                                          },
-                                          {
-                                            "t": "dbl",
-                                            "v": [
-                                              5
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "5"
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "number of degrees of freedom"
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "http://purl.obolibrary.org/obo/STATO_0000069"
-                                            ]
-                                          }
-                                        ]
                                       }
                                     ]
                                   }
@@ -1946,8 +1882,7 @@
                                       "estimate",
                                       "std_error",
                                       "t_value",
-                                      "pr_t",
-                                      "df"
+                                      "pr_t"
                                     ],
                                     "v": [
                                       {
@@ -2142,55 +2077,6 @@
                                             "t": "chr",
                                             "v": [
                                               "http://purl.obolibrary.org/obo/STATO_0000700"
-                                            ]
-                                          }
-                                        ]
-                                      },
-                                      {
-                                        "t": "list",
-                                        "names": [
-                                          "result_id",
-                                          "statistic",
-                                          "value",
-                                          "value_text",
-                                          "stato_label",
-                                          "stato_iri"
-                                        ],
-                                        "v": [
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "model_object_r_l4_1_r2_df"
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "df"
-                                            ]
-                                          },
-                                          {
-                                            "t": "dbl",
-                                            "v": [
-                                              5
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "5"
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "number of degrees of freedom"
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "http://purl.obolibrary.org/obo/STATO_0000069"
                                             ]
                                           }
                                         ]
@@ -2809,7 +2695,7 @@
               },
               {
                 "t": "df",
-                "nrow": 28,
+                "nrow": 26,
                 "names": [
                   "paper_id",
                   "source_file",
@@ -2828,8 +2714,6 @@
                   {
                     "t": "chr",
                     "v": [
-                      "p1",
-                      "p1",
                       "p1",
                       "p1",
                       "p1",
@@ -2886,8 +2770,6 @@
                       "model_object.R",
                       "model_object.R",
                       "model_object.R",
-                      "model_object.R",
-                      "model_object.R",
                       "model_object.R"
                     ]
                   },
@@ -2906,8 +2788,6 @@
                       "model_object_r_l4_1_intercept",
                       "model_object_r_l4_1_intercept",
                       "model_object_r_l4_1_intercept",
-                      "model_object_r_l4_1_intercept",
-                      "model_object_r_l4_1_gb",
                       "model_object_r_l4_1_gb",
                       "model_object_r_l4_1_gb",
                       "model_object_r_l4_1_gb",
@@ -2939,12 +2819,10 @@
                       "model_object_r_l4_1_r1_std_error",
                       "model_object_r_l4_1_r1_t_value",
                       "model_object_r_l4_1_r1_pr_t",
-                      "model_object_r_l4_1_r1_df",
                       "model_object_r_l4_1_r2_estimate",
                       "model_object_r_l4_1_r2_std_error",
                       "model_object_r_l4_1_r2_t_value",
                       "model_object_r_l4_1_r2_pr_t",
-                      "model_object_r_l4_1_r2_df",
                       "model_object_r_l4_1_r3_f",
                       "model_object_r_l4_1_r3_df1",
                       "model_object_r_l4_1_r3_df2",
@@ -2982,8 +2860,6 @@
                       "lm",
                       "lm",
                       "lm",
-                      "lm",
-                      "lm",
                       null,
                       null,
                       null,
@@ -3015,8 +2891,6 @@
                       "lm",
                       "lm",
                       "lm",
-                      "lm",
-                      "lm",
                       null,
                       null,
                       null,
@@ -3038,8 +2912,6 @@
                       "(Intercept)",
                       "(Intercept)",
                       "(Intercept)",
-                      "(Intercept)",
-                      "gb",
                       "gb",
                       "gb",
                       "gb",
@@ -3071,12 +2943,10 @@
                       "Std. Error",
                       "t value",
                       "Pr(>|t|)",
-                      "df",
                       "Estimate",
                       "Std. Error",
                       "t value",
                       "Pr(>|t|)",
-                      "df",
                       "F",
                       "df1",
                       "df2",
@@ -3104,12 +2974,10 @@
                       "standard error of the mean",
                       "t-statistic",
                       "p-value",
-                      "number of degrees of freedom",
                       "estimate",
                       "standard error of the mean",
                       "t-statistic",
                       "p-value",
-                      "number of degrees of freedom",
                       "F-statistic",
                       "numerator degrees of freedom",
                       "denominator degrees of freedom",
@@ -3137,12 +3005,10 @@
                       "http://purl.obolibrary.org/obo/STATO_0000037",
                       "http://purl.obolibrary.org/obo/STATO_0000176",
                       "http://purl.obolibrary.org/obo/STATO_0000700",
-                      "http://purl.obolibrary.org/obo/STATO_0000069",
                       "http://purl.obolibrary.org/obo/STATO_0000471",
                       "http://purl.obolibrary.org/obo/STATO_0000037",
                       "http://purl.obolibrary.org/obo/STATO_0000176",
                       "http://purl.obolibrary.org/obo/STATO_0000700",
-                      "http://purl.obolibrary.org/obo/STATO_0000069",
                       "http://purl.obolibrary.org/obo/STATO_0000282",
                       "http://purl.obolibrary.org/obo/STATO_0000498",
                       "http://purl.obolibrary.org/obo/STATO_0000527",
@@ -3170,12 +3036,10 @@
                       "0.683130051063973",
                       "2.9277002188456",
                       "0.0327199355509337",
-                      "5",
                       "3.5",
                       "0.903696114115064",
                       "3.87298334620742",
                       "0.0117248110039546",
-                      "5",
                       "15",
                       "1",
                       "5",
@@ -3199,8 +3063,6 @@
                       "dat",
                       "dat",
                       "dat",
-                      null,
-                      null,
                       null,
                       null,
                       null,
@@ -3353,7 +3215,7 @@
           {
             "t": "chr",
             "v": [
-              "0.6.1.35"
+              "0.6.2.30"
             ]
           },
           {
@@ -3448,6 +3310,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

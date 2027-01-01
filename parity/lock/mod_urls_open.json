@@ -1,3 +1,12 @@
 {
-"all_urls.synthetic": {"r": "08c91280270f9ed7", "py": "d106c1b0d644a552", "diff": ["summary_table.urls[]", "summary_text[]", "table"]}
+"all_urls.debruine": {"r": "44be9ee34b335b4e", "py": "d31e11e93bc681c9", "diff": ["summary_table.urls[]", "summary_text", "table"]},
+"all_urls.demo": {"r": "2a1ee15556a6d5bb", "py": "ab111bf340f922bd", "diff": ["summary_table.urls[]", "summary_text", "table"]},
+"all_urls.empty_paper": {"r": "b71dfba7ded6b48d", "py": "a2a47e98c439b7f1", "diff": ["summary_text", "table"]},
+"all_urls.none": {"r": "b71dfba7ded6b48d", "py": "a2a47e98c439b7f1", "diff": ["summary_text", "table"]},
+"all_urls.paperlist": {"r": "8281db7fa1293a7d", "py": "804295f5a94b2e2c", "diff": ["summary_text", "table"]},
+"all_urls.problem_203020": {"r": "1bf798017d79912c", "py": "381d4d355b8a5acc", "diff": ["summary_text", "table"]},
+"all_urls.psychsci": {"r": "824d8cf5634e183d", "py": "8a5c91310496629f", "diff": ["summary_table.urls[]", "summary_text", "table"]},
+"all_urls.synthetic": {"r": "7b5ad23f6812da06", "py": "42ffd3548acaf036", "diff": ["summary_table.urls[]", "summary_text", "table"]},
+"open_practices.paperlist_mixed": {"r": "de95850dccf06ab3", "py": "f4e935bb2379573e", "diff": ["report[]", "summary_text[]"]},
+"open_practices.psychsci": {"r": "70cf9a9e9fa88974", "py": "3d7412c4fdd98e56", "diff": ["report[]", "summary_text[]"]}
 }

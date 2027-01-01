@@ -85,7 +85,7 @@
           "First 1 paragraph.",
           "Second sentence.",
           "Again 1 with a literal {{ref1-1}} token and 2 more.",
-          "Twice (A, 2000) and (A, 2000) in one {{ref2-1}} sentence.",
+          "Twice (A, 2000) and (A, 2000) in one 1 sentence.",
           "Literal {{ref9-9}} only.",
           "A reference. 1999.",
           "See the table.",
@@ -987,6 +987,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -3,7 +3,7 @@
   "ok": true,
   "error": null,
   "warnings": [
-    "https://qsardb.org/repository/handle/10967/106 could not be read: parse_error"
+    "https://qsardb.org/repository/handle/10967/106 could not be found"
   ],
   "value": {
     "t": "df",
@@ -22,11 +22,11 @@
       {
         "t": "chr",
         "v": [
-          "parse_error"
+          "unfound"
         ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

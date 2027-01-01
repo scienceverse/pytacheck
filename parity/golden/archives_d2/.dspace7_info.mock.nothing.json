@@ -3,7 +3,7 @@
   "ok": true,
   "error": null,
   "warnings": [
-    "repository.gatech.edu (unknown) could not be read: the link names no item"
+    "repository.gatech.edu (unknown) could not be found"
   ],
   "value": {
     "t": "df",
@@ -22,11 +22,11 @@
       {
         "t": "chr",
         "v": [
-          "the link names no item"
+          "unfound"
         ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

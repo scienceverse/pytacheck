@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 9,
+        "nrow": 11,
         "names": [
           "text",
           "text_id",
@@ -50,10 +50,8 @@
           "paper_id",
           "header",
           "section_type",
-          "link_text",
-          "url",
-          "domain",
-          "source"
+          "place",
+          "table_id"
         ],
         "v": [
           {
@@ -61,8 +59,10 @@
             "v": [
               "http://www.debruine.info/childfaces.html",
               "http://www.debruine.info/childfaces.html",
+              "study.Platek",
               "http://www.debruine.info/childfaces.html",
               "https://royalsocietypublishing.org",
+              "Soc.Lond",
               "https://royalsocietypublishing.org",
               "https://royalsocietypublishing.org",
               "http://dx.doi.org/10.1098/rspb.2004.3003",
@@ -76,7 +76,9 @@
               46,
               105,
               167,
+              167,
               95,
+              160,
               186,
               103,
               104,
@@ -90,7 +92,9 @@
               11,
               29,
               67,
+              67,
               22,
+              57,
               83,
               50,
               51,
@@ -104,7 +108,9 @@
               4,
               10,
               null,
+              null,
               7,
+              null,
               null,
               null,
               null,
@@ -123,18 +129,6 @@
               null,
               null,
               null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
               null,
               null,
               null
@@ -143,6 +137,24 @@
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
               null,
               null,
               null,
@@ -160,6 +172,8 @@
               "debruine-child",
               "debruine-child",
               "debruine-child",
+              "debruine-child",
+              "debruine-fret",
               "debruine-fret",
               "debruine-sex",
               "debruine-tnl",
@@ -174,7 +188,9 @@
               "1.2.1. Methodological critique",
               "2.5. Statistical analyses",
               null,
+              null,
               "3. RESULTS",
+              null,
               null,
               null,
               null,
@@ -187,25 +203,13 @@
             "v": [
               "method",
               "method",
+              null,
               null,
               "results",
               null,
               null,
               null,
               null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
               null,
               null
             ]
@@ -213,43 +217,33 @@
           {
             "t": "chr",
             "v": [
-              "http://www.debruine.info/childfaces.html",
-              "http://www.debruine.info/childfaces.html",
-              "http://www.debruine.info/childfaces.html",
-              "https://royalsocietypublishing.org/",
-              "https://royalsocietypublishing.org",
-              "https://royalsocietypublishing.org",
-              "http://dx.doi.org/10.1098/rspb.2004.3003",
-              "http://www.journals.royalsoc",
-              "https://ac.uk"
+              "body",
+              "body",
+              "figure_caption",
+              "figure_caption",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body"
             ]
           },
           {
-            "t": "chr",
+            "t": "int",
             "v": [
-              "debruine.info",
-              "debruine.info",
-              "debruine.info",
-              "royalsocietypublishing.org",
-              "royalsocietypublishing.org",
-              "royalsocietypublishing.org",
-              "dx.doi.org",
-              "journals.royalsoc",
-              "ac.uk"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "link",
-              "link",
-              "text",
-              "link",
-              "text",
-              "text",
-              "text",
-              "text",
-              "text"
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           }
         ]
@@ -257,7 +251,7 @@
       {
         "t": "chr",
         "v": [
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\" data-escape=\"1\"><thead><tr><th>URL<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>http://www.debruine.info/childfaces.html<\/td><\/tr><tr class=\"even\"><td>http://www.debruine.info/childfaces.html<\/td><\/tr><tr class=\"odd\"><td>http://www.debruine.info/childfaces.html<\/td><\/tr><tr class=\"even\"><td>https://royalsocietypublishing.org/<\/td><\/tr><tr class=\"odd\"><td>https://royalsocietypublishing.org<\/td><\/tr><tr class=\"even\"><td>https://royalsocietypublishing.org<\/td><\/tr><tr class=\"odd\"><td>http://dx.doi.org/10.1098/rspb.2004.3003<\/td><\/tr><tr class=\"even\"><td>http://www.journals.royalsoc<\/td><\/tr><tr class=\"odd\"><td>https://ac.uk<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          ""
         ]
       },
       {
@@ -267,10 +261,7 @@
         ]
       },
       {
-        "t": "chr",
-        "v": [
-          "We found 9 possible URLs."
-        ]
+        "t": "null"
       },
       {
         "t": "df",
@@ -292,8 +283,8 @@
           {
             "t": "int",
             "v": [
-              3,
-              1,
+              4,
+              2,
               1,
               4
             ]
@@ -314,6 +305,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

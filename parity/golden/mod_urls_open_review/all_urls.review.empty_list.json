@@ -50,10 +50,8 @@
           "paper_id",
           "header",
           "section_type",
-          "link_text",
-          "url",
-          "domain",
-          "source"
+          "place",
+          "table_id"
         ],
         "v": [
           {
@@ -101,15 +99,7 @@
             "v": []
           },
           {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "chr",
+            "t": "int",
             "v": []
           }
         ]
@@ -127,10 +117,7 @@
         ]
       },
       {
-        "t": "chr",
-        "v": [
-          "We found no URLs."
-        ]
+        "t": "null"
       },
       {
         "t": "df",
@@ -164,6 +151,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

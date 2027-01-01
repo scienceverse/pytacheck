@@ -50,6 +50,8 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
           "data",
           "code",
           "materials",
@@ -79,7 +81,7 @@
               334,
               503,
               504,
-              594
+              595
             ]
           },
           {
@@ -91,7 +93,7 @@
               55,
               83,
               83,
-              170
+              171
             ]
           },
           {
@@ -175,6 +177,30 @@
               "discussion",
               "acknowledgment",
               "acknowledgment",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null
             ]
           },
@@ -553,6 +579,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

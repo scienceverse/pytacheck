@@ -95,21 +95,6 @@
             "t": "int",
             "v": [
               3,
-              8,
-              8,
-              8,
-              9,
-              9,
-              10,
-              10,
-              10,
-              10
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              4,
               null,
               null,
               null,
@@ -119,6 +104,21 @@
               null,
               null,
               null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
             ]
           },
           {
@@ -275,15 +275,15 @@
             "t": "chr",
             "v": [
               "Sorting took longer by lamplight, t(58) = 2.41, p = .019 (Figure 1).",
-              "Table 1. Sorting time in seconds by light.",
-              "Table 1. Sorting time in seconds by light.",
-              "Table 1. Sorting time in seconds by light.",
-              "Table 2. Regression of sorting time.",
-              "Table 2. Regression of sorting time.",
-              "Table 3. Difference in errors by block.",
-              "Table 3. Difference in errors by block.",
-              "Table 3. Difference in errors by block.",
-              "Table 3. Difference in errors by block."
+              "p < .001",
+              "p = .032",
+              "p = .705",
+              "p = .009",
+              "p < .001",
+              "p = .021",
+              "p = .048",
+              "p = .139",
+              "p = .259"
             ]
           },
           {
@@ -416,6 +416,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

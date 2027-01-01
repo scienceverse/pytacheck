@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 33,
+    "nrow": 35,
     "names": [
       "text",
       "text_id",
@@ -16,7 +16,9 @@
       "kind",
       "paper_id",
       "header",
-      "section_type"
+      "section_type",
+      "place",
+      "table_id"
     ],
     "v": [
       {
@@ -54,7 +56,9 @@
           "Figure2: The effect of experience on the reduction in errors.",
           "Table 1: The average number of mistakes and usefulness score for the control and experimental conditions.",
           "Figure 1: The simulated data.",
-          "Remember, this is a demo and none of this is real."
+          "Remember, this is a demo and none of this is real.",
+          "control, 10.90, 4.50",
+          "experimental, 9.12, 5.06"
         ]
       },
       {
@@ -92,7 +96,9 @@
           35,
           36,
           37,
-          38
+          38,
+          1000010001,
+          1000010002
         ]
       },
       {
@@ -130,7 +136,9 @@
           20,
           21,
           22,
-          23
+          23,
+          1000010001,
+          1000010002
         ]
       },
       {
@@ -168,6 +176,8 @@
           null,
           null,
           null,
+          null,
+          null,
           null
         ]
       },
@@ -206,42 +216,6 @@
           null,
           null,
           null,
-          null
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
           null,
           null,
           null
@@ -282,12 +256,56 @@
           null,
           null,
           null,
+          null,
+          null,
           null
         ]
       },
       {
         "t": "chr",
         "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "to_err_is_human",
+          "to_err_is_human",
           "to_err_is_human",
           "to_err_is_human",
           "to_err_is_human",
@@ -358,6 +376,8 @@
           null,
           null,
           null,
+          null,
+          null,
           null
         ]
       },
@@ -396,11 +416,93 @@
           null,
           null,
           null,
+          null,
+          null,
           null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "figure_caption",
+          "table_note",
+          "figure_caption",
+          "body",
+          "table_cell",
+          "table_cell"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          1,
+          1
         ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

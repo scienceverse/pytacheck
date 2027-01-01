@@ -100,18 +100,18 @@
           {
             "t": "int",
             "v": [
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -304,18 +304,18 @@
           {
             "t": "chr",
             "v": [
-              "Table 2. Comparisons",
-              "Table 2. Comparisons",
-              "Table 2. Comparisons",
-              "Table 2. Comparisons",
-              "Table 2. Comparisons",
-              "Table 2. Comparisons",
-              "Table 2. Comparisons",
-              "Table 2. Comparisons",
-              "Table 2. Comparisons",
-              "Table 2. Comparisons",
-              "Table 2. Comparisons",
-              "Table 2. Comparisons"
+              "p < .001",
+              "p = .032",
+              "p = .150",
+              "p = .210",
+              "p < .001",
+              "p = .032",
+              "p = .150",
+              "p = .210",
+              "p = 0.017",
+              "p < 0.001",
+              "p = 0.405",
+              "p = 0.003"
             ]
           },
           {
@@ -468,6 +468,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

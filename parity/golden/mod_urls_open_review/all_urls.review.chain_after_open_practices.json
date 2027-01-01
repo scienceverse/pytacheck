@@ -50,10 +50,8 @@
           "paper_id",
           "header",
           "section_type",
-          "link_text",
-          "url",
-          "domain",
-          "source"
+          "place",
+          "table_id"
         ],
         "v": [
           {
@@ -129,29 +127,15 @@
           {
             "t": "chr",
             "v": [
+              "body",
+              "body"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
               null,
               null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "https://osf.io/abcde",
-              "https://www.example.com"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "osf.io",
-              "example.com"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "text",
-              "text"
             ]
           }
         ]
@@ -159,7 +143,7 @@
       {
         "t": "chr",
         "v": [
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\" data-escape=\"1\"><thead><tr><th>URL<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>https://osf.io/abcde<\/td><\/tr><tr class=\"even\"><td>https://www.example.com<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          ""
         ]
       },
       {
@@ -169,10 +153,7 @@
         ]
       },
       {
-        "t": "chr",
-        "v": [
-          "We found 2 possible URLs."
-        ]
+        "t": "null"
       },
       {
         "t": "df",
@@ -548,6 +529,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

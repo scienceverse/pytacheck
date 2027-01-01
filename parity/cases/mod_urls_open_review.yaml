@@ -245,7 +245,7 @@
         "r": "local({p <- test_paper(c(\"Data are available at https://osf.io/abc.\", \"Code is available at https://github.com/x/y.\", \"The study was preregistered at https://osf.io/p.\")); p$paper_id <- \"secpaper\"; p$text$section_id <- c(0.0, 0.0, 1.0); p$section <- dplyr::tibble(section_id = c(0.0, 0.0, 1.0, 1.0), header = c(\"Test A\", \"Test B\", \"Refs\", \"Method\"), parent_section_id = NA_integer_, section_type = c(\"unknown\", \"intro\", \"references\", \"method\"), classification_score = 0); p})"
         "py": "(lambda p: (p.__setitem__(\"paper_id\", \"secpaper\"), p.__setitem__(\"text\", p.text.assign(section_id=pd.Series([0.0, 0.0, 1.0], dtype=\"float64\"))), p.__setitem__(\"section\", pd.DataFrame({\"section_id\": pd.Series([0.0, 0.0, 1.0, 1.0], dtype=\"float64\"), \"header\": pd.Series([\"Test A\", \"Test B\", \"Refs\", \"Method\"], dtype=\"string\"), \"parent_section_id\": pd.Series([None] * 4, dtype=\"Int64\"), \"section_type\": pd.Series([\"unknown\", \"intro\", \"references\", \"method\"], dtype=\"string\"), \"classification_score\": pd.Series([0.0] * 4, dtype=\"float64\")})), p)[-1])(pc.test_paper([\"Data are available at https://osf.io/abc.\", \"Code is available at https://github.com/x/y.\", \"The study was preregistered at https://osf.io/p.\"]))"
 - "id": "open_practices.review.formats"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U28", "reason": "the TEI text of 0956797617737129 keeps its link words (U28): 'Supplemental Material' before the supplement URL, and sentences whose 'Fig.' link Grobid drew to the supplement ('r(68) = .58 ... (see Fig https://...') are kept with the URL, so open_practices matches more sentences (table rows; code, materials and prereg statements; data_statement)"}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U28", "reason": "the TEI text of 0956797617737129 keeps its link words (U28): 'Supplemental Material' before the supplement URL, and sentences whose 'Fig.' link Grobid drew to the supplement ('r(68) = .58 ... (see Fig https://...') are kept with the URL, so open_practices matches more sentences (table rows; code, materials and prereg statements; data_statement) (also D189)"}
   "module": "open_practices"
   "args":
     "paper":
@@ -300,7 +300,6 @@
     "paper":
       "$paper": "upstream/metacheck/tests/testthat/fixtures/problems/0956797615569889.xml"
 - "id": "open_practices.review.single_0956797617737129"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U28", "reason": "the TEI text of 0956797617737129 keeps its link words (U28): 'Supplemental Material' before the supplement URL, and sentences whose 'Fig.' link Grobid drew to the supplement ('r(68) = .58 ... (see Fig https://...') are kept with the URL, so open_practices matches more sentences (table rows; code, materials and prereg statements; data_statement)"}
   "module": "open_practices"
   "args":
     "paper":
@@ -492,7 +491,7 @@
         "r": "local({q <- demopaper(); q$paper_id <- \"copy\"; paperlist(q, demopaper())})"
         "py": "(lambda q: (q.__setitem__(\"paper_id\", \"copy\"), pc.PaperList([q, pc.demopaper()]))[1])(pc.demopaper())"
 - "id": "all_urls.review.tricky"
-  "known_divergence": {"kind": "deliberate", "ref": "D82", "reason": "R extract_urls() (0.6.1.35) matches bare and doi:-prefixed DOIs (10.1234/abc, doi:10.5555/xyz.abc), yielding 13 URLs in R vs 11 in pytacheck (whose extract_urls() stays at 0.6.1.24); all other 11 URLs and columns match identically"}
+  "known_divergence": {"kind": "deliberate", "ref": "D82", "reason": "metacheck also lists the DOIs that are printed without https://doi.org/ (10.1234/abc, doi:10.5555/xyz.abc); the other 11 URLs and their columns are the same (also D187)"}
   "module": "all_urls"
   "args":
     "paper":

@@ -17,6 +17,8 @@
       "paper_id",
       "header",
       "section_type",
+      "place",
+      "table_id",
       "expanded"
     ],
     "v": [
@@ -273,6 +275,56 @@
       {
         "t": "chr",
         "v": [
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "figure_caption"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
           "J. Michael, K. Sandberg, M. Overgaard, and C. D. Frith developed the study concept. J. Michael, K. Sandberg, M. Overgaard, T. Wolf, and C. D. Frith designed the study. Testing and data collection were performed by J. Michael, J. Blicher, and K. Sandberg. The data were analyzed and interpreted by J. Skewes, J. Michael, T. Wolf, K. Sandberg, and M. Overgaard. J. Michael drafted the manuscript. All other authors provided critical revisions. All authors approved the final version of the manuscript for submission.",
           "J. Michael, K. Sandberg, M. Overgaard, and C. D. Frith developed the study concept. J. Michael, K. Sandberg, M. Overgaard, T. Wolf, and C. D. Frith designed the study. Testing and data collection were performed by J. Michael, J. Blicher, and K. Sandberg. The data were analyzed and interpreted by J. Skewes, J. Michael, T. Wolf, K. Sandberg, and M. Overgaard. J. Michael drafted the manuscript. All other authors provided critical revisions. All authors approved the final version of the manuscript for submission.",
           "Gist-processing research has generally focused on identifying the minimal common attributes that distinguish categories rather than examining the information demands that bias the categorization process. Here, we demonstrated that during scene viewing, there is a feedback component that creates a bidirectional interplay between available information and task goals and that this leads to categorization at a specified level. In particular, our data reveal that LSF information does not provide the full range of diagnostic information for basic-level access: The several fixations made prior to a category judgment indicate that there is often a need for additional object processing. Our data indicate that observers go beyond assumed LSF gist information to find an entry point into the categorical hierarchy, which means that global, coarse scene representations might be necessary but are not always sufficient. Given the nature of the paradigm we used, it is possible that some of the fixations were made in order to verify that a basic category decision was correct. However, even in such situations, coarse global properties clearly did not provide enough information to rapidly process gist, so additional object information was needed. Determining gist can therefore be thought of as a process of information sampling across multiple scales of information. In addition, the sampling strategy during basic categorization was found to differ from the strategy used during subordinate categorizations, which indicates that strategic acquisition processes vary as a function of the task and further corroborates that information demands bias the scene-categorization process. Because the original LSF information at scene onset was the same across both conditions, this difference in sampling extends soft-wired hypotheses (Oliva & Schyns, 1997) because it suggests that the visual system does not rely on a single mode of processing but that given the range of information available, it can adjust a sampling strategy to categorize an image with maximum efficiency. It should be noted that participants in our subordinate condition already knew the basic-level category prior to all trials, which possibly influenced their sampling strategy. However, given that the goal was to isolate the sampling strategy at the basic and subordinate levels, this detail was necessary to separate the two processes. Now that we have uncovered sampling strategy markers for these two hierarchical levels, it would be interesting to investigate with more ecologically valid, open-ended categorizations (e.g., participants categorize scenes at the subordinate level with no a priori basiclevel knowledge) when the shift in strategies takes place. It could be a strictly sequential process in which basiclevel categorization must be completed prior to subordinate-related information sampling, or there could be an overlap in which subordinate sampling strategies begin while basic-level categorizations are not fully formed. Such a distinction would help refine the understanding of how the viewer samples and integrates diagnostic information prior to a judgment.",
@@ -297,6 +349,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

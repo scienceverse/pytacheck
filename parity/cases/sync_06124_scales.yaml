@@ -20,7 +20,7 @@
   "known_divergence":
     "kind": "r_bug_fixed"
     "ref": "U370"
-    "reason": "The columns of three files name the Stroop task, one task. metacheck counts it once per file (3), and its sentence about the names of the columns replaces the lines about the n-back task, which the paper names and the data lack, though it counts that task."
+    "reason": "The columns of three files name the Stroop task, one task. metacheck counts it once per file (3), and its sentence about the names of the columns replaces the lines about the n-back task, which the paper names and the data lack, though it counts that task. (also D192)"
   "args":
     "paper":
       "$test_paper":
@@ -239,7 +239,7 @@
   "known_divergence":
     "kind": "r_bug_fixed"
     "ref": "U376"
-    "reason": "The files are small, so each is read. metacheck reads 3 of each group of files with the same columns, and gives no result for the 18 others."
+    "reason": "The files are small, so each is read. metacheck reads 3 of each group of files with the same columns, and gives no result for the 18 others. (also D192)"
   "args":
     "paper":
       "$test_paper":
@@ -253,7 +253,7 @@
   "known_divergence":
     "kind": "r_bug_fixed"
     "ref": "U376"
-    "reason": "The files are small, so each is read. metacheck reads 3 of each group of files with the same columns, and gives no result for the 7 others."
+    "reason": "The files are small, so each is read. metacheck reads 3 of each group of files with the same columns, and gives no result for the 7 others. (also D192)"
   "args":
     "paper":
       "$test_paper":
@@ -267,7 +267,7 @@
   "known_divergence":
     "kind": "r_bug_fixed"
     "ref": "U376"
-    "reason": "The files are small, so each is read. metacheck reads 3 of each group of files with the same columns, and gives no result for the 9 others."
+    "reason": "The files are small, so each is read. metacheck reads 3 of each group of files with the same columns, and gives no result for the 9 others. (also D192)"
   "args":
     "paper":
       "$test_paper":
@@ -438,7 +438,7 @@
   "known_divergence":
     "kind": "r_bug_fixed"
     "ref": "U372"
-    "reason": "One task belongs to each paper, only the files of the second paper's task do not name it, and the file with ratings left over is of the first paper. metacheck gives both papers 2 tasks, 1 finding and 1 such file: it repeats the numbers of the whole run for each paper."
+    "reason": "One task belongs to each paper, only the files of the second paper's task do not name it, and the file with ratings left over is of the first paper. metacheck gives both papers 2 tasks, 1 finding and 1 such file: it repeats the numbers of the whole run for each paper. (also D192)"
   "args":
     "x":
       "$expr":

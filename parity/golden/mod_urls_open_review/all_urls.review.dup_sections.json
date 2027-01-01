@@ -50,10 +50,8 @@
           "paper_id",
           "header",
           "section_type",
-          "link_text",
-          "url",
-          "domain",
-          "source"
+          "place",
+          "table_id"
         ],
         "v": [
           {
@@ -159,41 +157,21 @@
           {
             "t": "chr",
             "v": [
+              "body",
+              "body",
+              "body",
+              "body",
+              "body"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
               null,
               null,
               null,
               null,
               null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "https://osf.io/abc",
-              "https://osf.io/abc",
-              "https://github.com/x/y",
-              "https://github.com/x/y",
-              "https://osf.io/p"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "osf.io",
-              "osf.io",
-              "github.com",
-              "github.com",
-              "osf.io"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "text",
-              "text",
-              "text",
-              "text",
-              "text"
             ]
           }
         ]
@@ -201,7 +179,7 @@
       {
         "t": "chr",
         "v": [
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\" data-escape=\"1\"><thead><tr><th>URL<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>https://osf.io/abc<\/td><\/tr><tr class=\"even\"><td>https://osf.io/abc<\/td><\/tr><tr class=\"odd\"><td>https://github.com/x/y<\/td><\/tr><tr class=\"even\"><td>https://github.com/x/y<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/p<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          ""
         ]
       },
       {
@@ -211,10 +189,7 @@
         ]
       },
       {
-        "t": "chr",
-        "v": [
-          "We found 5 possible URLs."
-        ]
+        "t": "null"
       },
       {
         "t": "df",
@@ -252,6 +227,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

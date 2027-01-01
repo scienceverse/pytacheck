@@ -38,255 +38,26 @@
       },
       {
         "t": "df",
-        "nrow": 1,
-        "names": [
-          "paper_id",
-          "text_id",
-          "test",
-          "test_text",
-          "es",
-          "section_id",
-          "paragraph_id",
-          "text",
-          "d_reported",
-          "d_reported_text",
-          "t_value",
-          "df",
-          "d_implied_paired_dz",
-          "d_implied_paired_drm_r05",
-          "d_implied_indep_equal_n",
-          "d_implied_indep_unequal_min",
-          "d_implied_indep_unequal_max",
-          "d_implied_paired_gz",
-          "d_implied_indep_equal_n_g",
-          "d_implied_n",
-          "d_coherence",
-          "d_coherence_assumption",
-          "d_coherence_note",
-          "f_reported",
-          "f_reported_text",
-          "df1",
-          "df2",
-          "eta_implied_partial",
-          "omega_implied_partial",
-          "eta_coherence",
-          "eta_coherence_assumption",
-          "eta_coherence_note"
-        ],
+        "nrow": 0,
+        "names": [],
+        "v": []
+      },
+      {
+        "t": "chr",
         "v": [
-          {
-            "t": "chr",
-            "v": [
-              "6c4258abe0fec3"
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              2
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "F-test"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "F(2.5, 30) = 4.50"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "ηp² = .23"
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              1
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              1
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "An F = 4.50 without df and F(2.5, 30) = 4.50, ηp² = .23 with non-integer df."
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "4.5"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "F(2.5, 30) = 4.50"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "2.5"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "30"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "0.272727272727273"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "0.207100591715976"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "no_match"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "partial_eta_squared"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "No match under partial eta-squared formula from F and dfs. Tolerance = 0.01. A no-match can occur when fewer than 2 decimal places are reported."
-            ]
-          }
+          "No t-tests or F-tests were detected."
         ]
       },
       {
         "t": "chr",
         "v": [
-          "All tests had effect sizes, but some effect sizes do not match the reported test statistic.",
-          "For F-tests with a reported effect size, coherence checks yielded 1 no match.",
-          "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nFor metascientific articles demonstrating that effect sizes are often not reported:\n\n* Peng, C.-Y. J., Chen, L.-T., Chiang, H.-M., & Chiang, Y.-C. (2013). The Impact of APA and AERA Guidelines on Effect Size Reporting. Educational Psychology Review, 25(2), 157–209. doi:[10.1007/s10648-013-9218-2](https://doi.org/10.1007/s10648-013-9218-2).\n\nFor educational material on reporting effect sizes:\n\n* [Guide to Effect Sizes and Confidence Intervals](https://matthewbjane.quarto.pub/guide-to-effect-sizes-and-confidence-intervals/)\n\n:::\n",
-          "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Sentence<\/th><th>Effect Size<\/th><th>Reported Test<\/th><th>Test Type<\/th><th>d Coherence<\/th><th>d Assumption<\/th><th>d Coherence Note<\/th><th>eta Coherence<\/th><th>eta Assumption<\/th><th>eta Coherence Note<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>An F = 4.50 without df and F(2.5, 30) = 4.50, ηp² = .23 with non-integer df.<\/td><td>ηp² = .23<\/td><td>F(2.5, 30) = 4.50<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>no_match<\/td><td>partial_eta_squared<\/td><td>No match under partial eta-squared formula from F and dfs. Tolerance = 0.01. A no-match can occur when fewer than 2 decimal places are reported.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
+          "na"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "red"
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          "All effect sizes were reported, but some appear inconsistent with the test statistic. This can be because the effect size is not clearly labeled (e.g., d, instead of d_rm), because the effect size is not reported with enough precision (e.g., 0.3 instead of 0.32), or because the effect size is incorrectly reported."
+          "No t-tests or F-tests were detected."
         ]
       },
       {
@@ -321,7 +92,7 @@
           {
             "t": "int",
             "v": [
-              1
+              0
             ]
           },
           {
@@ -346,6 +117,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

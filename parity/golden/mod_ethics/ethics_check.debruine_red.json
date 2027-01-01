@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 3,
+        "nrow": 13,
         "names": [
           "text",
           "text_id",
@@ -50,6 +50,9 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
+          "ethics_kind",
           "ethics",
           "sign",
           "live_data"
@@ -58,33 +61,73 @@
           {
             "t": "chr",
             "v": [
+              "Subjects were shown faces of ostensible playing partners manipulated to resemble either themselves or an unknown person.",
+              "Subjects were presented with dollar values, not variables, and the arrows were not labelled.",
               "Photographs (neutral expression and centred) of 24 male and 24 female Caucasian students between the ages of 19 and 25 (mean age 21 years) were standardized for interpupillary distance and cropped to a standard size (320 × 400 pixels).",
               "The same procedure was used to prepare the images of the 24 research participants ('subjects'), who ranged in age from 18 to 24 (mean age 21 years).",
-              "At the end of the session, subjects were paid the appropriate amount from one randomly chosen game, as promised at the beginning of the session."
+              "In the experiment, 24 subjects played 16 rounds of this bargaining game in sessions with one to four players at individual computer stations.",
+              "Subjects played with what were ostensibly 16 different playing partners on-line at other universities, but in fact played against programmed choices associated with displayed facial morphs.",
+              "In the remaining four rounds, subjects were assigned the P2 role, but P1 was programmed to make a non-trusting move and terminate the game; these rounds generated no choice data, but were included to provide realism.",
+              "At the end of the session, subjects were paid the appropriate amount from one randomly chosen game, as promised at the beginning of the session.",
+              "(i) To control for any peculiarities of the stimuli that may have caused subjects to trust self morphs more than nonself morphs, another 24 'race'-matched subjects played exactly the same virtual partners in the same sequence of roles as the players in the experimental condition.",
+              "After the games were played, subjects rated their familiarity with the original (unmorphed) famous and non-famous faces on a fivepoint Likert scale.",
+              "If we confine attention to the non-self morphs, there was still no signif icant difference and those faces that elicited trust were actually rated slightly less attractive than Downloaded from https://royalsocietypublishing.org/ on 24 July 2025 An additional set of control subjects saw the same face stimuli as the experimental subjects.",
+              "In the P2 role, subjects responded unselfishly to a trusting move by a famous P1 1.70 times and by a non-famous P1 1.80 times (t19 = −0.42, n.s.).",
+              "Figure5. Resemblance effects. Average difference(± s.e.) between number of prosocial responses to self and non-self morphs for experimental and control subjects (both morphing methods combined) (grey bars, trusting; open bars, unself ish). Differences were scored as self minus nonself, so that positive differences indicate more prosocial responses towards self morphs and negative differences indicate more prosocial responses towards non-self morphs. An additional set of control subjects saw the same face stimuli as the experimental subjects. These control players showed no statistically signif icant differences in either trusting or unself ish behaviour, while experimental subjects were signif icantly more trusting of self than non-self morphs ( p < 0.005)."
             ]
           },
           {
             "t": "int",
             "v": [
+              5,
+              35,
               50,
               52,
-              73
+              65,
+              66,
+              68,
+              73,
+              77,
+              82,
+              95,
+              100,
+              159
             ]
           },
           {
             "t": "int",
             "v": [
+              1,
+              5,
               10,
               10,
-              14
+              13,
+              13,
+              13,
+              14,
+              16,
+              16,
+              22,
+              23,
+              56
             ]
           },
           {
             "t": "int",
             "v": [
+              1,
+              2,
               3,
               3,
-              4
+              4,
+              4,
+              4,
+              4,
+              5,
+              5,
+              7,
+              7,
+              null
             ]
           },
           {
@@ -92,12 +135,14 @@
             "v": [
               null,
               null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null,
               null,
               null
@@ -108,12 +153,50 @@
             "v": [
               null,
               null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "debruine-fret",
+              "debruine-fret",
+              "debruine-fret",
+              "debruine-fret",
+              "debruine-fret",
+              "debruine-fret",
+              "debruine-fret",
+              "debruine-fret",
+              "debruine-fret",
+              "debruine-fret",
               "debruine-fret",
               "debruine-fret",
               "debruine-fret"
@@ -122,22 +205,70 @@
           {
             "t": "chr",
             "v": [
+              "Abstract",
+              "1. INTRODUCTION",
               "2. METHODS (a) Preparation of facial stimuli",
               "2. METHODS (a) Preparation of facial stimuli",
-              "(b) The trust game"
+              "(b) The trust game",
+              "(b) The trust game",
+              "(b) The trust game",
+              "(b) The trust game",
+              "(c) Control conditions",
+              "(c) Control conditions",
+              "3. RESULTS",
+              "3. RESULTS",
+              null
             ]
           },
           {
             "t": "chr",
             "v": [
+              "abstract",
+              "intro",
               "method",
               "method",
-              "method"
+              "method",
+              "method",
+              "method",
+              "method",
+              "method",
+              "method",
+              "results",
+              "results",
+              null
             ]
           },
           {
-            "t": "lgl",
+            "t": "chr",
             "v": [
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "figure_caption"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null,
               null,
               null
@@ -146,6 +277,52 @@
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "own",
+              "own",
+              "own",
+              "own",
+              "own",
+              "own",
+              "own",
+              "own",
+              "own",
+              "own",
               "own",
               "own",
               "own"
@@ -156,6 +333,16 @@
             "v": [
               true,
               true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
               true
             ]
           }
@@ -164,7 +351,7 @@
       {
         "t": "chr",
         "v": [
-          "The paper appears to report data that the authors plan to collect or have collected from people or animals, but we found no ethics statement. Such data need one: approval by an ethics committee, or a reason why none was needed. A paper can describe someone else's study in the same words as its own; if the authors only describe that study and did not analyse its data, no statement is needed.\n\nWe based this on:\n\n> Photographs (neutral expression and centred) of 24 male and 24 female Caucasian students between the ages of 19 and 25 (mean age 21 years) were standardized for interpupillary distance and cropped to a standard size (320 × 400 pixels).\n\n> The same procedure was used to prepare the images of the 24 research participants ('subjects'), who ranged in age from 18 to 24 (mean age 21 years).\n\n> At the end of the session, subjects were paid the appropriate amount from one randomly chosen game, as promised at the beginning of the session."
+          "The paper appears to report data that the authors collected from people or animals, but we found no ethics statement. Such data need one: approval by an ethics committee, or a reason why none was needed. We based this on the sentences below. A paper can describe someone else's study in the same words; if these data are not the authors' own, no statement is needed.\n\nWe based this on:\n\n> Subjects were shown faces of ostensible playing partners manipulated to resemble either themselves or an unknown person.\n\n> Subjects were presented with dollar values, not variables, and the arrows were not labelled.\n\n> Photographs (neutral expression and centred) of 24 male and 24 female Caucasian students between the ages of 19 and 25 (mean age 21 years) were standardized for interpupillary distance and cropped to a standard size (320 × 400 pixels)."
         ]
       },
       {
@@ -185,12 +372,14 @@
         "names": [
           "paper_id",
           "ethics_approved",
+          "ethics_kind",
           "ethics_statements",
           "data_source",
           "needs_ethics",
           "data_source_signs",
           "data_source_statements",
-          "ethics_source"
+          "ethics_source",
+          "ethics_flag"
         ],
         "v": [
           {
@@ -203,6 +392,12 @@
             "t": "lgl",
             "v": [
               false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
             ]
           },
           {
@@ -232,7 +427,7 @@
           {
             "t": "chr",
             "v": [
-              "payment or a recruitment platform; a sample description"
+              "payment or a recruitment platform; a sample description; what participants did"
             ]
           },
           {
@@ -242,9 +437,19 @@
               {
                 "t": "chr",
                 "v": [
+                  "Subjects were shown faces of ostensible playing partners manipulated to resemble either themselves or an unknown person.",
+                  "Subjects were presented with dollar values, not variables, and the arrows were not labelled.",
                   "Photographs (neutral expression and centred) of 24 male and 24 female Caucasian students between the ages of 19 and 25 (mean age 21 years) were standardized for interpupillary distance and cropped to a standard size (320 × 400 pixels).",
                   "The same procedure was used to prepare the images of the 24 research participants ('subjects'), who ranged in age from 18 to 24 (mean age 21 years).",
-                  "At the end of the session, subjects were paid the appropriate amount from one randomly chosen game, as promised at the beginning of the session."
+                  "In the experiment, 24 subjects played 16 rounds of this bargaining game in sessions with one to four players at individual computer stations.",
+                  "Subjects played with what were ostensibly 16 different playing partners on-line at other universities, but in fact played against programmed choices associated with displayed facial morphs.",
+                  "In the remaining four rounds, subjects were assigned the P2 role, but P1 was programmed to make a non-trusting move and terminate the game; these rounds generated no choice data, but were included to provide realism.",
+                  "At the end of the session, subjects were paid the appropriate amount from one randomly chosen game, as promised at the beginning of the session.",
+                  "(i) To control for any peculiarities of the stimuli that may have caused subjects to trust self morphs more than nonself morphs, another 24 'race'-matched subjects played exactly the same virtual partners in the same sequence of roles as the players in the experimental condition.",
+                  "After the games were played, subjects rated their familiarity with the original (unmorphed) famous and non-famous faces on a fivepoint Likert scale.",
+                  "If we confine attention to the non-self morphs, there was still no signif icant difference and those faces that elicited trust were actually rated slightly less attractive than Downloaded from https://royalsocietypublishing.org/ on 24 July 2025 An additional set of control subjects saw the same face stimuli as the experimental subjects.",
+                  "In the P2 role, subjects responded unselfishly to a trusting move by a famous P1 1.70 times and by a non-famous P1 1.80 times (t19 = −0.42, n.s.).",
+                  "Figure5. Resemblance effects. Average difference(± s.e.) between number of prosocial responses to self and non-self morphs for experimental and control subjects (both morphing methods combined) (grey bars, trusting; open bars, unself ish). Differences were scored as self minus nonself, so that positive differences indicate more prosocial responses towards self morphs and negative differences indicate more prosocial responses towards non-self morphs. An additional set of control subjects saw the same face stimuli as the experimental subjects. These control players showed no statistically signif icant differences in either trusting or unself ish behaviour, while experimental subjects were signif icantly more trusting of self than non-self morphs ( p < 0.005)."
                 ]
               }
             ]
@@ -253,6 +458,12 @@
             "t": "chr",
             "v": [
               null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "yellow"
             ]
           }
         ]
@@ -279,6 +490,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

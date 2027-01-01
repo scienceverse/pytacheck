@@ -653,7 +653,7 @@
       },
       {
         "t": "df",
-        "nrow": 26,
+        "nrow": 27,
         "names": [
           "text",
           "text_id",
@@ -692,6 +692,7 @@
               "Plain T. A reference printed as text only. Some Journal. 2018;4:5-6.",
               "Figure 1 Mean scores. Error bars show 95% CIs.",
               "Table 1 Participants a One value was missing.",
+              "Correspondence: anna.smith@example.org",
               "A footnote in the text."
             ]
           },
@@ -723,7 +724,8 @@
               23,
               24,
               25,
-              26
+              26,
+              27
             ]
           },
           {
@@ -754,7 +756,8 @@
               25,
               26,
               27,
-              28
+              28,
+              29
             ]
           },
           {
@@ -785,6 +788,7 @@
               16,
               null,
               null,
+              null,
               null
             ]
           },
@@ -816,36 +820,6 @@
               null,
               null,
               null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
               null,
               null
             ]
@@ -853,6 +827,39 @@
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
               null,
               null,
               null,
@@ -1011,8 +1018,7 @@
           "text_id",
           "start",
           "end",
-          "table_id",
-          "where"
+          "table_id"
         ],
         "v": [
           {
@@ -1077,16 +1083,6 @@
           },
           {
             "t": "int",
-            "v": [
-              null,
-              null,
-              null,
-              null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
             "v": [
               null,
               null,
@@ -1423,7 +1419,7 @@
             "v": [
               1,
               1,
-              1,
+              2,
               1,
               2,
               1,
@@ -1678,29 +1674,40 @@
       },
       {
         "t": "df",
-        "nrow": 1,
+        "nrow": 2,
         "names": [
           "footnote_id",
           "label",
-          "text_id"
+          "text_id",
+          "type"
         ],
         "v": [
           {
             "t": "int",
             "v": [
-              1
+              1,
+              2
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
               "1"
             ]
           },
           {
             "t": "int",
             "v": [
-              26
+              26,
+              27
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "corresp",
+              null
             ]
           }
         ]
@@ -2670,7 +2677,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "0.6.1.35"
+                  "0.6.2.30"
                 ]
               },
               {
@@ -2721,6 +2728,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

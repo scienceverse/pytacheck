@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 13,
+    "nrow": 12,
     "names": [
       "text",
       "text_id",
@@ -16,13 +16,14 @@
       "kind",
       "paper_id",
       "header",
-      "section_type"
+      "section_type",
+      "place",
+      "table_id"
     ],
     "v": [
       {
         "t": "chr",
         "v": [
-          "doi:10.1177/0956797614520608",
           "https://doi.org/10.1177/0956797614520608",
           "HTTPS://OSF.IO/ABCDE",
           "www.example.com/path?x=1&y=2",
@@ -40,7 +41,6 @@
       {
         "t": "int",
         "v": [
-          1,
           1,
           2,
           2,
@@ -69,7 +69,6 @@
           1,
           1,
           1,
-          1,
           1
         ]
       },
@@ -87,14 +86,12 @@
           1,
           1,
           1,
-          1,
           1
         ]
       },
       {
         "t": "int",
         "v": [
-          null,
           null,
           null,
           null,
@@ -112,7 +109,6 @@
       {
         "t": "chr",
         "v": [
-          "See doi:10.1177/0956797614520608 and https://doi.org/10.1177/0956797614520608.",
           "See doi:10.1177/0956797614520608 and https://doi.org/10.1177/0956797614520608.",
           "Data at HTTPS://OSF.IO/ABCDE/ (accessed) and www.example.com/path?x=1&y=2.",
           "Data at HTTPS://OSF.IO/ABCDE/ (accessed) and www.example.com/path?x=1&y=2.",
@@ -141,14 +137,12 @@
           null,
           null,
           null,
-          null,
           null
         ]
       },
       {
         "t": "chr",
         "v": [
-          "6c4258abe0fec3",
           "6c4258abe0fec3",
           "6c4258abe0fec3",
           "6c4258abe0fec3",
@@ -177,7 +171,6 @@
           "Test",
           "Test",
           "Test",
-          "Test",
           "Test"
         ]
       },
@@ -195,12 +188,45 @@
           "unknown",
           "unknown",
           "unknown",
-          "unknown",
           "unknown"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
         ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

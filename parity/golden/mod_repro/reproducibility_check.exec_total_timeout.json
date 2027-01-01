@@ -274,15 +274,15 @@
       {
         "t": "chr",
         "v": [
-          "This module assesses whether the paper's code could be run on its data, and — because `execute = TRUE` — **also tried to run it**. We examined 2 R code files.",
+          "This module assesses whether the paper's code could be run on its data, and — because `execute = TRUE` — **actually ran it**. We examined 2 R code files.",
           "#### Run order",
           "No ordering signal (no data dependency, `source()` call, or numeric filename prefix) distinguishes the run order of these files. They may need to run in a specific order that could not be determined automatically — check this before running.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>sleep_b.R<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td>sleep.R<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"n\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"n\">1<\/td><td>sleep_b.R<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"even\"><td class=\"n\">2<\/td><td>sleep.R<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### File paths",
-          "Every data path written out in the code works in the repository as deposited.",
+          "Every data path in the code works in the repository as deposited.",
           "#### Execution",
           "**The code was run.** Each script ran in an isolated subprocess against a throwaway copy of the repository, in the run order above, with a 60-second per-script timeout. Of 2 scripts: 0 ran without error, 0 errored, 1 timed out, 0 could not run because one of its own dependencies is unavailable, 0 did not parse. Running against current package versions: a break can reflect version drift, which argues for pinning versions. 1 script was not started, or stopped early, because the time for all scripts together (0.133333 minutes, `total_timeout`) had run out.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Outcome<\/th><th>Detail<\/th><th class=\"dt-right\">Time (s)<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>sleep_b.R<\/td><td>timed_out<\/td><td>deadline<\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"even\"><td>sleep.R<\/td><td>skipped_time_limit<\/td><td><\/td><td class=\"dt-right\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Outcome<\/th><th>Detail<\/th><th class=\"n\">Time (s)<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>sleep_b.R<\/td><td>timed_out<\/td><td>deadline<\/td><td class=\"n\">0<\/td><\/tr><tr class=\"even\"><td>sleep.R<\/td><td>skipped_time_limit<\/td><td><\/td><td class=\"n\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "*Expand a row below to see the output each script produced.*",
           "::: {.callout-tip title=\"Output — sleep_b.R (timed_out)\" collapse=\"true\"}\n\n**Output (stdout):**\n<pre class=\"repro-output\">&gt; Sys.sleep(60)<\/pre>\n\n:::\n",
           "::: {.callout-tip title=\"Output — sleep.R (skipped_time_limit)\" collapse=\"true\"}\n\n<pre class=\"repro-output\">not started: the time for all scripts together had run out<\/pre>\n\n:::\n"
@@ -837,7 +837,7 @@
           {
             "t": "chr",
             "v": [
-              "0.6.1.35"
+              "0.6.2.30"
             ]
           },
           {
@@ -921,7 +921,7 @@
       {
         "t": "chr",
         "v": [
-          "We ran the paper's 2 R scripts in the order they depend on each other, each in a separate R or Python session, for at most 1 minute per script. We did not install packages the scripts need.\n\n**0 of 2 scripts ran to the end**: 2 did not finish within our time limit.\n\n| Script | Result | What happened |\n|---|---|---|\n| sleep&#95;b.R | Ran out of time | It was still running after 60 seconds, our time limit per script. |\n| sleep.R | Not run | The time for all scripts together had run out before it could start or finish. |\n\n### How to make your code run on another computer\n\nWe ran your code on a clean computer, the way a reader or reviewer would. Below is each problem we found, the scripts it affects, and how to fix it. Fix them in the order given: a problem near the top can cause the ones below it.\n\n**A script runs longer than our limit of 1 minute.**\n\n- <code>sleep&#95;b.R<\/code>\n- <code>sleep.R<\/code> was not started, or was stopped early, because the time for all scripts together had run out.\n\nState in the README how long each script runs. If some steps take hours, save their results (such as fitted models) to files, add those to the deposit, and let the script read them, so readers can check the rest without waiting.\n\n### Comparison with the paper\n\nThe code gave no statistical results that we could read, so there was nothing to compare with the paper."
+          "We ran the paper's 2 R scripts in the order they depend on each other, each in a separate R or Python session, for at most 1 minute per script. We did not install packages the scripts need.\n\n**0 of 2 scripts ran to the end**: 2 did not finish within our time limit.\n\n| Script | Result | What happened |\n|---|---|---|\n| sleep&#95;b.R | Ran out of time | It was still running after 60 seconds, our time limit per script. |\n| sleep.R | Not run | The time for all scripts together had run out before it could start or finish. |\n\n### How to make your code run on another computer\n\nWe ran your code on a clean computer, the way a reader or reviewer would. Below is each problem we found, the scripts it affects, and how to fix it. Fix them in the order given: a problem near the top can cause the ones below it.\n\n**A script runs longer than our limit of 1 minute.**\n\n- <code>sleep&#95;b.R<\/code>\n- <code>sleep.R<\/code> was not started, or was stopped early, because the time for all scripts together had run out.\n\nState in the README how long each script runs. If some steps take hours, save their results (such as fitted models) to files, add those to the deposit, and let the script read them, so readers can check the rest without waiting.\n\n### Comparison with the paper\n\nWe found no statistical tests in the paper to compare with the output of the code."
         ]
       },
       {
@@ -932,6 +932,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

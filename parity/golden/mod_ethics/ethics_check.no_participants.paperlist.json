@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 2,
+        "nrow": 3,
         "names": [
           "text",
           "text_id",
@@ -50,6 +50,9 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
+          "ethics_kind",
           "ethics",
           "sign",
           "live_data"
@@ -58,6 +61,7 @@
           {
             "t": "chr",
             "v": [
+              "We did not involve human participants.",
               "No human subjects were involved in this study.",
               "We did not involve human participants."
             ]
@@ -65,6 +69,7 @@
           {
             "t": "int",
             "v": [
+              2,
               1,
               2
             ]
@@ -73,12 +78,14 @@
             "t": "int",
             "v": [
               1,
+              1,
               1
             ]
           },
           {
             "t": "int",
             "v": [
+              1,
               1,
               1
             ]
@@ -87,12 +94,14 @@
             "t": "int",
             "v": [
               null,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              "We did not involve human participants.",
               "No human subjects were involved in this study.",
               "We did not involve human participants."
             ]
@@ -101,12 +110,14 @@
             "t": "chr",
             "v": [
               null,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              "both",
               "none",
               "both"
             ]
@@ -115,6 +126,7 @@
             "t": "chr",
             "v": [
               "Test",
+              "Test",
               "Test"
             ]
           },
@@ -122,12 +134,22 @@
             "t": "chr",
             "v": [
               "unknown",
+              "unknown",
               "unknown"
             ]
           },
           {
-            "t": "lgl",
+            "t": "chr",
             "v": [
+              "body",
+              "body",
+              "body"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
               null,
               null
             ]
@@ -135,6 +157,23 @@
           {
             "t": "chr",
             "v": [
+              "not_needed",
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
               "none",
               "none"
             ]
@@ -142,6 +181,7 @@
           {
             "t": "lgl",
             "v": [
+              null,
               false,
               false
             ]
@@ -172,12 +212,14 @@
         "names": [
           "paper_id",
           "ethics_approved",
+          "ethics_kind",
           "ethics_statements",
           "data_source",
           "needs_ethics",
           "data_source_signs",
           "data_source_statements",
-          "ethics_source"
+          "ethics_source",
+          "ethics_flag"
         ],
         "v": [
           {
@@ -193,7 +235,15 @@
             "v": [
               false,
               false,
-              false
+              true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              "not_needed"
             ]
           },
           {
@@ -215,7 +265,7 @@
               {
                 "t": "chr",
                 "v": [
-                  null
+                  "We did not involve human participants."
                 ]
               }
             ]
@@ -273,6 +323,14 @@
             "v": [
               null,
               null,
+              "text"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
               null
             ]
           }
@@ -300,6 +358,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

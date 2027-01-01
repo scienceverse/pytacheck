@@ -1,4 +1,10 @@
 {
+"module.missing_input": {"r": "689bab771596ebb5", "py": "97f90333b74d3bdc", "diff": ["report[]", "summary_text[]"]},
+"reproducibility_check.ambiguous_path": {"r": "b22706712da70dd2", "py": "6e4ca36bf454f842", "diff": ["report[]", "summary_text[]"]},
+"reproducibility_check.exec_groups_py": {"r": "4ec1aea12178a0eb", "py": "2c5365eae098c39f", "diff": ["report[]"]},
+"reproducibility_check.fuzzy_source": {"r": "f304b05c9921513d", "py": "aa99cbb1b88042f1", "diff": ["report[]", "summary_text[]"]},
+"reproducibility_check.missing_input": {"r": "689bab771596ebb5", "py": "97f90333b74d3bdc", "diff": ["report[]", "summary_text[]"]},
+"reproducibility_check.missing_mixed": {"r": "7c400d3d15229a7d", "py": "c6db6968b3ea3c50", "diff": ["report[]", "summary_text[]"]},
 "reproducibility_check.psychsci": {"r": "bba503ec300f98da", "py": "c49d6c40ef7ab588", "diff": ["per_paper.0956797613520608.report[]", "per_paper.0956797613520608.summary_table.repro_code_n[]", "per_paper.0956797613520608.summary_table.repro_runnable[]", "per_paper.0956797613520608.summary_text[]", "per_paper.0956797613520608.table", "per_paper.0956797613520608.traffic_light[]", "per_paper.0956797614522816.report[]", "per_paper.0956797614522816.summary_table.repro_code_n[]", "per_paper.0956797614522816.summary_table.repro_runnable[]", "per_paper.0956797614522816.summary_text[]", "per_paper.0956797614522816.table", "per_paper.0956797614522816.traffic_light[]", "report[]", "summary_table.repro_code_n[]", "summary_table.repro_runnable[]", "summary_text[]", "table", "traffic_light[]"]},
-"reproducibility_check.spv_notebook_py": {"r": "7108d60b33dfc481", "py": "25b76ffd4879ab85", "diff": ["report[]", "stat_output[].json.analyses", "stat_output[].long", "summary_text[]"]}
+"reproducibility_check.spv_notebook_py": {"r": "7994b2fcf0322148", "py": "25b76ffd4879ab85", "diff": ["report[]", "stat_output[].json.analyses", "stat_output[].long", "summary_text[]"]}
 }

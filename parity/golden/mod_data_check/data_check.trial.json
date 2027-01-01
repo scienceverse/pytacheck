@@ -24,10 +24,8 @@
       "structure",
       "previews",
       "previews_partial",
-      "outlined_tables",
       "memory_stopped",
       "gated_repos",
-      "partial_repos",
       "count_refused",
       "manifest_path",
       "group_no_evidence",
@@ -107,7 +105,6 @@
           "unit_column",
           "rows_per_unit",
           "unit_evidence",
-          "table_columns",
           "answer_set",
           "answer_order",
           "shape",
@@ -1165,27 +1162,6 @@
             ]
           },
           {
-            "t": "int",
-            "v": [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null
-            ]
-          },
-          {
             "t": "chr",
             "v": [
               null,
@@ -1259,11 +1235,11 @@
           "**Repository: https://osf.io/trial**",
           "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n└── data/\n    ├── demographics.csv  📊 data ex1\n    ├── sub-01.csv        📊 data ex1\n    └── sub-02.csv        📊 data ex1\n```\n:::",
           "#### Data Files",
-          "::: {.panel-tabset}\n\n## demographics.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">id<\/th><th class=\"dt-right\">age<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">21<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td class=\"dt-right\">34<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td class=\"dt-right\">28<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td class=\"dt-right\">45<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## sub-01.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">rt<\/th><th>stimulus<\/th><th>response<\/th><th>trial_<wbr>type<\/th><th class=\"dt-right\">trial_<wbr>index<\/th><th class=\"dt-right\">time_<wbr>elapsed<\/th><th>internal_<wbr>node_<wbr>id<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">812<\/td><td>&lt;p>A&lt;/p><\/td><td>f<\/td><td>html-keyboard-response<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">900<\/td><td>0.0-0.0<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">640<\/td><td>&lt;p>B&lt;/p><\/td><td>j<\/td><td>html-keyboard-response<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1600<\/td><td>0.0-1.0<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">702<\/td><td>&lt;p>C&lt;/p><\/td><td>f<\/td><td>html-keyboard-response<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2400<\/td><td>0.0-2.0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## sub-02.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">rt<\/th><th>stimulus<\/th><th>response<\/th><th>trial_<wbr>type<\/th><th class=\"dt-right\">trial_<wbr>index<\/th><th class=\"dt-right\">time_<wbr>elapsed<\/th><th>internal_<wbr>node_<wbr>id<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">812<\/td><td>&lt;p>A&lt;/p><\/td><td>f<\/td><td>html-keyboard-response<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">900<\/td><td>0.0-0.0<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">640<\/td><td>&lt;p>B&lt;/p><\/td><td>j<\/td><td>html-keyboard-response<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1600<\/td><td>0.0-1.0<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">702<\/td><td>&lt;p>C&lt;/p><\/td><td>f<\/td><td>html-keyboard-response<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2400<\/td><td>0.0-2.0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## demographics.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"n\">id<\/th><th class=\"n\">age<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"n\">1<\/td><td class=\"n\">21<\/td><\/tr><tr class=\"even\"><td class=\"n\">2<\/td><td class=\"n\">34<\/td><\/tr><tr class=\"odd\"><td class=\"n\">3<\/td><td class=\"n\">28<\/td><\/tr><tr class=\"even\"><td class=\"n\">4<\/td><td class=\"n\">45<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## sub-01.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"n\">rt<\/th><th>stimulus<\/th><th>response<\/th><th>trial_<wbr>type<\/th><th class=\"n\">trial_<wbr>index<\/th><th class=\"n\">time_<wbr>elapsed<\/th><th>internal_<wbr>node_<wbr>id<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"n\">812<\/td><td>&lt;p>A&lt;/p><\/td><td>f<\/td><td>html-keyboard-response<\/td><td class=\"n\">0<\/td><td class=\"n\">900<\/td><td>0.0-0.0<\/td><\/tr><tr class=\"even\"><td class=\"n\">640<\/td><td>&lt;p>B&lt;/p><\/td><td>j<\/td><td>html-keyboard-response<\/td><td class=\"n\">1<\/td><td class=\"n\">1600<\/td><td>0.0-1.0<\/td><\/tr><tr class=\"odd\"><td class=\"n\">702<\/td><td>&lt;p>C&lt;/p><\/td><td>f<\/td><td>html-keyboard-response<\/td><td class=\"n\">2<\/td><td class=\"n\">2400<\/td><td>0.0-2.0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## sub-02.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"n\">rt<\/th><th>stimulus<\/th><th>response<\/th><th>trial_<wbr>type<\/th><th class=\"n\">trial_<wbr>index<\/th><th class=\"n\">time_<wbr>elapsed<\/th><th>internal_<wbr>node_<wbr>id<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"n\">812<\/td><td>&lt;p>A&lt;/p><\/td><td>f<\/td><td>html-keyboard-response<\/td><td class=\"n\">0<\/td><td class=\"n\">900<\/td><td>0.0-0.0<\/td><\/tr><tr class=\"even\"><td class=\"n\">640<\/td><td>&lt;p>B&lt;/p><\/td><td>j<\/td><td>html-keyboard-response<\/td><td class=\"n\">1<\/td><td class=\"n\">1600<\/td><td>0.0-1.0<\/td><\/tr><tr class=\"odd\"><td class=\"n\">702<\/td><td>&lt;p>C&lt;/p><\/td><td>f<\/td><td>html-keyboard-response<\/td><td class=\"n\">2<\/td><td class=\"n\">2400<\/td><td>0.0-2.0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
-          "::: {.panel-tabset}\n\n## demographics.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>age<\/td><td>numeric<\/td><td>ratio<\/td><td>age<\/td><td>measure<\/td><td>years<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">32<\/td><td class=\"dt-right\">10.165<\/td><td class=\"dt-right\">21<\/td><td class=\"dt-right\">45<\/td><\/tr><tr class=\"even\"><td>id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## sub-01.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>internal_node_id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>response<\/td><td>text<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>rt<\/td><td>numeric<\/td><td>ratio<\/td><td>reaction_time<\/td><td>measure<\/td><td>milliseconds<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">718<\/td><td class=\"dt-right\">87.109<\/td><td class=\"dt-right\">640<\/td><td class=\"dt-right\">812<\/td><\/tr><tr class=\"even\"><td>stimulus<\/td><td>text<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>time_elapsed<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1633.333<\/td><td class=\"dt-right\">750.555<\/td><td class=\"dt-right\">900<\/td><td class=\"dt-right\">2400<\/td><\/tr><tr class=\"even\"><td>trial_index<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"odd\"><td>trial_type<\/td><td>text<\/td><td>constant<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## sub-02.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>internal_node_id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>response<\/td><td>text<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>rt<\/td><td>numeric<\/td><td>ratio<\/td><td>reaction_time<\/td><td>measure<\/td><td>milliseconds<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">718<\/td><td class=\"dt-right\">87.109<\/td><td class=\"dt-right\">640<\/td><td class=\"dt-right\">812<\/td><\/tr><tr class=\"even\"><td>stimulus<\/td><td>text<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>time_elapsed<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1633.333<\/td><td class=\"dt-right\">750.555<\/td><td class=\"dt-right\">900<\/td><td class=\"dt-right\">2400<\/td><\/tr><tr class=\"even\"><td>trial_index<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"odd\"><td>trial_type<\/td><td>text<\/td><td>constant<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## demographics.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"n\">Rows<\/th><th class=\"n\">% Missing<\/th><th class=\"n\">N Unique<\/th><th class=\"n\">Mean<\/th><th class=\"n\">SD<\/th><th class=\"n\">Min<\/th><th class=\"n\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>age<\/td><td>numeric<\/td><td>ratio<\/td><td>age<\/td><td>measure<\/td><td>years<\/td><td class=\"n\">4<\/td><td class=\"n\">0<\/td><td class=\"n\">4<\/td><td class=\"n\">32<\/td><td class=\"n\">10.165<\/td><td class=\"n\">21<\/td><td class=\"n\">45<\/td><\/tr><tr class=\"even\"><td>id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"n\">4<\/td><td class=\"n\">0<\/td><td class=\"n\">4<\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## sub-01.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"n\">Rows<\/th><th class=\"n\">% Missing<\/th><th class=\"n\">N Unique<\/th><th class=\"n\">Mean<\/th><th class=\"n\">SD<\/th><th class=\"n\">Min<\/th><th class=\"n\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>internal_node_id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"n\">3<\/td><td class=\"n\">0<\/td><td class=\"n\">3<\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>response<\/td><td>text<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"n\">3<\/td><td class=\"n\">0<\/td><td class=\"n\">2<\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>rt<\/td><td>numeric<\/td><td>ratio<\/td><td>reaction_time<\/td><td>measure<\/td><td>milliseconds<\/td><td class=\"n\">3<\/td><td class=\"n\">0<\/td><td class=\"n\">3<\/td><td class=\"n\">718<\/td><td class=\"n\">87.109<\/td><td class=\"n\">640<\/td><td class=\"n\">812<\/td><\/tr><tr class=\"even\"><td>stimulus<\/td><td>text<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"n\">3<\/td><td class=\"n\">0<\/td><td class=\"n\">3<\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>time_elapsed<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"n\">3<\/td><td class=\"n\">0<\/td><td class=\"n\">3<\/td><td class=\"n\">1633.333<\/td><td class=\"n\">750.555<\/td><td class=\"n\">900<\/td><td class=\"n\">2400<\/td><\/tr><tr class=\"even\"><td>trial_index<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"n\">3<\/td><td class=\"n\">0<\/td><td class=\"n\">3<\/td><td class=\"n\">1<\/td><td class=\"n\">1<\/td><td class=\"n\">0<\/td><td class=\"n\">2<\/td><\/tr><tr class=\"odd\"><td>trial_type<\/td><td>text<\/td><td>constant<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"n\">3<\/td><td class=\"n\">0<\/td><td class=\"n\">1<\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## sub-02.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"n\">Rows<\/th><th class=\"n\">% Missing<\/th><th class=\"n\">N Unique<\/th><th class=\"n\">Mean<\/th><th class=\"n\">SD<\/th><th class=\"n\">Min<\/th><th class=\"n\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>internal_node_id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"n\">3<\/td><td class=\"n\">0<\/td><td class=\"n\">3<\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>response<\/td><td>text<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"n\">3<\/td><td class=\"n\">0<\/td><td class=\"n\">2<\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>rt<\/td><td>numeric<\/td><td>ratio<\/td><td>reaction_time<\/td><td>measure<\/td><td>milliseconds<\/td><td class=\"n\">3<\/td><td class=\"n\">0<\/td><td class=\"n\">3<\/td><td class=\"n\">718<\/td><td class=\"n\">87.109<\/td><td class=\"n\">640<\/td><td class=\"n\">812<\/td><\/tr><tr class=\"even\"><td>stimulus<\/td><td>text<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"n\">3<\/td><td class=\"n\">0<\/td><td class=\"n\">3<\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>time_elapsed<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"n\">3<\/td><td class=\"n\">0<\/td><td class=\"n\">3<\/td><td class=\"n\">1633.333<\/td><td class=\"n\">750.555<\/td><td class=\"n\">900<\/td><td class=\"n\">2400<\/td><\/tr><tr class=\"even\"><td>trial_index<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"n\">3<\/td><td class=\"n\">0<\/td><td class=\"n\">3<\/td><td class=\"n\">1<\/td><td class=\"n\">1<\/td><td class=\"n\">0<\/td><td class=\"n\">2<\/td><\/tr><tr class=\"odd\"><td>trial_type<\/td><td>text<\/td><td>constant<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"n\">3<\/td><td class=\"n\">0<\/td><td class=\"n\">1<\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, and spreadsheet formatting) on the extracted data files.",
-          "We examined 16 columns across 3 data tables."
+          "We examined 16 columns across 3 data files."
         ]
       },
       {
@@ -1275,7 +1251,7 @@
       {
         "t": "chr",
         "v": [
-          "\n-  We classified 3 files: 3 data.\n-  We found 3 tabular data files and extracted 16 columns from 3 of them.\n-  We grouped the files into 1 study group (ex1).\n-  2 trial-level data files (E-Prime / Inquisit / jsPsych / Behaverse) were recognised. These are per-participant records of a behavioural task; they are checked like other data files when we can read them as a table. We ran automated data-quality checks on 16 columns and found no issues. We detected demographic column for Age."
+          "\n-  We classified 3 files: 3 data.\n-  We found 3 tabular data files and extracted 16 columns from 3 of them.\n-  We grouped the files into 1 study group (ex1).\n-  2 trial-level data files (E-Prime / Inquisit / jsPsych / Behaverse) were recognised. These are per-participant records of a behavioural task; they are checked like other data files. We ran automated data-quality checks on 16 columns and found no issues. We detected demographic column for Age."
         ]
       },
       {
@@ -1901,55 +1877,6 @@
         "names": [
           "paper_id",
           "source_file",
-          "n_rows",
-          "n_cols",
-          "found_cols",
-          "described_cols",
-          "column_types",
-          "column_names"
-        ],
-        "v": [
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "list",
-            "names": null,
-            "v": []
-          }
-        ]
-      },
-      {
-        "t": "df",
-        "nrow": 0,
-        "names": [
-          "paper_id",
-          "source_file",
           "reason"
         ],
         "v": [
@@ -1966,9 +1893,6 @@
             "v": []
           }
         ]
-      },
-      {
-        "t": "null"
       },
       {
         "t": "null"
@@ -2109,6 +2033,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

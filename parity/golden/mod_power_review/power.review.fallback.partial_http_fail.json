@@ -3,8 +3,9 @@
   "ok": true,
   "error": null,
   "warnings": [
-    "Note (not fatal): 2 of 2 LLM extractions failed and were left blank; the other 0 succeeded and all checks continued.\nRows 1, 2: reasons\n  An unexpected request was made:\nPOST https://api.groq.com/openai/v1/chat/completions {\"messages\":[{\"role\":\"system\",\"content\":\"Identify power analyses from excerpts of scientific manuscripts. Use null/omit a field when information is missing, do not invent values. For the statistical test, effect size metric and software, use one of the suggested values when it fits, and otherwise give the name as written in the text. A paragraph may contain no power analysis, or more than one -- return one entry in power_analyses per power analysis actually described, and an empty array if the paragraph only references a power analysis presented elsewhere, or explicitly states that no power analysis was run.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"An a priori power analysis in G*Power showed that 50 participants per group give 80% power (alpha = .05) for d = 0.5 in an unpaired t-test.\"}]}],\"model\":\"test-model\",\"temperature\":0,\"seed\":8675309,\"max_completion_tokens\":4096,\"stream\":false,\"response_format\":{\"type\":\"json_schema\",\"json_schema\":{\"name\":\"structured_data\",\"schema\":{\"type\":\"object\",\"description\":\"\",\"properties\":{\"power_analyses\":{\"type\":\"array\",\"description\":\"Power analyses found in the text. Empty array if none.\",\"items\":{\"type\":\"object\",\"description\":\"\",\"properties\":{\"power_type\":{\"type\":\"string\",\"description\":\"The type of power analysis, one of 'apriori', 'sensitivity', 'posthoc' or 'unknown'. 'apriori' calculates the required sample size to achieve a desired power given an effect size, statistical test, and alpha level. 'sensitivity' estimates, given a sample size, which effect sizes a design has sufficient power to detect. 'posthoc' (observed/retrospective power) computes achieved power for an empirically observed effect size. Use 'unknown' if a power analysis is present but its type cannot be determined.\"},\"statistical_test\":{\"type\":[\"string\",\"null\"],\"description\":\"The statistical test used: one of 'paired t-test', 'unpaired t-test', 'one-sample t-test', '1-way ANOVA', '2-way ANOVA', '3-way ANOVA', 'MANOVA', 'regression', 'chi-square', 'correlation', or else the test's name as written in the text.\"},\"sample_size\":{\"type\":[\"number\",\"null\"],\"description\":\"The sample size determined by or used in the power analysis. Give the total number if this is expressed as number per group.\"},\"alpha_level\":{\"type\":[\"number\",\"null\"],\"description\":\"The alpha threshold used to determine significance.\"},\"power\":{\"type\":[\"number\",\"null\"],\"description\":\"The statistical power, expressed as a number between 0 and 1.\"},\"effect_size\":{\"type\":[\"number\",\"null\"],\"description\":\"The numeric effect size used in or determined from the power analysis.\"},\"effect_size_metric\":{\"type\":[\"string\",\"null\"],\"description\":\"The effect size metric: one of 'Cohen's d', 'Hedges' g', 'Cohen's f', 'partial eta squared', 'eta squared', 'unstandardised' (for raw/non-standardized effects), or else the metric as written in the text.\"},\"software\":{\"type\":[\"string\",\"null\"],\"description\":\"The software used to conduct the power analysis, as named in the text (e.g. 'G*Power', 'pwr', 'simr', 'Superpower', 'PASS', 'POWSIM'), or 'simulation' for a simulation without named software.\"}},\"required\":[\"power_type\",\"statistical_test\",\"sample_size\",\"alpha_level\",\"power\",\"effect_size\",\"effect_size_metric\",\"software\"],\"additionalProperties\":false}}},\"required\":[\"power_analyses\"],\"additionalProperties\":false},\"strict\":true}}}\nExpected mock file: api.groq.com/openai/v1/chat/completions-62f91c-POST.*\n  An unexpected request was made:\nPOST https://api.groq.com/openai/v1/chat/completions {\"messages\":[{\"role\":\"system\",\"content\":\"Identify power analyses from excerpts of scientific manuscripts. Use null/omit a field when information is missing, do not invent values. For the statistical test, effect size metric and software, use one of the suggested values when it fits, and otherwise give the name as written in the text. A paragraph may contain no power analysis, or more than one -- return one entry in power_analyses per power analysis actually described, and an empty array if the paragraph only references a power analysis presented elsewhere, or explicitly states that no power analysis was run.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"A sensitivity power analysis for 80 participants always fails in both extraction modes.\"}]}],\"model\":\"test-model\",\"temperature\":0,\"seed\":8675309,\"max_completion_tokens\":4096,\"stream\":false,\"response_format\":{\"type\":\"json_schema\",\"json_schema\":{\"name\":\"structured_data\",\"schema\":{\"type\":\"object\",\"description\":\"\",\"properties\":{\"power_analyses\":{\"type\":\"array\",\"description\":\"Power analyses found in the text. Empty array if none.\",\"items\":{\"type\":\"object\",\"description\":\"\",\"properties\":{\"power_type\":{\"type\":\"string\",\"description\":\"The type of power analysis, one of 'apriori', 'sensitivity', 'posthoc' or 'unknown'. 'apriori' calculates the required sample size to achieve a desired power given an effect size, statistical test, and alpha level. 'sensitivity' estimates, given a sample size, which effect sizes a design has sufficient power to detect. 'posthoc' (observed/retrospective power) computes achieved power for an empirically observed effect size. Use 'unknown' if a power analysis is present but its type cannot be determined.\"},\"statistical_test\":{\"type\":[\"string\",\"null\"],\"description\":\"The statistical test used: one of 'paired t-test', 'unpaired t-test', 'one-sample t-test', '1-way ANOVA', '2-way ANOVA', '3-way ANOVA', 'MANOVA', 'regression', 'chi-square', 'correlation', or else the test's name as written in the text.\"},\"sample_size\":{\"type\":[\"number\",\"null\"],\"description\":\"The sample size determined by or used in the power analysis. Give the total number if this is expressed as number per group.\"},\"alpha_level\":{\"type\":[\"number\",\"null\"],\"description\":\"The alpha threshold used to determine significance.\"},\"power\":{\"type\":[\"number\",\"null\"],\"description\":\"The statistical power, expressed as a number between 0 and 1.\"},\"effect_size\":{\"type\":[\"number\",\"null\"],\"description\":\"The numeric effect size used in or determined from the power analysis.\"},\"effect_size_metric\":{\"type\":[\"string\",\"null\"],\"description\":\"The effect size metric: one of 'Cohen's d', 'Hedges' g', 'Cohen's f', 'partial eta squared', 'eta squared', 'unstandardised' (for raw/non-standardized effects), or else the metric as written in the text.\"},\"software\":{\"type\":[\"string\",\"null\"],\"description\":\"The software used to conduct the power analysis, as named in the text (e.g. 'G*Power', 'pwr', 'simr', 'Superpower', 'PASS', 'POWSIM'), or 'simulation' for a simulation without named software.\"}},\"required\":[\"power_type\",\"statistical_test\",\"sample_size\",\"alpha_level\",\"power\",\"effect_size\",\"effect_size_metric\",\"software\"],\"additionalProperties\":false}}},\"required\":[\"power_analyses\"],\"additionalProperties\":false},\"strict\":true}}}\nExpected mock file: api.groq.com/openai/v1/chat/completions-b830ae-POST.*",
-    "There were errors in the following rows: 2 \n  *  HTTP 400 Bad Request.\nℹ Failed to validate JSON. Please adjust your prompt. See 'failed_generation'\n  for more details.\n  Provider says: Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details."
+    "Note (not fatal): 2 of 2 LLM extractions failed and were left blank; the other 0 succeeded and all checks continued.\nRows 1, 2: reasons\n  HTTP 400 Bad Request.\nℹ Failed to validate JSON. Please adjust your prompt. See 'failed_generation'\n  for more details.\n  Provider says: Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.",
+    "There were errors in the following rows: 2 \n  *  HTTP 400 Bad Request.\nℹ Failed to validate JSON. Please adjust your prompt. See 'failed_generation'\n  for more details.\n  Provider says: Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.",
+    "Note (not fatal): 1 of 1 LLM extraction failed and was left blank; the other 0 succeeded and all checks continued.\nRow 1: reason\n  HTTP 400 Bad Request.\nℹ Failed to validate JSON. Please adjust your prompt. See 'failed_generation'\n  for more details.\n  Provider says: Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details."
   ],
   "value": {
     "t": "module_output",
@@ -41,7 +42,7 @@
       },
       {
         "t": "df",
-        "nrow": 1,
+        "nrow": 2,
         "names": [
           "text",
           "text_id",
@@ -53,9 +54,16 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
+          "points",
+          "study",
+          "whose_study",
+          "role",
+          "quote",
+          "explanation",
+          "verdict",
           "answer",
-          "error",
-          "error_msg",
           "power_type",
           "statistical_test",
           "statistical_test_other",
@@ -66,172 +74,264 @@
           "effect_size_metric",
           "effect_size_metric_other",
           "software",
-          "error.power",
           "complete",
-          "software_other",
+          "type_unclear",
+          "sample_size_is",
+          "described",
+          "light",
           "power_id"
         ],
         "v": [
           {
             "t": "chr",
             "v": [
-              "An a priori power analysis in G*Power showed that 50 participants per group give 80% power (alpha = .05) for d = 0.5 in an unpaired t-test."
+              "An a priori power analysis in G*Power showed that 50 participants per group give 80% power (alpha = .05) for d = 0.5 in an unpaired t-test.",
+              "A sensitivity power analysis for 80 participants always fails in both extraction modes."
             ]
           },
           {
             "t": "lgl",
             "v": [
+              null,
               null
             ]
           },
           {
             "t": "int",
             "v": [
-              0
+              0,
+              1
             ]
           },
           {
             "t": "int",
             "v": [
+              1,
               1
             ]
           },
           {
             "t": "lgl",
             "v": [
+              null,
               null
             ]
           },
           {
             "t": "lgl",
             "v": [
+              null,
               null
             ]
           },
           {
             "t": "lgl",
             "v": [
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              "p1",
               "p1"
             ]
           },
           {
             "t": "chr",
             "v": [
+              "Test",
               "Test"
             ]
           },
           {
             "t": "chr",
             "v": [
+              "unknown",
               "unknown"
             ]
           },
           {
-            "t": "chr",
-            "v": [
-              "```json\n[\n  {\n    \"power_type\": \"apriori\",\n    \"statistical_test\": \"unpaired t-test\",\n    \"statistical_test_other\": null,\n    \"sample_size\": 100,\n    \"alpha_level\": 0.05,\n    \"power\": 0.8,\n    \"effect_size\": 0.5,\n    \"effect_size_metric\": \"Cohen's d\",\n    \"effect_size_metric_other\": null,\n    \"software\": \"G*Power\"\n  }\n]\n```"
-            ]
-          },
-          {
             "t": "lgl",
             "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "apriori"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "unpaired t-test"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              100
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              0.05
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              0.8
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              0.5
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "Cohen's d"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "G*Power"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
+              null,
               null
             ]
           },
           {
             "t": "lgl",
             "v": [
-              true
+              null,
+              null
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              15,
+              8
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
               null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "own_study",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "set_out",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "set_out",
+              "unchecked"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "```json\n[\n  {\n    \"power_type\": \"apriori\",\n    \"statistical_test\": \"unpaired t-test\",\n    \"statistical_test_other\": null,\n    \"sample_size\": 100,\n    \"alpha_level\": 0.05,\n    \"power\": 0.8,\n    \"effect_size\": 0.5,\n    \"effect_size_metric\": \"Cohen's d\",\n    \"effect_size_metric_other\": null,\n    \"software\": \"G*Power\"\n  }\n]\n```",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "apriori",
+              "sensitivity"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "unpaired t-test",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "100",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.05",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.8",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.5",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Cohen's d",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "G*Power",
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "per group",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "brief",
+              "brief"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "green",
+              "yellow"
             ]
           },
           {
             "t": "int",
             "v": [
-              1
+              1,
+              2
             ]
           }
         ]
@@ -239,14 +339,23 @@
       {
         "t": "chr",
         "v": [
-          "1 of 2 paragraphs could not be checked by the LLM, so power analyses in it are not counted. Re-run the check, or check it manually.",
-          "We used the LLM model 'groq/test-model' to check the contents of 2 paragraphs that contained words suggesting they might contain power analyses.",
+          "1 of 2 paragraphs could not be checked by the LLM. A power analysis in it is only counted when the wording alone leaves no doubt, and then without its statistical test and effect size. Re-run the check, or check it manually.",
+          "We searched for paragraphs whose wording suggests a power analysis, and used the LLM model 'groq/test-model' to check 2 paragraphs: whether the paragraph sets out a power analysis of the study itself, and not one of other studies, an example, or a later reference to the power analysis. The values of each power analysis were read from the text by the model and by fixed rules.",
           "(The provider does not support structured outputs for this schema; used prompt-based extraction instead.)",
-          "All essential information could be detected.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>power_<wbr>type<\/th><th>statistical_<wbr>test<\/th><th class=\"dt-right\">sample_<wbr>size<\/th><th class=\"dt-right\">alpha_<wbr>level<\/th><th class=\"dt-right\">power<\/th><th class=\"dt-right\">effect_<wbr>size<\/th><th>effect_<wbr>size_<wbr>metric<\/th><th>software<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>apriori<\/td><td>unpaired t-test<\/td><td class=\"dt-right\">100<\/td><td class=\"dt-right\">0.05<\/td><td class=\"dt-right\">0.8<\/td><td class=\"dt-right\">0.5<\/td><td>Cohen's d<\/td><td>G*Power<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
-          "",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>An <strong>a priori<\/strong> <strong>power<\/strong> analysis in G*<strong>Power<\/strong> showed that 50 participants per group give 80% <strong>power<\/strong> (alpha = .05) for d = 0.5 in an unpaired t-test.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
-          "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nPower analyses need to contain the following information to be interpretable: the type of power analysis, the statistical test, the software used, sample size, critical alpha criterion, power level, effect size, and an effect size metric. In addition, it is recommended to make sure the power analysis is reproducible (by sharing the code, or a screenshot, of the power analysis), and to provide good arguments for why the study was designed to detect an effect of this size.\n\nFor an a-priori power analysis, where the sample size is determined, reporting all information would look like:\n\n> An a priori power analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that for a Cohen's d = 0.5, an alpha level of 0.05, and a desired power level of 80% required at least 64 participants in each group.\n\nFor a sensitivity power analysis, this sentence would look like:\n\n> A sensitivity power analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that with 64 participants in each group, and an alpha level of 0.05, a desired power level of 80% was reached for an effect size of d = 0.5.\n\n:::\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"n\">power_<wbr>id<\/th><th>described<\/th><th>power_<wbr>type<\/th><th>statistical_<wbr>test<\/th><th>sample_<wbr>size<\/th><th>sample_<wbr>size_<wbr>is<\/th><th>alpha_<wbr>level<\/th><th>power<\/th><th>effect_<wbr>size<\/th><th>effect_<wbr>size_<wbr>metric<\/th><th>software<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"n\">1<\/td><td>brief<\/td><td>apriori<\/td><td>unpaired t-test<\/td><td>100<\/td><td>per group<\/td><td>0.05<\/td><td>0.8<\/td><td>0.5<\/td><td>Cohen's d<\/td><td>G*Power<\/td><\/tr><tr class=\"even\"><td class=\"n\">2<\/td><td>brief<\/td><td>sensitivity<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "Power analysis 2 is described briefly, and we found no alpha level, power or effect size. If these values are reported elsewhere (a preregistration, a supplement, an earlier study), say where. Otherwise, please add them.",
+          "We could not find the sample size of power analysis 2. Please check that the sample size that the power analysis gave, or the sample size it was computed for, is stated.",
+          "The statistical test is not named for power analysis 2. Naming the test that the power analysis was computed for (for example \"an independent samples t-test\") lets readers repeat the calculation.",
+          "The software used for power analysis 2 is not named. Naming the program or package, with its version, lets readers repeat the calculation.",
+          "You reported a sensitivity power analysis. The effect size that a study can detect is most informative when it is compared with a [smallest effect size of interest](https://lakens.github.io/statistical_inferences/09-equivalencetest.html#sec-sesoi): explain which effect sizes would be large enough to matter, and whether the study could detect them.",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>power_<wbr>id<\/th><th>text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>1<\/td><td>An <strong>a priori<\/strong> <strong>power<\/strong> analysis in G*<strong>Power<\/strong> showed that 50 participants per group give 80% <strong>power<\/strong> (alpha = .05) for d = 0.5 in an unpaired t-test.<\/td><\/tr><tr class=\"even\"><td>2<\/td><td>A <strong>sensitivity<\/strong> <strong>power<\/strong> analysis for 80 participants always fails in both extraction modes.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "A power analysis can only be interpreted and repeated when it states the alpha level, the power and the effect size. We also recommend stating the type of power analysis, the sample size and whether it is the total or the number per group, the measure of the effect size, the statistical test and the software. In addition, it is recommended to make the power analysis reproducible (by sharing the code, or a screenshot, of the power analysis), and to give good arguments for why the study was designed to detect an effect of this size.",
+          "This check reads the values with a language model and fixed rules, which cannot detect every wording. Reporting each value unambiguously helps the check, and your readers, to find all important information. Wordings that are read reliably:",
+          "- **Type:** \"An a priori power analysis was performed.\" or \"A sensitivity power analysis was performed.\"\n- **Alpha level:** \"We used an alpha level of 0.05.\"\n- **Power:** \"The desired power was 80%.\"\n- **Effect size and its measure:** \"The effect size was Cohen's d = 0.5.\"\n- **Sample size:** \"The required total sample size was 128 participants (64 per group).\"\n- **Statistical test:** \"The power analysis was computed for an independent samples t-test.\"\n- **Software:** \"The power analysis was performed in G*Power 3.1.\"",
+          "In one sentence, for an a priori power analysis:",
+          "> An a priori power analysis for an independent samples t-test, conducted in G*Power 3.1, indicated that a total sample size of 128 participants (64 per group) is required to detect an effect size of Cohen's d = 0.5 with 80% power at an alpha level of 0.05.",
+          "And for a sensitivity power analysis:",
+          "> A sensitivity power analysis for a paired t-test, conducted with the pwr package in R, indicated that with a total sample size of 90 participants and an alpha level of 0.05, the study had 80% power to detect an effect size of Cohen's d = 0.3."
         ]
       },
       {
@@ -258,7 +367,7 @@
       {
         "t": "chr",
         "v": [
-          "We detected 1 potential power analysis. 1 of 2 paragraphs could not be checked by the LLM, so power analyses in it are not counted. Re-run the check, or check it manually."
+          "We found 2 power analyses. For 1 we recommend additions. 1 of 2 paragraphs could not be checked by the LLM. A power analysis in it is only counted when the wording alone leaves no doubt, and then without its statistical test and effect size. Re-run the check, or check it manually."
         ]
       },
       {
@@ -275,6 +384,9 @@
           "power_effect_size",
           "power_effect_size_metric",
           "power_software",
+          "power_studies",
+          "power_studies_without",
+          "power_none_stated",
           "power_unchecked"
         ],
         "v": [
@@ -287,7 +399,7 @@
           {
             "t": "int",
             "v": [
-              1
+              2
             ]
           },
           {
@@ -336,6 +448,24 @@
             "t": "int",
             "v": [
               1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
             ]
           },
           {
@@ -356,15 +486,17 @@
         "t": "dbl",
         "v": [
           0,
+          0,
           0
         ],
         "names": [
           "power_n",
-          "power_unchecked"
+          "power_unchecked",
+          "power_none_stated"
         ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

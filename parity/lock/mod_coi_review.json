@@ -1,3 +1,9 @@
 {
-"coi_check_oi.turkish_dotted_i": {"r": "b4c43d6bf9089e3b", "py": "0152b04d2e033e8f", "diff": ["report[]", "summary_table.coi_found[]", "summary_table.coi_source[]", "summary_text[]", "table", "traffic_light[]"]}
+"coi_check.fixture_sections": {"r": "b66f651beae1ada1", "py": "e42b5e07fe39b822", "diff": ["report[]", "summary_text[]"]},
+"coi_check.paperlist_empty_middle": {"r": "e9b8c1865b2ca3eb", "py": "1616a840aa122169", "diff": ["report[]", "summary_text[]"]},
+"coi_check.paperlist_one_errors": {"r": "2ad6639d3a5a5082", "py": "2e436f47aeb2deba", "diff": ["report[]", "summary_text[]"]},
+"coi_check_oi.fixture_sections": {"r": "28d63db1220290db", "py": "896345109e65b8bd", "diff": ["report[]", "summary_text[]"]},
+"coi_check_oi.paperlist_empty_middle": {"r": "69bcc527443611d4", "py": "ffcd5968abf9a76b", "diff": ["report[]", "summary_text[]"]},
+"coi_check_oi.paperlist_one_errors": {"r": "90f0c4369ab7db81", "py": "b4e7604544259266", "diff": ["report[]", "summary_text[]"]},
+"coi_check_oi.turkish_dotted_i": {"r": "ccd1b82cf180aa88", "py": "e6dce3d2912feb93", "diff": ["report[]", "summary_table.coi_found[]", "summary_table.coi_source[]", "summary_text[]", "table", "traffic_light[]"]}
 }

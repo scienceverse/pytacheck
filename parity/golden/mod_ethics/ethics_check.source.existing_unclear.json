@@ -50,6 +50,9 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
+          "ethics_kind",
           "ethics",
           "sign",
           "live_data"
@@ -126,6 +129,27 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "body",
+              "body"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
             "t": "lgl",
             "v": [
               null,
@@ -151,7 +175,7 @@
       {
         "t": "chr",
         "v": [
-          "The paper appears to analyse existing data about people, but we could not tell whether these data need an ethics statement. If the authors collected them, or obtained records for this study, an ethics statement is needed. If they come from an open resource such as UK Biobank or NHANES, it usually is not. We found no ethics statement.\n\nWe based this on:\n\n> This is a secondary analysis of existing data.\n\n> We used data from the Healthy Minds Study."
+          "The paper appears to analyse data about people, but we could not tell where the data came from. If the authors collected them, or obtained records for this study, an ethics statement is needed. If they come from an open resource such as UK Biobank or NHANES, it is not. We found no ethics statement.\n\nWe based this on:\n\n> This is a secondary analysis of existing data.\n\n> We used data from the Healthy Minds Study."
         ]
       },
       {
@@ -172,12 +196,14 @@
         "names": [
           "paper_id",
           "ethics_approved",
+          "ethics_kind",
           "ethics_statements",
           "data_source",
           "needs_ethics",
           "data_source_signs",
           "data_source_statements",
-          "ethics_source"
+          "ethics_source",
+          "ethics_flag"
         ],
         "v": [
           {
@@ -190,6 +216,12 @@
             "t": "lgl",
             "v": [
               false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
             ]
           },
           {
@@ -240,6 +272,12 @@
             "v": [
               null
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "yellow"
+            ]
           }
         ]
       },
@@ -265,6 +303,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

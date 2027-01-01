@@ -49,7 +49,9 @@
           "kind",
           "paper_id",
           "header",
-          "section_type"
+          "section_type",
+          "place",
+          "table_id"
         ],
         "v": [
           {
@@ -141,13 +143,31 @@
               "coi",
               "author_contributions"
             ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "A conflict of interest statement was detected in 4 of 4 papers.",
+          "The following conflict of interest statement was detected.",
           "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>The authors declared that they had no conflicts of interest with respect to their authorship or the publication of this article.<\/td><\/tr><tr class=\"even\"><td>The authors declared that they had no conflicts of interest with respect to their authorship or the publication of this article.<\/td><\/tr><tr class=\"odd\"><td>The authors declared that they had no conflicts of interest with respect to their authorship or the publication of this article.<\/td><\/tr><tr class=\"even\"><td>The authors declare a conflict of interest.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
@@ -160,7 +180,7 @@
       {
         "t": "chr",
         "v": [
-          "A conflict of interest statement was detected in 4 of 4 papers."
+          "A conflict of interest statement was detected."
         ]
       },
       {
@@ -233,6 +253,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -88,7 +88,7 @@
       {
         "t": "chr",
         "v": [
-          "We checked 1 of 2 references; 1 had no DOI. Check that your text describes each paper below correctly. This module does not judge how a paper is cited, so correct citations are listed too.",
+          "We checked 1 of 2 references; 1 had no DOI.",
           "**10.1000/x**\n\nRef X\n\nWarn X\n\n*1 Instance:*\n\n> Body sentence 2 cites 1."
         ]
       },
@@ -101,7 +101,7 @@
       {
         "t": "chr",
         "v": [
-          "We found 1 commonly miscited paper among the references."
+          "We found 1 citation to papers that are commonly miscited."
         ]
       },
       {
@@ -134,6 +134,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -16,7 +16,7 @@
         "t": "chr",
         "v": [
           "#### Tasks",
-          "**1 task named in the manuscript has no matching data.** The paper may only mention the task, the trial-level data may not be shared or may be in a file we could not read, or the files and columns may not carry the name of the task:",
+          "**1 task named in the manuscript has no matching data.** The trial-level data may not be shared, may be in a file we could not read, or the files and columns may not carry the name of the task:",
           "- n-back task"
         ]
       },
@@ -134,6 +134,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

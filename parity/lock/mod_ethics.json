@@ -1,3 +1,7 @@
 {
-"ethics_check.debruine_list": {"r": "600ea9cbdbdc9332", "py": "53679c8b29f6c566", "diff": ["summary_table.data_source_statements[][]", "table.text[]"]}
+"ethics_check.debruine_list": {"r": "0af5a9b86a790f46", "py": "e992a1fbaf3cd1aa", "diff": ["summary_table.data_source_statements[][]", "table.text[]"]},
+"ethics_check.empty_paper": {"r": "efeca81b803ba7c5", "py": "29bb58134361de94", "diff": ["summary_text[]"]},
+"ethics_check.green_list": {"r": "9c0a10e1ddfd8c42", "py": "052639bf1810773d", "diff": ["table.text_id[]"]},
+"ethics_check.no_text": {"r": "efeca81b803ba7c5", "py": "5a6f393025c6ebf9", "diff": ["summary_text[]"]},
+"ethics_check.source.no_text": {"r": "36248efc7d5dd63b", "py": "1c953b209ee276fc", "diff": ["summary_text[]"]}
 }

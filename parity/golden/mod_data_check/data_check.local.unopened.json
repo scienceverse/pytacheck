@@ -22,13 +22,9 @@
       "structure",
       "previews",
       "previews_partial",
-      "outlined_tables",
       "memory_stopped",
       "gated_repos",
-      "partial_repos",
       "count_refused",
-      "download_failed",
-      "download_oversize",
       "manifest_path",
       "group_no_evidence"
     ],
@@ -453,55 +449,6 @@
         "names": [
           "paper_id",
           "source_file",
-          "n_rows",
-          "n_cols",
-          "found_cols",
-          "described_cols",
-          "column_types",
-          "column_names"
-        ],
-        "v": [
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "list",
-            "names": null,
-            "v": []
-          }
-        ]
-      },
-      {
-        "t": "df",
-        "nrow": 0,
-        "names": [
-          "paper_id",
-          "source_file",
           "reason"
         ],
         "v": [
@@ -551,34 +498,6 @@
         "t": "df",
         "nrow": 0,
         "names": [
-          "paper_id",
-          "repo_url",
-          "files_listed",
-          "reason"
-        ],
-        "v": [
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "lgl",
-            "v": []
-          }
-        ]
-      },
-      {
-        "t": "df",
-        "nrow": 0,
-        "names": [
           "repo_url",
           "n_files",
           "message"
@@ -602,12 +521,6 @@
         "t": "null"
       },
       {
-        "t": "null"
-      },
-      {
-        "t": "null"
-      },
-      {
         "t": "lgl",
         "v": [
           true
@@ -615,6 +528,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

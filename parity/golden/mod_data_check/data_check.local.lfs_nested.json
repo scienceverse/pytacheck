@@ -24,10 +24,8 @@
       "structure",
       "previews",
       "previews_partial",
-      "outlined_tables",
       "memory_stopped",
       "gated_repos",
-      "partial_repos",
       "count_refused",
       "manifest_path",
       "group_no_evidence",
@@ -107,7 +105,6 @@
           "unit_column",
           "rows_per_unit",
           "unit_evidence",
-          "table_columns",
           "answer_set",
           "answer_order",
           "shape",
@@ -565,15 +562,6 @@
             ]
           },
           {
-            "t": "int",
-            "v": [
-              null,
-              null,
-              null,
-              null
-            ]
-          },
-          {
             "t": "chr",
             "v": [
               null,
@@ -615,11 +603,11 @@
           "**Repository: lfs_nested**",
           "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n├── nested.zip/\n│   ├── level1.zip/\n│   │   └── level2.csv  📊 data\n│   └── level1.csv      📊 data\n├── large_data.csv      📊 data   ex1\n└── README.md           📄 readme\n```\n:::",
           "#### Data Files",
-          "::: {.panel-tabset}\n\n## level1.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">c<\/th><th class=\"dt-right\">d<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">5<\/td><td class=\"dt-right\">6<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">7<\/td><td class=\"dt-right\">8<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## level2.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">a<\/th><th class=\"dt-right\">b<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">3<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">5<\/td><td class=\"dt-right\">6<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## level1.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"n\">c<\/th><th class=\"n\">d<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"n\">3<\/td><td class=\"n\">4<\/td><\/tr><tr class=\"even\"><td class=\"n\">5<\/td><td class=\"n\">6<\/td><\/tr><tr class=\"odd\"><td class=\"n\">7<\/td><td class=\"n\">8<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## level2.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"n\">a<\/th><th class=\"n\">b<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"n\">1<\/td><td class=\"n\">2<\/td><\/tr><tr class=\"even\"><td class=\"n\">3<\/td><td class=\"n\">4<\/td><\/tr><tr class=\"odd\"><td class=\"n\">5<\/td><td class=\"n\">6<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
-          "::: {.panel-tabset}\n\n## level2.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>a<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"even\"><td>b<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">6<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## level1.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>c<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">7<\/td><\/tr><tr class=\"even\"><td>d<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">6<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">8<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## level2.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"n\">Rows<\/th><th class=\"n\">% Missing<\/th><th class=\"n\">N Unique<\/th><th class=\"n\">Mean<\/th><th class=\"n\">SD<\/th><th class=\"n\">Min<\/th><th class=\"n\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>a<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"n\">3<\/td><td class=\"n\">0<\/td><td class=\"n\">3<\/td><td class=\"n\">3<\/td><td class=\"n\">2<\/td><td class=\"n\">1<\/td><td class=\"n\">5<\/td><\/tr><tr class=\"even\"><td>b<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"n\">3<\/td><td class=\"n\">0<\/td><td class=\"n\">3<\/td><td class=\"n\">4<\/td><td class=\"n\">2<\/td><td class=\"n\">2<\/td><td class=\"n\">6<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## level1.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"n\">Rows<\/th><th class=\"n\">% Missing<\/th><th class=\"n\">N Unique<\/th><th class=\"n\">Mean<\/th><th class=\"n\">SD<\/th><th class=\"n\">Min<\/th><th class=\"n\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>c<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"n\">3<\/td><td class=\"n\">0<\/td><td class=\"n\">3<\/td><td class=\"n\">5<\/td><td class=\"n\">2<\/td><td class=\"n\">3<\/td><td class=\"n\">7<\/td><\/tr><tr class=\"even\"><td>d<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"n\">3<\/td><td class=\"n\">0<\/td><td class=\"n\">3<\/td><td class=\"n\">6<\/td><td class=\"n\">2<\/td><td class=\"n\">4<\/td><td class=\"n\">8<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, and spreadsheet formatting) on the extracted data files.",
-          "We examined 4 columns across 2 data tables."
+          "We examined 4 columns across 2 data files."
         ]
       },
       {
@@ -1185,55 +1173,6 @@
         "names": [
           "paper_id",
           "source_file",
-          "n_rows",
-          "n_cols",
-          "found_cols",
-          "described_cols",
-          "column_types",
-          "column_names"
-        ],
-        "v": [
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "list",
-            "names": null,
-            "v": []
-          }
-        ]
-      },
-      {
-        "t": "df",
-        "nrow": 0,
-        "names": [
-          "paper_id",
-          "source_file",
           "reason"
         ],
         "v": [
@@ -1275,34 +1214,6 @@
           },
           {
             "t": "chr",
-            "v": []
-          }
-        ]
-      },
-      {
-        "t": "df",
-        "nrow": 0,
-        "names": [
-          "paper_id",
-          "repo_url",
-          "files_listed",
-          "reason"
-        ],
-        "v": [
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "lgl",
             "v": []
           }
         ]
@@ -1443,6 +1354,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

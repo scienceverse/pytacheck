@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 1,
+        "nrow": 2,
         "names": [
           "paper_id",
           "bib_id",
@@ -50,30 +50,35 @@
           {
             "t": "chr",
             "v": [
+              "0956797615569889",
               "0956797615569889"
             ]
           },
           {
             "t": "int",
             "v": [
+              1,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              "American Psychiatric Association. (2013). Diagnostic and sta- tistical manual of mental disorders, fifth edition. Arlington, VA: Author.",
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
               "(Spielberger et al., 1982)"
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
               "On a scale from 1 (not salient) to 5 (very salient), the mean rated salience of the cues was 2.7 for set A, 2.9 for set B, and 2.4 for set C; on a scale from 1 (unpleasant) to 9 (pleasant), the mean rated emotional valence of the scenes was 3.5 for set A, 3.3 for set B, and 3.3 for set C; and on a scale from 1 (unarousing) to 9 (arousing), the mean arousal rating of the scenes was 4.8 for set A, 4.7 for set B, and 4.8 for set C. Assignment of (Foa, 1995); IES-R = Impact of Event Scale-Revised (Weiss, 2007); BDI-II = Beck Depression Inventory-II (Beck, Steer, & Brown, 1996); STAI-T = Trait score on the State-Trait Anxiety Inventory (Spielberger, Gorsuch, Lushene, Vagg, & Jacobs, 1983); STAI-S = State score on the State-Trait Anxiety Inventory (Spielberger et al., 1982); TCAQ = Thought Control Ability Questionnaire (Luciano, Algarabel, Tomás, & Martínez, 2005); NART = National Adult Reading Test (Nelson, 1982)."
             ]
           }
@@ -82,10 +87,8 @@
       {
         "t": "chr",
         "v": [
-          "This module relies on the references and citations having been read correctly from the file. Anything it flags may be a false positive, so check it against the paper.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">bib_<wbr>id<\/th><th>type<\/th><th>contents<\/th><th>reference or sentence<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\" data-na=\"1\"><\/td><td>missing<\/td><td>(Spielberger et al., 1982)<\/td><td>…Trait Anxiety Inventory (Spielberger, Gorsuch, Lushene, Vagg, & Jacobs, 1983); STAI-S = State score on the State-Trait Anxiety Inventory (Spielberger et al., 1982); TCAQ = Thought Control Ability Questionnaire (Luciano, Algarabel, Tomás, & Martínez, 2005); NART = National Adult Reading Test (Nelson,…<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
-          "We could not check whether 1 reference is cited, because the year, or an author's name in Latin letters, was not read:",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">bib_<wbr>id<\/th><th>reference<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>American Psychiatric Association. (2013). Diagnostic and sta- tistical manual of mental disorders, fifth edition. Arlington, VA: Author.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "This module relies on Grobid correctly parsing the references. There are likely to be some false positives.",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"n\">bib_<wbr>id<\/th><th>type<\/th><th>contents<\/th><th>reference<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"n\">1<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>American Psychiatric Association. (2013). Diagnostic and sta- tistical manual of mental disorders, fifth edition. Arlington, VA: Author.<\/td><\/tr><tr class=\"even\"><td class=\"n\" data-na=\"1\"><\/td><td>missing<\/td><td>(Spielberger et al., 1982)<\/td><td>…Trait Anxiety Inventory (Spielberger, Gorsuch, Lushene, Vagg, & Jacobs, 1983); STAI-S = State score on the State-Trait Anxiety Inventory (Spielberger et al., 1982); TCAQ = Thought Control Ability Questionnaire (Luciano, Algarabel, Tomás, & Martínez, 2005); NART = National Adult Reading Test (Nelson,…<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n"
         ]
       },
       {
@@ -97,7 +100,7 @@
       {
         "t": "chr",
         "v": [
-          "At least one citation could not be linked to a bibliography entry, or at least one bibliography entry has no citation linked to it"
+          "There are cross-references that are not in the bibliography and/or bibliography entries not cross-referenced in the text"
         ]
       },
       {
@@ -108,9 +111,7 @@
           "n_bib",
           "n_xrefs",
           "n_missing",
-          "n_extra",
-          "n_matched",
-          "n_unread"
+          "n_extra"
         ],
         "v": [
           {
@@ -140,18 +141,6 @@
           {
             "t": "int",
             "v": [
-              0
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              0
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
               1
             ]
           }
@@ -171,6 +160,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 14,
+        "nrow": 5,
         "names": [
           "text",
           "text_id",
@@ -50,42 +50,40 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
+          "points",
           "power_type",
+          "type_unclear",
+          "statistical_test",
+          "sample_size_is",
+          "sample_size",
+          "alpha_level",
+          "power",
+          "effect_size",
+          "effect_size_metric",
+          "effect_size_metric_other",
+          "software",
           "complete",
-          "power_id"
+          "described",
+          "light",
+          "power_id",
+          "study"
         ],
         "v": [
           {
             "t": "chr",
             "v": [
-              "An A PRİORİ power analysis required 50 participants.",
-              "A PoSt HoC power analysis with 12 people, a-posteriori, retrospective power.",
-              "Compromise Power analysis: 12 people, G-Power.",
-              "A prior power analysis with 12 people; power = 0.8.",
-              "Effect sizes were 1.000,5 for power.",
-              "We used GPower 3 to achieve power.",
-              "Sensitivity power was 12% (a priori).",
-              "power 12 aprioriposthoc",
               "We achieved power of 0.9 with 1999 people.",
               "We achieved power of 0.9 with 19999 people.",
               "We achieved power of 0.9 with 1999.5 people.",
-              "Achieved POWERS: 12.",
-              "Observed power: 12; retrospective power 13; observedpower 14.",
-              "The power = 0.80 was fine with 4 groups."
+              "A prior power analysis with 12 people; power = 0.8.",
+              "Sensitivity power was 12% (a priori)."
             ]
           },
           {
             "t": "lgl",
             "v": [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
               null,
               null,
               null,
@@ -96,34 +94,16 @@
           {
             "t": "int",
             "v": [
-              1,
-              15,
-              16,
-              17,
-              21,
-              20,
-              18,
-              23,
               8,
               9,
               10,
-              14,
-              22,
-              6
+              17,
+              18
             ]
           },
           {
             "t": "int",
             "v": [
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
               1,
               1,
               1,
@@ -138,15 +118,6 @@
               null,
               null,
               null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
               null
             ]
           },
@@ -157,30 +128,12 @@
               null,
               null,
               null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
               null
             ]
           },
           {
             "t": "lgl",
             "v": [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
               null,
               null,
               null,
@@ -191,15 +144,6 @@
           {
             "t": "chr",
             "v": [
-              "p1",
-              "p1",
-              "p1",
-              "p1",
-              "p1",
-              "p1",
-              "p1",
-              "p1",
-              "p1",
               "p1",
               "p1",
               "p1",
@@ -210,15 +154,6 @@
           {
             "t": "chr",
             "v": [
-              "Test",
-              "Test",
-              "Test",
-              "Test",
-              "Test",
-              "Test",
-              "Test",
-              "Test",
-              "Test",
               "Test",
               "Test",
               "Test",
@@ -233,34 +168,6 @@
               "unknown",
               "unknown",
               "unknown",
-              "unknown",
-              "unknown",
-              "unknown",
-              "unknown",
-              "unknown",
-              "unknown",
-              "unknown",
-              "unknown",
-              "unknown",
-              "unknown"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "apriori",
-              "posthoc",
-              "compromise",
-              "unknown",
-              "unknown",
-              "unknown",
-              "apriori",
-              "apriori",
-              "unknown",
-              "unknown",
-              "unknown",
-              "unknown",
-              "posthoc",
               "unknown"
             ]
           },
@@ -271,16 +178,167 @@
               null,
               null,
               null,
-              null,
-              null,
-              null,
-              null,
-              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
               null,
               null,
               null,
               null,
               null
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              9,
+              9,
+              9,
+              9,
+              9
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "posthoc",
+              "posthoc",
+              "posthoc",
+              "unknown",
+              "unknown"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "total",
+              "total",
+              null,
+              "total",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "1999",
+              "19999",
+              null,
+              "12",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.9",
+              "0.9",
+              "0.9",
+              "0.8",
+              "0.12"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "brief",
+              "brief",
+              "brief",
+              "brief",
+              "brief"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "red",
+              "red",
+              "red",
+              "yellow",
+              "yellow"
             ]
           },
           {
@@ -290,16 +348,17 @@
               2,
               3,
               4,
-              5,
-              6,
-              7,
-              8,
-              9,
-              10,
-              11,
-              12,
-              13,
-              14
+              5
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           }
         ]
@@ -307,23 +366,39 @@
       {
         "t": "chr",
         "v": [
-          "You chose to not use an LLM to assess if all information was reported, so please check for all required information manually.",
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"5\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"5\" selected>5<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">power_<wbr>id<\/th><th>power_<wbr>type<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>apriori<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td>posthoc<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td>compromise<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td>unknown<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">5<\/td><td>unknown<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td>unknown<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">7<\/td><td>apriori<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">8<\/td><td>apriori<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">9<\/td><td>unknown<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">10<\/td><td>unknown<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">11<\/td><td>unknown<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td>unknown<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">13<\/td><td>posthoc<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">14<\/td><td>unknown<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
-          "You reported a power analysis that has been classified as 'post-hoc'. Calculating observed power is [almost never useful](https://lakens.github.io/statistical_inferences/08-samplesizejustification.html#sec-posthocpower). If you actually performed a sensitivity power analysis, label it as such explicitly.",
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"5\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"5\" selected>5<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>power_<wbr>id<\/th><th>text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>1<\/td><td>An A PRİORİ <strong>power<\/strong> analysis required 50 participants.<\/td><\/tr><tr class=\"even\"><td>2<\/td><td>A <strong>PoSt HoC<\/strong> <strong>power<\/strong> analysis with 12 people, <strong>a-posteriori<\/strong>, <strong>retrospective power<\/strong>.<\/td><\/tr><tr class=\"odd\"><td>3<\/td><td>Compromise <strong>Power<\/strong> analysis: 12 people, G-<strong>Power<\/strong>.<\/td><\/tr><tr class=\"even\"><td>4<\/td><td>A prior <strong>power<\/strong> analysis with 12 people; <strong>power<\/strong> = 0.8.<\/td><\/tr><tr class=\"odd\"><td>5<\/td><td>Effect sizes were 1.000,5 for <strong>power<\/strong>.<\/td><\/tr><tr class=\"even\"><td>6<\/td><td>We used G<strong>Power<\/strong> 3 to achieve <strong>power<\/strong>.<\/td><\/tr><tr class=\"odd\"><td>7<\/td><td><strong>Sensitivity<\/strong> <strong>power<\/strong> was 12% (<strong>a priori<\/strong>).<\/td><\/tr><tr class=\"even\"><td>8<\/td><td><strong>power<\/strong> 12 <strong>apriori<\/strong><strong>posthoc<\/strong><\/td><\/tr><tr class=\"odd\"><td>9<\/td><td>We achieved <strong>power<\/strong> of 0.9 with 1999 people.<\/td><\/tr><tr class=\"even\"><td>10<\/td><td>We achieved <strong>power<\/strong> of 0.9 with 19999 people.<\/td><\/tr><tr class=\"odd\"><td>11<\/td><td>We achieved <strong>power<\/strong> of 0.9 with 1999.5 people.<\/td><\/tr><tr class=\"even\"><td>12<\/td><td>Achieved <strong>POWER<\/strong>S: 12.<\/td><\/tr><tr class=\"odd\"><td>13<\/td><td><strong>Observed power<\/strong>: 12; <strong>retrospective power<\/strong> 13; observed<strong>power<\/strong> 14.<\/td><\/tr><tr class=\"even\"><td>14<\/td><td>The <strong>power<\/strong> = 0.80 was fine with 4 groups.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
-          "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nPower analyses need to contain the following information to be interpretable: the type of power analysis, the statistical test, the software used, sample size, critical alpha criterion, power level, effect size, and an effect size metric. In addition, it is recommended to make sure the power analysis is reproducible (by sharing the code, or a screenshot, of the power analysis), and to provide good arguments for why the study was designed to detect an effect of this size.\n\nFor an a-priori power analysis, where the sample size is determined, reporting all information would look like:\n\n> An a priori power analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that for a Cohen's d = 0.5, an alpha level of 0.05, and a desired power level of 80% required at least 64 participants in each group.\n\nFor a sensitivity power analysis, this sentence would look like:\n\n> A sensitivity power analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that with 64 participants in each group, and an alpha level of 0.05, a desired power level of 80% was reached for an effect size of d = 0.5.\n\n:::\n"
+          "You chose to not use an LLM, so the power analyses were found from their wording alone and their values were read by fixed rules. The rules do not read every wording: a value that is missing below may be stated in the paper in words that the rules do not recognise. Where a paragraph gives several values of one kind, all of them are shown.",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"n\">power_<wbr>id<\/th><th>described<\/th><th>power_<wbr>type<\/th><th>statistical_<wbr>test<\/th><th>sample_<wbr>size<\/th><th>sample_<wbr>size_<wbr>is<\/th><th>alpha_<wbr>level<\/th><th>power<\/th><th>effect_<wbr>size<\/th><th>effect_<wbr>size_<wbr>metric<\/th><th>software<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"n\">1<\/td><td>brief<\/td><td>posthoc<\/td><td data-na=\"1\"><\/td><td>1999<\/td><td>total<\/td><td data-na=\"1\"><\/td><td>0.9<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td class=\"n\">2<\/td><td>brief<\/td><td>posthoc<\/td><td data-na=\"1\"><\/td><td>19999<\/td><td>total<\/td><td data-na=\"1\"><\/td><td>0.9<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td class=\"n\">3<\/td><td>brief<\/td><td>posthoc<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>0.9<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td class=\"n\">4<\/td><td>brief<\/td><td>unknown<\/td><td data-na=\"1\"><\/td><td>12<\/td><td>total<\/td><td data-na=\"1\"><\/td><td>0.8<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td class=\"n\">5<\/td><td>brief<\/td><td>unknown<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>0.12<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "Power analysis 1 has been classified as a post-hoc power analysis: the power for the effect size that was observed. Calculating observed power is [almost never useful](https://lakens.github.io/statistical_inferences/08-samplesizejustification.html#sec-posthocpower). This part of the check makes more mistakes than the rest: in our validation 20 of 29 (69%) of the power analyses that it classified as post-hoc were post-hoc according to independent readers, and most of the others were sensitivity power analyses. We flag it nevertheless, because this mistake is difficult to detect and important to prevent. If you performed a sensitivity power analysis, label it as such explicitly.",
+          "Power analysis 2 has been classified as a post-hoc power analysis: the power for the effect size that was observed. Calculating observed power is [almost never useful](https://lakens.github.io/statistical_inferences/08-samplesizejustification.html#sec-posthocpower). This part of the check makes more mistakes than the rest: in our validation 20 of 29 (69%) of the power analyses that it classified as post-hoc were post-hoc according to independent readers, and most of the others were sensitivity power analyses. We flag it nevertheless, because this mistake is difficult to detect and important to prevent. If you performed a sensitivity power analysis, label it as such explicitly.",
+          "Power analysis 3 has been classified as a post-hoc power analysis: the power for the effect size that was observed. Calculating observed power is [almost never useful](https://lakens.github.io/statistical_inferences/08-samplesizejustification.html#sec-posthocpower). This part of the check makes more mistakes than the rest: in our validation 20 of 29 (69%) of the power analyses that it classified as post-hoc were post-hoc according to independent readers, and most of the others were sensitivity power analyses. We flag it nevertheless, because this mistake is difficult to detect and important to prevent. If you performed a sensitivity power analysis, label it as such explicitly.",
+          "Power analysis 4 is described briefly, and we found no alpha level or effect size. If these values are reported elsewhere (a preregistration, a supplement, an earlier study), say where. Otherwise, please add them.",
+          "Power analysis 5 is described briefly, and we found no alpha level or effect size. If these values are reported elsewhere (a preregistration, a supplement, an earlier study), say where. Otherwise, please add them.",
+          "We could not find the sample size of power analysis 5. Please check that the sample size that the power analysis gave, or the sample size it was computed for, is stated.",
+          "For 2 power analyses we could not tell the type. This is easily solved by stating explicitly whether the power analysis is 'a-priori' or a 'sensitivity' analysis.",
+          "The statistical test is not named for power analysis 4. Naming the test that the power analysis was computed for (for example \"an independent samples t-test\") lets readers repeat the calculation.",
+          "The statistical test is not named for power analysis 5. Naming the test that the power analysis was computed for (for example \"an independent samples t-test\") lets readers repeat the calculation.",
+          "The software used for power analysis 4 is not named. Naming the program or package, with its version, lets readers repeat the calculation.",
+          "The software used for power analysis 5 is not named. Naming the program or package, with its version, lets readers repeat the calculation.",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>power_<wbr>id<\/th><th>text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>1<\/td><td>We achieved <strong>power<\/strong> of 0.9 with 1999 people.<\/td><\/tr><tr class=\"even\"><td>2<\/td><td>We achieved <strong>power<\/strong> of 0.9 with 19999 people.<\/td><\/tr><tr class=\"odd\"><td>3<\/td><td>We achieved <strong>power<\/strong> of 0.9 with 1999.5 people.<\/td><\/tr><tr class=\"even\"><td>4<\/td><td>A prior <strong>power<\/strong> analysis with 12 people; <strong>power<\/strong> = 0.8.<\/td><\/tr><tr class=\"odd\"><td>5<\/td><td><strong>Sensitivity<\/strong> <strong>power<\/strong> was 12% (<strong>a priori<\/strong>).<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "A power analysis can only be interpreted and repeated when it states the alpha level, the power and the effect size. We also recommend stating the type of power analysis, the sample size and whether it is the total or the number per group, the measure of the effect size, the statistical test and the software. In addition, it is recommended to make the power analysis reproducible (by sharing the code, or a screenshot, of the power analysis), and to give good arguments for why the study was designed to detect an effect of this size.",
+          "This check reads the values by fixed rules, and the rules cannot detect every wording. Reporting each value unambiguously helps the rules, and your readers, to find all important information. Wordings that the rules read:",
+          "- **Type:** \"An a priori power analysis was performed.\" or \"A sensitivity power analysis was performed.\"\n- **Alpha level:** \"We used an alpha level of 0.05.\"\n- **Power:** \"The desired power was 80%.\"\n- **Effect size and its measure:** \"The effect size was Cohen's d = 0.5.\"\n- **Sample size:** \"The required total sample size was 128 participants (64 per group).\"\n- **Statistical test:** \"The power analysis was computed for an independent samples t-test.\"\n- **Software:** \"The power analysis was performed in G*Power 3.1.\"",
+          "In one sentence, for an a priori power analysis:",
+          "> An a priori power analysis for an independent samples t-test, conducted in G*Power 3.1, indicated that a total sample size of 128 participants (64 per group) is required to detect an effect size of Cohen's d = 0.5 with 80% power at an alpha level of 0.05.",
+          "And for a sensitivity power analysis:",
+          "> A sensitivity power analysis for a paired t-test, conducted with the pwr package in R, indicated that with a total sample size of 90 participants and an alpha level of 0.05, the study had 80% power to detect an effect size of Cohen's d = 0.3."
         ]
       },
       {
         "t": "chr",
         "v": [
-          "yellow"
+          "red"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "We detected 14 potential power analyses."
+          "We found 5 power analyses. 3 were classified as post-hoc. For 2 we recommend additions."
         ]
       },
       {
@@ -332,7 +407,17 @@
         "names": [
           "paper_id",
           "power_n",
-          "power_complete"
+          "power_complete",
+          "power_statistical_test",
+          "power_sample_size",
+          "power_alpha_level",
+          "power_power",
+          "power_effect_size",
+          "power_effect_size_metric",
+          "power_software",
+          "power_studies",
+          "power_studies_without",
+          "power_none_stated"
         ],
         "v": [
           {
@@ -344,13 +429,73 @@
           {
             "t": "int",
             "v": [
-              14
+              5
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              5
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
             ]
           },
           {
             "t": "int",
             "v": [
               null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
             ]
           }
         ]
@@ -365,15 +510,17 @@
         "t": "dbl",
         "v": [
           0,
+          0,
           0
         ],
         "names": [
           "power_n",
-          "power_unchecked"
+          "power_unchecked",
+          "power_none_stated"
         ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

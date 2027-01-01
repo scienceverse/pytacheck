@@ -24,10 +24,8 @@
       "structure",
       "previews",
       "previews_partial",
-      "outlined_tables",
       "memory_stopped",
       "gated_repos",
-      "partial_repos",
       "count_refused",
       "manifest_path",
       "group_no_evidence",
@@ -107,7 +105,6 @@
           "unit_column",
           "rows_per_unit",
           "unit_evidence",
-          "table_columns",
           "answer_set",
           "answer_order",
           "shape",
@@ -565,15 +562,6 @@
             ]
           },
           {
-            "t": "int",
-            "v": [
-              null,
-              null,
-              null,
-              null
-            ]
-          },
-          {
             "t": "chr",
             "v": [
               null,
@@ -611,11 +599,11 @@
           "**Repository: https://osf.io/rdata**",
           "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n└── data/\n    ├── analysis_workspace.RData  📊 data ex1\n    ├── clean_data.RData          📊 data ex1\n    └── study.csv                 📊 data ex1\n```\n:::",
           "#### Data Files",
-          "::: {.panel-tabset}\n\n## clean_data.RData\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">id<\/th><th class=\"dt-right\">score<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2.5<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4.5<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">5<\/td><td class=\"dt-right\">5.5<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## study.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">id<\/th><th class=\"dt-right\">x<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">0.1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td class=\"dt-right\">0.4<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0.2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td class=\"dt-right\">0.8<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">5<\/td><td class=\"dt-right\">0.5<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## clean_data.RData\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"n\">id<\/th><th class=\"n\">score<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"n\">1<\/td><td class=\"n\">1.5<\/td><\/tr><tr class=\"even\"><td class=\"n\">2<\/td><td class=\"n\">2.5<\/td><\/tr><tr class=\"odd\"><td class=\"n\">3<\/td><td class=\"n\">3.5<\/td><\/tr><tr class=\"even\"><td class=\"n\">4<\/td><td class=\"n\">4.5<\/td><\/tr><tr class=\"odd\"><td class=\"n\">5<\/td><td class=\"n\">5.5<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## study.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"n\">id<\/th><th class=\"n\">x<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"n\">1<\/td><td class=\"n\">0.1<\/td><\/tr><tr class=\"even\"><td class=\"n\">2<\/td><td class=\"n\">0.4<\/td><\/tr><tr class=\"odd\"><td class=\"n\">3<\/td><td class=\"n\">0.2<\/td><\/tr><tr class=\"even\"><td class=\"n\">4<\/td><td class=\"n\">0.8<\/td><\/tr><tr class=\"odd\"><td class=\"n\">5<\/td><td class=\"n\">0.5<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
-          "::: {.panel-tabset}\n\n## clean_data.RData\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>score<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">3.5<\/td><td class=\"dt-right\">1.581<\/td><td class=\"dt-right\">1.5<\/td><td class=\"dt-right\">5.5<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## study.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>x<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">0.4<\/td><td class=\"dt-right\">0.274<\/td><td class=\"dt-right\">0.1<\/td><td class=\"dt-right\">0.8<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## clean_data.RData\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"n\">Rows<\/th><th class=\"n\">% Missing<\/th><th class=\"n\">N Unique<\/th><th class=\"n\">Mean<\/th><th class=\"n\">SD<\/th><th class=\"n\">Min<\/th><th class=\"n\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"n\">5<\/td><td class=\"n\">0<\/td><td class=\"n\">5<\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>score<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"n\">5<\/td><td class=\"n\">0<\/td><td class=\"n\">5<\/td><td class=\"n\">3.5<\/td><td class=\"n\">1.581<\/td><td class=\"n\">1.5<\/td><td class=\"n\">5.5<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## study.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"n\">Rows<\/th><th class=\"n\">% Missing<\/th><th class=\"n\">N Unique<\/th><th class=\"n\">Mean<\/th><th class=\"n\">SD<\/th><th class=\"n\">Min<\/th><th class=\"n\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"n\">5<\/td><td class=\"n\">0<\/td><td class=\"n\">5<\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>x<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"n\">5<\/td><td class=\"n\">0<\/td><td class=\"n\">5<\/td><td class=\"n\">0.4<\/td><td class=\"n\">0.274<\/td><td class=\"n\">0.1<\/td><td class=\"n\">0.8<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, and spreadsheet formatting) on the extracted data files.",
-          "We examined 4 columns across 2 data tables."
+          "We examined 4 columns across 2 data files."
         ]
       },
       {
@@ -627,7 +615,7 @@
       {
         "t": "chr",
         "v": [
-          "\n-  We classified 3 files: 3 data.\n-  We found 3 tabular data files and extracted 4 columns from 2 of them.\n-  We grouped the files into 1 study group (ex1).\n-  1 R workspace file (`.RData`/`.rda`/`.rds`) contains no reusable tabular data — only fitted models or saved session objects. Opening such files usually needs R, and often the packages that made the objects. Share the underlying data as CSV (or a documented `.sav`/`.dta`) with a codebook so it can be reused without R: analysis_workspace.RData. We ran automated data-quality checks on 4 columns and found no issues."
+          "\n-  We classified 3 files: 3 data.\n-  We found 3 tabular data files and extracted 4 columns from 2 of them.\n-  We grouped the files into 1 study group (ex1).\n-  1 R workspace file (`.RData`/`.rda`/`.rds`) contains no reusable tabular data — only fitted models or saved session objects. Such files need R (and the exact packages used) to open and are not machine-readable. Share the underlying data as CSV (or a documented `.sav`/`.dta`) with a codebook so it can be reused without R: analysis_workspace.RData. We ran automated data-quality checks on 4 columns and found no issues."
         ]
       },
       {
@@ -1136,55 +1124,6 @@
         "names": [
           "paper_id",
           "source_file",
-          "n_rows",
-          "n_cols",
-          "found_cols",
-          "described_cols",
-          "column_types",
-          "column_names"
-        ],
-        "v": [
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "list",
-            "names": null,
-            "v": []
-          }
-        ]
-      },
-      {
-        "t": "df",
-        "nrow": 0,
-        "names": [
-          "paper_id",
-          "source_file",
           "reason"
         ],
         "v": [
@@ -1201,9 +1140,6 @@
             "v": []
           }
         ]
-      },
-      {
-        "t": "null"
       },
       {
         "t": "null"
@@ -1344,6 +1280,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

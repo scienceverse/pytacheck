@@ -1,0 +1,7 @@
+{
+"data_check.keys.clean": {"r": "610e1fd456e68235", "py": "bffa7fc2f811b1e4", "diff": ["outlined_tables", "partial_repos", "report[]", "table"]},
+"data_check.keys.late": {"r": "b7302f46bf13c9ef", "py": "f75c53a7d0ed2374", "diff": ["outlined_tables", "partial_repos", "report[]", "table"]},
+"data_check.keys.local": {"r": "bf95dc6f444d6026", "py": "da2f7be82e1f8c3e", "diff": ["outlined_tables", "partial_repos", "report[]", "table"]},
+"data_check.keys.survey": {"r": "420d17a5ab8ad94e", "py": "067a633579f68840", "diff": ["outlined_tables", "partial_repos", "report[]", "summary_text[]", "table", "table.sample_values[]"]},
+"data_check.keys.tf": {"r": "03d78e30815601e3", "py": "24faab2912ba35fd", "diff": ["outlined_tables", "partial_repos", "report[]", "table"]}
+}

@@ -22,13 +22,7 @@
       {
         "t": "lgl",
         "v": [
-          true
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          "renv.lock"
+          false
         ]
       },
       {
@@ -37,9 +31,11 @@
       },
       {
         "t": "chr",
-        "v": [
-          "renv.lock"
-        ]
+        "v": []
+      },
+      {
+        "t": "chr",
+        "v": []
       },
       {
         "t": "df",
@@ -150,6 +146,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

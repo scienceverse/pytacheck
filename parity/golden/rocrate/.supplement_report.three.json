@@ -14,15 +14,15 @@
       {
         "t": "chr",
         "v": [
-          "The publisher hosts 3 supplementary files with the article (1 code, 1 data, 1 text). 1 of them is also in a repository the paper links to, and is not checked a second time. 1 could not be downloaded automatically: we found no address for automatic download."
+          "The publisher hosts 3 supplementary files with the article (1 code, 1 data, 1 text). 1 of them is also in a repository the paper links to, and is not checked a second time. 1 could not be downloaded automatically: the publisher's website refuses automatic downloads."
         ]
       },
       {
         "t": "chr",
         "v": [
           "#### Supplementary files hosted by the publisher",
-          "The publisher hosts 3 supplementary files with the article (1 code, 1 data, 1 text). 1 of them is also in a repository the paper links to, and is not checked a second time. 1 could not be downloaded automatically: we found no address for automatic download.",
-          "Files a publisher hosts often get no DOI of their own, and are then hard to find or cite apart from the article. Data and code are easier to find and reuse in a repository such as Zenodo or the OSF."
+          "The publisher hosts 3 supplementary files with the article (1 code, 1 data, 1 text). 1 of them is also in a repository the paper links to, and is not checked a second time. 1 could not be downloaded automatically: the publisher's website refuses automatic downloads.",
+          "Files a publisher hosts get no DOI of their own and cannot be found or cited apart from the article. Data and code are easier to find and reuse in a repository such as Zenodo or the OSF."
         ]
       },
       {
@@ -54,7 +54,7 @@
             "t": "chr",
             "v": [
               "checked",
-              "not downloaded: no address for automatic download",
+              "not downloaded: the publisher refuses automatic downloads",
               "also in https://osf.io/abcde"
             ]
           }
@@ -62,6 +62,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

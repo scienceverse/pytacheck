@@ -41,7 +41,7 @@
       {
         "t": "chr",
         "v": [
-          "We found 1 preregistration, but the RegCheck comparison failed: Unknown RegCheck client 'foo'. Use one of: \"ollama\" (local server), \"groq\", \"openai\", or \"deepseek\".\nSee http://www.scienceverse.org/metacheck_book/ for setup instructions."
+          "We found 1 preregistration, but the RegCheck comparison failed: Unknown RegCheck client 'foo'. Use one of: \"ollama\" (your own computer), \"openai\", \"claude\", \"deepseek\", or \"qwen\".\nSee http://www.scienceverse.org/metacheck_book/ for setup instructions.."
         ]
       },
       {
@@ -53,7 +53,7 @@
       {
         "t": "chr",
         "v": [
-          "We found 1 preregistration, but the RegCheck comparison failed: Unknown RegCheck client 'foo'. Use one of: \"ollama\" (local server), \"groq\", \"openai\", or \"deepseek\".\nSee http://www.scienceverse.org/metacheck_book/ for setup instructions."
+          "We found 1 preregistration, but the RegCheck comparison failed: Unknown RegCheck client 'foo'. Use one of: \"ollama\" (your own computer), \"openai\", \"claude\", \"deepseek\", or \"qwen\".\nSee http://www.scienceverse.org/metacheck_book/ for setup instructions.."
         ]
       },
       {
@@ -86,6 +86,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

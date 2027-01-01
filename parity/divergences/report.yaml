@@ -28,9 +28,7 @@
 "report_review/module_report.table_in_report": *dx_report_130
 "report/module_report.null_summary": *dx_report_130
 "report/module_report.bad_traffic_light": *dx_report_130
-"report/report_repository.stand_in": *dx_report_130
 "report_review/report_qmd.zero_row_info": *dx_report_130
-"report_review/report_qmd.demo.real_modules": *dx_report_130
 "report_review/report_qmd.no_doi_column": *dx_report_130
 "report_review/report_qmd.vector_summary": *dx_report_130
 # a module without details has no "How It Works" callout at all here: R's holds the link alone
@@ -38,15 +36,11 @@
   kind: deliberate
   ref: D131
   reason: "a module that is not one of metacheck's own has no chapter in the online manual, so a module with no details has no How It Works callout (metacheck writes a callout holding only the link to a chapter that does not exist)"
-  r_text: [["\\n\\n::: \\{\\.callout-note title=\"How It Works\" collapse=\"true\"\\}\\n\\nRead more in the \\[metacheck manual\\]\\(https://www\\.scienceverse\\.org/metacheck_book/chapters/mod-tests/[^)]*\\)\\.\\n\\n:::\\n", "", "regex"]]
-# reports that hold both kinds of module
-"report/report.qmd.demo": *dx_report_130
-"report/report.qmd.args": *dx_report_130
-"report/report_qmd.demo.all_sections": &dx_report_131_both
+  r_text: [["\\n\\n<details><summary>[^<]*</summary>\\n\\n(?:::: \\{\\.fold\\}\\n\\n)?Read more in the \\[metacheck manual\\]\\(https://www\\.scienceverse\\.org/metacheck_book/chapters/mod-tests/[^)]*\\)\\.\\n\\n(?::::\\n\\n)?</details>\\n", "", "regex"]]
+# reports that hold both kinds of module (the ones with a module of metacheck's own: shadow.yaml)
+"report_review/report_qmd.na_title_blank_doi":
   kind: deliberate
   ref: D131
   reason: "a module that is not one of metacheck's own has no chapter in the online manual, so no \"Read more\" link and, for a module with no details, no How It Works callout (metacheck links them to chapters that do not exist)"
-  r_text: [["\\n::: \\{\\.callout-note title=\"How It Works\" collapse=\"true\"\\}\\n\\nRead more in the \\[metacheck manual\\]\\(https://www\\.scienceverse\\.org/metacheck_book/chapters/mod-tests/[^)]*\\)\\.\\n\\n:::\\n", "", "regex"], ["Read more in the \\[metacheck manual\\]\\(https://www\\.scienceverse\\.org/metacheck_book/chapters/mod-tests/[^)]*\\)\\.\\n\\n", "", "regex"]]
-
-"report_review/report_qmd.na_title_blank_doi": *dx_report_131_both
+  r_text: [["<details><summary>[^<]*</summary>\\n\\n(?:::: \\{\\.fold\\}\\n\\n)?Read more in the \\[metacheck manual\\]\\(https://www\\.scienceverse\\.org/metacheck_book/chapters/mod-tests/[^)]*\\)\\.\\n\\n(?::::\\n\\n)?</details>\\n\\n?", "", "regex"], ["Read more in the \\[metacheck manual\\]\\(https://www\\.scienceverse\\.org/metacheck_book/chapters/mod-tests/[^)]*\\)\\.\\n\\n", "", "regex"]]
 

@@ -490,16 +490,16 @@
           "This module classifies repository files and, for tabular data files available locally, extracts each column's type and summary statistics.",
           "#### Keys in the repository",
           "**We found 3 keys** (such as an API key or an access token) in 4 files. Anyone who downloads these files can use the service at the authors' cost.",
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Where<\/th><th class=\"dt-right\">Key<\/th><th>Type of key<\/th><th>Beginning<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>code/analysis.R<\/td><td>line 2<\/td><td class=\"dt-right\">1<\/td><td>openrouter-api-key<\/td><td>sk-or-v1-22e...<\/td><\/tr><tr class=\"even\"><td>survey.qsf<\/td><td>line 1<\/td><td class=\"dt-right\">2<\/td><td>anthropic-api-key<\/td><td>sk-ant-api03...<\/td><\/tr><tr class=\"odd\"><td>.env<\/td><td>line 1<\/td><td class=\"dt-right\">3<\/td><td>github-pat<\/td><td>ghp_Hl...<\/td><\/tr><tr class=\"even\"><td>.git/config<\/td><td>line 2<\/td><td class=\"dt-right\">3<\/td><td>github-pat<\/td><td>ghp_Hl...<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Where<\/th><th class=\"n\">Key<\/th><th>Type of key<\/th><th>Beginning<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>.env<\/td><td>line 1<\/td><td class=\"n\">1<\/td><td>github-pat<\/td><td>ghp_Hl...<\/td><\/tr><tr class=\"even\"><td>.git/config<\/td><td>line 2<\/td><td class=\"n\">1<\/td><td>github-pat<\/td><td>ghp_Hl...<\/td><\/tr><tr class=\"odd\"><td>code/analysis.R<\/td><td>line 2<\/td><td class=\"n\">2<\/td><td>openrouter-api-key<\/td><td>sk-or-v1-22e...<\/td><\/tr><tr class=\"even\"><td>survey.qsf<\/td><td>line 1<\/td><td class=\"n\">3<\/td><td>anthropic-api-key<\/td><td>sk-ant-api03...<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "Revoke each key with its provider and make a new one, then remove it from the files. Deleting the file or the line does not remove the key: GitHub keeps every earlier version of a repository, and the OSF keeps earlier versions of a file. Metacheck shows only the beginning of each key, and does not test whether it still works.",
           "#### Data Tree",
           "Where the files sit within each repository. Each file is followed by how it was classified, which study it belongs to; junk files, hidden files and empty folders are marked.",
           "**Repository: local**",
           "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n├── .git/           junk: keep only on purpose (2 files)\n├── code/\n│   └── analysis.R  💻 code                               ex1\n├── .env            hidden file\n├── data.csv        📊 data                               ex1\n├── README.md       📄 readme\n└── survey.qsf      📖 documentation                      ex1\n```\n:::",
           "#### Data Files",
-          "::: {.panel-tabset}\n\n## data.csv\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">id<\/th><th class=\"dt-right\">worry<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">7<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">8<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">9<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">10<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">11<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">13<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">14<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">15<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">16<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">17<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">18<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">19<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">20<\/td><td class=\"dt-right\">1<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## data.csv\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"n\">id<\/th><th class=\"n\">worry<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"n\">1<\/td><td class=\"n\">2<\/td><\/tr><tr class=\"even\"><td class=\"n\">2<\/td><td class=\"n\">1<\/td><\/tr><tr class=\"odd\"><td class=\"n\">3<\/td><td class=\"n\">2<\/td><\/tr><tr class=\"even\"><td class=\"n\">4<\/td><td class=\"n\">1<\/td><\/tr><tr class=\"odd\"><td class=\"n\">5<\/td><td class=\"n\">2<\/td><\/tr><tr class=\"even\"><td class=\"n\">6<\/td><td class=\"n\">1<\/td><\/tr><tr class=\"odd\"><td class=\"n\">7<\/td><td class=\"n\">2<\/td><\/tr><tr class=\"even\"><td class=\"n\">8<\/td><td class=\"n\">1<\/td><\/tr><tr class=\"odd\"><td class=\"n\">9<\/td><td class=\"n\">2<\/td><\/tr><tr class=\"even\"><td class=\"n\">10<\/td><td class=\"n\">1<\/td><\/tr><tr class=\"odd\"><td class=\"n\">11<\/td><td class=\"n\">2<\/td><\/tr><tr class=\"even\"><td class=\"n\">12<\/td><td class=\"n\">1<\/td><\/tr><tr class=\"odd\"><td class=\"n\">13<\/td><td class=\"n\">2<\/td><\/tr><tr class=\"even\"><td class=\"n\">14<\/td><td class=\"n\">1<\/td><\/tr><tr class=\"odd\"><td class=\"n\">15<\/td><td class=\"n\">2<\/td><\/tr><tr class=\"even\"><td class=\"n\">16<\/td><td class=\"n\">1<\/td><\/tr><tr class=\"odd\"><td class=\"n\">17<\/td><td class=\"n\">2<\/td><\/tr><tr class=\"even\"><td class=\"n\">18<\/td><td class=\"n\">1<\/td><\/tr><tr class=\"odd\"><td class=\"n\">19<\/td><td class=\"n\">2<\/td><\/tr><tr class=\"even\"><td class=\"n\">20<\/td><td class=\"n\">1<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
-          "::: {.panel-tabset}\n\n## data.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>worry<\/td><td>numeric<\/td><td>nominal<\/td><td><\/td><td>design<\/td><td><\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1.5<\/td><td class=\"dt-right\">0.513<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## data.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"n\">Rows<\/th><th class=\"n\">% Missing<\/th><th class=\"n\">N Unique<\/th><th class=\"n\">Mean<\/th><th class=\"n\">SD<\/th><th class=\"n\">Min<\/th><th class=\"n\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"n\">20<\/td><td class=\"n\">0<\/td><td class=\"n\">20<\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>worry<\/td><td>numeric<\/td><td>nominal<\/td><td><\/td><td>design<\/td><td><\/td><td class=\"n\">20<\/td><td class=\"n\">0<\/td><td class=\"n\">2<\/td><td class=\"n\">1.5<\/td><td class=\"n\">0.513<\/td><td class=\"n\">1<\/td><td class=\"n\">2<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, and spreadsheet formatting) on the extracted data files.",
           "We examined 2 columns across 1 data file."
         ]
@@ -1194,19 +1194,10 @@
           {
             "t": "chr",
             "v": [
-              "code/analysis.R",
-              "survey.qsf",
               ".env",
-              ".git/config"
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              2,
-              1,
-              1,
-              2
+              ".git/config",
+              "code/analysis.R",
+              "survey.qsf"
             ]
           },
           {
@@ -1214,26 +1205,35 @@
             "v": [
               1,
               2,
-              3,
+              2,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              2,
               3
             ]
           },
           {
             "t": "chr",
             "v": [
-              "openrouter-api-key",
-              "anthropic-api-key",
               "github-pat",
-              "github-pat"
+              "github-pat",
+              "openrouter-api-key",
+              "anthropic-api-key"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "sk-or-v1-22e...",
-              "sk-ant-api03...",
               "ghp_Hl...",
-              "ghp_Hl..."
+              "ghp_Hl...",
+              "sk-or-v1-22e...",
+              "sk-ant-api03..."
             ]
           },
           {
@@ -1282,6 +1282,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

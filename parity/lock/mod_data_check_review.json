@@ -1,4 +1,18 @@
 {
-"review.text": {"r": "c9ec4d5c428861b2", "py": "c98b326d8ece9621", "diff": ["previews.utf16_table.txt", "report[]", "structure.data_format[]", "structure.data_type[]", "summary_table.col_numeric[]", "summary_table.col_text[]", "summary_table.column_n[]", "summary_table.data_file_n[]", "summary_text[]", "table"]},
+"review.archives_download_none": {"r": "74f465cbc992da19", "py": "1a5881c965323635", "diff": ["outlined_tables"]},
+"review.broken_list": {"r": "7c78713a8a1bc6f4", "py": "0c1ef679772365c4", "diff": ["outlined_tables", "report[]", "summary_text[]"]},
+"review.download_true": {"r": "86b30ebc72928f90", "py": "9752b4c14487d26b", "diff": ["outlined_tables", "report[]", "table"]},
+"review.dupclass": {"r": "744e6b4a2a52258a", "py": "226962f4af37e329", "diff": ["outlined_tables", "report[]", "table"]},
+"review.dv_spreadsheet_findings.handmade": {"r": "b05230870523bb0d", "py": "c43d8d4e8b7080ce", "diff": ["findings.detail[]"]},
+"review.int64": {"r": "4d07c46b9656b24d", "py": "c2aa924704c0516e", "diff": ["outlined_tables", "report[]", "table"]},
+"review.mix": {"r": "924bf929a1556e25", "py": "24f5587b25525b3f", "diff": ["outlined_tables", "report[]", "summary_text[]", "table"]},
+"review.mixed_list": {"r": "eadc16f61cb7ff5f", "py": "fb4ec937871d3203", "diff": ["outlined_tables", "report[]", "summary_text[]", "table"]},
+"review.nodata_list": {"r": "80308163891a6158", "py": "6c29b49671bc603d", "diff": ["outlined_tables"]},
+"review.qualtrics": {"r": "f4e5ed14bfb5f044", "py": "3aac83d659237ac5", "diff": ["outlined_tables", "report[]", "summary_text[]", "table", "table.sample_values[]"]},
+"review.sheets": {"r": "0884dda2083eb2ed", "py": "a64c7e667f602201", "diff": ["outlined_tables", "report[]", "summary_text[]", "table"]},
+"review.stats": {"r": "5e3f0395b93daf05", "py": "bb3c5eb31c7215f8", "diff": ["outlined_tables", "report[]", "table"]},
+"review.text": {"r": "0c813a210006f9f2", "py": "6aa491c99731cff1", "diff": ["outlined_tables", "previews.utf16_table.txt", "report[]", "structure.data_format[]", "structure.data_type[]", "summary_table.col_numeric[]", "summary_table.col_text[]", "summary_table.column_n[]", "summary_table.data_file_n[]", "summary_text[]", "table"]},
+"review.types": {"r": "2e7a62665d00f5e7", "py": "c3ed29b249911303", "diff": ["outlined_tables", "report[]", "summary_text[]", "table"]},
+"review.types_llm": {"r": "c14fee4be202488e", "py": "e64f9e66234684b2", "diff": ["outlined_tables", "report[]", "summary_text[]", "table"]},
 "review_tables.text": {"r": "281d47e8cf2086ca", "py": "66844cdccda6cb31", "diff": ["<root>"]}
 }

@@ -649,7 +649,7 @@
       },
       {
         "t": "df",
-        "nrow": 595,
+        "nrow": 596,
         "names": [
           "text",
           "text_id",
@@ -1256,6 +1256,7 @@
               "Figure 6 Exemplary Stimuli From Study 3 Note. Left picture: the female picture in which the target turns with a sad expression toward the bike. Right picture: the male picture in which the target turns with an angry expression toward the person. Permission has been received from the photographed individuals. See the online article for the color version of this figure.",
               "Figure 7 The Effects of Emotion (Anger Versus Sadness) and Turning (Towards Person Versus Towards Bike) on the Benign and Malicious Envy Scales in the Within-Subjects Design in Study 3",
               "Figure 8 The Effects of Emotion (Anger Versus Sadness) and Turning (Towards Person Versus Towards Bike) on the Benign and Malicious Envy Scales in the Between-Subjects Design in Study 3",
+              "Jens Lange, Department of Differential Psychology and Psychological Assessment, University of Hamburg, Von-Melle-Park 5, 20146 Hamburg, Germanylange.jens@outlook.com",
               "We also pretested low-status objects for different purposes. The entire stimulus and data sets are available on OSF.",
               "In the preregistration, we erroneously refer to the predicted Scale × Turning interaction as Emotion × Turning. Note, however, that the specific contrasts we describe for the interaction are indeed the predicted contrasts."
             ]
@@ -1857,7 +1858,8 @@
               592,
               593,
               594,
-              595
+              595,
+              596
             ]
           },
           {
@@ -2457,7 +2459,8 @@
               168,
               169,
               170,
-              171
+              171,
+              172
             ]
           },
           {
@@ -3057,6 +3060,7 @@
               null,
               null,
               null,
+              null,
               null
             ]
           },
@@ -3657,6 +3661,7 @@
               null,
               null,
               null,
+              null,
               null
             ]
           },
@@ -4257,12 +4262,14 @@
               null,
               null,
               null,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
               null,
               null,
               null,
@@ -5085,8 +5092,7 @@
           "text_id",
           "start",
           "end",
-          "table_id",
-          "where"
+          "table_id"
         ],
         "v": [
           {
@@ -5175,20 +5181,6 @@
           },
           {
             "t": "int",
-            "v": [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
             "v": [
               null,
               null,
@@ -7779,7 +7771,7 @@
               2,
               18,
               71,
-              1,
+              2,
               1,
               18,
               71,
@@ -7799,7 +7791,7 @@
               77,
               2,
               26,
-              2,
+              3,
               35,
               65,
               66,
@@ -8826,23 +8818,26 @@
       },
       {
         "t": "df",
-        "nrow": 2,
+        "nrow": 3,
         "names": [
           "footnote_id",
           "label",
-          "text_id"
+          "text_id",
+          "type"
         ],
         "v": [
           {
             "t": "int",
             "v": [
               1,
-              2
+              2,
+              3
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
               "1",
               "2"
             ]
@@ -8851,7 +8846,16 @@
             "t": "int",
             "v": [
               594,
-              595
+              595,
+              596
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "corresp",
+              null,
+              null
             ]
           }
         ]
@@ -15213,7 +15217,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "0.6.1.35"
+                  "0.6.2.30"
                 ]
               },
               {
@@ -15264,6 +15268,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -769,8 +769,7 @@
           "text_id",
           "start",
           "end",
-          "table_id",
-          "where"
+          "table_id"
         ],
         "v": [
           {
@@ -829,15 +828,6 @@
           },
           {
             "t": "int",
-            "v": [
-              null,
-              null,
-              null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
             "v": [
               null,
               null,
@@ -1291,7 +1281,8 @@
         "names": [
           "footnote_id",
           "label",
-          "text_id"
+          "text_id",
+          "type"
         ],
         "v": [
           {
@@ -1304,6 +1295,10 @@
           },
           {
             "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
             "v": []
           }
         ]
@@ -2242,7 +2237,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "0.6.1.35"
+                  "0.6.2.30"
                 ]
               },
               {
@@ -2314,6 +2309,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

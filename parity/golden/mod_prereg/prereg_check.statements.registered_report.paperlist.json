@@ -43,8 +43,8 @@
         "t": "chr",
         "v": [
           "No preregistration links were found.",
-          "1 article seems to say that a study, or a part of one, was not preregistered.",
-          "2 articles name a Registered Report in the article type or the title."
+          "1 article states that the study was not preregistered.",
+          "2 articles are a Registered Report."
         ]
       },
       {
@@ -67,7 +67,6 @@
           "preregistration",
           "project_without_registration",
           "open_ended_not_counted",
-          "aspredicted_not_read",
           "not_preregistered",
           "not_preregistered_statement",
           "registered_report",
@@ -86,14 +85,6 @@
           },
           {
             "t": "dbl",
-            "v": [
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "t": "int",
             "v": [
               0,
               0,
@@ -186,8 +177,7 @@
           "role",
           "source",
           "text_id",
-          "text",
-          "error"
+          "text"
         ],
         "v": [
           {
@@ -233,15 +223,11 @@
           {
             "t": "chr",
             "v": []
-          },
-          {
-            "t": "chr",
-            "v": []
           }
         ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

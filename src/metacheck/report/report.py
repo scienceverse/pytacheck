@@ -70,9 +70,12 @@ from metacheck.report.emojis import emojis
 from metacheck.report.render import (
     TableSlots,
     _asset,
+    fold_markdown,
     html_page,
     markdown_to_gfm,
     render_blocks,
+    static_markdown,
+    static_table_chunk,
     table_chunk,
     table_gfm,
 )
@@ -468,9 +471,18 @@ def module_report(module_output: ModuleOutput, header: Any = 3) -> str:
 
     ``header`` is the heading level (1-6), ``0`` for an unmarked title,
     ``None`` for no heading, or a string to use as the heading. Tables are
-    written as raw HTML blocks (metacheck writes R chunks; D75).
+    written as raw HTML blocks (D75). The text is in the form of the session's
+    :func:`~metacheck.report.blocks.report_type`: under ``"checklist"`` (the
+    default) callouts fold in ``<details>`` boxes, in the static reports they
+    are open, and in the others they are Quarto callouts.
     """
-    return render_blocks(_module_report_blocks(module_output, header), table_chunk)
+    blocks = _module_report_blocks(module_output, header)
+    rt = _report_type()
+    if rt == "checklist":
+        return fold_markdown(render_blocks(blocks, static_table_chunk))
+    if _report_is_static(rt):
+        return static_markdown(render_blocks(blocks, static_table_chunk))
+    return render_blocks(blocks, table_chunk)
 
 
 # ---------------------------------------------------------------------------
@@ -1384,8 +1396,6 @@ class _ReportParts:
         if not self.brief:  # (R collapses blank lines only in the module sections)
             text = re.sub(r"\n{3,}", "\n\n", text)
         if self.static:
-            from metacheck.report.render import static_markdown
-
             text = static_markdown(text)
         return text
 
@@ -1556,8 +1566,6 @@ def report_qmd(
         raise ValueError(
             "'tables' should be 'html': the R table chunks of metacheck's .qmd are not written"
         )
-    from metacheck.report.render import static_table_chunk
-
     rt = _resolve_report_type(report_type)
     if rt == "checklist":
         from metacheck.report.checklist import checklist_qmd

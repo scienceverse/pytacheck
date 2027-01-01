@@ -649,7 +649,7 @@
       },
       {
         "t": "df",
-        "nrow": 20,
+        "nrow": 23,
         "names": [
           "text",
           "text_id",
@@ -682,6 +682,9 @@
               "Byron, A. (2026). Data from: A test of reading Wiley XML. Dryad, https://doi.org/10.5061/dryad-test",
               "Figure 1 Mean hiding time of R. dalmatina per treatment.",
               "Table 1 Hiding time by treatment a Predator cue added.",
+              "Ada Byron; Email: ada.byron@example.org",
+              "Handling Editor: Cleo Handler",
+              "Ada Byron and Ben van der Berg contributed equally.",
               "A footnote in the text."
             ]
           },
@@ -707,7 +710,10 @@
               17,
               18,
               19,
-              20
+              20,
+              21,
+              22,
+              23
             ]
           },
           {
@@ -732,7 +738,10 @@
               17,
               18,
               19,
-              20
+              20,
+              21,
+              22,
+              23
             ]
           },
           {
@@ -757,6 +766,9 @@
               12,
               null,
               null,
+              null,
+              null,
+              null,
               null
             ]
           },
@@ -782,28 +794,6 @@
               null,
               null,
               null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
               null,
               null,
               null,
@@ -813,6 +803,37 @@
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
               null,
               null,
               null,
@@ -945,8 +966,7 @@
           "text_id",
           "start",
           "end",
-          "table_id",
-          "where"
+          "table_id"
         ],
         "v": [
           {
@@ -999,14 +1019,6 @@
           },
           {
             "t": "int",
-            "v": [
-              null,
-              null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
             "v": [
               null,
               null,
@@ -1568,29 +1580,48 @@
       },
       {
         "t": "df",
-        "nrow": 1,
+        "nrow": 4,
         "names": [
           "footnote_id",
           "label",
-          "text_id"
+          "text_id",
+          "type"
         ],
         "v": [
           {
             "t": "int",
             "v": [
-              1
+              1,
+              2,
+              3,
+              4
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
               "1"
             ]
           },
           {
             "t": "int",
             "v": [
-              20
+              20,
+              21,
+              22,
+              23
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "corresp",
+              "handling-editor",
+              "equal",
+              null
             ]
           }
         ]
@@ -2509,7 +2540,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "0.6.1.35"
+                  "0.6.2.30"
                 ]
               },
               {
@@ -2560,6 +2591,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

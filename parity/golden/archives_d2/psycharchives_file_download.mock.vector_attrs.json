@@ -3,32 +3,20 @@
   "ok": true,
   "error": null,
   "warnings": [
-    "https://hdl.handle.net/20.500.12034/17526 could not be read: www.psycharchives.org did not answer"
+    "https://hdl.handle.net/20.500.12034/17526 could not be read: the archive did not answer"
   ],
   "value": {
     "t": "list",
     "names": null,
     "v": [
       {
-        "t": "chr",
-        "v": [
-          "openAccess"
-        ],
-        "names": [
-          "https://bonndoc.ulb.uni-bonn.de/xmlui/handle/20.500.11811/1234"
-        ]
+        "t": "null"
       },
       {
-        "t": "chr",
-        "v": [
-          null
-        ],
-        "names": [
-          "https://bonndoc.ulb.uni-bonn.de/xmlui/handle/20.500.11811/1234"
-        ]
+        "t": "null"
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

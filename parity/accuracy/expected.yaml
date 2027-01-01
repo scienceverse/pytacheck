@@ -80,5 +80,314 @@ differences:
       figure_table_refs adds page_number and has_alt_text columns to table and surfaces
       other unreferenced elements (supplements, footnotes, labeled equations) in report;
       metacheck omits those bibr float metadata and v13 xref extensions
+  # metacheck 0.6.2.30: fixes of its branch shadow/audit-2-metacheck that dev lacks (D182) ----
+  - module: [all_p_values, ethics_check, marginal, open_practices, stat_check, stat_p_exact, stat_p_nonsig]
+    input: [problems/0956797615569889.xml, formats/preprint.pdf.tei.xml, formats/published.pdf.tei.xml]
+    field: [table.paragraph_id, table.text_id]
+    match: values
+    kind: deliberate
+    ref: D186
+    reason: "rows are counted after the reading of the TEI, where a self-closing <ref/> is empty (metacheck takes in the text up to the next one and loses a sentence break), or a table row names its paragraph"
+  - module: [all_p_values, all_urls, open_practices, stat_check, stat_p_exact]
+    input: "*"
+    field: table.place
+    match: wording
+    kind: deliberate
+    ref: D188
+    reason: "a sentence of a footnote has the place 'footnote' (R: 'body')"
+  - module: all_urls
+    input: "*"
+    field: [summary_table.urls, summary_text, table]
+    match: values
+    kind: deliberate
+    ref: D187
+    reason: "links that are file names, units, e-mail addresses, version numbers or the paper's own DOI are not listed, links of bibr and of the publisher are, and the summary says how many were found"
+  - module: all_urls
+    input: [bibr12/full.json, bibr12/v13_full.json]
+    field: traffic_light
+    match: values
+    kind: deliberate
+    ref: D187
+    reason: "links that are file names, units, e-mail addresses, version numbers or the paper's own DOI are not listed, links of bibr and of the publisher are, and the summary says how many were found"
+  - module: author_check
+    input: "*"
+    field: [report, summary_text]
+    match: values
+    kind: deliberate
+    ref: D189
+    reason: "the corresponding author of a paper read by Grobid is found, and the texts say that an ORCID was not found in the paper"
+  - module: author_check
+    input: [problems/0956797615569889.xml, debruine/debruine-child.xml, debruine/debruine-fret.xml, formats/preprint.pdf.tei.xml, formats/published.pdf.tei.xml]
+    field: table.corresponding
+    match: values
+    kind: deliberate
+    ref: D189
+    reason: "the corresponding author of a paper read by Grobid is found, and the texts say that an ORCID was not found in the paper"
+  - module: figure_table_refs
+    input: "*"
+    field: summary_text
+    match: values
+    kind: deliberate
+    ref: D184
+    reason: "figures named in a range or with a label of several words are found, a figure without a label takes it from its heading (D186), and the text says how many could be checked"
+  - module: figure_table_refs
+    input: [formats/preprint.pdf.tei.xml, formats/published.pdf.tei.xml]
+    field: [summary_table.unreferenced, table.first_text_id, table.found_by, table.label, table.references]
+    match: values
+    kind: deliberate
+    ref: D184
+    reason: "figures named in a range or with a label of several words are found, a figure without a label takes it from its heading (D186), and the text says how many could be checked"
+  - module: funding_check
+    input: "*"
+    field: report
+    match: wording
+    kind: deliberate
+    ref: D189
+    reason: "the texts say 'text about funding' and in how many papers it was found; sentences that are not about funding are left out"
+  - module: funding_check
+    input: bibr12/PMC4383902.json
+    field: table.text
+    match: wording
+    kind: deliberate
+    ref: D189
+    reason: "the texts say 'text about funding' and in how many papers it was found; sentences that are not about funding are left out"
+  - module: license_check
+    input: "*"
+    field: summary_text
+    match: wording
+    kind: deliberate
+    ref: D189
+    reason: "only a licence of the article itself counts, and the texts say what this check knows"
+  - module: license_check
+    input: "*"
+    field: summary_table.open
+    match: values
+    kind: deliberate
+    ref: D189
+    reason: "only a licence of the article itself counts, and the texts say what this check knows"
+  - module: marginal
+    input: "*"
+    field: report
+    match: wording
+    kind: r_bug_fixed
+    ref: U387
+    reason: "'identify' is spelled right (metacheck: 'identifify')"
+  - module: open_practices
+    input: [bibr12/full.json, bibr12/v13_full.json]
+    field: report
+    match: wording
+    kind: deliberate
+    ref: D189
+    reason: "a repository that is promised or denied does not count, footnotes have the place 'footnote', and text_id follows the reading of self-closing references (D186)"
+  - module: ref_consistency
+    input: "*"
+    field: summary_text
+    match: wording
+    kind: deliberate
+    ref: D184
+    reason: "a reference is looked for by authors and year, or by number, also in tables and footnotes, before it is reported as not cited; n_matched and n_unread, and what could not be read, are given"
+  - module: ref_consistency
+    input: "*"
+    field: [report, summary_table, summary_table.n_extra, summary_table.n_missing, table, traffic_light]
+    match: values
+    kind: deliberate
+    ref: D184
+    reason: "a reference is looked for by authors and year, or by number, also in tables and footnotes, before it is reported as not cited; n_matched and n_unread, and what could not be read, are given"
+  - module: funding_check_oi
+    input: "*"
+    field: report
+    match: wording
+    kind: deliberate
+    ref: D189
+    reason: "the texts say 'text about funding' and in how many papers it was found; sentences that are not about funding are left out"
+  - module: funding_check_oi
+    input: [bibr12/PMC4383902.json, bibr12/preprint.json]
+    field: table
+    match: values
+    kind: deliberate
+    ref: D189
+    reason: "the texts say 'text about funding' and in how many papers it was found; sentences that are not about funding are left out"
+  - module: ref_miscitation
+    input: "*"
+    field: [report, summary_text]
+    match: wording
+    kind: deliberate
+    ref: D184
+    reason: "papers are counted, not citations, and the texts say what was counted"
+  - module: ref_replication
+    input: "*"
+    field: [report, summary_text]
+    match: wording
+    kind: deliberate
+    ref: D184
+    reason: "a replication that is cited gives no reminder, and the texts say what was counted"
+  - module: ref_retraction
+    input: [bibr12/full.json, demos/to_err_is_human.json, demos/to_err_is_human.xml, bibr12/v13_full.json]
+    field: report
+    match: wording
+    kind: deliberate
+    ref: D184
+    reason: "an article counts once, and the texts say what was counted"
+  - module: ref_summary
+    input: "*"
+    field: report
+    match: wording
+    kind: deliberate
+    ref: D184
+    reason: "the table says 'not read' or 'not looked up' instead of an empty cell; its columns are named Reference and RW Type"
+  - module: ref_summary
+    input: "*"
+    field: summary_text
+    match: values
+    kind: deliberate
+    ref: D184
+    reason: "the table says 'not read' or 'not looked up' instead of an empty cell; its columns are named Reference and RW Type"
+  - module: stat_check
+    input: "*"
+    field: [report, table]
+    match: values
+    kind: deliberate
+    ref: D185
+    reason: "corrected_fit and note say where a correction explains the p-value, more forms of a test are read, and the texts are those of the shadow branch"
+  - module: stat_check
+    input: [psychsci/0956797614527830.json, debruine/debruine-child.xml, debruine/debruine-fret.xml, debruine/debruine-sex.xml, bibr12/preprint.json]
+    field: [summary_table.statcheck_decision_errors, summary_table.statcheck_errors, summary_table.statcheck_found, summary_text, traffic_light]
+    match: values
+    kind: deliberate
+    ref: D185
+    reason: "corrected_fit and note say where a correction explains the p-value, more forms of a test are read, and the texts are those of the shadow branch"
+  - module: stat_effect_size
+    input: problems/0956797617737129.xml
+    field: [table.eta_coherence, table.eta_coherence_assumption]
+    match: wording
+    kind: deliberate
+    ref: D185
+    reason: "an effect size belongs to the test it stands next to, d_rm is d_z * sqrt(2 * (1 - r)) (U386), and the texts are those of the shadow branch"
+  - module: stat_effect_size
+    input: "*"
+    field: [report, summary_table.Ftests_without_es, summary_text, table]
+    match: values
+    kind: deliberate
+    ref: D185
+    reason: "an effect size belongs to the test it stands next to, d_rm is d_z * sqrt(2 * (1 - r)) (U386), and the texts are those of the shadow branch"
+  - module: stat_effect_size
+    input: "*"
+    field: [summary_table.Ftests_with_es, summary_table.ttests_with_es, summary_table.ttests_without_es, table.d_coherence_note, table.d_implied_n, table.es, table.eta_coherence_note, traffic_light]
+    match: values
+    kind: deliberate
+    ref: D185
+    reason: "an effect size belongs to the test it stands next to, d_rm is d_z * sqrt(2 * (1 - r)) (U386), and the texts are those of the shadow branch"
+  - module: stat_effect_size
+    input: [problems/0956797615569889.xml, bibr12/probe_html.json]
+    field: table.d_implied_paired_drm_r05
+    match: values
+    kind: r_bug_fixed
+    ref: U386
+    reason: "d_rm at r = .5 is d_z * sqrt(2 * (1 - r)) = d_z; metacheck divides by sqrt(1 - r), which makes it 1.41 times too high"
+  - module: stat_p_exact
+    input: "*"
+    field: report
+    match: values
+    kind: deliberate
+    ref: D185
+    reason: "more p-values are read (lists, headings such as 'p- value', words), levels and selection rules are left out, footnotes have the place 'footnote', and the texts are those of the shadow branch"
+  - module: stat_p_exact
+    input: problems/0956797615569889.xml
+    field: table.expanded
+    match: values
+    kind: deliberate
+    ref: D185
+    reason: "more p-values are read (lists, headings such as 'p- value', words), levels and selection rules are left out, footnotes have the place 'footnote', and the texts are those of the shadow branch"
+  - module: stat_p_nonsig
+    input: "*"
+    field: report
+    match: wording
+    kind: deliberate
+    ref: D185
+    reason: "more p-values are read (lists, headings such as 'p- value', words), levels and selection rules are left out, footnotes have the place 'footnote', and the texts are those of the shadow branch"
+  - module: stat_p_nonsig
+    input: problems/0956797615569889.xml
+    field: table.expanded
+    match: values
+    kind: deliberate
+    ref: D185
+    reason: "more p-values are read (lists, headings such as 'p- value', words), levels and selection rules are left out, footnotes have the place 'footnote', and the texts are those of the shadow branch"
+  - module: code_check
+    input: [repos/basic, code_files, demo, notebooks, parse-errors]
+    field: [report, table.library_max_between]
+    match: values
+    kind: deliberate
+    ref: D191
+    reason: "only lines that load a package are library lines, fewer files are named as missing, and the texts are those of the shadow branch"
+  - module: data_check
+    input: "*"
+    field: [report, table]
+    match: values
+    kind: deliberate
+    ref: D192
+    reason: "values of personal columns are left out, data_check also returns outlined_tables, partial_repos and the Qualtrics fields, and the texts are those of the shadow branch"
+  - module: data_check
+    input: [repos/qualtrics, repos/spreadsheets]
+    field: [summary_text, table.sample_values]
+    match: values
+    kind: deliberate
+    ref: D192
+    reason: "values of personal columns are left out, data_check also returns outlined_tables, partial_repos and the Qualtrics fields, and the texts are those of the shadow branch"
+  - module: codebook_check
+    input: [repos/basic, code_files, repos/qualtrics, repos/spreadsheets]
+    field: [report, table.label]
+    match: wording
+    kind: deliberate
+    ref: D192
+    reason: "columns added by survey software count neither as documented nor as undocumented, the texts say when a codebook is there but could not be read, and not that a model reviewed cases when it gave no answer"
+  - module: codebook_check
+    input: [repos/basic, code_files, repos/qualtrics, repos/spreadsheets, repos/yellow]
+    field: [summary_table.clean_n, summary_table.matched_n, summary_text, table.codebook_variable]
+    match: values
+    kind: deliberate
+    ref: D192
+    reason: "columns added by survey software count neither as documented nor as undocumented, the texts say when a codebook is there but could not be read, and not that a model reviewed cases when it gave no answer"
+  - module: scale_check
+    input: "*"
+    field: report
+    match: values
+    kind: deliberate
+    ref: D192
+    reason: "the texts say what was and was not looked up (shadow branch); counts and scales are the same"
+  - module: scale_check
+    input: [repos/careless, demo, notebooks, parse-errors, repos/qualtrics]
+    field: summary_text
+    match: values
+    kind: deliberate
+    ref: D192
+    reason: "the texts say what was and was not looked up (shadow branch); counts and scales are the same"
+  - module: psychds_check
+    input: "*"
+    field: [report, summary_table.recommended_missing, summary_text]
+    match: values
+    kind: deliberate
+    ref: D192
+    reason: "the dataset is complete only when every study with data is, and the texts name what to add and where"
 
-floors: []  # every module agrees with metacheck on 90% of its inputs or more
+floors:
+  - module: ref_consistency
+    traffic_light: 0.7
+    kind: deliberate
+    ref: D184
+    reason: >-
+      6 of 23 inputs are green instead of yellow: the citation of each reference that metacheck
+      reports as not cited is found in the text, by its authors and year or by its number
+  - module: stat_check
+    traffic_light: 0.85
+    kind: deliberate
+    ref: D185
+    reason: >-
+      t- and F-tests of 3 of the 23 inputs are read that metacheck does not find (degrees of freedom
+      in brackets read by Grobid as part of the name, signs it misreads), so the light is no longer "na"
+  - module: stat_effect_size
+    traffic_light: 0.85
+    kind: deliberate
+    ref: D185
+    reason: >-
+      the same tests, and an effect size that belongs to another test of the sentence does not
+      count for a test without one

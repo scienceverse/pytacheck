@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 2,
+        "nrow": 1,
         "names": [
           "text",
           "text_id",
@@ -50,100 +50,199 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
+          "points",
           "power_type",
+          "type_unclear",
+          "statistical_test",
+          "sample_size_is",
+          "sample_size",
+          "alpha_level",
+          "power",
+          "effect_size",
+          "effect_size_metric",
+          "effect_size_metric_other",
+          "software",
           "complete",
-          "power_id"
+          "described",
+          "light",
+          "power_id",
+          "study"
         ],
         "v": [
           {
             "t": "chr",
             "v": [
-              "Ninety students from different majors at a Dutch university and volunteers participated in Study 1. Their mean age was 23.89 years (SD = 8.77, range: 18-68; 25 male). The sample provided approximately 90% power to find an effect of d Z = 0.35 for our predicted contrasts using a = .05 in a two-tailed test.",
-              "Ninety-eight students from different majors of a Dutch university and volunteers participated in Study 2. Their mean age was 24.53 years (SD = 10, range: 17-69; 23 male). We excluded two additional participants because they mentioned after finishing the study that they did not understand that the target, the person, and the object were supposed to be in the same situation. Even though this exclusion criterion was not preregistered, we reasoned that these participants' responses would work against proper tests of our hypotheses. The sample provided approximately 90% power to find an effect of d Z = 0.33 for our predicted contrasts using a = .05 in a two-tailed test."
+              "Ninety students from different majors at a Dutch university and volunteers participated in Study 1. Their mean age was 23.89 years (SD = 8.77, range: 18-68; 25 male). The sample provided approximately 90% power to find an effect of d Z = 0.35 for our predicted contrasts using a = .05 in a two-tailed test."
             ]
           },
           {
             "t": "lgl",
             "v": [
-              null,
               null
             ]
           },
           {
             "t": "int",
             "v": [
-              22,
-              38
+              22
             ]
           },
           {
             "t": "int",
             "v": [
-              9,
-              16
+              9
             ]
           },
           {
             "t": "lgl",
             "v": [
-              null,
               null
             ]
           },
           {
             "t": "lgl",
             "v": [
-              null,
               null
             ]
           },
           {
             "t": "lgl",
             "v": [
-              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
-              "published",
               "published"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "Participants",
               "Participants"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "method",
               "method"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              8
             ]
           },
           {
             "t": "chr",
             "v": [
-              "unknown",
               "unknown"
             ]
           },
           {
             "t": "lgl",
             "v": [
-              null,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.9"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.05"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Cohen's d"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "brief"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "yellow"
             ]
           },
           {
             "t": "int",
             "v": [
-              1,
-              2
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ex1"
             ]
           }
         ]
@@ -151,11 +250,22 @@
       {
         "t": "chr",
         "v": [
-          "No LLM was used to assess if all information was reported, so please check for all required information manually.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">power_<wbr>id<\/th><th>power_<wbr>type<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>unknown<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td>unknown<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
-          "",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>power_<wbr>id<\/th><th>text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>1<\/td><td>Ninety students from different majors at a Dutch university and volunteers participated in Study 1. Their mean age was 23.89 years (SD = 8.77, range: 18-68; 25 male). The sample provided approximately 90% <strong>power<\/strong> to find an effect of d Z = 0.35 for our predicted contrasts using a = .05 in a two-tailed test.<\/td><\/tr><tr class=\"even\"><td>2<\/td><td>Ninety-eight students from different majors of a Dutch university and volunteers participated in Study 2. Their mean age was 24.53 years (SD = 10, range: 17-69; 23 male). We excluded two additional participants because they mentioned after finishing the study that they did not understand that the target, the person, and the object were supposed to be in the same situation. Even though this exclusion criterion was not preregistered, we reasoned that these participants' responses would work against proper tests of our hypotheses. The sample provided approximately 90% <strong>power<\/strong> to find an effect of d Z = 0.33 for our predicted contrasts using a = .05 in a two-tailed test.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
-          "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nPower analyses need to contain the following information to be interpretable: the type of power analysis, the statistical test, the software used, sample size, critical alpha criterion, power level, effect size, and an effect size metric. In addition, it is recommended to make sure the power analysis is reproducible (by sharing the code, or a screenshot, of the power analysis), and to provide good arguments for why the study was designed to detect an effect of this size.\n\nFor an a-priori power analysis, where the sample size is determined, reporting all information would look like:\n\n> An a priori power analysis for a two-sided independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that for a Cohen's d = 0.5, an alpha level of 0.05, and a desired power level of 80%, at least 64 participants are required in each group.\n\nFor a sensitivity power analysis, this sentence would look like:\n\n> A sensitivity power analysis for a two-sided independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that with 64 participants in each group, and an alpha level of 0.05, a desired power level of 80% was reached for an effect size of d = 0.5.\n\n:::\n"
+          "You chose to not use an LLM, so the power analyses were found from their wording alone and their values were read by fixed rules. The rules do not read every wording: a value that is missing below may be stated in the paper in words that the rules do not recognise. Where a paragraph gives several values of one kind, all of them are shown.",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>study<\/th><th>described<\/th><th>power_<wbr>type<\/th><th>statistical_<wbr>test<\/th><th>sample_<wbr>size<\/th><th>sample_<wbr>size_<wbr>is<\/th><th>alpha_<wbr>level<\/th><th>power<\/th><th>effect_<wbr>size<\/th><th>effect_<wbr>size_<wbr>metric<\/th><th>software<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Study 1<\/td><td>brief<\/td><td>unknown<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>0.9<\/td><td>0.05<\/td><td>Cohen's d<\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "The headings of the manuscript name 3 separate studies. We found a power analysis in the text of Study 1, and none in the text of Study 2 and Study 3. For each study, readers need to know how its sample size was decided. If a power analysis of an earlier study also holds for a later one, say so where the later study is described; if the sample size was decided in another way, explain how.",
+          "The power analysis is described briefly, and we found no alpha level. If this value is reported elsewhere (a preregistration, a supplement, an earlier study), say where. Otherwise, please add it.",
+          "We could not find the sample size of the power analysis. Please check that the sample size that the power analysis gave, or the sample size it was computed for, is stated.",
+          "For 1 power analysis we could not tell the type. This is easily solved by stating explicitly whether the power analysis is 'a-priori' or a 'sensitivity' analysis.",
+          "The statistical test is not named for the power analysis. Naming the test that the power analysis was computed for (for example \"an independent samples t-test\") lets readers repeat the calculation.",
+          "The software used for the power analysis is not named. Naming the program or package, with its version, lets readers repeat the calculation.",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Ninety students from different majors at a Dutch university and volunteers participated in Study 1. Their mean age was 23.89 years (SD = 8.77, range: 18-68; 25 male). The sample provided approximately 90% <strong>power<\/strong> to find an effect of d Z = 0.35 for our predicted contrasts using a = .05 in a two-tailed test.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "A power analysis can only be interpreted and repeated when it states the alpha level, the power and the effect size. We also recommend stating the type of power analysis, the sample size and whether it is the total or the number per group, the measure of the effect size, the statistical test and the software. In addition, it is recommended to make the power analysis reproducible (by sharing the code, or a screenshot, of the power analysis), and to give good arguments for why the study was designed to detect an effect of this size.",
+          "This check reads the values by fixed rules, and the rules cannot detect every wording. Reporting each value unambiguously helps the rules, and your readers, to find all important information. Wordings that the rules read:",
+          "- **Type:** \"An a priori power analysis was performed.\" or \"A sensitivity power analysis was performed.\"\n- **Alpha level:** \"We used an alpha level of 0.05.\"\n- **Power:** \"The desired power was 80%.\"\n- **Effect size and its measure:** \"The effect size was Cohen's d = 0.5.\"\n- **Sample size:** \"The required total sample size was 128 participants (64 per group).\"\n- **Statistical test:** \"The power analysis was computed for an independent samples t-test.\"\n- **Software:** \"The power analysis was performed in G*Power 3.1.\"",
+          "In one sentence, for an a priori power analysis:",
+          "> An a priori power analysis for an independent samples t-test, conducted in G*Power 3.1, indicated that a total sample size of 128 participants (64 per group) is required to detect an effect size of Cohen's d = 0.5 with 80% power at an alpha level of 0.05.",
+          "And for a sensitivity power analysis:",
+          "> A sensitivity power analysis for a paired t-test, conducted with the pwr package in R, indicated that with a total sample size of 90 participants and an alpha level of 0.05, the study had 80% power to detect an effect size of Cohen's d = 0.3."
         ]
       },
       {
@@ -167,7 +277,7 @@
       {
         "t": "chr",
         "v": [
-          "We detected 2 paragraphs that may contain a power analysis."
+          "We found 1 power analysis. We recommend additions."
         ]
       },
       {
@@ -176,7 +286,17 @@
         "names": [
           "paper_id",
           "power_n",
-          "power_complete"
+          "power_complete",
+          "power_statistical_test",
+          "power_sample_size",
+          "power_alpha_level",
+          "power_power",
+          "power_effect_size",
+          "power_effect_size_metric",
+          "power_software",
+          "power_studies",
+          "power_studies_without",
+          "power_none_stated"
         ],
         "v": [
           {
@@ -188,13 +308,73 @@
           {
             "t": "int",
             "v": [
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
               2
             ]
           },
           {
             "t": "int",
             "v": [
-              null
+              0
             ]
           }
         ]
@@ -209,15 +389,17 @@
         "t": "dbl",
         "v": [
           0,
+          0,
           0
         ],
         "names": [
           "power_n",
-          "power_unchecked"
+          "power_unchecked",
+          "power_none_stated"
         ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

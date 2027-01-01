@@ -10,7 +10,9 @@
       "doi",
       "total_comments",
       "url",
-      "users"
+      "users",
+      "last_comment",
+      "notices"
     ],
     "v": [
       {
@@ -40,9 +42,23 @@
           "Actinopolyspora Biskrensis, Rhipidura Albiventris, Nerita Vitiensis, Desmococcus Antarctica, Phanerotoma Behriae, Matt Spick, Castanopsis Indica, Hymenoptychis Sordida, Pandanus Alveolatus, Cosmozosteria Musgravei, Felicia Namaquana, Yucca Louisianensis, Catasetum Purum, Hecatesia Thyridion, Ascorhynchus Japonicus, Cortinarius Austrolimonius",
           "Gyliotrachela Transitans"
         ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "2026-02-11",
+          "2025-06-04"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null
+        ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

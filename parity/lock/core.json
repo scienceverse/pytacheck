@@ -1,5 +1,5 @@
 {
-"paper.empty": {"r": "829c65bb8e876f05", "py": "127ef159afdf2667", "diff": ["extraction.producer.name[]"]},
-"test_paper.default": {"r": "396a5113813e0773", "py": "7ef4b05eed9f2677", "diff": ["extraction.producer.name[]"]},
-"test_paper.urls": {"r": "42370c5101c37eca", "py": "cd233590350ba1c3", "diff": ["extraction.producer.name[]"]}
+"paper.empty": {"r": "262811e1a414e542", "py": "c7b7d122762f1ed5", "diff": ["extraction.producer.name[]"]},
+"test_paper.default": {"r": "6e44745bfd48b83f", "py": "90d6e93f57a8b61f", "diff": ["extraction.producer.name[]"]},
+"test_paper.urls": {"r": "7d3a6ee4d7bfc086", "py": "74e7821661fd44fe", "diff": ["extraction.producer.name[]"]}
 }

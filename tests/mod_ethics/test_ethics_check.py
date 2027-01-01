@@ -955,7 +955,7 @@ def test_an_article_in_another_language_is_not_judged() -> None:
 
 
 def test_an_english_article_with_long_tables_is_english() -> None:
-    # U291: metacheck counts the rows of tables as sentences without English words
+    # U383: metacheck counts the rows of tables as sentences without English words
     p = ds_paper(body=[_OWN, *["The task was easy for all of them, as in earlier work."] * 12])
     rows = [[f"Measure number {i} in milliseconds", "12.5", "3.14", "20"] for i in range(40)]
     p.table = pd.DataFrame(

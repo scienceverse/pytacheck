@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 19,
+        "nrow": 30,
         "names": [
           "paper_id",
           "text_id",
@@ -95,6 +95,17 @@
               "0956797615569889",
               "0956797615569889",
               "0956797615569889",
+              "0956797615569889",
+              "0956797615569889",
+              "0956797615569889",
+              "0956797615569889",
+              "0956797615569889",
+              "0956797615569889",
+              "0956797615569889",
+              "0956797615569889",
+              "0956797615569889",
+              "0956797615569889",
+              "0956797615569889",
               "0956797615569889"
             ]
           },
@@ -119,7 +130,18 @@
               146,
               146,
               148,
-              152
+              152,
+              1000010001,
+              1000010003,
+              1000010004,
+              1000010005,
+              1000010006,
+              1000010007,
+              1000010008,
+              1000010009,
+              1000010010,
+              1000010011,
+              1000010012
             ]
           },
           {
@@ -143,7 +165,18 @@
               "F-test",
               "F-test",
               "F-test",
-              "F-test"
+              "F-test",
+              "t-test",
+              "t-test",
+              "t-test",
+              "t-test",
+              "t-test",
+              "t-test",
+              "t-test",
+              "t-test",
+              "t-test",
+              "t-test",
+              "t-test"
             ]
           },
           {
@@ -167,7 +200,18 @@
               "F(1, 6) = 11.631",
               "F(1, 6) = 27.222",
               "F(1, 16) = 4.032",
-              "F(1, 30) = 3.869"
+              "F(1, 30) = 3.869",
+              "t(34) = -0.57",
+              "t(34) = 10.84",
+              "t(34) = 6.48",
+              "t(29.073) = 5.12",
+              "t(34) = 4.11",
+              "t(34) = 7.60",
+              "t(22.212) = 5.20",
+              "t(34) = 5.04",
+              "t(33) = 3.81",
+              "t(34) = -5.79",
+              "t(34) = -1.31"
             ]
           },
           {
@@ -191,7 +235,18 @@
               "ηp² = .660",
               "ηp² = .819",
               "ηp² = .201",
-              "ηp² = .114"
+              "ηp² = .114",
+              "d = -0.19",
+              "d = 3.63",
+              "d = 2.15",
+              "d = 1.71",
+              "d = 1.38",
+              "d = 2.53",
+              "d = 1.73",
+              "d = 1.71",
+              "d = 1.29",
+              "d = -1.92",
+              "d = -0.43"
             ]
           },
           {
@@ -215,7 +270,18 @@
               20,
               20,
               20,
-              21
+              21,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -239,7 +305,18 @@
               34,
               34,
               35,
-              36
+              36,
+              1000010001,
+              1000010003,
+              1000010004,
+              1000010005,
+              1000010006,
+              1000010007,
+              1000010008,
+              1000010009,
+              1000010010,
+              1000010011,
+              1000010012
             ]
           },
           {
@@ -263,7 +340,18 @@
               "They also showed highly significant suppression-induced forgetting on the details measure-low group: M = 1.35, F(1, 6) = 11.631, p = .014, ηp² = .660; high group: M = 1.03, F(1, 6) = 27.222, p = .002, ηp² = .819.",
               "They also showed highly significant suppression-induced forgetting on the details measure-low group: M = 1.35, F(1, 6) = 11.631, p = .014, ηp² = .660; high group: M = 1.03, F(1, 6) = 27.222, p = .002, ηp² = .819.",
               "When we more closely matched depression symptoms by comparing the low-BDI-II PTSD group with the high-BDI-II control group, we observed a marginally significant group-by-condition interaction for the details measure, F(1, 16) = 4.032, p = .062, ηp² = .201.",
-              "In that analysis, the group difference in suppression-induced forgetting only approached significance, F(1, 30) = 3.869, p = .058, ηp² = .114. Foa, 1995)."
+              "In that analysis, the group difference in suppression-induced forgetting only approached significance, F(1, 30) = 3.869, p = .058, ηp² = .114. Foa, 1995).",
+              "Age (mean in years), 34.2 (13.4), 36.8 (14.2), t(34) = -0.57, p = .57, d = -0.19, 95% CI = [-11.94, 6.72]",
+              "PDS (mean score), 29.4 (7.4), 5.9 (5.4), t(34) = 10.84, p < .001, d = 3.63, 95% CI = [19.09, 27.91]",
+              "IES-R (mean score), 44.2 (17.2), 11.0 (13.4), t(34) = 6.48, p < .001, d = 2.15, 95% CI = [22.80, 43.64]",
+              "Intrusion, 15.6 (7.9), 4.2 (5.1), t(29.073) = 5.12, p < .001, d = 1.71, 95% CI = [6.81, 15.86]",
+              "Avoidance, 15.7 (7.7), 5.2 (7.5), t(34) = 4.11, p < .001, d = 1.38, 95% CI = [5.28, 15.61]",
+              "Hyperarousal, 13.0 (5.4), 1.6 (3.4), t(34) = 7.60, p < .001, d = 2.53, 95% CI = [8.38, 14.51]",
+              "BDI-II (mean score), 25.4 (13.8), 7.2 (5.5), t(22.212) = 5.20, p < .001, d = 1.73, 95% CI = [10.93, 25.41]",
+              "STAI-T (mean score), 54.1 (9.0), 39.3 (8.3), t(34) = 5.04, p < .001, d = 1.71, 95% CI = [7.43, 17.46]",
+              "STAI-S (mean score), 40.1 (7.4), 31.2 (6.4), t(33) = 3.81, p = .001, d = 1.29, 95% CI = [4.15, 13.64]",
+              "TCAQ (mean score), 55.7 (14.7), 83.9 (14.6), t(34) = -5.79, p < .001, d = -1.92, 95% CI = [-38.14, -18.31]",
+              "NART (mean score), 31.3 (7.5), 34.2 (6.0), t(34) = -1.31, p = .20, d = -0.43, 95% CI = [-7.53, 1.64]"
             ]
           },
           {
@@ -287,7 +375,18 @@
               null,
               null,
               null,
-              null
+              null,
+              "-0.19",
+              "3.63",
+              "2.15",
+              null,
+              "1.38",
+              "2.53",
+              null,
+              "1.71",
+              "1.29",
+              "-1.92",
+              "-0.43"
             ]
           },
           {
@@ -311,7 +410,18 @@
               null,
               null,
               null,
-              null
+              null,
+              "d = -0.19",
+              "d = 3.63",
+              "d = 2.15",
+              null,
+              "d = 1.38",
+              "d = 2.53",
+              null,
+              "d = 1.71",
+              "d = 1.29",
+              "d = -1.92",
+              "d = -0.43"
             ]
           },
           {
@@ -335,7 +445,18 @@
               null,
               null,
               null,
-              null
+              null,
+              "-0.57",
+              "10.84",
+              "6.48",
+              "5.12",
+              "4.11",
+              "7.6",
+              "5.2",
+              "5.04",
+              "3.81",
+              "-5.79",
+              "-1.31"
             ]
           },
           {
@@ -359,7 +480,18 @@
               null,
               null,
               null,
-              null
+              null,
+              "34",
+              "34",
+              "34",
+              "29.073",
+              "34",
+              "34",
+              "22.212",
+              "34",
+              "33",
+              "34",
+              "34"
             ]
           },
           {
@@ -383,7 +515,18 @@
               null,
               null,
               null,
-              null
+              null,
+              "0.0963475850390509",
+              "1.83229442425142",
+              "1.09531991412816",
+              null,
+              "0.694716797386841",
+              "1.28463446718735",
+              null,
+              "0.851915488766345",
+              "0.653409609392959",
+              "0.978688626975622",
+              "0.221430414738871"
             ]
           },
           {
@@ -407,7 +550,18 @@
               null,
               null,
               null,
-              null
+              null,
+              "0.136256061464121",
+              "2.59125562503697",
+              "1.54901627769737",
+              null,
+              "0.982477916872872",
+              "1.81674748618828",
+              null,
+              "1.20479043820907",
+              "0.924060731388429",
+              "1.38407472960923",
+              "0.313149895645611"
             ]
           },
           {
@@ -431,7 +585,18 @@
               null,
               null,
               null,
-              null
+              null,
+              "0.19",
+              "3.61333333333333",
+              "2.16",
+              null,
+              "1.37",
+              "2.53333333333333",
+              null,
+              "1.68",
+              "1.28801508420626",
+              "1.93",
+              "0.436666666666667"
             ]
           },
           {
@@ -455,7 +620,18 @@
               null,
               null,
               null,
-              null
+              null,
+              "0.19",
+              "3.61333333333333",
+              "2.16",
+              null,
+              "1.37",
+              "2.53333333333333",
+              null,
+              "1.68",
+              "1.28854112673757",
+              "1.93",
+              "0.436666666666667"
             ]
           },
           {
@@ -479,7 +655,18 @@
               null,
               null,
               null,
-              null
+              null,
+              "0.414735918812129",
+              "7.88725852618155",
+              "4.71489255070631",
+              null,
+              "2.99046425669799",
+              "5.52981225082839",
+              null,
+              "3.66713865054935",
+              "2.77451469957934",
+              "4.2128438068811",
+              "0.953165006392789"
             ]
           },
           {
@@ -503,7 +690,18 @@
               null,
               null,
               null,
-              null
+              null,
+              "0.0942065275937386",
+              "1.79157677037917",
+              "1.07097947159198",
+              null,
+              "0.6792786463338",
+              "1.25608703458318",
+              null,
+              "0.832984033460426",
+              "0.638446030551899",
+              "0.956939990820608",
+              "0.216509738855785"
             ]
           },
           {
@@ -527,7 +725,18 @@
               null,
               null,
               null,
-              null
+              null,
+              "0.185777777777778",
+              "3.53303703703704",
+              "2.112",
+              null,
+              "1.33955555555556",
+              "2.47703703703704",
+              null,
+              "1.64266666666667",
+              "1.25851855556031",
+              "1.88711111111111",
+              "0.426962962962963"
             ]
           },
           {
@@ -551,7 +760,18 @@
               null,
               null,
               null,
-              null
+              null,
+              "n1 = n2 = 18, N = 36",
+              "n1 = 16, n2 = 20, N = 36",
+              null,
+              null,
+              "n1 = n2 = 18, N = 36",
+              "n1 = n2 = 18, N = 36",
+              null,
+              "n1 = 15, n2 = 21, N = 36",
+              "n1 = n2 = 17.5, N = 35",
+              "n1 = 18, n2 = 18, N = 36",
+              "n1 = n2 = 18, N = 36"
             ]
           },
           {
@@ -575,7 +795,18 @@
               null,
               null,
               null,
-              null
+              null,
+              "match_under_assumptions",
+              "match_under_assumptions",
+              "match_under_assumptions",
+              "indeterminate",
+              "match_under_assumptions",
+              "match_under_assumptions",
+              "indeterminate",
+              "match_under_assumptions",
+              "match_under_assumptions",
+              "match_under_assumptions",
+              "match_under_assumptions"
             ]
           },
           {
@@ -599,7 +830,18 @@
               null,
               null,
               null,
-              null
+              null,
+              "independent_equal_n",
+              "independent_unequal_n_range",
+              "independent_unequal_n_range_g",
+              "none",
+              "independent_equal_n",
+              "independent_equal_n",
+              "none",
+              "independent_unequal_n_range",
+              "independent_equal_n",
+              "independent_unequal_n_range",
+              "independent_equal_n"
             ]
           },
           {
@@ -623,7 +865,18 @@
               null,
               null,
               null,
-              null
+              null,
+              "Match under independent-samples equal-n assumption (n1 = n2 = 18, N = 36).",
+              "Match under independent-samples unequal-n range assumption (closest split n1 = 16, n2 = 20, N = 36).",
+              "Match under independent-samples Hedges' g_s, unequal n range (d with the small-sample correction).",
+              "Non-integer df indicates Welch's t-test (unequal variances); sample sizes cannot be determined.",
+              "Match under independent-samples equal-n assumption (n1 = n2 = 18, N = 36).",
+              "Match under independent-samples equal-n assumption (n1 = n2 = 18, N = 36).",
+              "Non-integer df indicates Welch's t-test (unequal variances); sample sizes cannot be determined.",
+              "Match under independent-samples unequal-n range assumption (closest split n1 = 15, n2 = 21, N = 36).",
+              "Match under independent-samples equal-n assumption (n1 = n2 = 17.5, N = 35).",
+              "Match under independent-samples unequal-n range assumption (closest split n1 = 18, n2 = 18, N = 36).",
+              "Match under independent-samples equal-n assumption (n1 = n2 = 18, N = 36)."
             ]
           },
           {
@@ -647,7 +900,18 @@
               "11.631",
               "27.222",
               "4.032",
-              "3.869"
+              "3.869",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -671,7 +935,18 @@
               "F(1, 6) = 11.631",
               "F(1, 6) = 27.222",
               "F(1, 16) = 4.032",
-              "F(1, 30) = 3.869"
+              "F(1, 30) = 3.869",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -695,7 +970,18 @@
               "1",
               "1",
               "1",
-              "1"
+              "1",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -719,7 +1005,18 @@
               "6",
               "6",
               "16",
-              "30"
+              "30",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -743,7 +1040,18 @@
               "0.659690318189552",
               "0.819396785262778",
               "0.201277955271566",
-              "0.114234255513892"
+              "0.114234255513892",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -767,7 +1075,18 @@
               "0.570608126241211",
               "0.766232248261352",
               "0.144161278052491",
-              "0.0822793885686426"
+              "0.0822793885686426",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -791,7 +1110,18 @@
               "match_under_assumptions",
               "match_under_assumptions",
               "match_under_assumptions",
-              "match_under_assumptions"
+              "match_under_assumptions",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -815,7 +1145,18 @@
               "partial_eta_squared",
               "partial_eta_squared",
               "partial_eta_squared",
-              "partial_eta_squared"
+              "partial_eta_squared",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -839,7 +1180,18 @@
               "Match under partial eta-squared formula from F and dfs.",
               "Match under partial eta-squared formula from F and dfs.",
               "Match under partial eta-squared formula from F and dfs.",
-              "Match under partial eta-squared formula from F and dfs."
+              "Match under partial eta-squared formula from F and dfs.",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           }
         ]
@@ -848,8 +1200,9 @@
         "t": "chr",
         "v": [
           "All detected t-tests and F-tests had an effect size reported in the same sentence.",
-          "For F-tests with a reported effect size, coherence checks yielded 19 matches under assumptions.",
-          "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"5\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"5\" selected>5<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Sentence<\/th><th>Effect Size<\/th><th>Reported Test<\/th><th>Test Type<\/th><th>d Coherence<\/th><th>d Assumption<\/th><th>d Coherence Note<\/th><th>eta Coherence<\/th><th>eta Assumption<\/th><th>eta Coherence Note<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>A significant group difference was found in suppression-induced forgetting, as revealed by a significant condition-by-group interaction, F(1, 30) = 7.556, p = .010, ηp² = .201.<\/td><td>ηp² = .201<\/td><td>F(1, 30) = 7.556<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"even\"><td>This interaction was driven by a significant inversion of suppression-induced forgetting in the PTSD group (i.e., better memory performance for suppress items compared with baseline items; M = -5.2%), F(1, 15) = 5.288, p = .036, ηp² = .261 (Bayes factor favoring the alternative hypothesis = 2.09), i…<\/td><td>ηp² = .261<\/td><td>F(1, 15) = 5.288<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"odd\"><td>Although the PTSD group showed a significant facilitation effect (M = 5.9%), F(1, 15) = 7.525, p = .015, ηp² = .334, and the control group did not (M = 2.8%, n.s.), there was no significant group difference in facilitation, F(1, 30) = 1.215, p = .279, ηp² = .039 (Fig. 3a).<\/td><td>ηp² = .334<\/td><td>F(1, 15) = 7.525<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"even\"><td>Although the PTSD group showed a significant facilitation effect (M = 5.9%), F(1, 15) = 7.525, p = .015, ηp² = .334, and the control group did not (M = 2.8%, n.s.), there was no significant group difference in facilitation, F(1, 30) = 1.215, p = .279, ηp² = .039 (Fig. 3a).<\/td><td>ηp² = .039<\/td><td>F(1, 30) = 1.215<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"odd\"><td>A significant group difference in suppressioninduced forgetting was observed, as indicated by a significant condition-by-group interaction, F(1, 30) = 4.573, p = .041, ηp² = .132.<\/td><td>ηp² = .132<\/td><td>F(1, 30) = 4.573<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"even\"><td>This interaction was driven by significant suppression-induced forgetting in the control group (M = 10.8%), F(1, 15) = 22.123, p &lt; .001, ηp² = .596, in the absence of significant suppression-induced forgetting in the PTSD group (M = 1.7%), F(1, 15) = 0.297, p = .594, ηp² = .019.<\/td><td>ηp² = .596<\/td><td>F(1, 15) = 22.123<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"odd\"><td>This interaction was driven by significant suppression-induced forgetting in the control group (M = 10.8%), F(1, 15) = 22.123, p &lt; .001, ηp² = .596, in the absence of significant suppression-induced forgetting in the PTSD group (M = 1.7%), F(1, 15) = 0.297, p = .594, ηp² = .019.<\/td><td>ηp² = .019<\/td><td>F(1, 15) = 0.297<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"even\"><td>As for the two previous measures, a significant group difference in suppression-induced forgetting was observed, established by a significant condition-by-group interaction, F(1, 30) = 14.231, p = .001, ηp² = .322.<\/td><td>ηp² = .322<\/td><td>F(1, 30) = 14.231<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"odd\"><td>This interaction was driven once again by a significant suppression effect in the control group (M = 1.19), F(1, 15) = 33.548, p &lt; .001, ηp² = .691, in the absence of significant suppression in the PTSD group (M = -0.14), F(1, 15) = 0.224, p = .643, ηp² = .015.<\/td><td>ηp² = .691<\/td><td>F(1, 15) = 33.548<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"even\"><td>This interaction was driven once again by a significant suppression effect in the control group (M = 1.19), F(1, 15) = 33.548, p &lt; .001, ηp² = .691, in the absence of significant suppression in the PTSD group (M = -0.14), F(1, 15) = 0.224, p = .643, ηp² = .015.<\/td><td>ηp² = .015<\/td><td>F(1, 15) = 0.224<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"odd\"><td>Although the PTSD group showed a significant facilitation effect (M = 0.68), F(1, 15) = 5.575, p = .032, ηp² = .271, and the control group showed only a marginally significant effect (M = 0.56), F(1, 15) = 4.368, p = .054, ηp² = .226, the difference between the groups was not significant, F(1, 30) =…<\/td><td>ηp² = .271<\/td><td>F(1, 15) = 5.575<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"even\"><td>Although the PTSD group showed a significant facilitation effect (M = 0.68), F(1, 15) = 5.575, p = .032, ηp² = .271, and the control group showed only a marginally significant effect (M = 0.56), F(1, 15) = 4.368, p = .054, ηp² = .226, the difference between the groups was not significant, F(1, 30) =…<\/td><td>ηp² = .226<\/td><td>F(1, 15) = 4.368<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"odd\"><td>…icant facilitation effect (M = 0.68), F(1, 15) = 5.575, p = .032, ηp² = .271, and the control group showed only a marginally significant effect (M = 0.56), F(1, 15) = 4.368, p = .054, ηp² = .226, the difference between the groups was not significant, F(1, 30) = 0.100, p = .754, ηp² = .003 (Fig. 3c).<\/td><td>ηp² = .003<\/td><td>F(1, 30) = 0.100<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"even\"><td>Specifically, both groups showed significant suppression-induced forgetting on the gist measure-low group: M = 13%, F(1, 6) = 30.388, p = .001, ηp² = .835; high group: M = 8%, F(1, 6) = 8.641, p = .026, ηp² = .590.<\/td><td>ηp² = .835<\/td><td>F(1, 6) = 30.388<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"odd\"><td>Specifically, both groups showed significant suppression-induced forgetting on the gist measure-low group: M = 13%, F(1, 6) = 30.388, p = .001, ηp² = .835; high group: M = 8%, F(1, 6) = 8.641, p = .026, ηp² = .590.<\/td><td>ηp² = .590<\/td><td>F(1, 6) = 8.641<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"even\"><td>They also showed highly significant suppression-induced forgetting on the details measure-low group: M = 1.35, F(1, 6) = 11.631, p = .014, ηp² = .660; high group: M = 1.03, F(1, 6) = 27.222, p = .002, ηp² = .819.<\/td><td>ηp² = .660<\/td><td>F(1, 6) = 11.631<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"odd\"><td>They also showed highly significant suppression-induced forgetting on the details measure-low group: M = 1.35, F(1, 6) = 11.631, p = .014, ηp² = .660; high group: M = 1.03, F(1, 6) = 27.222, p = .002, ηp² = .819.<\/td><td>ηp² = .819<\/td><td>F(1, 6) = 27.222<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"even\"><td>When we more closely matched depression symptoms by comparing the low-BDI-II PTSD group with the high-BDI-II control group, we observed a marginally significant group-by-condition interaction for the details measure, F(1, 16) = 4.032, p = .062, ηp² = .201.<\/td><td>ηp² = .201<\/td><td>F(1, 16) = 4.032<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"odd\"><td>In that analysis, the group difference in suppression-induced forgetting only approached significance, F(1, 30) = 3.869, p = .058, ηp² = .114. Foa, 1995).<\/td><td>ηp² = .114<\/td><td>F(1, 30) = 3.869<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n\n\n:::\n"
+          "For t-tests with a reported d, coherence checks yielded 9 matches under assumptions, 2 indeterminate cases.",
+          "For F-tests with a reported eta-squared or R-squared effect size, coherence checks yielded 19 matches under assumptions.",
+          "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"5\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"5\" selected>5<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Sentence<\/th><th>Effect Size<\/th><th>Reported Test<\/th><th>Test Type<\/th><th>d Coherence<\/th><th>d Assumption<\/th><th>d Coherence Note<\/th><th>eta Coherence<\/th><th>eta Assumption<\/th><th>eta Coherence Note<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>A significant group difference was found in suppression-induced forgetting, as revealed by a significant condition-by-group interaction, F(1, 30) = 7.556, p = .010, ηp² = .201.<\/td><td>ηp² = .201<\/td><td>F(1, 30) = 7.556<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"even\"><td>This interaction was driven by a significant inversion of suppression-induced forgetting in the PTSD group (i.e., better memory performance for suppress items compared with baseline items; M = -5.2%), F(1, 15) = 5.288, p = .036, ηp² = .261 (Bayes factor favoring the alternative hypothesis = 2.09), in the absence of significant suppression in the control group (M = 3.5%, n.s.).<\/td><td>ηp² = .261<\/td><td>F(1, 15) = 5.288<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"odd\"><td>Although the PTSD group showed a significant facilitation effect (M = 5.9%), F(1, 15) = 7.525, p = .015, ηp² = .334, and the control group did not (M = 2.8%, n.s.), there was no significant group difference in facilitation, F(1, 30) = 1.215, p = .279, ηp² = .039 (Fig. 3a).<\/td><td>ηp² = .334<\/td><td>F(1, 15) = 7.525<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"even\"><td>Although the PTSD group showed a significant facilitation effect (M = 5.9%), F(1, 15) = 7.525, p = .015, ηp² = .334, and the control group did not (M = 2.8%, n.s.), there was no significant group difference in facilitation, F(1, 30) = 1.215, p = .279, ηp² = .039 (Fig. 3a).<\/td><td>ηp² = .039<\/td><td>F(1, 30) = 1.215<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"odd\"><td>A significant group difference in suppressioninduced forgetting was observed, as indicated by a significant condition-by-group interaction, F(1, 30) = 4.573, p = .041, ηp² = .132.<\/td><td>ηp² = .132<\/td><td>F(1, 30) = 4.573<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"even\"><td>This interaction was driven by significant suppression-induced forgetting in the control group (M = 10.8%), F(1, 15) = 22.123, p &lt; .001, ηp² = .596, in the absence of significant suppression-induced forgetting in the PTSD group (M = 1.7%), F(1, 15) = 0.297, p = .594, ηp² = .019.<\/td><td>ηp² = .596<\/td><td>F(1, 15) = 22.123<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"odd\"><td>This interaction was driven by significant suppression-induced forgetting in the control group (M = 10.8%), F(1, 15) = 22.123, p &lt; .001, ηp² = .596, in the absence of significant suppression-induced forgetting in the PTSD group (M = 1.7%), F(1, 15) = 0.297, p = .594, ηp² = .019.<\/td><td>ηp² = .019<\/td><td>F(1, 15) = 0.297<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"even\"><td>As for the two previous measures, a significant group difference in suppression-induced forgetting was observed, established by a significant condition-by-group interaction, F(1, 30) = 14.231, p = .001, ηp² = .322.<\/td><td>ηp² = .322<\/td><td>F(1, 30) = 14.231<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"odd\"><td>This interaction was driven once again by a significant suppression effect in the control group (M = 1.19), F(1, 15) = 33.548, p &lt; .001, ηp² = .691, in the absence of significant suppression in the PTSD group (M = -0.14), F(1, 15) = 0.224, p = .643, ηp² = .015.<\/td><td>ηp² = .691<\/td><td>F(1, 15) = 33.548<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"even\"><td>This interaction was driven once again by a significant suppression effect in the control group (M = 1.19), F(1, 15) = 33.548, p &lt; .001, ηp² = .691, in the absence of significant suppression in the PTSD group (M = -0.14), F(1, 15) = 0.224, p = .643, ηp² = .015.<\/td><td>ηp² = .015<\/td><td>F(1, 15) = 0.224<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"odd\"><td>Although the PTSD group showed a significant facilitation effect (M = 0.68), F(1, 15) = 5.575, p = .032, ηp² = .271, and the control group showed only a marginally significant effect (M = 0.56), F(1, 15) = 4.368, p = .054, ηp² = .226, the difference between the groups was not significant, F(1, 30) = 0.100, p = .754, ηp² = .003 (Fig. 3c).<\/td><td>ηp² = .271<\/td><td>F(1, 15) = 5.575<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"even\"><td>Although the PTSD group showed a significant facilitation effect (M = 0.68), F(1, 15) = 5.575, p = .032, ηp² = .271, and the control group showed only a marginally significant effect (M = 0.56), F(1, 15) = 4.368, p = .054, ηp² = .226, the difference between the groups was not significant, F(1, 30) = 0.100, p = .754, ηp² = .003 (Fig. 3c).<\/td><td>ηp² = .226<\/td><td>F(1, 15) = 4.368<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"odd\"><td>Although the PTSD group showed a significant facilitation effect (M = 0.68), F(1, 15) = 5.575, p = .032, ηp² = .271, and the control group showed only a marginally significant effect (M = 0.56), F(1, 15) = 4.368, p = .054, ηp² = .226, the difference between the groups was not significant, F(1, 30) = 0.100, p = .754, ηp² = .003 (Fig. 3c).<\/td><td>ηp² = .003<\/td><td>F(1, 30) = 0.100<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"even\"><td>Specifically, both groups showed significant suppression-induced forgetting on the gist measure-low group: M = 13%, F(1, 6) = 30.388, p = .001, ηp² = .835; high group: M = 8%, F(1, 6) = 8.641, p = .026, ηp² = .590.<\/td><td>ηp² = .835<\/td><td>F(1, 6) = 30.388<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"odd\"><td>Specifically, both groups showed significant suppression-induced forgetting on the gist measure-low group: M = 13%, F(1, 6) = 30.388, p = .001, ηp² = .835; high group: M = 8%, F(1, 6) = 8.641, p = .026, ηp² = .590.<\/td><td>ηp² = .590<\/td><td>F(1, 6) = 8.641<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"even\"><td>They also showed highly significant suppression-induced forgetting on the details measure-low group: M = 1.35, F(1, 6) = 11.631, p = .014, ηp² = .660; high group: M = 1.03, F(1, 6) = 27.222, p = .002, ηp² = .819.<\/td><td>ηp² = .660<\/td><td>F(1, 6) = 11.631<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"odd\"><td>They also showed highly significant suppression-induced forgetting on the details measure-low group: M = 1.35, F(1, 6) = 11.631, p = .014, ηp² = .660; high group: M = 1.03, F(1, 6) = 27.222, p = .002, ηp² = .819.<\/td><td>ηp² = .819<\/td><td>F(1, 6) = 27.222<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"even\"><td>When we more closely matched depression symptoms by comparing the low-BDI-II PTSD group with the high-BDI-II control group, we observed a marginally significant group-by-condition interaction for the details measure, F(1, 16) = 4.032, p = .062, ηp² = .201.<\/td><td>ηp² = .201<\/td><td>F(1, 16) = 4.032<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"odd\"><td>In that analysis, the group difference in suppression-induced forgetting only approached significance, F(1, 30) = 3.869, p = .058, ηp² = .114. Foa, 1995).<\/td><td>ηp² = .114<\/td><td>F(1, 30) = 3.869<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><tr class=\"even\"><td>Age (mean in years), 34.2 (13.4), 36.8 (14.2), t(34) = -0.57, p = .57, d = -0.19, 95% CI = [-11.94, 6.72]<\/td><td>d = -0.19<\/td><td>t(34) = -0.57<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>independent_equal_n<\/td><td>Match under independent-samples equal-n assumption (n1 = n2 = 18, N = 36).<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>PDS (mean score), 29.4 (7.4), 5.9 (5.4), t(34) = 10.84, p &lt; .001, d = 3.63, 95% CI = [19.09, 27.91]<\/td><td>d = 3.63<\/td><td>t(34) = 10.84<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>independent_unequal_n_range<\/td><td>Match under independent-samples unequal-n range assumption (closest split n1 = 16, n2 = 20, N = 36).<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>IES-R (mean score), 44.2 (17.2), 11.0 (13.4), t(34) = 6.48, p &lt; .001, d = 2.15, 95% CI = [22.80, 43.64]<\/td><td>d = 2.15<\/td><td>t(34) = 6.48<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>independent_unequal_n_range_g<\/td><td>Match under independent-samples Hedges' g_s, unequal n range (d with the small-sample correction).<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>Intrusion, 15.6 (7.9), 4.2 (5.1), t(29.073) = 5.12, p &lt; .001, d = 1.71, 95% CI = [6.81, 15.86]<\/td><td>d = 1.71<\/td><td>t(29.073) = 5.12<\/td><td>t-test<\/td><td>indeterminate<\/td><td>none<\/td><td>Non-integer df indicates Welch's t-test (unequal variances); sample sizes cannot be determined.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>Avoidance, 15.7 (7.7), 5.2 (7.5), t(34) = 4.11, p &lt; .001, d = 1.38, 95% CI = [5.28, 15.61]<\/td><td>d = 1.38<\/td><td>t(34) = 4.11<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>independent_equal_n<\/td><td>Match under independent-samples equal-n assumption (n1 = n2 = 18, N = 36).<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>Hyperarousal, 13.0 (5.4), 1.6 (3.4), t(34) = 7.60, p &lt; .001, d = 2.53, 95% CI = [8.38, 14.51]<\/td><td>d = 2.53<\/td><td>t(34) = 7.60<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>independent_equal_n<\/td><td>Match under independent-samples equal-n assumption (n1 = n2 = 18, N = 36).<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>BDI-II (mean score), 25.4 (13.8), 7.2 (5.5), t(22.212) = 5.20, p &lt; .001, d = 1.73, 95% CI = [10.93, 25.41]<\/td><td>d = 1.73<\/td><td>t(22.212) = 5.20<\/td><td>t-test<\/td><td>indeterminate<\/td><td>none<\/td><td>Non-integer df indicates Welch's t-test (unequal variances); sample sizes cannot be determined.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>STAI-T (mean score), 54.1 (9.0), 39.3 (8.3), t(34) = 5.04, p &lt; .001, d = 1.71, 95% CI = [7.43, 17.46]<\/td><td>d = 1.71<\/td><td>t(34) = 5.04<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>independent_unequal_n_range<\/td><td>Match under independent-samples unequal-n range assumption (closest split n1 = 15, n2 = 21, N = 36).<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>STAI-S (mean score), 40.1 (7.4), 31.2 (6.4), t(33) = 3.81, p = .001, d = 1.29, 95% CI = [4.15, 13.64]<\/td><td>d = 1.29<\/td><td>t(33) = 3.81<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>independent_equal_n<\/td><td>Match under independent-samples equal-n assumption (n1 = n2 = 17.5, N = 35).<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>TCAQ (mean score), 55.7 (14.7), 83.9 (14.6), t(34) = -5.79, p &lt; .001, d = -1.92, 95% CI = [-38.14, -18.31]<\/td><td>d = -1.92<\/td><td>t(34) = -5.79<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>independent_unequal_n_range<\/td><td>Match under independent-samples unequal-n range assumption (closest split n1 = 18, n2 = 18, N = 36).<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>NART (mean score), 31.3 (7.5), 34.2 (6.0), t(34) = -1.31, p = .20, d = -0.43, 95% CI = [-7.53, 1.64]<\/td><td>d = -0.43<\/td><td>t(34) = -1.31<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>independent_equal_n<\/td><td>Match under independent-samples equal-n assumption (n1 = n2 = 18, N = 36).<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
         ]
       },
       {
@@ -884,7 +1237,7 @@
           {
             "t": "int",
             "v": [
-              0
+              11
             ]
           },
           {
@@ -921,6 +1274,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

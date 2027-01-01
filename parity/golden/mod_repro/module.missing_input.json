@@ -245,11 +245,11 @@
           "This module assesses whether the paper's code could be run on its data. It performs static analysis only here: **no code is run**. We examined 1 R code file.",
           "#### Run order",
           "The scripts were ordered by their data dependencies (a script writing a file another reads runs first), `source()` calls, and numeric filename prefixes.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>missing_input.R<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"n\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"n\">1<\/td><td>missing_input.R<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### File paths",
           "The data paths in the code to files the repository holds work as deposited, but 1 path names a file the repository does not hold: `not_in_repo.csv`.",
           "#### Missing inputs",
-          "1 input file the code reads is not available. The table says of each whether it is absent from the repository, only inside an archive there, or listed there but not downloaded.",
+          "1 input file the code reads is not available. Files withheld only because of their size are distinguished from files absent from the repository — the former are a size-cap issue, not a reproducibility failure.",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Status<\/th><th>Reason<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>not_in_repo.csv<\/td><td>absent<\/td><td>referenced file is not present in the repository<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "*Executing the code is a separate, opt-in phase (run with `execute = TRUE`). This report describes what a run would involve; it did not run anything.*"
         ]
@@ -263,7 +263,7 @@
       {
         "t": "chr",
         "v": [
-          "\n-  We assessed 1 R code file for reproducibility (static analysis; no code was run).\n-  0 files appear runnable so far (parses, inputs resolve, placeable in the run order).\n-  1 referenced input unavailable.\n-  0 installable dependencies detected."
+          "\n-  We assessed 1 R code file for reproducibility (static analysis; no code was run).\n-  0 files appear runnable so far (parses, inputs resolve, placeable in the run order).\n-  1 referenced input unavailable (0 withheld due to size).\n-  0 installable dependencies detected."
         ]
       },
       {
@@ -567,6 +567,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

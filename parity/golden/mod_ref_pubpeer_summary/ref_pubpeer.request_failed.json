@@ -41,7 +41,7 @@
       {
         "t": "chr",
         "v": [
-          "PubPeer could not be reached, or it answered with an error, so the references were not checked for comments."
+          "PubPeer could not be reached (the request failed), so the references were not checked for comments."
         ]
       },
       {
@@ -53,7 +53,7 @@
       {
         "t": "chr",
         "v": [
-          "PubPeer could not be reached, or it answered with an error, so the references were not checked for comments."
+          "PubPeer could not be reached (the request failed), so the references were not checked for comments."
         ]
       },
       {
@@ -79,6 +79,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

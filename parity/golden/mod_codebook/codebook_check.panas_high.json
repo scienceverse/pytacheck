@@ -21,7 +21,6 @@
       "scales_extracted",
       "scale_groups",
       "scale_report",
-      "outlined_files",
       "scale_groups_dropped",
       "scale_unassigned",
       "task_files_n",
@@ -383,7 +382,7 @@
       {
         "t": "chr",
         "v": [
-          "\n-  We read 11 variable definitions from codebook files, README files or the labels in the data files.\n-  11 of 12 data columns (92%) are documented in a codebook; 1 is not."
+          "\n-  We parsed 11 variable definitions from codebook/README files.\n-  11 of 12 data columns (92%) are documented in a codebook; 1 is not."
         ]
       },
       {
@@ -750,9 +749,6 @@
         "t": "null"
       },
       {
-        "t": "null"
-      },
-      {
         "t": "df",
         "nrow": 0,
         "names": [
@@ -943,6 +939,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

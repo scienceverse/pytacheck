@@ -50,6 +50,8 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
           "data",
           "code",
           "materials",
@@ -99,6 +101,14 @@
             "v": []
           },
           {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
             "t": "lgl",
             "v": []
           },
@@ -127,7 +137,7 @@
       {
         "t": "chr",
         "v": [
-          "Data was openly shared for this article, based on the following text:\n\n> Data are available on OSF.",
+          "Data was openly shared for this article, based on the following text:\n\n> ",
           "We did not detect open sharing of code, which could be because there is no code related to this article, or the repository is not recognized by our code. If there is code, please consider sharing it in a repository.",
           "The article is published under an open licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
           "The article declares what each author contributed, in the roles of the CRediT taxonomy."
@@ -423,6 +433,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.35",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }
