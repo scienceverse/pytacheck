@@ -2,11 +2,9 @@
 
     .venv/bin/python tests/mod_power/make_fixtures.py
 
-The mocks are hand-made Groq replies (``tests/mod_power/scenarios.py``) stored
-under the httptest2 path of the request metacheck's ``llm()`` makes for each
-paragraph; the path is computed by running the Python port with a recording
-router (its request bodies, hence the paths, are identical to R's: a wrong
-path makes the R golden fail). Then regenerate the goldens with
+The mocks are hand-made Groq replies (``tests/mod_power/scenarios.py``) stored under the httptest2
+path of the requests that metacheck's ``llm()`` makes, so R is needed to write them (see
+``tests/llm/record_replies.py``). Then regenerate the goldens with
 ``python -m parity generate --area mod_power``.
 """
 
@@ -14,7 +12,6 @@ from __future__ import annotations
 
 import json
 import sys
-import warnings
 from pathlib import Path
 from typing import Any
 
@@ -23,9 +20,12 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+from tests.llm.record_replies import record
 from tests.mod_power import scenarios as S
+from tests.mod_power.support import is_classification
 
-MOCKS = ROOT / "tests" / "mod_power" / "mocks"
+MOCK_DIR = "tests/mod_power/mocks"
+CASES = ROOT / "parity" / "cases" / "mod_power.yaml"
 H = "__import__('tests.mod_power.parity_helpers', fromlist=['_'])"
 GURL = "https://api.groq.com/openai/v1/chat/completions"
 FIX = "upstream/metacheck/tests/testthat/fixtures"
@@ -96,12 +96,7 @@ def read(files: list[str]) -> P:
 
 DEMO = P("demopaper()", "pc.demopaper()")
 
-R_TABLES = (
-    "local({{mo <- {run}; chunks <- Filter(function(s) grepl('```{{r}}', s, fixed = TRUE), "
-    "mo$report); lapply(chunks, function(s) {{code <- sub('{{r}}', '', "
-    "strsplit(s, '```', fixed = TRUE)[[1]][2], fixed = TRUE); e <- new.env(); "
-    "eval(parse(text = code)[[1]], e); as.data.frame(e$table)}})}})"
-)
+R_TABLES = "local({{mo <- {run}; pc_report_tables(mo$report)}})"
 
 
 def r_llm(expr: str) -> str:
@@ -156,7 +151,7 @@ def llm_case(id: str, paper: P, kwargs: dict[str, Any] | None = None, **kw: Any)
         id,
         r_llm(f"module_run({paper.r}, 'power'{args_r(kwargs)})"),
         f"{H}.run_llm({paper.py}{args_py(kwargs)})",
-        mock_dir="tests/mod_power/mocks",
+        mock_dir=MOCK_DIR,
         **kw,
     )
 
@@ -207,7 +202,7 @@ for cid, paper in [
     ("power.llm.complete.tables", tp(S.COMPLETE)),
     ("power.llm.paperlist.tables", plist(*S.INCOMPLETE_TEXT)),
 ]:
-    tables_case(cid, paper, llm=True, mock_dir="tests/mod_power/mocks")
+    tables_case(cid, paper, llm=True, mock_dir=MOCK_DIR)
 
 
 # -- mocks -----------------------------------------------------------------------
@@ -253,51 +248,19 @@ def r_error_response(status: int, obj: Any) -> str:
     )
 
 
-def record_mocks() -> dict[str, tuple[int, Any]]:
-    """Run every LLM case in Python, answering (and recording) each Groq request."""
-    import httpx
-    import respx
+def reply(body: dict[str, Any]) -> tuple[int, Any]:
+    """The answer to a request.
 
-    import metacheck as pc
-    from tests.httpmock import mock_path
-
-    recorded: dict[str, tuple[int, Any]] = {}
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        body = json.loads(request.content)
-        user = body["messages"][-1]["content"]
-        text = user[0]["text"] if isinstance(user, list) else user
-        reply = S.reply_for(text)
-        path = mock_path(request)
-        if isinstance(reply, int):
-            recorded[path] = (reply, GROQ_400)
-            return httpx.Response(reply, json=GROQ_400)
-        payload = groq(json.dumps({"power_analyses": reply}, ensure_ascii=False))
-        recorded[path] = (200, payload)
-        return httpx.Response(200, json=payload)
-
-    ns = {"pc": pc, "__builtins__": __builtins__}
-    for case in cases:
-        if case.get("mock_dir") != "tests/mod_power/mocks":
-            continue
-        code = case["args"]["x"]["$expr"]["py"]
-        with respx.mock(assert_all_called=False) as router, warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            router.route().mock(side_effect=handler)
-            eval(code, ns)
-    return recorded
-
-
-def write_mocks(recorded: dict[str, tuple[int, Any]]) -> None:
-    for path, (status, payload) in sorted(recorded.items()):
-        if status == 200:
-            f = MOCKS / f"{path}.json"
-            f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        else:
-            f = MOCKS / f"{path}.R"
-            f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_text(r_error_response(status, payload), encoding="utf-8")
+    The module asks two questions about a paragraph: whether it sets out a power analysis
+    (``scenarios.class_for()``), and then its values (``scenarios.reply_for()``).
+    """
+    system, user = (m["content"] for m in body["messages"])
+    text = user if isinstance(user, str) else user[0]["text"]
+    found = S.reply_for(text)
+    if isinstance(found, int):
+        return found, GROQ_400
+    answer = S.class_for(text) if is_classification(system) else {"power_analyses": found}
+    return 200, groq(json.dumps(answer, ensure_ascii=False))
 
 
 def write_cases() -> None:
@@ -322,9 +285,9 @@ def write_cases() -> None:
         allow_unicode=True,
         width=100000,
     )
-    (ROOT / "parity" / "cases" / "mod_power.yaml").write_text(header + text, encoding="utf-8")
+    CASES.write_text(header + text, encoding="utf-8")
 
 
 if __name__ == "__main__":
     write_cases()
-    write_mocks(record_mocks())
+    record(CASES, MOCK_DIR, reply, r_error_response)

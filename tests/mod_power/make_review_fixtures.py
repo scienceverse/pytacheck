@@ -6,35 +6,25 @@ Run from the repo root::
     .venv/bin/python -m parity generate --area mod_power_review
 
 These cases cover what ``mod_power`` leaves out, in particular the
-prompt-based fallback of ``.power_llm_extract()``. That path downloads the
-JSON schema with base R ``readLines(url)``, which httptest2 does not
-intercept, so every LLM case here runs with ``base::readLines`` traced to
-read a local copy of the schema instead (R), while Python replays the same
-file as the recorded response of that URL. Both sides therefore build the
-same system prompt, offline and deterministically.
+prompt-based fallback of ``.power_llm_extract()``.
 
 Provider replies are chosen by a substring of the paragraph (see ``REPLIES``):
 ``structured`` answers a structured-output request (an ``int`` is an HTTP
 error status), ``fallback`` answers the prompt-based one (the reply text,
-or an ``int``). Mock paths are computed by running the Python port with a
-recording router, as ``make_fixtures.py`` does; a request whose body differs
-from R's makes the R golden fail (check that every golden is ``ok``, except the
-cases where metacheck itself fails: the empty paper list, the rejected seed, model
-and max_calls settings, and the partly failing fallback).
+or an ``int``). The replies are written as ``make_fixtures.py`` writes them.
 """
 
 from __future__ import annotations
 
-import contextlib
 import json
 import sys
-import warnings
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+from tests.llm.record_replies import record
 from tests.mod_power import scenarios as S
 from tests.mod_power.make_fixtures import (
     GROQ_400,
@@ -47,12 +37,11 @@ from tests.mod_power.make_fixtures import (
     r_error_response,
     tp,
 )
+from tests.mod_power.support import NO_POWER, SET_OUT, is_classification
 
 AREA = "mod_power_review"
 MOCK_DIR = "tests/mod_power/mocks_review"
-MOCKS = ROOT / MOCK_DIR
-SCHEMA_URL = "https://scienceverse.org/schema/power.json"
-SCHEMA_FILE = f"{MOCK_DIR}/scienceverse.org/schema/power.json.json"
+CASES = ROOT / "parity" / "cases" / f"{AREA}.yaml"
 
 # -- texts ----------------------------------------------------------------------
 
@@ -451,6 +440,15 @@ def reply_for(text: str, structured: bool) -> Any:
     return S.reply_for(text) if structured else fenced([])
 
 
+def class_for(text: str) -> dict[str, str]:
+    """The reply to the first question: FB_EMPTY reports no power analysis, and FB_NONE does
+    according to the first question only."""
+    for key, value in REPLIES.items():
+        if key in text:
+            return NO_POWER if value.get("fallback") == fenced([]) else SET_OUT
+    return S.class_for(text)
+
+
 # -- R / Python expressions ----------------------------------------------------------
 
 R_OPTS = {
@@ -463,22 +461,10 @@ R_OPTS = {
 }
 
 
-def r_traced(expr: str) -> str:
-    """R: *expr* with ``readLines()`` of the schema URL reading the local copy."""
-    return (
-        "local({invisible(suppressMessages(trace(base::readLines, tracer = quote("
-        f"if (identical(con, '{SCHEMA_URL}')) con <- '{SCHEMA_FILE}'), print = FALSE, "
-        f"where = baseenv()))); tryCatch({expr}, finally = invisible(suppressMessages("
-        "untrace(base::readLines, where = baseenv()))))})"
-    )
-
-
 def r_llm(expr: str, options: dict[str, str] | None = None, key: str = "'test-key'") -> str:
     opts = {**R_OPTS, **(options or {})}
     olist = "list(" + ", ".join(f"{k} = {v}" for k, v in opts.items()) + ")"
-    return r_traced(
-        f"withr::with_options({olist}, withr::with_envvar(c(GROQ_API_KEY = {key}), {expr}))"
-    )
+    return f"withr::with_options({olist}, withr::with_envvar(c(GROQ_API_KEY = {key}), {expr}))"
 
 
 cases: list[dict[str, Any]] = []
@@ -631,72 +617,26 @@ llm_case(
 # -- mocks ---------------------------------------------------------------------------
 
 
-def record_mocks() -> dict[str, tuple[int, Any]]:
-    """Run every LLM case in Python, answering (and recording) each Groq request."""
-    import httpx
-    import respx
-
-    import metacheck as pc
-    from tests.httpmock import mock_path
-
-    recorded: dict[str, tuple[int, Any]] = {}
-    schema = (ROOT / SCHEMA_FILE).read_bytes()
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        if str(request.url) == SCHEMA_URL:
-            return httpx.Response(200, headers={"content-type": "application/json"}, content=schema)
-        body = json.loads(request.content)
-        user = body["messages"][-1]["content"]
-        text = user[0]["text"] if isinstance(user, list) else user
-        structured = "response_format" in body
-        reply = reply_for(text, structured)
-        path = mock_path(request)
-        if isinstance(reply, int):
-            recorded[path] = (reply, GROQ_400)
-            return httpx.Response(reply, json=GROQ_400)
-        if isinstance(reply, RawText):
-            content = reply.text
-        elif isinstance(reply, RawReply):
-            content = json.dumps(reply.value, ensure_ascii=False)
-        elif structured:
-            content = json.dumps({"power_analyses": reply}, ensure_ascii=False)
-        else:
-            content = reply
-        payload = groq(content)
-        recorded[path] = (200, payload)
-        return httpx.Response(200, json=payload)
-
-    ns = {"pc": pc, "__builtins__": __builtins__}
-    for case in cases:
-        if case.get("mock_dir") != MOCK_DIR:
-            continue
-        code = case["args"]["x"]["$expr"]["py"]
-        with respx.mock(assert_all_called=False) as router, warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            router.route().mock(side_effect=handler)
-            with contextlib.suppress(Exception):  # a run that fails still made its requests
-                eval(code, ns)
-    return recorded
-
-
-def write_schema() -> None:
-    from metacheck.modules._power import SCHEMA
-
-    f = ROOT / SCHEMA_FILE
-    f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(SCHEMA + "\n", encoding="utf-8")
-
-
-def write_mocks(recorded: dict[str, tuple[int, Any]]) -> None:
-    for path, (status, payload) in sorted(recorded.items()):
-        if status == 200:
-            f = MOCKS / f"{path}.json"
-            f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        else:
-            f = MOCKS / f"{path}.R"
-            f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_text(r_error_response(status, payload), encoding="utf-8")
+def reply(body: dict[str, Any]) -> tuple[int, Any]:
+    """The answer to a request (see ``make_fixtures.reply()``)."""
+    system, user = (m["content"] for m in body["messages"])
+    text = user if isinstance(user, str) else user[0]["text"]
+    structured = "response_format" in body
+    found = reply_for(text, structured)
+    if isinstance(found, int):
+        return found, GROQ_400
+    if is_classification(system):
+        answer = class_for(text)
+        content = json.dumps(answer, ensure_ascii=False) if structured else fenced(answer)
+    elif isinstance(found, RawText):
+        content = found.text
+    elif isinstance(found, RawReply):
+        content = json.dumps(found.value, ensure_ascii=False)
+    elif structured:
+        content = json.dumps({"power_analyses": found}, ensure_ascii=False)
+    else:
+        content = found
+    return 200, groq(content)
 
 
 def write_cases() -> None:
@@ -705,8 +645,7 @@ def write_cases() -> None:
     header = (
         "# Power module review parity cases (inst/modules/power.R), generated by\n"
         "# tests/mod_power/make_review_fixtures.py -- edit that script, not this file.\n"
-        "# LLM cases replay tests/mod_power/mocks_review; R reads the fallback's JSON\n"
-        "# schema from the same directory (base::readLines is traced), Python replays it.\n"
+        "# LLM cases replay tests/mod_power/mocks_review.\n"
     )
 
     class Q(yaml.SafeDumper):
@@ -723,10 +662,9 @@ def write_cases() -> None:
         allow_unicode=True,
         width=100000,
     )
-    (ROOT / "parity" / "cases" / f"{AREA}.yaml").write_text(header + text, encoding="utf-8")
+    CASES.write_text(header + text, encoding="utf-8")
 
 
 if __name__ == "__main__":
-    write_schema()
     write_cases()
-    write_mocks(record_mocks())
+    record(CASES, MOCK_DIR, reply, r_error_response)

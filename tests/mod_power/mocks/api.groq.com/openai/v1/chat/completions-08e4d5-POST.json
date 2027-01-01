@@ -8,7 +8,7 @@
       "index": 0,
       "message": {
         "role": "assistant",
-        "content": "```json\n[\n  {\n    \"power_type\": \"none\",\n    \"statistical_test\": null,\n    \"statistical_test_other\": null,\n    \"sample_size\": null,\n    \"alpha_level\": null,\n    \"power\": null,\n    \"effect_size\": null,\n    \"effect_size_metric\": null,\n    \"effect_size_metric_other\": null,\n    \"software\": null\n  }\n]\n```"
+        "content": "{\"quote\": \"\", \"whose_study\": \"own_study\", \"role\": \"set_out\", \"explanation\": \"\"}"
       },
       "logprobs": null,
       "finish_reason": "stop"

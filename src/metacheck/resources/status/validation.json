@@ -19,19 +19,20 @@
     "metacheck::license_check": {"provisional": true},
     "metacheck::marginal": {
       "provisional": true,
-      "implementations": {"r": {"metacheck": ["0.6.1.35"]}},
+      "implementations": {"r": {"metacheck": ["0.6.2.30"]}},
       "evidence": [
         {
-          "id": "marginal-r-0.3.1",
+          "id": "marginal-r-0.6.2",
           "validators": null,
           "date": null,
           "unit": null,
-          "corpus": {"source": null, "papers": 51, "fields": null, "sampling": null, "labels": null},
-          "counts": {"tp": 38, "fp": 22, "fn": 27, "tn": null},
+          "corpus": {"source": null, "papers": 50651, "fields": null, "sampling": null, "labels": null},
+          "counts": {"tp": null, "fp": null, "fn": null, "tn": null},
+          "metrics": {"ppv": 0.94, "sensitivity": 0.96},
           "settings": null,
           "server_safe": null,
           "protocol": null,
-          "summary": "In a sample of 51 papers with 87 statements, this module correctly identified 38 statements (true positives) and incorrectly flagged 22 statements (false positives). It failed to detect 27 statements. Thus, among all statements flagged by the module, 63% were genuine cases (positive predictive value). However, the module missed 42% of all true statements (false negative rate). This validation was made with an earlier, looser pattern; the pattern now requires \"significant\" or \"significance\" to follow the trigger word closely (#695), except in the forms with \"marginally\" and \"trend-level\" named above, which are newer than the validation."
+          "summary": "The module was run on 50,651 papers, in which it lists about 17,200 sentences in 8,300 papers. Of these sentences, 9,411 were read, and an estimated 94% of all listed sentences describe a result as marginally significant (positive predictive value, 95% CI 93% to 95%). Most of the others are about the reporting of such results in general, such as the legend of a table, or about the results of another paper. In a random sample of 600 sentences with an exact *p* value above .05 and up to .10, each from a different paper, 240 described the result as marginally significant, and the module found 231 of these (96%, 95% CI 93% to 98%). Descriptions without such a *p* value are missed more often: an estimated 8,000 sentences in these papers, about half of them with the word \"trend\", which often only describes a pattern in the data. In all 9,769 listed sentences that were read during the development of the module, 98% of those with a red flag (7,661 of 7,797) and 88% of those with a yellow flag (1,731 of 1,972) described a result as marginally significant. The sentences were coded by a large language model (Claude), not by people."
         }
       ]
     },
@@ -39,25 +40,20 @@
     "metacheck::peer_review": {"provisional": true},
     "metacheck::power": {
       "provisional": true,
-      "implementations": {"r": {"metacheck": ["0.6.1.35"]}},
+      "implementations": {"r": {"metacheck": ["0.6.2.30"]}},
       "evidence": [
         {
-          "id": "power-r-0.3.1",
+          "id": "power-r-0.6.2",
           "validators": null,
           "date": null,
           "unit": null,
-          "corpus": {
-            "source": "Psychological Science",
-            "papers": 128,
-            "fields": ["psychology"],
-            "sampling": null,
-            "labels": null
-          },
-          "counts": {"tp": 203, "fp": 21, "fn": 22, "tn": null},
+          "corpus": {"source": null, "papers": null, "fields": null, "sampling": null, "labels": null},
+          "counts": {"tp": 197, "fp": 12, "fn": null, "tn": null},
+          "metrics": {"ppv": 0.94, "sensitivity": 0.97},
           "settings": null,
           "server_safe": null,
           "protocol": null,
-          "summary": "In a sample of 128 papers with 246 instances of power statements, 203 were correctly detected (true positives), 22 were missed (false negatives) and 21 were incorrectly detected (false positives). Overall, among all instances flagged as power statements, 90.6% were correct (positive predictive value)."
+          "summary": "On 500 paragraphs from 7 collections of articles and preprints that were not used to build the module, weighted by how often such paragraphs occur: with an LLM (gpt-oss:120b), 94% of the reported paragraphs set out a power analysis (12 of 209 did not) and 97% of the power analyses were found (197 of 204); without an LLM, 90% and 88%. Whether a paragraph sets out a power analysis was judged by automated readers, with instructions that agreed with the coding of 60 paragraphs by one of the authors in 93%. In paragraphs with one power analysis, the rules were right in 401 of the 441 types they named (91%). The reading of the values was last checked on 106 reported paragraphs with one power analysis, from 600 papers that were not used to write the rules (psychology, neuroscience and sport science journals, and preprints). There the module with an LLM gave the same value as an automated reader for 80 of 100 types (80%), 54 of 57 alpha levels (95%), 89 of 91 power values (98%), 82 of 89 sample sizes (92%), 67 of 70 effect sizes (96%), 40 of 41 effect size measures (98%) and 19 of the 20 statistical tests that the paragraph names (95%), and named the same software in 64 of 66 paragraphs. Without an LLM the rules gave the same value for 70 types (70%), 53 alpha levels (93%), 78 power values (86%), 57 sample sizes (64%), 51 effect sizes (73%), 32 measures (78%) and 16 tests (80%); where the rules give no single value the module shows none, or all the values the paragraph gives, and they gave a value other than the reader's for 8 types, 1 power value, 3 sample sizes and 1 effect size. On the paragraphs that were used to write the rules these shares are higher (the sample size without an LLM: 73% instead of 64%), so only figures from unused papers are given here. In 75 papers with several studies, automated readers found no power analysis either in 109 of the 116 studies in whose text the module found none (94%)."
         }
       ]
     },
@@ -83,7 +79,7 @@
     },
     "metacheck::stat_effect_size": {
       "provisional": true,
-      "implementations": {"r": {"metacheck": ["0.6.1.35"]}},
+      "implementations": {"r": {"metacheck": ["0.6.2.30"]}},
       "evidence": [
         {
           "id": "stat_effect_size-r-0.3.1",
@@ -107,7 +103,7 @@
     },
     "metacheck::stat_p_exact": {
       "provisional": true,
-      "implementations": {"r": {"metacheck": ["0.6.1.35"]}},
+      "implementations": {"r": {"metacheck": ["0.6.2.30"]}},
       "evidence": [
         {
           "id": "stat_p_exact-r-0.4.4.3",
@@ -120,13 +116,13 @@
           "settings": null,
           "server_safe": null,
           "protocol": null,
-          "summary": "Validated on 226 Psychological Science papers with 5,019 hand-coded p-values, 438 of them imprecise (scienceverse/validation, branch stat_p_exact). Version 0.4.4.3 reported 419 p-values as imprecise, 388 of them correctly (93%), and missed 50 (89% found). Of the misses, 13 are starred table notes (\"*p < .05\") that the module leaves out on purpose and 11 are p-values it did not find; of the wrong reports, 20 are p-values the ground truth does not contain (such as \"ps < .05\") and 6 use ≤ or ≥. These figures measure agreement with the hand-coding, which has known errors in both directions (scienceverse/validation#48)."
+          "summary": "Validated on 226 Psychological Science papers with 5,019 hand-coded p-values, 438 of them imprecise (scienceverse/validation, branch stat_p_exact). Version 0.4.4.3 reported 419 p-values as imprecise, 388 of them correctly (93%), and missed 50 (89% found). Of the misses, 13 are starred table notes (\"*p < .05\") that the module leaves out on purpose and 11 are p-values it did not find; of the wrong reports, 20 are p-values the ground truth does not contain (such as \"ps < .05\") and 6 use ≤ or ≥. These figures measure agreement with the hand-coding, which has known errors in both directions (scienceverse/validation#48). Since version 0.6.2.9, \"n.s.\" after a test statistic is also read. In these papers this adds 10 results, all in one paper; all 10 are nonsignificant results without a p-value, which the hand-coding does not contain, so they are not in the figures above."
         }
       ]
     },
     "metacheck::stat_p_nonsig": {
       "provisional": true,
-      "implementations": {"r": {"metacheck": ["0.6.1.35"]}},
+      "implementations": {"r": {"metacheck": ["0.6.2.30"]}},
       "evidence": [
         {
           "id": "stat_p_nonsig-r-0.4.4.3",
@@ -139,7 +135,7 @@
           "settings": null,
           "server_safe": null,
           "protocol": null,
-          "summary": "Validated on three hand-coded sets of papers (scienceverse/validation: 249 Psychological Science, 250 Economics and 250 MDPI papers). Of 1,783 non-significant p-values in the ground truth, version 0.4.4.3 found 1,719 (3.6% missed), and 94.8% of its 1,814 detections were in the ground truth. Some differences come from the ground truth: it lacks p-values with a correction name (\"p Bonf = .061\"), and counts partial eta squared written with its subscript after it (\"η 2 p = .05\"), \"p = .05\", and some table notes and figure legends (\"† p < .10, *p < .05\"), which this module leaves out, as non-significant p-values. These figures measure agreement with the hand-coding, which has known errors in both directions (scienceverse/validation#48). The check with a language model was compared with 924 sentences coded by a person, many of them chosen because they are difficult, using gpt-oss:120b: 89.5% were judged correctly (98% of 627 clear and 71% of 297 ambiguous sentences). Of the flags called clear 94% were right (336 of 356), and of those called possible 79% (74 of 94). About 93% of ordinary sentences are expected to be judged correctly. Other models have not been validated. See Lakens/llm_p_ci_interpretation."
+          "summary": "Validated on three hand-coded sets of papers (scienceverse/validation: 249 Psychological Science, 250 Economics and 250 MDPI papers). Of 1,783 non-significant p-values in the ground truth, version 0.4.4.3 found 1,719 (3.6% missed), and 94.8% of its 1,814 detections were in the ground truth. Some differences come from the ground truth: it lacks p-values with a correction name (\"p Bonf = .061\"), and counts partial eta squared written with its subscript after it (\"η 2 p = .05\"), \"p = .05\", and some table notes and figure legends (\"† p < .10, *p < .05\"), which this module leaves out, as non-significant p-values. These figures measure agreement with the hand-coding, which has known errors in both directions (scienceverse/validation#48). Since version 0.6.2.9, \"n.s.\" after a test statistic is also read. In the three sets this adds 10 results, all in one paper; all 10 are nonsignificant results without a p-value, which the hand-coding does not contain, so they are not in the figures above. The check with a language model was compared with 924 sentences that we coded, many of them chosen because they are difficult, using gpt-oss:120b: 89.5% were judged correctly (98% of 627 clear and 71% of 297 ambiguous sentences). With two rules that were added later, 89.9% were judged correctly, and 94% of the red flags (339 of 359) and 80% of the yellow flags (74 of 93) were right. About 93% of ordinary sentences are expected to be judged correctly. Other models have not been validated. See Lakens/llm_p_ci_interpretation."
         }
       ]
     },

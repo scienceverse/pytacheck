@@ -298,15 +298,15 @@ def test_status_table_lists_the_builtins() -> None:
     # metacheck team's registry does not cover
     assert set(table.loc[~builtin, "module"].str.split("::").str[0]) == {"datapackage"}
     assert set(table.loc[~builtin, "label"]) == {"unvalidated"}
-    power = table[table["module"] == "metacheck::power"].iloc[0]
-    assert (power["label"], power["ppv"], power["sensitivity"], power["papers"]) == (
+    exact = table[table["module"] == "metacheck::stat_p_exact"].iloc[0]
+    assert (exact["label"], exact["ppv"], exact["sensitivity"], exact["papers"]) == (
         "validated",
-        0.906,
-        0.902,
-        128,
+        0.93,
+        0.89,
+        226,
     )
-    assert power["fields"] == "psychology"
-    assert power["note"] == PROVISIONAL_NOTE
+    assert exact["fields"] == "psychology"
+    assert exact["note"] == PROVISIONAL_NOTE
     assert table.loc[builtin, "label"].value_counts().to_dict() == {
         "experimental": 29,
         "validated": 5,

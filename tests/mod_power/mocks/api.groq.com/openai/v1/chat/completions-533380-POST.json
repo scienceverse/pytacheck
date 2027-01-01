@@ -8,7 +8,7 @@
       "index": 0,
       "message": {
         "role": "assistant",
-        "content": "{\"power_analyses\": []}"
+        "content": "{\"quote\": \"\", \"whose_study\": \"own_study\", \"role\": \"set_out\", \"explanation\": \"\"}"
       },
       "logprobs": null,
       "finish_reason": "stop"
