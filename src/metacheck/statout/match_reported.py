@@ -1304,19 +1304,19 @@ def _with_table_tests(tests: list[dict[str, Any]], paper: Any) -> list[dict[str,
             if _WRITTEN_STAT.search(cells):
                 written.add(number)
 
-    def number(test: dict[str, Any]) -> Any:
+    def sentence_of(test: dict[str, Any]) -> Any:
         return None if is_missing(test.get("text_id")) else test["text_id"]
 
     out: list[dict[str, Any]] = []
     for test in tests:
-        at = number(test)
+        at = sentence_of(test)
         if at is not None and int(at) in row_id:
             at = row_id[int(at)]
             test = {**test, "text_id": at}
         if at is not None and at < 0 and at not in written:
             continue
         out.append(test)
-    return out + [t for t in typed if number(t) not in written]
+    return out + [t for t in typed if sentence_of(t) not in written]
 
 
 def match_reported_output(

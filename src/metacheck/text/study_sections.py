@@ -69,7 +69,7 @@ def _clean(header: str) -> str:
         )
         # the later numbers of a list ("Experiments 1 and II")
         h = _rx(rf"(\b[0-9]\s*(?:,|and|&|-)\s*){roman}\b", False).sub(rf"\g<1>{number}", h)
-    return h
+    return str(h)
 
 
 class _Named(NamedTuple):
@@ -687,7 +687,7 @@ def study_paragraphs(paper: Any) -> pd.DataFrame:
         study.append(code)
         how.append(reason)
     first = ~text[["section_id", "paragraph_id"]].duplicated()
-    out = text.loc[first.to_numpy(), ["section_id", "paragraph_id"]].reset_index(drop=True)
+    out: pd.DataFrame = text.loc[first.to_numpy(), ["section_id", "paragraph_id"]].reset_index(drop=True)
     return out.assign(study=pd.Series(study, dtype="string"), how=pd.Series(how, dtype="string"))
 
 

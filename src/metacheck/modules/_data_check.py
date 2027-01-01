@@ -13,7 +13,7 @@ import functools
 import math
 import os
 import re
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any
 
 import pandas as pd
@@ -135,7 +135,7 @@ def _setdiff(x: Sequence[Any], y: Sequence[Any]) -> list[Any]:
     return out
 
 
-def _unique(x: Sequence[Any]) -> list[Any]:
+def _unique(x: Iterable[Any]) -> list[Any]:
     return list(dict.fromkeys(x))
 
 

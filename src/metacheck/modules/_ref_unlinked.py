@@ -578,9 +578,10 @@ def ref_unlinked(
     for i in range(n_rows):
         if missing[i]:
             continue
-        j = bib_pos.get(str(row_bids[i])) if not is_missing(row_bids[i]) else None
-        if j is None:
+        at = bib_pos.get(str(row_bids[i])) if not is_missing(row_bids[i]) else None
+        if at is None:
             continue
+        j = at
         if by_number and j < len(numbers_bib) and numbers_bib[j] >= 1:
             if int(numbers_bib[j]) in cited_nums:
                 out[i] = "found"

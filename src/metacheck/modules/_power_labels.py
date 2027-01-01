@@ -579,7 +579,7 @@ def values(text: str) -> Values:
             effects.append(n)
     out.power = list(dict.fromkeys(powers))
     effects = _effect_sizes(effects)
-    signed = {}
+    signed: dict[float, float] = {}
     for n in effects:
         signed.setdefault(round(n.share, 6), float(n.text.replace(",", "")))
     out.effect_size = list(signed.values())

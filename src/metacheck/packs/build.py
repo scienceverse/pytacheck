@@ -365,7 +365,7 @@ def store_build(
             old_index = _read_json(index_path)
         except (OSError, ValueError) as exc:
             issues.append(_warn("index.json", f"the existing index is unreadable: {exc}"))
-    old = {e.get("name"): e for e in old_index.get("packs", []) if isinstance(e, Mapping)}
+    old = {str(e.get("name")): e for e in old_index.get("packs", []) if isinstance(e, Mapping)}
     meta: dict[str, Any] = {}
     if (root / "store.json").is_file():
         try:

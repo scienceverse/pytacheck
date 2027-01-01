@@ -565,7 +565,7 @@ def _plain_answer(x: str) -> str:
 
 
 def _power_canonical(
-    x: list[str | None], rules: Sequence[tuple[str, str]], other: str = "other"
+    x: Sequence[str | None], rules: Sequence[tuple[str, str]], other: str = "other"
 ) -> list[str | None]:
     """``.power_canonical()``: the known value for each answer in *x*.
 

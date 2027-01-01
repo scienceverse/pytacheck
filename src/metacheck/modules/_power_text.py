@@ -7,12 +7,12 @@ validation of the power module).
 
 from __future__ import annotations
 
-import functools
 import re
 from collections.abc import Sequence
 from typing import Any
 
-from metacheck._r.regex import compile_r, strsplit
+from metacheck._r.regex import strsplit
+from metacheck.modules._patterns import fill, has, rx
 
 __all__ = [
     "HEADER_SIGNS",
@@ -28,22 +28,6 @@ __all__ = [
     "sentences",
     "wide_pattern",
 ]
-
-
-@functools.cache
-def rx(pattern: str, ignore_case: bool = True) -> Any:
-    """A compiled PCRE pattern, which ignores case as the rules do."""
-    return compile_r(pattern, ignore_case=ignore_case, perl=True)
-
-
-def has(pattern: str, text: str) -> bool:
-    """Whether *pattern* is in *text*, in any case (``.power_has()``)."""
-    return rx(pattern).search(text) is not None
-
-
-def fill(pattern: str, **parts: str) -> str:
-    """Put the named *parts* in the places of a pattern that are written as ``<name>``."""
-    return re.sub(r"<([a-z_0-9]+)>", lambda m: parts.get(m.group(1), m.group()), pattern)
 
 
 def numbers(pattern: str, text: str) -> list[float]:
@@ -206,7 +190,7 @@ HEADER_SIGNS = (
 
 
 def points(text: str, header: str | None) -> int:
-    """How strongely the wording of a paragraph says that it reports a power analysis.
+    """How strongly the wording of a paragraph says that it reports a power analysis.
 
     Of the study itself: text about other studies and about other kinds of power loses points
     (``.power_points()``).
@@ -258,7 +242,27 @@ def sentences(text: str) -> list[str]:
 
 _ONES = dict(
     zip(
-        ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"],
+        [
+            "one",
+            "two",
+            "three",
+            "four",
+            "five",
+            "six",
+            "seven",
+            "eight",
+            "nine",
+            "ten",
+            "eleven",
+            "twelve",
+            "thirteen",
+            "fourteen",
+            "fifteen",
+            "sixteen",
+            "seventeen",
+            "eighteen",
+            "nineteen",
+        ],
         range(1, 20),
         strict=True,
     )
@@ -291,7 +295,7 @@ def number_words(text: str) -> str:
                 total += _ONES.get(word, 0) + _TENS.get(word, 0)
         return str(total) if total >= 4 else m.group()
 
-    return rx(_NUMBER_WORD).sub(digits, text)
+    return str(rx(_NUMBER_WORD).sub(digits, text))
 
 
 def one(values: Sequence[float]) -> float | None:

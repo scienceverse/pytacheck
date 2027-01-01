@@ -79,7 +79,8 @@ def per_study(paper: Any, table: pd.DataFrame) -> dict[str, Studies]:
     ids = table["paper_id"].tolist()
     studies = table["study"].tolist()
     for one in as_paper_list(paper):
-        rows = [s for s, i in zip(studies, ids, strict=True) if i == one.paper_id]
+        paper_id = str(one.paper_id)
+        rows = [s for s, i in zip(studies, ids, strict=True) if i == paper_id]
         if not rows:
             continue
         named = [c for c in _codes(study_sections(one)["study"].tolist()) if c.startswith("ex")]
@@ -94,7 +95,7 @@ def per_study(paper: Any, table: pd.DataFrame) -> dict[str, Studies]:
             found += parts.get(code, [])
         named = [c for c in named if not parts[c]]
         if len(named) >= 2:
-            out[one.paper_id] = Studies(
+            out[paper_id] = Studies(
                 named,
                 [c for c in named if c not in found],
                 sum(as_str(s) is None for s in rows),

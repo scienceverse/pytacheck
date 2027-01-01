@@ -59,7 +59,7 @@ def _spell_ranges(text: str) -> str:
     """Port of ``R/mod-bibr-extras.R::.ftr_spell_ranges()``: '1-3' -> '1, 2, 3'."""
 
     def _repl(m: Any) -> str:
-        rng = m.group(0)
+        rng: str = m.group(0)
         nums = [int(n) for n in re.findall(r"[0-9]+", rng)]
         if len(nums) >= 2 and nums[0] < nums[1]:
             prefix = re.sub(r"[0-9].*$", "", rng)

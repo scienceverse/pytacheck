@@ -259,7 +259,7 @@ def _supplement_repo_links(paper: Any, urls: pd.DataFrame) -> pd.DataFrame:
             add_tid.append(pd.NA)
         else:
             try:
-                add_tid.append(int(tid_val))
+                add_tid.append(int(tid_val))  # type: ignore[arg-type]
             except (TypeError, ValueError):
                 add_tid.append(pd.NA)
         add_pid.append(pid)

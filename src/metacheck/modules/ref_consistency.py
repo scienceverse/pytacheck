@@ -388,17 +388,17 @@ def ref_consistency(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # n
         # Surface citation_linking diagnostics receipt when present (opt-in include_diagnostics)
         ext = extraction_meta(p)
         diag = ext.get("diagnostics")
-        cl = diag.get("citation_linking") if isinstance(diag, Mapping) else None
-        if isinstance(cl, Mapping):
-            cands = cl.get("candidates")
+        linking = diag.get("citation_linking") if isinstance(diag, Mapping) else None
+        if isinstance(linking, Mapping):
+            cands = linking.get("candidates")
             if isinstance(cands, list) and cands:
                 rejected = [
                     c for c in cands if isinstance(c, Mapping) and c.get("accepted") is False
                 ]
                 if rejected:
                     reasons: dict[str, int] = {}
-                    for c in rejected:
-                        for r in c.get("rejection_reasons") or []:
+                    for candidate in rejected:
+                        for r in candidate.get("rejection_reasons") or []:
                             reasons[str(r)] = reasons.get(str(r), 0) + 1
                     top = ", ".join(
                         f"{k} ({v})" for k, v in sorted(reasons.items(), key=lambda kv: -kv[1])[:3]

@@ -441,7 +441,7 @@ def _merge(links: pd.DataFrame, found: pd.DataFrame, positions: list[int]) -> pd
     url = links["url"].astype("object").tolist()
     shown = links["link_text"].astype("object").tolist()
     starts = links["start"].tolist()
-    ends = links["end"].tolist() if "end" in links.columns else [None] * len(links)
+    ends: list[Any] = links["end"].tolist() if "end" in links.columns else [None] * len(links)
     by_sentence: dict[tuple[Any, Any], list[int]] = {}
     for i, (pid, tid) in enumerate(zip(links["paper_id"], links["text_id"], strict=True)):
         if not pd.isna(tid):

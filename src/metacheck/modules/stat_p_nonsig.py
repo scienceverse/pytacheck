@@ -322,7 +322,7 @@ def _p_nonsig_sentences(
         k = (row.paper_id, row.section_id, row.paragraph_id, row.text_id)
         lst = stat_map.setdefault(k, [])
         if row.label not in lst:
-            lst.append(row.label)
+            lst.append(str(row.label))
 
     sentences["statistic"] = [
         "; ".join(stat_map.get((r.paper_id, r.section_id, r.paragraph_id, r.text_id), []))

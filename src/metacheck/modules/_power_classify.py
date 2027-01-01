@@ -354,6 +354,7 @@ def verdict(table: pd.DataFrame, points_sure: int) -> list[str | None]:
     * ``None``: no power analysis is reported.
     """
     out: list[str | None] = []
+    row: Any
     for row in table.itertuples():
         header = as_str(row.header)
         if is_clear(row.text, header, as_str(row.section_type)):

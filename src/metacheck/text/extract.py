@@ -933,7 +933,7 @@ def _p_ns_alone(table: Any) -> pd.DataFrame | None:
         rows += [i] * sum(p_before.search(text[:k]) is None for k in at)
     if not rows:
         return None
-    out = sent.iloc[rows].reset_index(drop=True)
+    out: pd.DataFrame = sent.iloc[rows].reset_index(drop=True)
     out["text"] = pd.Series(["p = n.s."] * len(out), dtype="string")
     return out
 

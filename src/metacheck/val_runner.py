@@ -225,6 +225,7 @@ def _build_papers(
 ) -> tuple[list[Any], dict[str, str | None]]:
     from metacheck.io.read import read
     from metacheck.papers.io import test_paper
+    from metacheck.papers.model import Paper
 
     has_path = "paper_path" in gt.columns
     has_text = "text" in gt.columns
@@ -260,6 +261,7 @@ def _build_papers(
                     f"sentence-only ground truth)"
                 )
             p = read(pfile)
+            assert isinstance(p, Paper)
             p.paper_id = pid
         else:
             sents = texts_by_pid[pid]
