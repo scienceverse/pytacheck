@@ -23,12 +23,15 @@ from metacheck.io.jats import (
     _children,
     _copy,
     _first,
+    _move,
     _name,
+    _remove,
     _remove_all,
     _tei_attr,
     _tei_esc,
     _tei_squish,
     _text,
+    _unwrap,
     _xml_text1,
 )
 from metacheck.io.xml_blocks import _xml_contents_string, _xml_string, _xml_wrap
@@ -91,6 +94,47 @@ def _els_cals_to_xhtml(tgroup: Any) -> None:
     _set_name(tgroup, "table")
 
 
+def _els_boxes(art: Any, body: Any, floats: Any) -> None:
+    """Port of ``.els_boxes()``: Elsevier's boxes in the text, in the form of a JATS box.
+
+    A box stands among the floats, and ``<float-anchor>`` marks its place in the text. It goes
+    after the paragraph with its first anchor, or at the end of the text when it has none. A figure
+    or table inside a box joins the other floats.
+    """
+    if body is None:
+        return
+    for box in _all(floats, "./textbox"):
+        box_id = _attr(box, "id")
+        anchor = next(
+            (a for a in _all(body, ".//float-anchor") if _attr(a, "refid") == box_id), None
+        )
+        if anchor is not None:
+            paragraph = _all(anchor, "ancestor::*[self::para or self::display]")
+            _move(box, (paragraph[0] if paragraph else anchor).addnext)
+        elif (end := _first(body, "./sections")) is not None:
+            _move(box, end.append)
+    if floats is not None:
+        for f in _all(art, ".//textbox//figure | .//textbox//table[caption or label]"):
+            _move(f, floats.append)
+    for box in _all(art, ".//textbox"):
+        # the caption is the box's title
+        caption = _first(box, "./caption")
+        if caption is not None:
+            title = _tei_squish(_text(caption))
+            for c in _children(caption):
+                _remove(c)
+            _add_child(caption, "title").text = title
+        # its paragraphs and sections stand in it directly
+        while (wrapper := _first(box, "./textbox-body | ./sections")) is not None:
+            _unwrap(wrapper)
+
+
+def _add_child(parent: Any, name: str) -> Any:
+    from lxml import etree
+
+    return etree.SubElement(parent, name)
+
+
 def _els_rename(art: Any, kind: Mapping[str, str]) -> None:
     """Port of ``.els_rename()``: Elsevier's body elements renamed to JATS's, in place."""
 
@@ -151,8 +195,10 @@ def _elsevier_to_jats(xml: Any) -> str:
     art = _first(root, "//serial-item/*[1] | //nonserial-item/*[1]")
     if art is None:
         raise ValueError("the Elsevier XML has no article text (originalText), only its metadata")
-    head = _first(art, "./head")
+    # a short article (an editorial, a correction) has a simple-head and -tail
+    head = _first(art, "./head | ./simple-head | ./book-review-head")
     body = _first(art, "./body")
+    tail = _first(art, "./tail | ./simple-tail")
     floats = _first(art, "./floats")
     esc = _tei_esc
     wrap = _xml_wrap
@@ -272,11 +318,13 @@ def _elsevier_to_jats(xml: Any) -> str:
         )
         + (wrap("copyright-holder", _tei_squish(_text(cr))) if cr is not None else "")
     )
-    editors = []
+    header_notes = []
     for m in _all(head, "./miscellaneous"):
         t = _tei_squish(_text(m))
-        if grepl("^(handling|associate|action|guest)? ?editor", t, ignore_case=True):
-            editors.append(f'<fn fn-type="edited-by"><p>{esc(t)}</p></fn>')
+        if t:
+            editor = grepl("^(handling|associate|action|guest)? ?editor", t, ignore_case=True)
+            fn_type = "edited-by" if editor else "other"
+            header_notes.append(f'<fn fn-type="{fn_type}"><p>{esc(t)}</p></fn>')
     funders = []
     for f in _all(root, "//funding-list/funding"):
         name = _xml_text1(f, "./funding-agency") or _xml_text1(f, "./funding-agency-matched-string")
@@ -311,6 +359,7 @@ def _elsevier_to_jats(xml: Any) -> str:
         )
 
     # the article's own elements, renamed to JATS ----
+    _els_boxes(art, body, floats)
     _els_rename(art, kind)
     for a in main:
         _remove_all(_all(a, "./title"))  # "Abstract"
@@ -322,8 +371,23 @@ def _elsevier_to_jats(xml: Any) -> str:
         else ""
     )
 
+    # the notes about the authors and the article: footnotes to the title, correspondence,
+    # footnotes to the authors ----
+    # (a correspondence may repeat its text as a tagged address: only the text)
+    corresp = [
+        f"<corresp>{wrap('label', _xml_text1(n, './label'))}{esc(_xml_text1(n, './text'))}</corresp>"
+        for n in _all(head, "./author-group/correspondence")
+    ]
+    for n in _all(head, "./article-footnote"):
+        _set_name(n, "fn")
+    author_fns = [_xml_string(n) for n in _all(head, "./fn | ./author-group/fn")]
+    author_notes = "".join([*corresp, *author_fns, *header_notes])
+
     # statements and back matter
     back: list[str] = []
+    for n in _all(tail, "./biography"):
+        _set_name(n, "bio")
+        back.append(_xml_string(n))
     for xpath, stype in (
         (".//data-availability", "data-availability"),
         (".//conflict-of-interest", "COI-statement"),
@@ -410,7 +474,7 @@ def _elsevier_to_jats(xml: Any) -> str:
         + "".join(contribs)
         + "</contrib-group>"
         + "".join(affs)
-        + (f"<author-notes>{''.join(editors)}</author-notes>" if editors else "")
+        + (f"<author-notes>{author_notes}</author-notes>" if author_notes else "")
         + pub_date
         + wrap("volume", ct("volume"))
         + wrap("issue", ct("issueIdentifier"))

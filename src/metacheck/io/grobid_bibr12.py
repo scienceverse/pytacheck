@@ -678,6 +678,7 @@ def _grobid_to_bibr12(
         "footnote_id": list(range(1, len(notes) + 1)),
         "label": _na_if_empty([xml_attr(n, "n") for n in notes]),
         "text_id": note_text_id,
+        "type": _na_if_empty([xml_attr(n, "type") for n in notes]),
     }
 
     # references ----

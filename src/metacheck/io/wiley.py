@@ -29,6 +29,7 @@ from metacheck.io.jats import (
     _tei_esc,
     _tei_squish,
     _text,
+    _unwrap,
     _xml_text1,
 )
 from metacheck.io.xml_blocks import _xml_contents_string, _xml_string, _xml_wrap
@@ -450,24 +451,41 @@ def _wiley_to_jats(xml: Any) -> str:
         lines = [_tei_squish(_text(x)) for x in _all(corr, ".//line")]
         lines = [x for x in lines if x and not grepl("^correspondence$", x, ignore_case=True)]
         emails = [_tei_squish(_text(e)) for e in _all(corr, ".//email")]
-        mails = (
-            "".join(f" <email>{esc(e)}</email>" for e in emails) if emails else " <email></email>"
-        )
-        author_notes.append(f"<corresp>{esc('; '.join(lines))}{mails}</corresp>")
+        # the lines hold the addresses: each is tagged where it stands
+        corr_text = esc("; ".join(lines))
+        for e in dict.fromkeys(esc(e) for e in emails if e):
+            tagged = f"<email>{e}</email>"
+            if e in corr_text:
+                corr_text = corr_text.replace(e, tagged, 1)
+            else:
+                corr_text = f"{corr_text} {tagged}"
+        author_notes.append(f"<corresp>{corr_text}</corresp>")
     for n in _all(header, "./noteGroup/note"):
         ntype = _attr(n, "type") or "other"
         ps = [x for x in (_tei_squish(_text(p)) for p in _all(n, ".//p")) if x]
+        # half of these notes have their words in no paragraph
+        if not ps:
+            ps = [_tei_squish(_text(n))]
+        if not ps[0]:
+            continue
         if ntype == "funding":
             # the first paragraph is the heading "Funding information"
             if len(ps) > 1 and grepl("^funding( information)?$", ps[0], ignore_case=True):
                 ps = ps[1:]
             funding_stmt.append(" ".join(ps))
         elif ntype == "handlingEditor":
-            if not has_editor:
-                t = str(sub("\\s*handling editor\\s*$", "", " ".join(ps), ignore_case=True))
-                author_notes.append(
-                    f'<fn fn-type="edited-by"><p>Handling Editor: {esc(t)}</p></fn>'
+            # the editor is also a creator when the file names one: then the note has a type that
+            # is not read as a contributor again
+            t = str(
+                gsub(
+                    "^\\s*handling editor\\s*:?\\s*|\\s*handling editor\\s*$",
+                    "",
+                    " ".join(ps),
+                    ignore_case=True,
                 )
+            )
+            fn_type = "handling-editor" if has_editor else "edited-by"
+            author_notes.append(f'<fn fn-type="{fn_type}"><p>Handling Editor: {esc(t)}</p></fn>')
         else:
             fn_type = "equal" if ntype == "equal" else "other"
             author_notes.append(f'<fn fn-type="{fn_type}"><p>{esc(" ".join(ps))}</p></fn>')
@@ -636,6 +654,10 @@ def _wiley_to_jats(xml: Any) -> str:
     refs: list[str] = []
     sections = ""
     if body is not None:
+        # an element around the sections (<letter>, with opening and closing sections) is no part
+        # of the text's structure: its contents take its place, or the letter would be left out
+        for w in _all(body, "./*[section and not(self::section or self::appendix)]"):
+            _unwrap(w)
         # floats as JATS elements, in their place
         for f in _all(body, ".//figure"):
             _replace(f, _parse(_wly_figure(f)))

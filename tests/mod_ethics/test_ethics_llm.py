@@ -179,7 +179,7 @@ def test_too_many_calls(model: Model) -> None:
         mo = pc.module_run(papers, "ethics_check")
     assert mo.traffic_light == "yellow"
     assert "llm_max_calls(2)" in mo.summary_text
-    assert "llm_answers" not in mo
+    assert getattr(mo, "llm_answers", None) is None
     assert model.seen == []
     mo = pc.module_run(papers, "ethics_check")
     assert mo.summary_table["llm_statement"].tolist() == ["none", "none"]

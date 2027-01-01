@@ -23,6 +23,7 @@ from __future__ import annotations
 import copy
 import functools
 import re
+import unicodedata
 import warnings
 from os import PathLike
 from pathlib import Path
@@ -537,8 +538,11 @@ _QUARTER_EQ = regex.compile(
 # numbers after a comparison when the file has such a p-value or "= 0:8"; in other files "= 2:1" can
 # be a ratio and "= 12:30" a time.
 _COLON_POINT = regex.compile(rf"{_WB_L}[pP]{_COMPARE}0?:\d|={_WS}*+0:\d")
+# ("n = 8:8:8" is no number, and "= :40" one only after the name of a statistic)
 _COLON_NUMBER = regex.compile(
-    rf"({_COMPARE}(?:[\u00c0\u2212-]{_WS}*+)?\d++|{_WB_L}[pP]{_COMPARE}):(?=\d)"
+    rf"({_COMPARE}(?:[\u00c0\u2212-]{_WS}*+)?\d++"
+    rf"|{_WB_L}(?:[pPtFrdMbz\u03b2]|S[DE])(?:\s?(?:\u00f0[\d.,;:\s]+\u00de|\(?\d[\d.,;:\s]*\)?))?"
+    rf"{_COMPARE}):(?=\d++(?!:))"
 )
 
 # In some later articles Grobid reads the keys of the signs instead: "<" is on the comma, ">" on the
@@ -575,12 +579,26 @@ _PLAIN_SIGNS_RULES = (
     (regex.compile(r"[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]"), " "),
     (regex.compile(r"[\u2010\u2011]"), "-"),
     (regex.compile(r"\u00AD"), ""),
-    (regex.compile(r"[\uFF1C\u02C2]"), "&lt;"),
-    (regex.compile(r"[\uFF1E\u02C3]"), "&gt;"),
     (regex.compile(r"\uFF1D"), "="),
     (regex.compile(r"[\u2A7D\u2266]"), "\u2264"),
     (regex.compile(r"[\u2A7E\u2267]"), "\u2265"),
 )
+# The letters and digits of Unicode's mathematical alphabets (bold, italic, script, double-struck and
+# so on), and those of the same alphabets that Unicode keeps among the letterlike symbols (italic h,
+# script and double-struck capitals).
+_MATH_CODES = (
+    *range(0x1D400, 0x1D800),
+    *(0x2102, *range(0x210A, 0x2114), 0x2115, *range(0x2119, 0x211E), 0x2124, 0x2128, 0x212C),
+    *(0x212D, *range(0x212F, 0x2132), 0x2133, 0x2134),
+)
+_MATH_GREEK_CODES = range(0x1D6A8, 0x1D7CC)
+_MATH_PLAIN = {
+    code: plain
+    for code in _MATH_CODES
+    if len(plain := unicodedata.normalize("NFKC", chr(code))) == 1 and plain != chr(code)
+}
+_MATH_LETTERS = {c: plain for c, plain in _MATH_PLAIN.items() if c not in _MATH_GREEK_CODES}
+_MATH_GREEK_LETTERS = {c: plain for c, plain in _MATH_PLAIN.items() if c in _MATH_GREEK_CODES}
 _OTHER_C2 = regex.compile(r"(?<=[\s\d)>])\u00C2(?=[\s\d(<])")
 _OTHER_C1 = regex.compile(r"(?<=\d)\u00C1(?=\d)")
 _OTHER_DF = r"(?:\s*[(\[][\d\s.,]+[)\]])"
@@ -608,7 +626,7 @@ _OTHER_SIX_JOINED = tuple(
 )
 _OTHER_IS = r"\s*(?:=|&lt;|&gt;|\u2264|\u2265)\s*[\u00C0\u2212-]?\s?"
 _OTHER_F_TEST = regex.compile(rf"(?<!\w)[Ftr]\s?\u00F0\s?\d[\d.,;:\s]*\u00DE(?={_OTHER_IS}[.:]?\d)")
-_OTHER_DF_TRANS = str.maketrans("\u00F0\u00DE;:", "(),.")
+_OTHER_DF_TRANS = str.maketrans("\u00f0\u00de;:", "(),.")
 _PARTIAL_GZH = regex.compile(rf"(\b[Pp]artial\s+)[gZh](?=\s*(?:[pP]\s*)?2{_SHARE})")
 # If a file has "p , .05", a comma after a space or at the start of a cell is a "<" before every
 # number that starts with its point (".001"), and after p, F and t. Before other numbers it can be a
@@ -626,10 +644,11 @@ _LATER_COMMA_EQ = regex.compile(rf"{_P}5(?={_WS}++0?\.\d)")
 
 # Squared statistics whose Greek letter Grobid misreads or leaves out (.repair_squared()).
 # Mathematical-alphabet eta/chi, those of the Symbol font (U+F068, U+F063) and letters that look like
-# eta (as in .stat_eta_lookalike(), and \u014b). Mathematical letters can arrive doubled.
+# eta (as in .stat_eta_lookalike(), and \u014b). Mathematical letters can arrive doubled
+# (a doubled p is an ordinary one by now).
 _ETA_CHARS = "[\U0001d6c8\U0001d702\U0001d73c\U0001d776\U0001d7b0\uf068\u019e\u0220\u0273\u014b]"
 _CHI_CHARS = "[\U0001d6d8\U0001d712\U0001d74c\U0001d786\U0001d7c0\uf063]"
-_SUB_P = "([pPG]|\U0001d45d++)"
+_SUB_P = r"([pPG])\1?+"
 # The eta of an APA font arrives as the symbol for a tab (U+2429); put back first so later rules
 # do not add a second eta.
 _TAB_ETA_2P = regex.compile(rf"\u2429{_WS}*+2{_WS}*+([pPG]){_SHARE}")
@@ -657,7 +676,7 @@ _MATH_GREEK = tuple(
         ),
     )
 )
-_ETA_MATH_P = regex.compile(rf"\u03b7{_WS}*+\U0001d45d++(?={_WS}*+[2\u00b2]{_SHARE})")
+_ETA_MATH_P = regex.compile(rf"\u03b7{_WS}*+pp(?={_WS}*+[2\u00b2]{_SHARE})")
 # the letter after its marks: "2 p \u03b7 = .47"
 _ETA_REVERSED = regex.compile(rf"(?<![{_W_INNER}.)])2{_WS}*+([pPG]){_WS}*+\u03b7{_SHARE}")
 
@@ -790,11 +809,49 @@ def _repair_squared(text: str) -> str:
     return text
 
 
-def _plain_signs(text: str) -> str:
-    """Port of ``R/svutils-xml.R::.plain_signs()`` for raw XML text."""
+def _plain_signs(text: str, lt: str = "&lt;", gt: str = "&gt;") -> str:
+    """Write special spaces, hyphens, signs and letters as ordinary ones (``.plain_signs()``).
+
+    Publishers print "p < .05" with no-break, thin or other special spaces, and some a full-width or
+    raised sign for "<", or the slanted form of "\u2264". Some papers set their statistics in the
+    letters of Unicode's mathematical alphabets: an italic "p" is then the character U+1D45D. The
+    text of a paper gets the ordinary ones, so that every function that searches it needs to know
+    only those. *lt* and *gt* are how "<" and ">" are written: as in raw XML, or as themselves.
+
+    The Greek letters of the mathematical alphabets wait until the signs of a PDF are repaired
+    (:func:`_plain_greek`): :func:`_repair_squared` tells a mathematical eta or chi from an
+    ordinary one.
+    """
+    if text.isascii():
+        return text
     for pat, repl in _PLAIN_SIGNS_RULES:
         text = pat.sub(repl, text)
-    return text
+    return text.translate({**_MATH_LETTERS, 0xFF1C: lt, 0x02C2: lt, 0xFF1E: gt, 0x02C3: gt})
+
+
+def _plain_greek(text: str) -> str:
+    """Write the Greek letters of the mathematical alphabets as ordinary ones."""
+    return text if text.isascii() else text.translate(_MATH_GREEK_LETTERS)
+
+
+def _plain_signs_all(x: Any) -> Any:
+    """:func:`_plain_signs` for all texts in a value made of tables, lists and dicts.
+
+    Also for the keys of a dict: affiliations and headings are looked up by their text.
+    """
+    import pandas as pd
+
+    if isinstance(x, str):
+        return _plain_greek(_plain_signs(x, "<", ">"))
+    if isinstance(x, dict):
+        return {_plain_signs_all(k): _plain_signs_all(v) for k, v in x.items()}
+    if isinstance(x, list | tuple):
+        return type(x)(map(_plain_signs_all, x))
+    if isinstance(x, pd.DataFrame):
+        return x.assign(**{c: _plain_signs_all(x[c]) for c in x.columns})
+    if isinstance(x, pd.Series) and not pd.api.types.is_numeric_dtype(x.dtype):
+        return pd.Series([_plain_signs_all(v) for v in x.tolist()], index=x.index, dtype=x.dtype)
+    return x
 
 
 def _repair_other_signs(text: str, *, five: bool, six: bool) -> str:
@@ -942,7 +999,8 @@ def _xml_read_grobid(path: str | PathLike[str], pdf_repairs: bool = True) -> etr
         text = re.sub(
             f"{_MARK[0]}([0-9]+){_MARK[1]}", lambda m: addresses[int(m.group(1)) - 1], text
         )
-    tree = read_xml(text)
+    # the Greek letters of mathematical alphabets, after the repairs
+    tree = read_xml(_plain_greek(text))
     _strip_default_namespaces(tree)
     _unwrap_sentences(tree)
     return tree

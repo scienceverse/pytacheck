@@ -272,7 +272,12 @@ BIBR12_COLS: dict[str, dict[str, str]] = {
         "page_number": "int",
         "header_rows": "int",  # 12.6
     },
-    "footnote": {"footnote_id": "int", "label": "chr", "text_id": "int"},
+    "footnote": {
+        "footnote_id": "int",
+        "label": "chr",
+        "text_id": "int",
+        "type": "chr",  # metacheck only (_OWN_COLS)
+    },
     # 12.6: what a publisher's XML declares beyond the text
     "subject": {"subject_id": "int", "scheme": "chr", "term": "chr", "code": "chr"},
     "related": {
@@ -501,6 +506,11 @@ _V13_ONLY_COLS: dict[str, tuple[str, ...]] = {
     "text": ("kind",),
     "url": ("where",),
 }
+
+# Columns only metacheck's paper object has. bibr's schemas allow no column they do not define, so
+# every bibr export leaves these out; a paper written as metacheck's own object
+# (``paper_write(schema_version=None)``) keeps them.
+_OWN_COLS: dict[str, tuple[str, ...]] = {"footnote": ("type",)}
 
 _WRITE_ORDER_13 = (
     "author",
@@ -1672,9 +1682,7 @@ def collect_v13_dropped_126(
                         continue
                     out_val = sv
                 rid = (
-                    _json_scalar(df[id_col].iloc[row_idx])
-                    if id_col in df.columns
-                    else row_idx + 1
+                    _json_scalar(df[id_col].iloc[row_idx]) if id_col in df.columns else row_idx + 1
                 )
                 entries.append({id_col: rid, col: out_val})
             if entries:
@@ -2023,7 +2031,7 @@ def paper_to_bibr12(
     write_order = _WRITE_ORDER_13 if write_v13 else (_WRITE_ORDER_126 if v126 else _WRITE_ORDER)
     out_tables: dict[str, list[dict[str, Any]]] = {}
     for tbl in write_order:
-        cols = col_map[tbl]
+        cols = {c: t for c, t in col_map[tbl].items() if c not in _OWN_COLS.get(tbl, ())}
         if write_v13:
             drop = _V13_DROP_126.get(tbl, ())
             cols = {c: t for c, t in cols.items() if c not in drop}
@@ -2050,9 +2058,8 @@ def paper_to_bibr12(
     if write_v13:
         dropped_fields, _ = collect_v13_dropped_126(paper, meta_cols)
         if dropped_fields:
-            msg = (
-                "Strict bibr 13.0 export omitted populated 12.6 field(s): "
-                + ", ".join(dropped_fields)
+            msg = "Strict bibr 13.0 export omitted populated 12.6 field(s): " + ", ".join(
+                dropped_fields
             )
             warnings_out.append({"code": "METACHECK_V13_DROPPED_FIELDS", "message": msg})
             warnings.warn(
