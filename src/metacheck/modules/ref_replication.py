@@ -267,16 +267,17 @@ def ref_replication(
     """
     from metacheck.db.replications import FLoRA, _ref_replication_year
     from metacheck.papers.tables import paper_table, ref_table
-    from metacheck.report.blocks import _ref_checked_text, _ref_shown
+    from metacheck.report.blocks import _ref_checked_text, _ref_lookup_failed_text, _ref_shown
 
     # create table ----
     refs = ref_table(paper)
     n_refs = len(refs.loc[:, ["paper_id", "bib_id"]].drop_duplicates())
     bib = _with_doi(refs)
+    failed_text = _ref_lookup_failed_text(paper, refs)
 
     # If there are no rows, return immediately
     if len(bib) == 0:
-        return dict(_NO_REFS)
+        return _NO_REFS | {"summary_text": _NO_REFS["summary_text"] + failed_text}
 
     flora_nodoi, flora_keys, flora_by_doi = _flora_index(FLoRA())
 
@@ -492,6 +493,7 @@ def ref_replication(
             )
         else:
             summary_text = "No citations to original studies in the FLoRA database were found."
+        summary_text += failed_text
         report = f"{checked_text} {summary_text}{later_text}"
     else:
         ## summary_text ----
@@ -516,6 +518,8 @@ def ref_replication(
                 f"{n_reproductions:d} reproduction{plural(n_reproductions)} for "
                 f"{n_originals:d} original{plural(n_originals)} you cited."
             )
+
+        summary_text += failed_text
 
         ## report_text ----
         has_both_types = n_replications > 0 and n_reproductions > 0

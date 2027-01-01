@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
+from typing import Any
+
 import httpx
 import pandas as pd
+import pytest
 import respx
 
 from metacheck.db.pubpeer import _request_body, pubpeer_comments
+
+COLUMNS = ["doi", "total_comments", "url", "users", "last_comment", "notices"]
 
 
 def test_request_body_matches_jsonlite() -> None:
@@ -48,7 +54,43 @@ def test_defaults(apis) -> None:
 
     # empty doi: an empty table, no request (U14: R's request fails, NULL)
     empty = pubpeer_comments([])
-    assert list(empty.columns) == ["doi", "total_comments", "url", "users"] and len(empty) == 0
+    assert list(empty.columns) == COLUMNS and len(empty) == 0
+
+
+@pytest.mark.parametrize("session", [False, True])
+def test_last_comment_and_notices(session: bool, monkeypatch: pytest.MonkeyPatch) -> None:
+    # metacheck 0.6.2.30: the date of the last comment, and each kind of notice once
+    from metacheck import http
+
+    retracted = {"type": "RETRACTED", "content": {"type": "Retracted"}}
+    feedbacks: list[dict[str, Any]] = [
+        {
+            "id": "10.1/a",
+            "total_comments": 3,
+            "url": "u",
+            "users": "a",
+            "last_commented_at": "2023-07-07 11:32:05",
+            "updates": [retracted, retracted, {"type": "EXPRESSION OF CONCERN"}],
+        },
+        {"id": "10.1/b", "total_comments": 1, "url": "v", "users": "b", "updates": []},
+    ]
+    answer = {"feedbacks": feedbacks}
+    if session:
+        monkeypatch.setattr(http, "_is_real_transport", lambda _url: True)
+    with respx.mock() as router:
+        router.post(host="pubpeer.com").mock(
+            side_effect=lambda _r: httpx.Response(200, json=answer)
+        )
+        with http._request_session() if session else nullcontext():
+            pp = pubpeer_comments(["10.1/a", "10.1/b", "10.1/c"])
+        answer["feedbacks"] = []
+        none = pubpeer_comments("10.1/a")
+    assert list(pp.columns) == COLUMNS
+    assert pp["total_comments"].tolist() == [3, 1, 0]
+    assert pp["last_comment"].fillna("-").tolist() == ["2023-07-07", "-", "-"]
+    assert pp["notices"].fillna("-").tolist() == ["Retracted, Expression of concern", "-", "-"]
+    # the same columns when no paper has comments
+    assert list(none.columns) == COLUMNS
 
 
 def test_case_insensitive_join_keeps_input_case() -> None:

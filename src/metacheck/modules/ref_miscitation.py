@@ -135,7 +135,7 @@ def ref_miscitation(
     """
     from metacheck.modules.ref_summary import _join_doi
     from metacheck.papers.tables import as_paper_list, empty_paper_table, paper_table, ref_table
-    from metacheck.report.blocks import _ref_checked_text
+    from metacheck.report.blocks import _ref_checked_text, _ref_lookup_failed_text
 
     if paper_is_empty(paper):
         return empty_input_result(paper)
@@ -175,6 +175,7 @@ def ref_miscitation(
     bibs_with_doi = bibs.loc[has_doi.to_numpy(dtype=bool)]
     n_doi = len(bibs_with_doi.loc[:, ["paper_id", "bib_id"]].drop_duplicates())
     checked_text = _ref_checked_text(n_doi, n_refs)
+    failed_text = _ref_lookup_failed_text(paper, bibs)
     bibs = _join_doi(bibs_with_doi, db).drop_duplicates().reset_index(drop=True)
 
     # consolidate xrefs, filter, and expand
@@ -270,7 +271,9 @@ def ref_miscitation(
     # report text for each possible traffic light ----
     report: Any
     if len(table) == 0:
-        summary_text = "No citations to papers in the miscitation database were found."
+        summary_text = (
+            f"No citations to papers in the miscitation database were found.{failed_text}"
+        )
         report = f"{checked_text} {summary_text}"
     else:
         to_warn = xrefs.loc[:, ["doi", "warning", "reftext"]].drop_duplicates()
@@ -278,7 +281,7 @@ def ref_miscitation(
         n_papers = len({str(d).lower() for d in table["doi"].tolist() if not is_missing(d)})
         summary_text = (
             f"We found {n_papers:d} commonly miscited paper{plural(n_papers)} "
-            "among the references."
+            f"among the references.{failed_text}"
         )
 
         # the in-text citations of each DOI, in table order (unique, non-missing)
@@ -289,7 +292,7 @@ def ref_miscitation(
                 quotes_of.append(c)
 
         report = [
-            f"{checked_text} Check that your text describes each paper below correctly. "
+            f"{checked_text}{failed_text} Check that your text describes each paper below correctly. "
             "This module does not judge how a paper is cited, so correct citations are "
             "listed too."
         ]

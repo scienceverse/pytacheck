@@ -677,8 +677,10 @@ def _article_license(p: Paper) -> dict[str, Any]:
     from metacheck.papers.tables import _own_info_matches
 
     info = p.get("info")
-    own = [info.iloc[0].to_dict()] if isinstance(info, pd.DataFrame) and len(info) else []
-    records: list[dict[str, Any]] = [*own, *_own_info_matches(p)]
+    own: list[dict[Any, Any]] = (
+        [info.iloc[0].to_dict()] if isinstance(info, pd.DataFrame) and len(info) else []
+    )
+    records: list[dict[Any, Any]] = [*own, *_own_info_matches(p)]
     url = spdx = None
     for record in records:
         url, spdx = (

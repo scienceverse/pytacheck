@@ -11,22 +11,24 @@ from metacheck.module import module
 
 __all__ = ["ref_pubpeer"]
 
-_NO_REFS = {"traffic_light": "na", "summary_text": "We found no references with DOIs"}
+_NO_REFS = {"traffic_light": "na", "summary_text": "We found no references with DOIs."}
 _FAILED = (
     "PubPeer could not be reached, or it answered with an error, so the references were not "
     "checked for comments."
 )
 
 
-def _refs_with_doi(paper: Any) -> tuple[pd.DataFrame, int]:
-    """``ref_table(paper) |> dplyr::filter(!is.na(doi), doi != "")`` and total unique refs."""
+def _refs_with_doi(paper: Any) -> tuple[pd.DataFrame, int, str]:
+    """The references with a DOI, the number of all references, and the failed searches' text."""
     from metacheck.papers.tables import ref_table
+    from metacheck.report.blocks import _ref_lookup_failed_text
 
     refs = ref_table(paper)
     n_refs = len(refs.loc[:, ["paper_id", "bib_id"]].drop_duplicates())
     doi = refs["doi"]
     keep = (doi.notna() & (doi != "")).fillna(False).to_numpy(dtype=bool)
-    return refs.loc[keep].reset_index(drop=True), n_refs
+    failed_text = _ref_lookup_failed_text(paper, refs)
+    return refs.loc[keep].reset_index(drop=True), n_refs, failed_text
 
 
 def _commented(pp: pd.DataFrame | None) -> pd.DataFrame:
@@ -53,6 +55,13 @@ def _commented(pp: pd.DataFrame | None) -> pd.DataFrame:
         index=pp.index,
         dtype=int,
     )
+    for col in ("last_comment", "notices"):
+        if col not in pp.columns:
+            pp[col] = pd.array([None] * len(pp), dtype="string")
+    # Statcheck posted its comments in 2016, so a last comment of that year on a paper it
+    # commented on can be Statcheck's: then the date is not given
+    in_2016 = pp["last_comment"].astype("string").str.startswith("2016").fillna(False)
+    pp["last_comment"] = pp["last_comment"].mask((by_statcheck == 1) & in_2016)
     tc = pd.to_numeric(pp["total_comments"], errors="coerce") - by_statcheck
     pp["total_comments"] = tc
     pp["users"] = pd.array(
@@ -96,7 +105,7 @@ def _summarise_comments(table: pd.DataFrame) -> pd.DataFrame:
         "(excluding Statcheck comments)."
     ),
     details="""
-        The PubPeer module uses the PubPeer API to check for each reference that has a DOI whether there are comments on the post-publication peer review platform. If comments are found, a link to the comments is provided. Comments by ‘Statcheck’ on PubPeer are ignored, see https://retractionwatch.com/2016/09/02/heres-why-more-than-50000-psychology-studies-are-about-to-have-pubpeer-entries/.
+        The PubPeer module uses the PubPeer API to check for each reference that has a DOI whether there are comments on the post-publication peer review platform. If comments are found, the report gives their number, who commented, the date of the last comment, the notices PubPeer lists for the paper (such as a retraction or an expression of concern) and a link to the comments. Comments by ‘Statcheck’ on PubPeer are ignored, see https://retractionwatch.com/2016/09/02/heres-why-more-than-50000-psychology-studies-are-about-to-have-pubpeer-entries/.
 
         The module requires that the reference has a DOI: the DOI in the paper's reference list, or one looked up with `add_bib_match()` before the module runs (see `ref_table()`). References without a DOI are not checked.
 
@@ -130,11 +139,11 @@ def ref_pubpeer(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa:
     from metacheck.report.blocks import _ref_checked_text, _ref_shown
 
     # create table ----
-    bib, n_refs = _refs_with_doi(paper)
+    bib, n_refs, failed_text = _refs_with_doi(paper)
 
     # If there are no rows, return immediately
     if len(bib) == 0:
-        return dict(_NO_REFS)
+        return _NO_REFS | {"summary_text": _NO_REFS["summary_text"] + failed_text}
 
     ## join to  pubpeer ----
     found = pubpeer_comments(bib["doi"].tolist())
@@ -157,7 +166,7 @@ def ref_pubpeer(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa:
     if len(table) == 0:
         summary_text = (
             "No references with comments in PubPeer were found "
-            "(comments by 'Statcheck' are not counted)."
+            f"(comments by 'Statcheck' are not counted).{failed_text}"
         )
         report = f"{checked_text} {summary_text}"
     else:
@@ -167,7 +176,9 @@ def ref_pubpeer(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa:
         works = works.drop_duplicates(subset=["paper_id", "bib_id"])
         tc = pd.to_numeric(works["total_comments"], errors="coerce")
         n = int((tc > 0).fillna(False).sum())
-        summary_text = f"You cited {n:d} reference{plural(n)} with comments in PubPeer."
+        summary_text = (
+            f"You cited {n:d} reference{plural(n)} with comments in PubPeer.{failed_text}"
+        )
 
         ## report_text ----
         report_text = (
@@ -182,14 +193,27 @@ def ref_pubpeer(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa:
         if "url" not in table.columns:
             table = table.assign(url=pd.Series([None] * len(table), dtype="string"))
         # who commented, so a reader can tell a discussion from a single remark (#695)
-        report_table = table.loc[:, ["text", "total_comments", "users", "url"]].reset_index(
-            drop=True
-        )
+        report_table = table.loc[
+            :, ["text", "total_comments", "users", "last_comment", "notices", "url"]
+        ].reset_index(drop=True)
         report_table["text"] = _ref_shown(report_table["text"], table, paper)
         urls = report_table["url"].tolist()
         links = [x if isinstance(x, str) else "" for x in (link(urls, "link") if urls else [])]
         report_table["url"] = pd.array(links, dtype="string")
-        report_table.columns = ["Reference", "Comments", "Commenters", "PubPeer Link"]
+        # most papers have no notice: the column is shown only when one has
+        no_notices = bool(report_table["notices"].isna().all())
+        for col in ("last_comment", "notices"):
+            report_table[col] = report_table[col].fillna("")
+        report_table.columns = [
+            "Reference",
+            "Comments",
+            "Commenters",
+            "Last Comment",
+            "Notices",
+            "PubPeer Link",
+        ]
+        if no_notices:
+            report_table = report_table.drop(columns="Notices")
 
         ## report ----
         report = [report_text, scroll_table(report_table, maxrows=10)]

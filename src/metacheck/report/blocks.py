@@ -611,6 +611,43 @@ def _ref_checked_text(n_doi: int, n_all: int) -> str:
     return f"We checked {n_doi_i:d} of {n_all_i:d} references; {n_all_i - n_doi_i:d} had no DOI."
 
 
+def _ref_lookup_failed_text(paper: Any, refs: pd.DataFrame) -> str:
+    """Port of ``.ref_lookup_failed_text()``: the references that could not be searched for (#541).
+
+    A reference without a DOI is not checked. When ``add_bib_match()`` could not search for its
+    DOI, the report read as if it had been searched for, and a retracted article cited without
+    its DOI was missed. *refs* has the ``paper_id``, ``bib_id`` and ``doi`` of
+    :func:`~metacheck.papers.tables.ref_table`. Gives ``""`` when no search failed.
+    """
+    from metacheck._r.base import as_character
+    from metacheck.papers.tables import as_paper_list
+
+    def key(paper_id: Any, bib_id: Any) -> tuple[Any, Any]:
+        # an ID can be a number in one table and text in the other
+        return as_character(paper_id), as_character(bib_id)
+
+    failed: set[tuple[Any, Any]] = set()
+    for p in as_paper_list(paper):
+        bib_match = p.bib_match
+        if isinstance(bib_match, pd.DataFrame):
+            failed.update(key(p.paper_id, b) for b in bib_match.attrs.get("failed_bib_ids") or [])
+    if not failed:
+        return ""
+    unchecked = {
+        key(p, b)
+        for p, b, doi in zip(refs["paper_id"], refs["bib_id"], refs["doi"], strict=True)
+        if is_missing(doi) or doi == ""
+    }
+    n = len(failed & unchecked)
+    if n == 0:
+        return ""
+    return (
+        f" For {n:d} reference{plural(n)} without a DOI, the search for the DOI in Crossref "
+        f"failed, so {plural(n, 'it was', 'they were')} not checked. Look up the references "
+        "again and repeat this check."
+    )
+
+
 def _ref_shown(text: pd.Series, refs: pd.DataFrame, paper: Any) -> pd.Series:
     """Port of ``.ref_shown()``: the references as the report of a reference check shows them.
 

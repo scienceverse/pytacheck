@@ -274,8 +274,57 @@ def test_add_bib_match_offline_with_references_without_doi(
     paper.bib = bib
     obs = cr.crossref_query(paper.bib)
     assert len(obs) == len(paper.bib)
-    out = cr.add_bib_match(paper)
+    with pytest.warns(UserWarning, match="5 of 5 reference lookups did not complete"):
+        out = cr.add_bib_match(paper)
+    # earlier matches are kept when nothing could be looked up
+    assert out["bib_match"]["doi"].tolist() == paper.bib_match["doi"].tolist()
+    assert out.bib_match.attrs["failed_bib_ids"] == paper.bib["bib_id"].tolist()
+    paper.bib_match = None
+    with pytest.warns(UserWarning, match="5 of 5 reference lookups did not complete"):
+        out = cr.add_bib_match(paper)
     assert len(out["bib_match"]) == 0
+    assert out.bib_match.attrs == {"failed_bib_ids": paper.bib["bib_id"].tolist()}
+
+
+def test_add_bib_match_counts_refused_lookups_as_failed(monkeypatch: pytest.MonkeyPatch) -> None:
+    # metacheck 0.6.2.30 (#541): HTTP 429 is no answer, and the references are named
+    answers = pd.DataFrame(
+        {
+            "DOI": ["10.1098/ok", "10.1098/refused", "10.1098/none"],
+            "title": ["T", None, None],
+            "error": [None, "HTTP 429", "HTTP 404"],
+        }
+    ).set_index("DOI", drop=False)
+    monkeypatch.setattr(
+        cr, "crossref_doi", lambda doi, **_k: answers.loc[list(doi)].reset_index(drop=True)
+    )
+    bib = pd.DataFrame(
+        {
+            "bib_id": [1, 2, 3],
+            "doi": answers["DOI"].tolist(),
+            "title": "T",
+            "container": "J",
+            "authors": "Smith, A",
+        }
+    )
+    mixed = pc.test_paper("P_mixed")
+    mixed.bib = bib
+    refused = pc.test_paper("P_refused")
+    refused.paper_id = "refused"
+    refused.bib = bib.iloc[[1]].reset_index(drop=True)
+
+    # one paper: HTTP 404 is an answer, HTTP 429 is not
+    with pytest.warns(UserWarning, match="1 of 3 reference lookups did not complete"):
+        out = cr.add_bib_match(mixed)
+    assert out.bib_match.attrs["failed_bib_ids"] == [2]
+    assert out.bib_match.attrs["looked_up"] is True
+
+    # a list: each paper has its own
+    with pytest.warns(UserWarning, match="2 of 4 reference lookups did not complete"):
+        both = cr.add_bib_match(pc.PaperList([mixed, refused]))
+    assert both[0].bib_match.attrs["failed_bib_ids"] == [2]
+    assert both[1].bib_match.attrs["failed_bib_ids"] == [2]
+    assert "looked_up" not in both[1].bib_match.attrs
 
 
 def test_crossref_query_leaves_missing_fields_out_of_the_search(

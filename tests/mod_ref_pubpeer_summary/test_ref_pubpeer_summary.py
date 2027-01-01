@@ -48,7 +48,7 @@ def test_ref_pubpeer_no_references() -> None:
     out = module_run(H.demo_no_refs(), "ref_pubpeer")
     assert out.traffic_light == "na"
     assert out.table is None
-    assert out.summary_text == "We found no references with DOIs"
+    assert out.summary_text == "We found no references with DOIs."
     assert out.report == out.summary_text
     assert out.summary_table["paper_id"].tolist() == ["to_err_is_human"]
 
@@ -82,6 +82,8 @@ def test_ref_pubpeer_relevant_references(demo: pc.Paper) -> None:
         "total_comments",
         "url",
         "users",
+        "last_comment",
+        "notices",
     ]
     # the Statcheck-only reference (10.1037/0003-066x.54.6.408) is dropped
     assert out.table["doi"].tolist() == ["10.1177/0956797614520714"]
@@ -91,7 +93,15 @@ def test_ref_pubpeer_relevant_references(demo: pc.Paper) -> None:
     text, table = out.report
     assert text.startswith("We checked 5 references with DOIs. You cited 1 reference")
     assert isinstance(table, ReportTable)
-    assert list(table.data.columns) == ["Reference", "Comments", "Commenters", "PubPeer Link"]
+    assert list(table.data.columns) == [
+        "Reference",
+        "Comments",
+        "Commenters",
+        "Last Comment",
+        "Notices",
+        "PubPeer Link",
+    ]
+    assert table.data["Notices"].tolist() == [out.table["notices"].iat[0]]
     assert table.maxrows == 10
     assert table.data["PubPeer Link"].iloc[0] == (
         "<a href='https://pubpeer.com/publications/3FA648ECECB88454C91804F09E2E56' "
@@ -128,10 +138,11 @@ def test_ref_pubpeer_statcheck_only() -> None:
     out = module_run(H.pp_statcheck(), "ref_pubpeer")
     assert out.traffic_light == "na"
     assert len(out.table) == 0
-    assert out.summary_text == "No references with comments in PubPeer were found."
-    assert out.report == (
-        "We checked 2 references with DOIs. No references with comments in PubPeer were found."
+    assert out.summary_text == (
+        "No references with comments in PubPeer were found "
+        "(comments by 'Statcheck' are not counted)."
     )
+    assert out.report == f"We checked 2 references with DOIs. {out.summary_text}"
     # na_replace fills the paper's missing count
     assert out.summary_table["pubpeer_comments"].tolist() == [0]
 

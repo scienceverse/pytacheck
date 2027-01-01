@@ -379,7 +379,7 @@ def test_test_paper(name: str) -> None:
             "We found no references with DOIs, so none could be checked against FLoRA."
         )
     else:
-        assert out.summary_text == "We found no references with DOIs"
+        assert out.summary_text == "We found no references with DOIs."
 
 
 # -- tools::toTitleCase() (used for the replication/reproduction labels) -------------

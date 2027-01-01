@@ -1843,7 +1843,7 @@ def add_bib_match(paper: Any, min_score: float = 50) -> Any:
             for ne, x in zip(
                 net_err_vec,
                 grepl(
-                    "offline|connection|timeout|failed|http 5",
+                    "offline|connection|timeout|failed|http (429|5)",
                     [None if e is None else str(e).lower() for e in errors],
                 ),
                 strict=True,
@@ -1961,8 +1961,9 @@ def add_bib_match(paper: Any, min_score: float = 50) -> Any:
         if looked_up:
             sub.attrs["looked_up"] = True
             sub.attrs["doi_bib_ids"] = doi_ids
-            if failed:
-                sub.attrs["failed_bib_ids"] = sorted(failed)
+        # the references whose lookup failed, also when no lookup of the paper worked (#541)
+        if failed:
+            sub.attrs["failed_bib_ids"] = sorted(failed)
         q.bib_match = sub
         return q
 

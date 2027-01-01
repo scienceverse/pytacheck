@@ -17,6 +17,8 @@ __all__ = ["pubpeer_comments"]
 _URL = "https://pubpeer.com/v3/publications?devkey=PubPeerZotero"
 # busy or server errors PubPeer is asked again after
 _TRANSIENT = (408, 429, 500, 502, 503, 504)
+# the text columns of a result, after `doi` and `total_comments`
+_TEXT_COLUMNS = ("url", "users", "last_comment", "notices")
 
 
 def _request_body(dois: list[str]) -> str:
@@ -25,17 +27,41 @@ def _request_body(dois: list[str]) -> str:
     return json.dumps({"dois": dois}, ensure_ascii=False, separators=(",", ":"))
 
 
+def _pubpeer_notices(updates: Any) -> str | None:
+    """The kinds of notice PubPeer lists for a paper (port of ``.pubpeer_notices()``).
+
+    A notice is often listed twice (from Crossref and from PubMed), so each kind is named
+    once, separated by commas; ``None`` when there are none.
+    """
+    if isinstance(updates, dict):
+        updates = list(updates.values())
+    kinds: dict[str, None] = {}
+    for update in updates if isinstance(updates, list) else []:
+        kind = field(field(update, "content"), "type")
+        if kind is None:
+            kind = field(update, "type")
+        if is_missing(kind):
+            continue
+        text = trimws(str(as_character(kind))).lower()
+        if text:
+            kinds.setdefault(text[0].upper() + text[1:])
+    return ", ".join(kinds) or None
+
+
 def _feedback_record(fb: Any) -> dict[str, Any]:
     users = field(fb, "users")
     user_list = (
         unlist(users) if isinstance(users, list | dict) else ([] if users is None else [users])
     )
+    last = field(fb, "last_commented_at")
     trimmed = trimws([u if isinstance(u, str) else str(u) for u in user_list])
     rec = {
         "doi": field(fb, "id"),
         "total_comments": field(fb, "total_comments"),
         "url": field(fb, "url"),
         "users": ", ".join(trimmed),
+        "last_comment": None if is_missing(last) else str(last)[:10],
+        "notices": _pubpeer_notices(field(fb, "updates")),
     }
     return {k: v for k, v in rec.items() if v is not None}
 
@@ -44,9 +70,11 @@ def pubpeer_comments(doi: Any) -> pd.DataFrame | None:
     """Get PubPeer comments for DOIs (port of ``pubpeer_comments()``).
 
     Returns one row per DOI (in input order) with ``doi``,
-    ``total_comments`` (0 when PubPeer has none), ``url`` and ``users``, or
-    ``None`` when the request fails (after 3 tries for a connection failure or a
-    busy or server error).
+    ``total_comments`` (0 when PubPeer has none), ``url`` (the PubPeer page),
+    ``users`` (who commented), ``last_comment`` (the date of the last comment, as
+    YYYY-MM-DD) and ``notices`` (the kinds of notice PubPeer lists for the paper, such
+    as "Retracted" or "Expression of concern"), or ``None`` when the request fails
+    (after 3 tries for a connection failure or a busy or server error).
 
     Differs from metacheck (U14): no DOIs give an empty table, and feedback
     without an ``id`` or a DOI PubPeer reports twice no longer fail the call
@@ -63,8 +91,7 @@ def pubpeer_comments(doi: Any) -> pd.DataFrame | None:
             {
                 "doi": pd.array([], dtype="string"),
                 "total_comments": pd.array([], dtype="float64"),
-                "url": pd.array([], dtype="string"),
-                "users": pd.array([], dtype="string"),
+                **{col: pd.array([], dtype="string") for col in _TEXT_COLUMNS},
             }
         )
     lower = [None if is_missing(v) else str(as_character(v)).lower() for v in values]
@@ -112,36 +139,25 @@ def pubpeer_comments(doi: Any) -> pd.DataFrame | None:
                     if dk not in by_doi:
                         by_doi[dk] = {
                             "total_comments": float(r.get("total_comments", 0.0)),
-                            "url": r.get("url"),
-                            "users": r.get("users"),
+                            **{col: r.get(col) for col in _TEXT_COLUMNS},
                         }
-                entries = {
-                    d: by_doi.get(d, {"total_comments": 0.0, "url": None, "users": None})
-                    for d in chunk
-                }
+                none = {"total_comments": 0.0, **dict.fromkeys(_TEXT_COLUMNS)}
+                entries = {d: by_doi.get(d, none) for d in chunk}
                 http._session_pubpeer_put(entries)
-        tc_list: list[float] = []
-        url_list: list[Any] = []
-        users_list: list[Any] = []
-        for d in lower:
-            hit = http._session_pubpeer_get(d) if d is not None else None
-            if hit is None:
-                tc_list.append(0.0)
-                url_list.append(None)
-                users_list.append(None)
-            else:
-                tc_list.append(float(hit["total_comments"]))
-                url_list.append(hit["url"])
-                users_list.append(hit["users"])
+        hits = [(http._session_pubpeer_get(d) if d is not None else None) or {} for d in lower]
         return pd.DataFrame(
             {
                 "doi": pd.array(
                     [None if is_missing(v) else str(as_character(v)) for v in values],
                     dtype="string",
                 ),
-                "total_comments": pd.array(tc_list, dtype="float64"),
-                "url": pd.array(url_list, dtype="string"),
-                "users": pd.array(users_list, dtype="string"),
+                "total_comments": pd.array(
+                    [float(hit.get("total_comments", 0.0)) for hit in hits], dtype="float64"
+                ),
+                **{
+                    col: pd.array([hit.get(col) for hit in hits], dtype="string")
+                    for col in _TEXT_COLUMNS
+                },
             }
         )
 
@@ -176,8 +192,7 @@ def pubpeer_comments(doi: Any) -> pd.DataFrame | None:
             {
                 "doi": pd.array(lower, dtype="string"),
                 "total_comments": pd.array([0.0] * len(values), dtype="float64"),
-                "url": pd.array([None] * len(values), dtype="string"),
-                "users": pd.array([None] * len(values), dtype="string"),
+                **{col: pd.array([None] * len(values), dtype="string") for col in _TEXT_COLUMNS},
             }
         )
 
@@ -201,11 +216,12 @@ def pubpeer_comments(doi: Any) -> pd.DataFrame | None:
             if c in row and is_missing(row[c]):
                 row[c] = None
     out = records_frame(rows, columns=["doi", *fb_cols])
-    for col in ("total_comments", "url", "users"):  # the columns of a result
+    for col in ("total_comments", *_TEXT_COLUMNS):  # the columns of a result
         if col not in out.columns:
             out[col] = pd.array(
                 [None] * len(out), dtype="float64" if col == "total_comments" else "string"
             )
+    out = out[["doi", "total_comments", *_TEXT_COLUMNS]]
     if "total_comments" in out.columns:
         tc = out["total_comments"]
         if tc.isna().any():

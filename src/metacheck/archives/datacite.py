@@ -384,7 +384,7 @@ def _datacite_candidate(item: Any, doi: str) -> dict[str, Any] | None:
     zenodo = [
         r
         for r in relations
-        if dep.startswith("10.5281/zenodo.") and _ZENODO_DOI_RX.search(r["target"] or "")
+        if dep.startswith("10.5281/zenodo.") and _ZENODO_DOI_RX.search(str(r["target"] or ""))
     ]
     parent = {r["target"] for r in zenodo if r["relation"] == "IsVersionOf"}
     return {
