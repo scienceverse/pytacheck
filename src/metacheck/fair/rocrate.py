@@ -169,12 +169,14 @@ def _rocrate_variables(
     as "metacheck:sourceFile"). With *file_ids*, a variable whose file is not among them is left
     out. The columns of a table without column names are not written; ``unnamed`` gives, by
     the file's @id, how many columns such a file has. Returns ``entities``, ``ids``,
-    ``file`` (each variable's file @id), ``table`` and ``unnamed``.
+    ``file`` (each variable's file @id), ``of_file`` (by such an @id, which of them are in that
+    file), ``table`` and ``unnamed``.
     """
     variables = list(variables)
     file = [_repo_metadata_id_one(v.get("metacheck:sourceFile")) for v in variables]
     if file_ids is not None:
-        keep = [f in set(file_ids) for f in file]
+        known = set(file_ids)
+        keep = [f in known for f in file]
         variables = [v for v, k in zip(variables, keep, strict=True) if k]
         file = [f for f, k in zip(file, keep, strict=True) if k]
     no_names = [
@@ -201,10 +203,15 @@ def _rocrate_variables(
                 continue
             e[k] = val
         entities.append(e)
+    of_file: dict[str, list[int]] = {}
+    for i, f in enumerate(file):
+        if f is not None:
+            of_file.setdefault(f, []).append(i)
     return {
         "entities": entities,
         "ids": ids,
         "file": file,
+        "of_file": of_file,
         "table": [v.get("metacheck:table") for v in variables],
         "unnamed": unnamed,
     }
@@ -414,11 +421,12 @@ def _rocrate_table_fields(
     id: str, vars: Mapping[str, Any], rows_of: Mapping[str, float]
 ) -> dict[str, Any]:
     """What a data table's File entity says of its rows and variables (``.rocrate_table_fields()``)."""
-    mine = [i for i, f in zip(vars["ids"], vars["file"], strict=True) if f == id]
+    at = vars["of_file"].get(id, ())
+    mine = [vars["ids"][i] for i in at]
     tables: list[Any] = []
-    for t, f in zip(vars["table"], vars["file"], strict=True):
-        if f == id and t not in tables:
-            tables.append(t)
+    for i in at:
+        if vars["table"][i] not in tables:
+            tables.append(vars["table"][i])
     # the kind of table and its unit, when the file is one table
     table = tables[0] if len(tables) == 1 else None
     if not mine and id in vars["unnamed"]:

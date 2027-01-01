@@ -678,8 +678,9 @@ def _article_license(p: Paper) -> dict[str, Any]:
 
     info = p.get("info")
     own = [info.iloc[0].to_dict()] if isinstance(info, pd.DataFrame) and len(info) else []
+    records: list[dict[str, Any]] = [*own, *_own_info_matches(p)]
     url = spdx = None
-    for record in (*own, *_own_info_matches(p)):
+    for record in records:
         url, spdx = (
             v if isinstance(v, str) and v.strip() else None
             for v in (record.get("license_url"), record.get("license_spdx"))

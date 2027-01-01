@@ -2,12 +2,12 @@
 [files]
 "inst/modules/repo_check.R" = ["src/metacheck/modules/repo_check.py", "src/metacheck/modules/_repo_check.py"]
 "R/repo-ownership.R" = ["src/metacheck/archives/ownership.py"]
-"R/repo-datacite.R" = ["src/metacheck/archives/repo_kind.py"]
+"R/repo-datacite.R" = ["src/metacheck/archives/datacite.py"]
 
 [functions]
 "module:repo_check" = "metacheck.modules.repo_check:repo_check"
-unknown_doi_links = "metacheck.archives.repo_kind:unknown_doi_links"
-datacite_related_deposits = "metacheck.archives.repo_kind:datacite_related_deposits"
+unknown_doi_links = "metacheck.archives.datacite:unknown_doi_links"
+datacite_related_deposits = "metacheck.archives.datacite:datacite_related_deposits"
 # repo_check() is one function in R; its blocks live in _repo_check.py:
 # link collection (the *_links() calls), one listing block per platform
 # (OSF with registrations and their source projects, GitHub/GitLab trees,

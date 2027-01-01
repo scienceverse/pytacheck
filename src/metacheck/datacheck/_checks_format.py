@@ -709,6 +709,10 @@ def _bh_is_trial_level_file(path: Any) -> bool:
         return True
     if ext not in _BH_SNIFF_EXTS:
         return False
+    from metacheck.datacheck.files import _is_one_line_text
+
+    if _is_one_line_text(p):  # one long text, no table (#908)
+        return False
     # The detectors only read the column NAMES, so only the header line is read and split
     # (read.csv(nrows = 1) took time quadratic in the number of columns when the names are long,
     # 1.5 hours for one table of 12,110 columns with 250-character names; metacheck #477). A first

@@ -8,7 +8,9 @@ from typing import Any
 import pandas as pd
 
 import metacheck as pc
+from metacheck.datacheck._checks_format import _bh_is_trial_level_file
 from metacheck.datacheck._read_file import _data_read_file
+from metacheck.datacheck._task_files import _task_file_columns
 from metacheck.datacheck.files import _is_one_line_text, data_read_head, txt_classify_content
 from metacheck.module import module_run
 from metacheck.report.blocks import ReportTable
@@ -32,6 +34,8 @@ def test_a_long_text_on_one_line_is_not_read_as_a_table(tmp_path: Path) -> None:
     assert data_read_head(book) is None
     assert _data_read_file(book)["tables"][0] is None
     assert txt_classify_content(book) is None
+    assert not _bh_is_trial_level_file(book)
+    assert _task_file_columns(book) == []
 
     # a line break or a separator near the start: read as before
     assert not _is_one_line_text(write("two.txt", f"text\n{TEXT}"))

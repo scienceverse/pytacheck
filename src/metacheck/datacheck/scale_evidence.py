@@ -729,6 +729,55 @@ def _extract_st_field(st: Any, key: str, default: Any) -> Any:
     return default
 
 
+class _StatementLookup:
+    """The names every script statement can take a column by (``.code_statement_lookup()``).
+
+    Made once for all data files. ``rows`` gives, by name in small letters, the statements with
+    that name: among its words, in the vectors it uses by name, or in its sequences. ``open`` holds
+    the statements with a range, a stem or a text to search for, which can take more columns than
+    they have names.
+    """
+
+    def __init__(self, st: pd.DataFrame) -> None:
+        sets = st.attrs.get("sets") or {}
+        self.rows: dict[str, list[int]] = {}
+        self.open: list[int] = []
+        for i, (words, sequences, *more) in enumerate(
+            zip(
+                *(st[c] for c in ("words", "sequences", "ranges", "stems", "contains")), strict=True
+            )
+        ):
+            names = {str(w) for w in words if not is_missing(w)}
+            names |= {str(x) for w in words if w in sets for x in sets[w]}
+            names |= {str(x) for q in sequences for x in q.get("names") or ()}
+            for w in names:
+                self.rows.setdefault(w.lower(), []).append(i)
+            if any(len(m) for m in more):
+                self.open.append(i)
+
+    def __deepcopy__(self, memo: Any) -> _StatementLookup:
+        return self  # pandas copies a table's attrs with each row taken from it
+
+
+def _code_statements_for(st: pd.DataFrame | None, nm: Sequence[str]) -> list[int]:
+    """The rows of *st* that can use two or more of the columns *nm* (``.code_statements_for()``).
+
+    Every other statement gives fewer than two by :func:`_code_statement_columns`, of which no set
+    of columns is made. Comparing every statement with every data file took most of the time of
+    codebook_check for a deposit with thousands of data files.
+    """
+    if st is None or not len(st):
+        return []
+    look = st.attrs.get("lookup")
+    if look is None:
+        look = st.attrs["lookup"] = _StatementLookup(st)
+    hits: dict[int, int] = {}
+    for w in {str(c).lower() for c in nm}:
+        for i in look.rows.get(w, ()):
+            hits[i] = hits.get(i, 0) + 1
+    return sorted({i for i, k in hits.items() if k >= 2}.union(look.open))
+
+
 def _code_statement_columns(
     st: Any,
     nm: Sequence[str],
@@ -960,7 +1009,7 @@ def _scale_groups_add_evidence(
 
         st = statements_of(pid)
         st_sets = st.attrs.get("sets", {})
-        for i in range(len(st)):
+        for i in _code_statements_for(st, nm):
             st_row = st.iloc[i]
             cols = _code_statement_columns(st_row, nm, st_sets, copy_of)
             raw_ev: dict[str, Any] = {
