@@ -322,7 +322,7 @@ def test_report_qmd(demo) -> None:
     modules = "stat_p_nonsig"
     mo = report_module_run(demo, modules)
     report_text = report_qmd(mo, demo)
-    assert "MetaCheck Report" in report_text
+    assert module_info(modules).title in report_text.splitlines()[1]
     assert demo.info["title"].iloc[0] in report_text
     assert module_info(modules).title in report_text
 

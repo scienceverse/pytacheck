@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 
 from metacheck._r.regex import compile_r
-from metacheck._values import is_missing
+from metacheck._values import is_missing, is_true
 from metacheck.module import module
 from metacheck.modules._empty import empty_input_result, paper_is_empty
 from metacheck.report import collapse_section, format_ref, scroll_table
@@ -54,6 +54,10 @@ _MURPHY_2025 = (
 _SIG_COMPS = ["<", "=", "==", "≤", "<=", "=<", "≈", "~", "≪", "<<"]
 
 _P_NONSIG_SIG_WORDS = "signific|statistic|reliab|robust|reject"
+
+# Percentage of the flags that a person also classified as a misinterpretation, in the 924
+# sentences of the validation with gpt-oss:120b (339 of 359 red flags, 74 of 93 yellow ones)
+_FLAGS_RIGHT = {"red": 94, "yellow": 80}
 
 _P_NONSIG_PROMPT = """<task>
 You check a scientific text for researchers who misinterpret a non-significant effect as the absence of an effect, or no difference (nonsig_absence). You give a verdict based on a set of criteria. You quote the relevant words and classify the form of the claim; the verdict follows from your answers.
@@ -358,7 +362,8 @@ def _p_nonsig_ask(sentences: pd.DataFrame, seed: int) -> dict[str, Any] | None:
     def _all_failed(x: Any) -> bool:
         if x is None or not isinstance(x, pd.DataFrame):
             return True
-        return ".error" in x.columns and bool(x[".error"].eq(True).all())
+        # (a row with an answer has no value here)
+        return ".error" in x.columns and all(is_true(v) for v in x[".error"].tolist())
 
     result: Any = None
     try:
@@ -415,11 +420,52 @@ _NO_EVIDENCE_RX = re.compile(
 _TRENDY_RX = re.compile(r"marginal|\btrend|tendenc", re.IGNORECASE)
 _SIG_WORDS_RX = re.compile(_P_NONSIG_SIG_WORDS, re.IGNORECASE)
 _EVIDENCE_RX = re.compile(r"\bevidence\b|\bsupport", re.IGNORECASE)
+# with a negation: "supporting the assumption" is a claim that something holds
+_NEGATION_RX = re.compile(
+    r"\b(no|not|nor|neither|without|cannot|lack\w*|little|fail\w*)\b|n't\b", re.IGNORECASE
+)
 _SIMILAR_RX = re.compile(r"similar|comparabl|equally", re.IGNORECASE)
 
 
+def _undetected(what: str) -> str:
+    return (
+        f", without clearly indicating that there can be {what} that the statistical test did not "
+        "detect."
+    )
+
+
+#: The advice for a flagged sentence. It gives examples and does not quote the sentence, because
+#: the quote of the LLM is not always literal.
+_ADVICE = {
+    "p_no_evidence": "Misinterpretations like these often contain statements such as 'there was "
+    "no evidence for an effect'. A p value is not a measure of evidence, and there can be an "
+    "effect that the statistical test did not detect. Write 'the effect was not statistically "
+    "significant' instead.",
+    "not_found": "Misinterpretations like these often contain statements such as 'no effect was "
+    f"found'{_undetected('an effect')} Write 'no statistically significant effect was found' "
+    "instead.",
+    "conclusion": "Misinterpretations like these often contain conclusions, for example 'so the "
+    "groups were equally skilled' or 'so the assumption was "
+    f"met'{_undetected('a difference or a violation')} Leave out conclusions that are only true "
+    "if there is no difference or no violation.",
+    "similar": "Misinterpretations like these often contain statements such as 'accuracy was "
+    f"similar in both groups'{_undetected('a difference')} Write 'accuracy did not differ "
+    "statistically significantly' instead, and report the confidence interval to show which "
+    "differences remain possible.",
+    "absence": "Misinterpretations like these often contain statements, for example 'the groups "
+    f"did not differ' or 'the assumption was met'{_undetected('a difference or a violation')} "
+    "Write, for example, 'there was no statistically significant difference' or 'there was no "
+    "statistically significant violation of the assumption' instead.",
+}
+
+
 def _p_nonsig_verdict(table: pd.DataFrame) -> pd.DataFrame:
-    """Port of ``.p_nonsig_verdict()``: deterministic rule post-processing over LLM fields."""
+    """The verdict of each sentence, from the answers of the LLM (``.p_nonsig_verdict()``).
+
+    ``flag`` is "red" when a flagged sentence has no word about significance. When it has one, the
+    LLM had to decide which result the word belongs to, and it makes more mistakes there: "yellow".
+    The explanation of the LLM is not used: a rule can change the verdict it explains.
+    """
     out = table.copy()
     n = len(out)
 
@@ -438,7 +484,7 @@ def _p_nonsig_verdict(table: pd.DataFrame) -> pd.DataFrame:
     conclusions: list[str] = []
     quoted: list[str] = []
     misinterpreted: list[bool | None] = []
-    certainty: list[str | None] = []
+    flag: list[str | None] = []
     mtype: list[str | None] = []
     feedback: list[str | None] = []
 
@@ -487,46 +533,26 @@ def _p_nonsig_verdict(table: pd.DataFrame) -> pd.DataFrame:
         else:
             mis = bool(about and cf in ("not_found", "absence", "conclusion") and not oos)
         flagged = mis is True
-        cert = ("possible" if _SIG_WORDS_RX.search(sent) else "clear") if flagged else None
-        if not flagged:
-            mt = None
-        elif _EVIDENCE_RX.search(q):
-            mt = "p_no_evidence"
-        elif cf == "not_found":
-            mt = "nonsig_not_found"
-        else:
-            mt = "nonsig_absence"
-
-        if mt == "p_no_evidence":
-            fb = (
-                "Non-significant p-values do provide some evidence or support for a hypothesis. "
-                "P-values are not useful measures of evidence, and if you want to quantify "
-                "evidence or support, consider reporting a likelihood-based statistic."
-            )
-        elif mt == "nonsig_not_found":
-            fb = (
-                "Saying that no effect or difference was found can be defensible, because it "
-                "describes the outcome of the test. But readers often take it to mean that there "
-                "is no effect. Write 'no statistically significant difference was found', so it "
-                "is clear that the test did not reject the null hypothesis, not that the effect "
-                "is absent."
-            )
-        elif mt == "nonsig_absence" and _SIMILAR_RX.search(q):
-            fb = (
-                "Using words such as similar or comparable stresses the possibility that two "
-                "numbers are the same, when their confidence intervals often do not exclude more "
-                "substantial differences. Replace the statement with one that does more justice "
-                "to the remaining uncertainty in the data."
-            )
-        else:
-            fb = None
+        mt: str | None = None
+        fb: str | None = None
+        if flagged:
+            if _EVIDENCE_RX.search(q) and _NEGATION_RX.search(q):
+                mt, fb = "p_no_evidence", _ADVICE["p_no_evidence"]
+            elif cf == "not_found":
+                mt, fb = "nonsig_not_found", _ADVICE["not_found"]
+            else:
+                mt = "nonsig_absence"
+                kind = "conclusion" if cf == "conclusion" else "absence"
+                if kind == "absence" and _SIMILAR_RX.search(q):
+                    kind = "similar"
+                fb = _ADVICE[kind]
 
         claim_forms.append(cf)
         reported.append(rr)
         conclusions.append(co)
         quoted.append(q)
         misinterpreted.append(mis)
-        certainty.append(cert)
+        flag.append(("yellow" if _SIG_WORDS_RX.search(sent) else "red") if flagged else None)
         mtype.append(mt)
         feedback.append(fb)
 
@@ -535,57 +561,43 @@ def _p_nonsig_verdict(table: pd.DataFrame) -> pd.DataFrame:
     out["conclusion"] = pd.Series(conclusions, index=out.index, dtype="string")
     out["quoted_claim"] = pd.Series(quoted, index=out.index, dtype="string")
     out["misinterpreted"] = pd.array(misinterpreted, dtype="boolean")
-    out["certainty"] = pd.Series(certainty, index=out.index, dtype="string")
+    out["flag"] = pd.Series(flag, index=out.index, dtype="string")
     out["misinterpretation_type"] = pd.Series(mtype, index=out.index, dtype="string")
     out["feedback"] = pd.Series(feedback, index=out.index, dtype="string")
     return out
 
 
 def _p_nonsig_report_table(judged: pd.DataFrame) -> pd.DataFrame:
-    """Port of ``.p_nonsig_report_table()``."""
-    ranks: list[int] = []
-    for cert, mis in zip(
-        judged["certainty"].tolist(), judged["misinterpreted"].tolist(), strict=True
-    ):
-        if not is_missing(cert) and cert == "clear":
-            ranks.append(1)
-        elif not is_missing(cert) and cert == "possible":
-            ranks.append(2)
-        elif is_missing(mis):
-            ranks.append(3)
-        else:
-            ranks.append(4)
-    order = sorted(range(len(ranks)), key=lambda i: ranks[i])
-    j = judged.iloc[order].reset_index(drop=True)
-    sr = [ranks[i] for i in order]
-    verdict_labels = {
-        1: '<span style="color:#c00">clear misinterpretation</span>',
-        2: '<span style="color:#a15c00">possible misinterpretation</span>',
-        3: "not checked: no usable answer",
-        4: '<span style="color:#080">correctly interpreted</span>',
-    }
-    exps: list[str] = []
-    for idx in range(len(j)):
-        e = "" if is_missing(j["explanation"].iloc[idx]) else str(j["explanation"].iloc[idx])
-        fb = j["feedback"].iloc[idx]
-        if not is_missing(fb):
-            e = f"{e} {fb}".strip()
-        if sr[idx] == 2:
-            e = (
-                f"{e} The sentence contains a word related to significance, so check which "
-                "result that word refers to."
-            ).strip()
-        exps.append(e)
-    stats = [
-        re.sub(r" \[(non)?significant\]", "", "" if is_missing(s) else str(s))
-        for s in j["statistic"].tolist()
+    """The judged sentences for the report (``.p_nonsig_report_table()``): red flags first, then
+    yellow ones, then sentences without an answer, then the rest."""
+
+    def rank(flag: Any, misinterpreted: Any) -> int:
+        if not is_missing(flag):
+            return 0 if flag == "red" else 1
+        return 2 if is_missing(misinterpreted) else 3
+
+    ranks = [
+        rank(f, m)
+        for f, m in zip(judged["flag"].tolist(), judged["misinterpreted"].tolist(), strict=True)
     ]
+    order = sorted(range(len(ranks)), key=ranks.__getitem__)
+    right = "In our validation, {}% of sentences flagged like this were classified as misinterpretations."
+    verdicts = [
+        f'<span style="color:#c00">{right.format(_FLAGS_RIGHT["red"])}</span>',
+        f'<span style="color:#a15c00">{right.format(_FLAGS_RIGHT["yellow"])}</span>',
+        "Not checked: the model gave no usable answer.",
+        '<span style="color:#080">No misinterpretation detected.</span>',
+    ]
+    sorted_ = judged.iloc[order]
     return pd.DataFrame(
         {
-            "Statistic": stats,
-            "Sentence": j["expanded"].tolist(),
-            "Verdict": [verdict_labels[r] for r in sr],
-            "Explanation": exps,
+            "Statistic": [
+                "" if is_missing(x) else re.sub(r" \[(non)?significant\]", "", str(x))
+                for x in sorted_["statistic"].tolist()
+            ],
+            "Sentence": sorted_["expanded"].tolist(),
+            "Verdict": [verdicts[ranks[i]] for i in order],
+            "Advice": ["" if is_missing(x) else str(x) for x in sorted_["feedback"].tolist()],
         }
     )
 
@@ -598,7 +610,7 @@ def _p_nonsig_report_table(judged: pd.DataFrame) -> pd.DataFrame:
         "no effect. Without one, it lists the sentences to check."
     ),
     details="""
-        The nonsignificant p-value check uses regular expressions to find p-values written with a comparison sign ("p = .20", "p > .05"), and selects those that are not reported to be smaller than or equal to 0.05. It returns these p-values, and the sentence of each one (for a p-value in a table, the caption). A p-value given in words is found when it can be no level ("the p-value was 0.14", not "a p-value of 0.20"; see `extract_p_values()`). A value above 1 is left out: it does not say whether a result is significant.
+        A result reported as "n.s.", "ns" or "NS" after a test statistic, without a p-value ("F(1, 47) = 0.02, n.s."), is included. The nonsignificant p-value check uses regular expressions to find p-values written with a comparison sign ("p = .20", "p > .05"), and selects those that are not reported to be smaller than or equal to 0.05. It returns these p-values, and the sentence of each one (for a p-value in a table, the caption). A p-value given in words is found when it can be no level ("the p-value was 0.14", not "a p-value of 0.20"; see `extract_p_values()`). A value above 1 is left out: it does not say whether a result is significant.
 
         When a large language model is used (`llm_use(TRUE)`, or `llm = TRUE` for this module), it is asked about each sentence with a nonsignificant p value, together with the next sentence. The model quotes the words that describe the result and any conclusion, and classifies the claim; fixed rules turn these answers into a verdict. Three kinds of misinterpretation are reported (column `misinterpretation_type`):
 
@@ -606,7 +618,7 @@ def _p_nonsig_report_table(judged: pd.DataFrame) -> pd.DataFrame:
         - **p_no_evidence**: the result is read as no evidence or no support for a hypothesis (Lakens, 2022).
         - **nonsig_not_found**: the study is said not to have found an effect, without the word 'significant' ("no difference was found"). This is a milder misinterpretation.
 
-        A flagged sentence is a "clear" misinterpretation when it has no word related to significance (such as 'significant', 'statistical' or 'reliable'), and a "possible" one when it has such a word (column `certainty`): the model then had to decide which result the word belongs to, and it makes more mistakes there. The traffic light is red when there is a clear misinterpretation, yellow when there are only possible ones or when a sentence got no usable answer, and green otherwise. P values in the cells of tables are listed, but not judged. When there are more sentences than `llm_max_calls()` allows, the module lists the sentences without judging them.
+        A flagged sentence is not always a misinterpretation. The flag is "red" when the sentence has no word related to significance (such as 'significant', 'statistical' or 'reliable'), and "yellow" when it has such a word (column `flag`): the model then had to decide which result the word belongs to, and it makes more mistakes there. The traffic light is red when there is a red flag, yellow when there are only yellow flags or when a sentence got no usable answer, and green otherwise. The column `feedback` gives advice on how to write down the result. P values in the cells of tables are listed, but not judged. When there are more sentences than `llm_max_calls()` allows, the module lists the sentences without judging them.
 
         If you want to help to improve the module, reach out to the Metacheck development team.
 
@@ -614,7 +626,7 @@ def _p_nonsig_report_table(judged: pd.DataFrame) -> pd.DataFrame:
 
         This module checks the p-values in the running text of the manuscript and in the cells of its tables: a p-value written out in a cell, and the values in a column or row whose name is that of a p-value. Tables for which no caption was found are skipped.
 
-        <validation>Validated on three hand-coded sets of papers (scienceverse/validation: 249 Psychological Science, 250 Economics and 250 MDPI papers). Of 1,783 non-significant p-values in the ground truth, version 0.4.4.3 found 1,719 (3.6% missed), and 94.8% of its 1,814 detections were in the ground truth. Some differences come from the ground truth: it lacks p-values with a correction name ("p Bonf = .061"), and counts partial eta squared written with its subscript after it ("η 2 p = .05"), "p = .05", and some table notes and figure legends ("† p < .10, *p < .05"), which this module leaves out, as non-significant p-values. These figures measure agreement with the hand-coding, which has known errors in both directions (scienceverse/validation#48). The check with a language model was compared with 924 sentences coded by a person, many of them chosen because they are difficult, using gpt-oss:120b: 89.5% were judged correctly (98% of 627 clear and 71% of 297 ambiguous sentences). Of the flags called clear 94% were right (336 of 356), and of those called possible 79% (74 of 94). About 93% of ordinary sentences are expected to be judged correctly. Other models have not been validated. See Lakens/llm_p_ci_interpretation.</validation>
+        <validation>Validated on three hand-coded sets of papers (scienceverse/validation: 249 Psychological Science, 250 Economics and 250 MDPI papers). Of 1,783 non-significant p-values in the ground truth, version 0.4.4.3 found 1,719 (3.6% missed), and 94.8% of its 1,814 detections were in the ground truth. Some differences come from the ground truth: it lacks p-values with a correction name ("p Bonf = .061"), and counts partial eta squared written with its subscript after it ("η 2 p = .05"), "p = .05", and some table notes and figure legends ("† p < .10, *p < .05"), which this module leaves out, as non-significant p-values. These figures measure agreement with the hand-coding, which has known errors in both directions (scienceverse/validation#48). Since version 0.6.2.9, "n.s." after a test statistic is also read. In the three sets this adds 10 results, all in one paper; all 10 are nonsignificant results without a p-value, which the hand-coding does not contain, so they are not in the figures above. The check with a language model was compared with 924 sentences that we coded, many of them chosen because they are difficult, using gpt-oss:120b: 89.5% were judged correctly (98% of 627 clear and 71% of 297 ambiguous sentences). With two rules that were added later, 89.9% were judged correctly, and 94% of the red flags (339 of 359) and 80% of the yellow flags (74 of 93) were right. About 93% of ordinary sentences are expected to be judged correctly. Other models have not been validated. See Lakens/llm_p_ci_interpretation.</validation>
     """,
     keywords=["results"],
     author=["Daniel Lakens <D.Lakens@tue.nl>"],
@@ -699,11 +711,10 @@ def stat_p_nonsig(
                 keys = ["paper_id", "section_id", "paragraph_id", "text_id"]
                 verdict_cols = [
                     "misinterpreted",
-                    "certainty",
+                    "flag",
                     "misinterpretation_type",
                     "claim_form",
                     "quoted_claim",
-                    "explanation",
                     "feedback",
                 ]
                 cells = table["place"].eq("table_cell").fillna(False)
@@ -727,16 +738,16 @@ def stat_p_nonsig(
             verdict_rows.append(
                 {
                     "paper_id": pid,
-                    "n_clear_misinterpretation": int(grp["certainty"].eq("clear").sum()),
-                    "n_possible_misinterpretation": int(grp["certainty"].eq("possible").sum()),
+                    "n_red_flags": int(grp["flag"].eq("red").sum()),
+                    "n_yellow_flags": int(grp["flag"].eq("yellow").sum()),
                     "n_unchecked": int(grp["misinterpreted"].isna().sum()),
                 }
             )
         verdicts_df = pd.DataFrame(verdict_rows).astype(
             {
                 "paper_id": "string",
-                "n_clear_misinterpretation": "Int64",
-                "n_possible_misinterpretation": "Int64",
+                "n_red_flags": "Int64",
+                "n_yellow_flags": "Int64",
                 "n_unchecked": "Int64",
             }
         )
@@ -757,63 +768,57 @@ def stat_p_nonsig(
         )
         summary_text = report
     elif judged is not None and answers is not None:
-        n_clear = int(judged["certainty"].eq("clear").sum())
-        n_possible = int(judged["certainty"].eq("possible").sum())
-        n_mild = int(judged["misinterpretation_type"].eq("nonsig_not_found").sum())
+        n_red = int(judged["flag"].eq("red").sum())
+        n_yellow = int(judged["flag"].eq("yellow").sum())
+        n_flagged = n_red + n_yellow
         n_unchecked = int(judged["misinterpreted"].isna().sum())
         n_checked = len(judged) - n_unchecked
 
-        tl = "red" if n_clear > 0 else ("yellow" if (n_possible + n_unchecked) > 0 else "green")
-        found_parts = [
-            *([f"{n_clear:d} clear misinterpretation{_plural(n_clear)}"] if n_clear > 0 else []),
-            *(
-                [f"{n_possible:d} possible misinterpretation{_plural(n_possible)}"]
-                if n_possible > 0
-                else []
-            ),
-        ]
+        tl = "red" if n_red else "yellow" if n_yellow + n_unchecked else "green"
         summary_parts = [
-            f"We checked {n_checked:d} sentence{_plural(n_checked)} with a nonsignificant p value, "
-            + (
-                f"and found {' and '.join(found_parts)}."
-                if found_parts
-                else "and none appeared to misinterpret it."
-            )
+            f"We checked {n_checked} sentence{_plural(n_checked)} with a nonsignificant p value"
+            + ("." if n_flagged else ", and detected no misinterpretations.")
         ]
-        if n_mild > 0:
+        if n_flagged:
+            summary_parts.append(f"We flagged {n_flagged} that might misinterpret it.")
+        if n_unchecked:
             summary_parts.append(
-                f"Of these, {n_mild:d} {_plural(n_mild, 'is', 'are')} mild: the wording "
-                "('no difference was found') could be read as saying the effect is absent."
-            )
-        if n_unchecked > 0:
-            summary_parts.append(
-                f"The LLM gave no usable answer for {n_unchecked:d} other "
+                f"The model gave no usable answer for {n_unchecked} other "
                 f"sentence{_plural(n_unchecked)}; please check "
                 f"{_plural(n_unchecked, 'it', 'them')} manually."
             )
         summary_text = " ".join(summary_parts)
 
+        about_model = [
+            f"We used the LLM model '{answers['model']}'.",
+            "We coded 924 sentences to validate this check with the model gpt-oss:120b.",
+            "The check also misses some misinterpretations, especially a conclusion that follows "
+            "correct wording ('did not differ significantly, so the groups were equal').",
+        ]
+        if n_flagged:
+            about_model.insert(
+                2,
+                "The percentages in the table come from that validation, and do not apply to other "
+                "models. It is possible that a flagged sentence is not a misinterpretation, but it "
+                "might still benefit from a more formal statement of the test result.",
+            )
+        if not answers["structured"]:
+            about_model.insert(
+                1,
+                "The provider does not support structured outputs for this schema, so prompt-based "
+                "extraction was used instead.",
+            )
         explanation = [
             "It is incorrect to infer that there is 'no effect', 'no difference', or that groups "
-            "are 'the same' after p > 0.05. It is possible that there is a true non-zero effect, "
-            "but that the study did not detect it. It is correct to say that an effect is "
-            "'not significantly' different.",
-            f"We used the LLM model '{answers['model']}' to check {len(judged):d} "
-            f"sentence{_plural(len(judged))} that "
-            f"report{_plural(len(judged), 's', '')} a nonsignificant p value.",
+            "are 'the same' after p > 0.05, because there can be a true non-zero effect that the "
+            "study did not detect. To conclude that an effect is absent or too small to matter, "
+            "specify the smallest effect size of interest and perform an equivalence test.",
+            "This module checks the sentence that reports a statistical test and the sentence "
+            "immediately following it. It does not check whether the test is misinterpreted in "
+            "other places in the article, such as the abstract or discussion. This should be "
+            "checked manually.",
+            " ".join(about_model),
         ]
-        if not answers["structured"]:
-            explanation.append(
-                "(The provider does not support structured outputs for this schema; used "
-                "prompt-based extraction instead.)"
-            )
-        explanation.append(
-            "This check makes mistakes. In our validation with the model gpt-oss:120b, about 94% "
-            "of the flags called 'clear misinterpretation' and 79% of those called 'possible "
-            "misinterpretation' were right. Check each flagged sentence yourself. The check can "
-            "miss a conclusion that follows correct wording ('did not differ significantly, so "
-            "the groups were equal')."
-        )
 
         guidance = [
             "For why a nonsignificant p value does not mean there is no evidence or support for a hypothesis, see:",

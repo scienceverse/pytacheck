@@ -23,7 +23,7 @@ def test_stat_p_nonsig_p_le_1_and_much_less_than() -> None:
     assert out.table["p_value"].iloc[0] == pytest.approx(0.12)
 
 
-def test_stat_p_nonsig_llm_judging_clear_vs_possible(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_stat_p_nonsig_llm_judging_red_vs_yellow(monkeypatch: pytest.MonkeyPatch) -> None:
     def fake_llm(**kwargs: object) -> pd.DataFrame:
         # Mark every judged sentence as misinterpreting non-significance as absence of effect
         df = kwargs["text"].copy()
@@ -47,7 +47,7 @@ def test_stat_p_nonsig_llm_judging_clear_vs_possible(monkeypatch: pytest.MonkeyP
     p_clear = pc.test_paper(["Men and women did not differ in height (p = .34)."])
     out_clear = module_run(p_clear, "stat_p_nonsig", llm=True)
     assert out_clear.traffic_light == "red"
-    assert out_clear.table["certainty"].iloc[0] == "clear"
+    assert out_clear.table["flag"].iloc[0] == "red"
 
     # Possible misinterpretation ("significant" in sentence but after claim so does not carry over -> yellow)
     p_poss = pc.test_paper(
@@ -55,7 +55,7 @@ def test_stat_p_nonsig_llm_judging_clear_vs_possible(monkeypatch: pytest.MonkeyP
     )
     out_poss = module_run(p_poss, "stat_p_nonsig", llm=True)
     assert out_poss.traffic_light == "yellow"
-    assert out_poss.table["certainty"].iloc[0] == "possible"
+    assert out_poss.table["flag"].iloc[0] == "yellow"
 
 
 def test_stat_check_sphericity_corrected_fit_and_permanova() -> None:
