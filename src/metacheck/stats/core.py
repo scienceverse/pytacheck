@@ -26,19 +26,47 @@ _PLAIN_EXP = compile_r(r"(?<=\d)\s?([eE])\s?[\u2212\u2013\u2010\u2011]\s?(?=\d)"
 _MSE_BETWEEN = compile_r(r"[,;]\s*MS[Ee]?\s*=\s*[\d.,]*\d(?=\s*[,;])", perl=True)
 _SEMI_BEFORE_P = compile_r(r"(?<=\d)\s*;\s*(?=[pP]\s?[<>=≤≥])", perl=True)
 _CAP_P = compile_r(r"(?<![\w.])P(?=\s?[<>=≤≥])", perl=True)
-_DEC_COMMA = compile_r(
-    r"([=<>≤≥]\s?[-−–]?\d+),(?=\d{1,2}\s*,\s*p\s?[<>=≤≥])",
-    perl=True,
+# A number with a decimal comma: a value after a comparison, or the one number of degrees of
+# freedom of t ("t(29,5)"). "F(1,29)" has two, and so has "t(1,47)", as some write an F-test's
+# t. "p = 0,042,": a comma with digits after it and no second one glued to them.
+_COMMA_VALUE = compile_r(
+    r"(?:[=<>≤≥]\s*[-−–‐‑—À⁻]?\s*|\bt\s*\(\s*(?=\d{2}))\K\d+,\d+(?!\d|[.,]\d)", perl=True
 )
+_POINT_VALUE = compile_r(r"[=<>≤≥]\s*(?:[-−–]\s*)?\d*\.\d", perl=True)
 _WORD_T_PAREN = compile_r(r"(?<=[a-z])(?<![tT][- ‐-–][tT]es)t(?=\s?\()", perl=True)
 _SPACED_T_MINUS = re.compile(
     r"(\b(?:[tr]\s*\(\s*\d+(?:\.\d+)?\s*\)|[zZ])\s*[=<>≤≥]\s*)([-−–])([ \t]+)(?=\.?[0-9])"
 )
 _P_POWER = re.compile(
-    r"(\bp\s*[=<>≤≥]\s*)([1-9](?:\.\d+)?)\s*(?:e|[x×*]\s*10\s*\^?)"
+    r"(\bp\s*[=<>≤≥]\s*)(?:([1-9](?:\.\d+)?)\s*(?:e|[x×*]\s*10\s*\^?)|10\s*\^?)"
     r"\s*[-−–]\s*(\d{1,3})(?![\da-z]|\.\d)",
     re.I,
 )
+# the signs of an exponent printed as a superscript ("10⁻¹³")
+_SUPERSCRIPT_POWER = re.compile(r"(?<=10)\s?[⁻À−–-][⁰¹²³⁴⁵⁶⁷⁸⁹]+")
+_SUPERSCRIPTS = str.maketrans("⁻À⁰¹²³⁴⁵⁶⁷⁸⁹", "--0123456789")
+
+
+def _decimal_points(sentence: str) -> str:
+    """The values of a sentence with their decimal comma as a point (``.stat_plain_numbers()``).
+
+    "1,234" is a thousand, unless the sentence writes another value with a decimal comma and
+    none with a point ("t(40) = 2,134, p = 0,039"). The sentence keeps its length.
+    """
+    from metacheck.statout.match_reported import _norm_num_text
+
+    if "," not in sentence:
+        return sentence
+    found = list(_COMMA_VALUE.finditer(sentence))
+    plain = [_norm_num_text(m.group()) for m in found]
+    if not any("." in p for p in plain):
+        return sentence
+    commas_only = _POINT_VALUE.search(sentence) is None
+    for m, p in zip(found, plain, strict=True):
+        if commas_only or "." in p:
+            at = m.start() + m.group().index(",")
+            sentence = f"{sentence[:at]}.{sentence[at + 1 :]}"
+    return sentence
 
 
 def _statcheck_text(text: str) -> tuple[str, list[tuple[int, int]] | None]:
@@ -52,6 +80,8 @@ def _statcheck_text(text: str) -> tuple[str, list[tuple[int, int]] | None]:
     from metacheck.stats.helpers import _df_brackets_one, _stat_numeric_text
 
     checked = _stat_numeric_text(text)
+    checked = _decimal_points(checked)
+    checked = _SUPERSCRIPT_POWER.sub(lambda m: m[0].translate(_SUPERSCRIPTS), checked)
     checked = _PLAIN_EXP.sub(r"\1-", checked)
     # Move the space in "t(20)=− 2.00" or "z = – 1.48" before the minus (and
     # normalise en-dash to plain "-") so statcheck reads the sign without
@@ -64,7 +94,6 @@ def _statcheck_text(text: str) -> tuple[str, list[tuple[int, int]] | None]:
     struct = _ETA_SQUARED_P.sub(lambda m: f"{m[1]}p{m[3]}{m[2]}{m[4]}", struct)
     struct = _SEMI_BEFORE_P.sub(", ", struct)
     struct = _CAP_P.sub("p", struct)
-    struct = _DEC_COMMA.sub(r"\1.", struct)
     struct = _WORD_T_PAREN.sub("t:", struct)
 
     exact_offsets = len(struct) == len(text) and (
@@ -81,9 +110,10 @@ def _statcheck_text(text: str) -> tuple[str, list[tuple[int, int]] | None]:
 
     def decimal(m: re.Match[str]) -> str:
         power = int(m[3])
-        if not 1 <= power <= 307:
+        # ("p = 10^-12" gives the order of magnitude, not a value to check)
+        if not 1 <= power <= 307 or (m[2] is None and "=" in m[1]):
             return m[0]
-        result = m[1] + "0." + "0" * (power - 1) + m[2].replace(".", "")
+        result = m[1] + "0." + "0" * (power - 1) + (m[2] or "1").replace(".", "")
         if exact_offsets:
             shift = (shifts[-1][1] if shifts else 0) + len(m[0]) - len(result)
             shifts.append((m.end() - shift, shift))
@@ -110,7 +140,7 @@ def stats(
     OneTailedTxt: bool = False,
     AllPValues: bool = False,
     *,
-    include_tables: bool = False,
+    include_tables: bool = True,
 ) -> pd.DataFrame:
     """Check the statistics in a paper, paper list, text table or strings (``stats()``).
 
@@ -129,13 +159,14 @@ def stats(
     settings are ordinary keyword (or positional) arguments, so a misspelt
     or abbreviated name raises :class:`TypeError` (R matched unique prefixes)
     and invalid values :class:`ValueError`.
+
+    With *include_tables* (the default, as in metacheck), the rows of a paper's tables are
+    checked too, each read as one line of text (:func:`~metacheck.text.text_search`).
     """
-    from metacheck.papers.model import Paper, PaperList
     from metacheck.stats.helpers import _stat_formatted_text
     from metacheck.stats.statcheck import _statcheck_quiet
     from metacheck.text.search import text_search
 
-    orig_input = text
     # a character vector is searched as a text table, one row per string
     # (metacheck 0.4.3.7; it stopped with "argument is of length zero", U4)
     if isinstance(text, str):
@@ -146,15 +177,7 @@ def stats(
         )
 
     # lines with stats must have at least one number
-    table: pd.DataFrame = text_search(text, "[0-9]")
-
-    # Optionally scan inline reported tests inside bibr table.contents cells
-    if include_tables and isinstance(orig_input, Paper | PaperList):
-        cell_rows = _table_cell_stat_rows(orig_input)
-        if cell_rows is not None and len(cell_rows):
-            from metacheck._r.frames import bind_rows
-
-            table = bind_rows([table, cell_rows]).reset_index(drop=True)
+    table: pd.DataFrame = text_search(text, "[0-9]", tables=include_tables)
 
     # Repair statistical superscripts/subscripts from bibr's text.formatted for
     # statcheck scanning only, leaving table["text"] as the paper's original text.
@@ -219,65 +242,9 @@ def _statcheck_raw(raw: Any, printed: Any) -> Any:
     return raw if m is None else m.group()
 
 
-_INLINE_STAT_CELL = re.compile(r"[=<>\u2264\u2265]")
-
-
-def _table_cell_stat_rows(paper: Any) -> pd.DataFrame | None:
-    """Extract table cells that contain digits and a comparator for statcheck scanning."""
-    from metacheck._values import is_missing
-    from metacheck.papers.tables import paper_table
-    from metacheck.statout.match_table import (
-        _table_contents_depths,
-        _table_effective_contents,
-        _table_split_header,
-    )
-    from metacheck.text.extract import _cells
-
-    tb = paper_table(paper, "table")
-    if not len(tb) or not ({"contents", "html"} & set(tb.columns)):
-        return None
-    pids = tb["paper_id"].tolist()
-    sids = tb["section_id"].tolist() if "section_id" in tb.columns else [None] * len(tb)
-    tids = tb["text_id"].tolist() if "text_id" in tb.columns else [None] * len(tb)
-    depths = _table_contents_depths(paper)
-    rows: list[tuple[Any, Any, Any, str]] = []
-    for i in range(len(tb)):
-        eff = _table_effective_contents(tb, i, depths[i])
-        if eff is None:
-            continue
-        ct, depth = eff
-        pid, sid, tid = pids[i], sids[i], tids[i]
-        _, data_rows = _table_split_header([_cells(r) for r in ct], depth)
-        for row in data_rows:
-            for val in row:
-                if is_missing(val):
-                    continue
-                s = str(val).strip()
-                if len(s) >= 8 and any(ch.isdigit() for ch in s) and _INLINE_STAT_CELL.search(s):
-                    rows.append((pid, sid, tid, s))
-    if not rows:
-        return None
-    return pd.DataFrame(
-        {
-            "paper_id": pd.Series([r[0] for r in rows], dtype="string"),
-            "section_id": pd.Series([r[1] for r in rows], dtype="Int64"),
-            "text_id": pd.Series([r[2] for r in rows], dtype="Int64"),
-            "text": pd.Series([r[3] for r in rows], dtype="string"),
-        }
-    )
-
-
 # ---------------------------------------------------------------------------
 # One-sided tests, bounds and variance tests (metacheck #695, points 5 and 6)
 # ---------------------------------------------------------------------------
-
-
-def _decimals(s: str) -> int:
-    """R ``decimals()`` of ``R/stats.R``: the number of decimals of the first number in *s*."""
-    s = re.sub(r"^[^0-9.]*", "", s)
-    if "." not in s:
-        return 0
-    return len(re.sub(r"^[^.]*\.", "", re.sub(r"[^0-9.].*$", "", s, count=1), count=1))
 
 
 def _num(x: Any) -> float:
@@ -312,7 +279,23 @@ def _raw_parts(raw: Any) -> tuple[str, str]:
     return test_txt, p_txt
 
 
-def _fits_range(comp: Any, rp: float, d_p: int, p_rng: tuple[float, float]) -> bool | None:
+def _half_units(raw: Any) -> tuple[float, float]:
+    """Half a unit of the last digit of the statistic and of the p in a statcheck ``raw``.
+
+    Port of ``.stat_half_units()``: 0.005 for "t(40) = 2.50", 0.0005 for "p = .028", so the
+    values that round to them. The decimals are those of ``_norm_value()``, which counts an
+    exponent: "p = 2.0e-13" was read as a p with one decimal, so that every p below .05 fitted it.
+    """
+    from metacheck.statout.match_reported import _norm_value
+    from metacheck.stats.helpers import _stat_numeric_text
+
+    test_txt, p_txt = (_stat_numeric_text(x) for x in _raw_parts(raw))
+    d_t = _norm_value(test_txt)["dec"]
+    d_p = _norm_value(p_txt, ten_power=True)["dec"]
+    return 0.5 * 10.0**-d_t, 0.5 * 10.0 ** -max(d_p, 1)
+
+
+def _fits_range(comp: Any, rp: float, half_p: float, p_rng: tuple[float, float]) -> bool | None:
     """Whether the reported p (``comp`` ``rp``) agrees with the range of possible p-values."""
     if math.isnan(p_rng[0]) or math.isnan(p_rng[1]):
         return None
@@ -320,7 +303,6 @@ def _fits_range(comp: Any, rp: float, d_p: int, p_rng: tuple[float, float]) -> b
         return p_rng[0] < rp
     if comp == ">":
         return p_rng[1] > rp
-    half_p = 0.5 * 10.0 ** -max(d_p, 1)
     return p_rng[0] <= rp + half_p and p_rng[1] >= rp - half_p
 
 
@@ -413,9 +395,7 @@ def _stat_bound_or_variance_fits(table: pd.DataFrame) -> list[bool | None]:
         )
         if not bound and not variance:
             continue
-        test_txt, p_txt = _raw_parts(raw_col[i])
-        d_t, d_p = _decimals(test_txt), _decimals(p_txt)
-        half_t = 0.5 * 10.0**-d_t
+        half_t, half_p = _half_units(raw_col[i])
         # the statistic's possible values
         if tcomp == "<":
             rng = (0.0, tv + half_t)
@@ -431,7 +411,7 @@ def _stat_bound_or_variance_fits(table: pd.DataFrame) -> list[bool | None]:
         out[i] = _fits_range(
             None if (comp_raw is None or comp_raw is pd.NA or pd.isna(comp_raw)) else str(comp_raw),
             rp,
-            d_p,
+            half_p,
             p_rng,
         )
     return out
@@ -554,6 +534,65 @@ def _paper_says_one_sided(paper: Any) -> pd.Series:
     return out.astype(bool)
 
 
+# The corrections for multiple comparisons a paper can name.
+_CORRECTIONS = {
+    "Bonferroni": r"\bbonferroni",
+    "Holm": r"\bholm\b(?!\s+et\b)",
+    "Hochberg": r"(?<!benjamini)(?<!benjamini[^a-z])(?<!benjamini and )(?<!benjamini & )\bhochberg",
+    "false discovery rate": r"\bfdr\b|false[- ]discovery|benjamini",
+    "Tukey": r"\btukey|\bHSD\b",
+    "Games-Howell": r"\bgames[^a-z]{0,3}howell",
+    "Dunnett": r"\bdunnett",
+    "Scheff\u00e9": "\\bscheff[e\u00e9]",
+    "\u0160id\u00e1k": "(?<![a-z])[s\u0161]id[a\u00e1]k",
+}
+_ABOUT_TESTS = (
+    r"correct|adjust|post[- ]?hoc|compar|pairwise|contrast|\btests?\b|\bHSD\b|\bp[- ]?values?\b"
+    r"|\bp\s*[=<>]"
+)
+_UNNAMED_CORRECTION = (
+    r"\b(?:correct|adjust)\w*\s+(?:\w+\s+){0,3}for\s+(?:the\s+)?(?:multiple|multiplicity|family-?wise)|"
+    r"\bmultiple[- ](?:comparisons?|testing|tests?)[- ](?:correct|adjust)"
+)
+_NOT_A_CORRECTED_P = (
+    r"\b(?:not|never)\s+(?:\w+[- ]){0,2}(?:correct|adjust)(?:ed|ing)?\b|"
+    r"\b(?:no|without)\s+(?:\w+[- ]){0,3}(?:correct|adjust)|"
+    "\\b(?:correct|adjust)\\w*\\s+(?:the\\s+|our\\s+)?(?:alpha|\u03b1|significance\\s+(?:level|threshold|criterion)|threshold|critical)|"
+    "\\b(?:alpha|\u03b1|significance\\s+(?:level|threshold|criterion))(?:\\s+\\w+){0,3}\\s+(?:correct|adjust)"
+)
+
+
+def _paper_names_correction(paper: Any) -> dict[str, list[str]]:
+    """The corrections for multiple comparisons that each paper names, by ``paper_id`` (#992).
+
+    Port of ``.paper_names_correction()``. Only the papers that name one outside their reference
+    list are in the result; the list is empty for a correction without a name ("corrected for
+    multiple comparisons"). statcheck computes the uncorrected p, so stat_check tells the reader
+    when a flagged p can be a corrected one. A name counts only in a sentence about a test,
+    comparison or correction ("Tukey boxplots" and "Holm et al." do not). A sentence that says
+    that nothing was corrected, or that the alpha level was, does not count: the p is then an
+    uncorrected one.
+    """
+
+    def rx(pattern: str) -> Any:
+        return compile_r(pattern, ignore_case=True, perl=True)
+
+    tx = _non_ref_text_rows(paper)
+    if not isinstance(tx, pd.DataFrame) or not len(tx) or "text" not in tx.columns:
+        return {}
+    names = {name: rx(pattern) for name, pattern in _CORRECTIONS.items()}
+    about, unnamed, not_p = rx(_ABOUT_TESTS), rx(_UNNAMED_CORRECTION), rx(_NOT_A_CORRECTED_P)
+    found: dict[str, set[str]] = {}
+    for pid, text in zip(tx["paper_id"].tolist(), tx["text"].tolist(), strict=True):
+        if pd.isna(text) or pd.isna(pid):
+            continue
+        text = str(text)
+        here = {n for n, r in names.items() if r.search(text)} if about.search(text) else set()
+        if (here or unnamed.search(text)) and not not_p.search(text):
+            found.setdefault(str(pid), set()).update(here)
+    return {pid: [n for n in _CORRECTIONS if n in here] for pid, here in found.items()}
+
+
 def _stat_one_sided_fits(table: pd.DataFrame) -> list[bool | None]:
     """Port of ``.stat_one_sided_fits()`` of ``R/stats.R``.
 
@@ -590,23 +629,20 @@ def _stat_one_sided_fits(table: pd.DataFrame) -> list[bool | None]:
             or not (test_type == "t" or (test_type == "F" and df1 == 1))
         ):
             continue
-        test_txt, p_txt = _raw_parts(raw_col[i])
-        d_t, d_p = _decimals(test_txt), _decimals(p_txt)
+        half_t, half_p = _half_units(raw_col[i])
         # the statistic's possible values, given its rounding, and the two-sided p
-        lo = max(0.0, tv - 0.5 * 10.0**-d_t)
-        hi = tv + 0.5 * 10.0**-d_t
+        lo = max(0.0, tv - half_t)
+        hi = tv + half_t
         p2 = [_p_of(test_type, 1.0, df2, v) for v in (hi, lo)]
         comp_raw = pcomp_col[i]
         comp = (
             None if (comp_raw is None or comp_raw is pd.NA or pd.isna(comp_raw)) else str(comp_raw)
         )
-        own_words = (
-            not pd.isna(text_col[i]) and own_rx.search(str(text_col[i])) is not None
-        )
+        own_words = not pd.isna(text_col[i]) and own_rx.search(str(text_col[i])) is not None
         ranges = [(p2[0] / 2, p2[1] / 2)]
         if comp != ">" or rp >= 0.5 or own_words:
             ranges.append((1 - p2[1] / 2, 1 - p2[0] / 2))
-        fits = [_fits_range(comp, rp, d_p, r) for r in ranges]
+        fits = [_fits_range(comp, rp, half_p, r) for r in ranges]
         out[i] = _r_any(fits)
     return out
 

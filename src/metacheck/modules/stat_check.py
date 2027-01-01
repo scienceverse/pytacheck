@@ -14,6 +14,7 @@ from metacheck.stats.core import (
     _SPHERICITY_WORDS,
     _TWO_SIDED_WORDS,
     _non_ref_text_rows,
+    _paper_names_correction,
     _paper_says_one_sided,
     _stat_bound_or_variance_fits,
     _stat_corrected_fits,
@@ -80,6 +81,30 @@ def _fmt_computed_p(v: float) -> str:
     return s if s else "0"
 
 
+def _correction_text(table: pd.DataFrame, errors: np.ndarray, paper: Any) -> list[str]:
+    """What the report says when a flagged p can be one corrected for multiple comparisons.
+
+    A paper with a flagged p above statcheck's names such a correction (#992). The flag stays.
+    """
+    too_high = errors & (table["reported_p"] > table["computed_p"]).fillna(False).to_numpy(bool)
+    flagged = {str(pid) for pid in table.loc[too_high, "paper_id"].tolist()}
+    if not flagged:
+        return []
+    named = {p: n for p, n in _paper_names_correction(paper).items() if p in flagged}
+    if not named:
+        return []
+    methods = list(dict.fromkeys(name for names in named.values() for name in names))
+    several = table["paper_id"].nunique(dropna=False) > 1
+    return [
+        ("At least one paper" if several else "This paper")
+        + " mentions a correction for multiple comparisons"
+        + (f" ({', '.join(methods)})" if methods else "")
+        + ". StatCheck recomputes p-values without such a correction, so a corrected p-value is "
+        "listed here even when it is right. This can explain only reported p-values that are "
+        "higher than the recomputed ones."
+    ]
+
+
 @module(
     title="StatCheck",
     description="Check consistency of p-values and test statistics",
@@ -88,11 +113,11 @@ def _fmt_computed_p(v: float) -> str:
 
         Statcheck was developed by Michèle Nuijten and Sacha Epskamp.
 
-        Statcheck considers p = 0.000 an error, as you should report p < 0.001. Furthermore, p < 0.03 is an error if the p-value was 0.031, and one should simply report exact p-values (p = 0.031). When the sentence of a test says it is one-sided ("one-tailed", "one-sided" or "directional"), a p-value that fits a one-sided test counts as consistent (statcheck's `OneTailedTxt` setting; #695). When the paper mentions a one-sided test or a directional hypothesis anywhere outside its reference list (other than to say that it had none), this holds for all its t-tests and its F-tests with 1 numerator degree of freedom whose own sentence does not say "two-tailed", and in both directions: a p-value counts as consistent when it is half the two-sided p, or 1 minus that half for an effect against the predicted direction. As "p > .05" fits the second value for every test, it counts there only when the sentence of the test says it is one-sided. A test in a sentence with a phrase such as "equivalence test", "TOST" or "two one-sided tests" is left out, as the p-value of an equivalence test does not test the difference. A test in a sentence that names a permutation test or PERMANOVA is left out as well, as its p-value is not found from the t or F distribution. An equivalence test described in other words can still be flagged. A statistic written with "<" or ">" is read as a bound, and in a sentence about equal variances an F-test's two-sided p (twice the smaller tail) counts as consistent. A p-value that is larger than the recomputed one counts as consistent when the sentence of the test names a correction for several tests or for sphericity, such as Tukey, Bonferroni, Holm or Greenhouse-Geisser (also by its epsilon, "ε = .78"). When only another sentence names one for sphericity, an F-test whose p-value it could explain is still flagged, with a note. For more information, see [StatCheck](https://statcheck.io/).
+        Statcheck considers p = 0.000 an error, as you should report p < 0.001. Furthermore, p < 0.03 is an error if the p-value was 0.031, and one should simply report exact p-values (p = 0.031). When the sentence of a test says it is one-sided ("one-tailed", "one-sided" or "directional"), a p-value that fits a one-sided test counts as consistent (statcheck's `OneTailedTxt` setting; #695). When the paper mentions a one-sided test or a directional hypothesis anywhere outside its reference list (other than to say that it had none), this holds for all its t-tests and its F-tests with 1 numerator degree of freedom whose own sentence does not say "two-tailed", and in both directions: a p-value counts as consistent when it is half the two-sided p, or 1 minus that half for an effect against the predicted direction. As "p > .05" fits the second value for every test, it counts there only when the sentence of the test says it is one-sided. A test in a sentence with a phrase such as "equivalence test", "TOST" or "two one-sided tests" is left out, as the p-value of an equivalence test does not test the difference. A test in a sentence that names a permutation test or PERMANOVA is left out as well, as its p-value is not found from the t or F distribution. An equivalence test described in other words can still be flagged. A statistic written with "<" or ">" is read as a bound, and in a sentence about equal variances an F-test's two-sided p (twice the smaller tail) counts as consistent. A p-value that is larger than the recomputed one counts as consistent when the sentence of the test names a correction for several tests or for sphericity, such as Tukey, Bonferroni, Holm or Greenhouse-Geisser (also by its epsilon, "ε = .78"). When only another sentence names one for sphericity, an F-test whose p-value it could explain is still flagged, with a note. When only another sentence names one for multiple comparisons, a p-value that is higher than the recomputed one is still flagged, as Statcheck computes the uncorrected p-value, and the report says so. For more information, see [StatCheck](https://statcheck.io/).
 
         Statcheck reads tests in APA style. The module also reads them with a capital P or a semicolon before the p-value, with a mean square error between the test and its p-value ("F(1, 28) = 7.80, MSE = 0.02, p = .009"), and with the degrees of freedom as a subscript ("F1,97 = 7.80") or after the value ("F = 11.12, df = 1/87"). The report shows these tests in APA style, next to their sentence as it is in the paper.
 
-        This module only checks statistical results reported in the running text of the manuscript. It cannot (yet) process statistics reported only in tables.
+        This module checks the statistical results in the running text of the manuscript and in the rows of its tables. A table row is read as one line of text, in which a value below a heading that names a statistic is written as in a sentence ("t = 5.25, p < .001"); see `text_search()`. A test in a table whose degrees of freedom stand in another column or row than its value is not checked. The validation below was done before tables were read.
 
         <validation>In a sample of 685 tests with 34 instances of inconsistent reporting, Statcheck correctly detected 34 of them, and incorrectly identified 26. Therefore 0% of true instances were missed, and 43% of detections were false positives. These figures are for Statcheck itself. They were measured before this module added its rules for one-sided tests, equivalence tests, bounds, tests of equal variances and corrected p-values, so the module's own error rates can differ. See <https://osf.io/preprints/psyarxiv/tcxaj_v1/> for more details of the validation.</validation>
     """,
@@ -199,11 +224,7 @@ def stat_check(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa: 
             if sph_pids:
                 sph_fits = _stat_sphericity_fits(table)
                 for i in range(len(table)):
-                    if (
-                        is_error[i]
-                        and str(table["paper_id"].iloc[i]) in sph_pids
-                        and sph_fits[i]
-                    ):
+                    if is_error[i] and str(table["paper_id"].iloc[i]) in sph_pids and sph_fits[i]:
                         notes[i] = _SPHERICITY_NOTE
         table["note"] = pd.Series(notes, index=table.index, dtype=_STRING_DTYPE)
 
@@ -263,7 +284,8 @@ def stat_check(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa: 
         ]
         report = [
             _RED_REPORT,
-            scroll_table(report_table, colwidths=["10em", None, None, None]),
+            *_correction_text(table, errors, paper),
+            scroll_table(report_table, colwidths=["10em", None, None, None], maxchars=1000),
             collapse_section(guidance),
         ]
 
