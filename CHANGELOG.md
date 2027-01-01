@@ -8,6 +8,7 @@ package's. The R commit each release is compared against is in
 ## Unreleased
 
 - **Fixed (reports):** with markdown-it-py 4.3 or later, a plain `<` in a text took everything up to the next tag of the paragraph with it: `small (p < .05) and <em>large</em>` became `small (p <em>large</em>`. With 4.4 or later the library's own rules for tags are used again.
+- **Fixed (`concepts` extra):** `pip install "metacheck[concepts]"` no longer installs tokenizers 1.0, which removed the functions the local concept classifier calls. With it, `data_check` could not load the classifier, said so once, and used the rules or the LLM for column concepts instead.
 
 ## 0.4.0a3
 
