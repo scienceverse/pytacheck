@@ -11,6 +11,7 @@
 "inst/schema/paper.json" = ["src/metacheck/resources/schema/paper.json"]
 "inst/demos" = ["src/metacheck/resources/demos"]
 "inst/modules/marginal.R" = ["src/metacheck/modules/marginal.py"]
+"R/mod-marginal.R" = ["src/metacheck/modules/_marginal.py"]
 
 [functions]
 paper = "metacheck.papers.io:paper"
@@ -61,3 +62,9 @@ cap_gate_count = "metacheck.report.blocks:cap_gate_count"
 ".is_web_address" = "metacheck.utils:_is_web_address"
 ".paper_links" = "metacheck.papers.tables:_paper_links"
 ".paper_notice" = "metacheck.papers.tables:_paper_notice"
+".marginal_pattern" = "metacheck.modules._marginal:marginal_pattern"
+".marginal_p_follows" = "metacheck.modules._marginal:_p_follows"
+".marginal_denied" = "metacheck.modules._marginal:marginal_denied"
+".marginal_term_denied" = "metacheck.modules._marginal:_term_denied"
+".marginal_tend_not_sig" = "metacheck.modules._marginal:_tend_not_sig"
+".marginal_flag" = "metacheck.modules._marginal:marginal_flag"

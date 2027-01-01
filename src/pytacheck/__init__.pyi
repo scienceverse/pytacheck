@@ -22,6 +22,8 @@ from metacheck.archives.ckan import ckan_info as ckan_info
 from metacheck.archives.ckan import ckan_links as ckan_links
 from metacheck.archives.cran import cran_info as cran_info
 from metacheck.archives.cran import cran_links as cran_links
+from metacheck.archives.datacite import datacite_related_deposits as datacite_related_deposits
+from metacheck.archives.datacite import unknown_doi_links as unknown_doi_links
 from metacheck.archives.dataone import dataone_info as dataone_info
 from metacheck.archives.dataone import dataone_links as dataone_links
 from metacheck.archives.dataverse import dataverse_file_download as dataverse_file_download
@@ -252,7 +254,6 @@ from metacheck.io.read import read as read
 from metacheck.llm.cache import llm_cache as llm_cache
 from metacheck.llm.cache import llm_cache_clear as llm_cache_clear
 from metacheck.llm.core import llm as llm
-from metacheck.llm.core import llm_max_active as llm_max_active
 from metacheck.llm.core import llm_max_calls as llm_max_calls
 from metacheck.llm.core import llm_max_tokens as llm_max_tokens
 from metacheck.llm.core import llm_model as llm_model
@@ -392,6 +393,8 @@ from metacheck.text import extract_tests as extract_tests
 from metacheck.text import extract_urls as extract_urls
 from metacheck.text import json_expand as json_expand
 from metacheck.text import search_text as search_text
+from metacheck.text import study_paragraphs as study_paragraphs
+from metacheck.text import study_sections as study_sections
 from metacheck.text import text_expand as text_expand
 from metacheck.text import text_search as text_search
 from metacheck.text.randomization import randomization_sentences as randomization_sentences

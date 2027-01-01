@@ -3,6 +3,7 @@
 "inst/modules/all_p_values.R" = ["src/metacheck/modules/all_p_values.py"]
 "inst/modules/stat_p_exact.R" = ["src/metacheck/modules/stat_p_exact.py"]
 "inst/modules/stat_p_nonsig.R" = ["src/metacheck/modules/stat_p_nonsig.py"]
+"R/mod-stat_p_nonsig.R" = ["src/metacheck/modules/stat_p_nonsig.py"]
 
 [functions]
 "module:all_p_values" = "metacheck.modules.all_p_values:all_p_values"
@@ -11,3 +12,12 @@
 # bibentry objects defined at the bottom of stat_p_nonsig.R, stored as their format_ref() HTML
 "aczel2018" = "metacheck.modules.stat_p_nonsig:_ACZEL_2018"
 "murphy2025" = "metacheck.modules.stat_p_nonsig:_MURPHY_2025"
+".p_nonsig_type_spec" = "metacheck.modules.stat_p_nonsig:_p_nonsig_type_spec"
+".p_nonsig_is_sig" = "metacheck.modules.stat_p_nonsig:_p_nonsig_is_sig"
+".p_nonsig_not_reliable" = "metacheck.modules.stat_p_nonsig:_p_nonsig_not_reliable"
+".p_nonsig_denial" = "metacheck.modules.stat_p_nonsig:_p_nonsig_denial"
+".p_nonsig_sentences" = "metacheck.modules.stat_p_nonsig:_p_nonsig_sentences"
+".p_nonsig_ask" = "metacheck.modules.stat_p_nonsig:_p_nonsig_ask"
+".p_nonsig_verdict" = "metacheck.modules.stat_p_nonsig:_p_nonsig_verdict"
+".p_nonsig_report_table" = "metacheck.modules.stat_p_nonsig:_p_nonsig_report_table"
+".p_nonsig_carries_over" = "metacheck.modules.stat_p_nonsig:_p_nonsig_carries_over_one"
