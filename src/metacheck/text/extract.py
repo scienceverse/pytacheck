@@ -273,7 +273,7 @@ def extract_urls(paper: Any) -> pd.DataFrame:
     text table).
     """
     _check_pattern(_URL.src, _URL.icase, _URL.perl, _URL.fixed)
-    doc, is_vector = search_doc(paper)
+    doc, is_vector = search_doc(paper, tables=True)
     s = _Search(doc, is_vector, False)
     if not is_vector and "text" not in doc.missing:
         # every URL match contains a match of _URL_ANY, so only those rows are searched

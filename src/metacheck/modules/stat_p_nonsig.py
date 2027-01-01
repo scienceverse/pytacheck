@@ -269,9 +269,7 @@ def _p_nonsig_carries_over_one(sentence: str, phrase: str) -> bool:
         return False
     starts_no = re.search(r"^no\b", p, re.IGNORECASE) is not None
     return bool(
-        re.search(
-            rf"\b{_CARRY_CONTRAST}", between + ("no" if starts_no else ""), re.IGNORECASE
-        )
+        re.search(rf"\b{_CARRY_CONTRAST}", between + ("no" if starts_no else ""), re.IGNORECASE)
         or re.search(rf"^{_CARRY_CONTRAST}", p, re.IGNORECASE)
         or (re.search(r",\s*$", between) and starts_no)
     )
@@ -285,9 +283,7 @@ _CI_PATTERN = (
 )
 
 
-def _p_nonsig_sentences(
-    nonsig: pd.DataFrame, p_values: pd.DataFrame, paper: Any
-) -> pd.DataFrame:
+def _p_nonsig_sentences(nonsig: pd.DataFrame, p_values: pd.DataFrame, paper: Any) -> pd.DataFrame:
     """Port of ``.p_nonsig_sentences()``."""
     from metacheck.text.expand import text_expand
     from metacheck.text.search import text_search
@@ -346,9 +342,7 @@ def _p_nonsig_sentences(
         f"<statistic_of_interest>{st}</statistic_of_interest>\n"
         f"<sentence>{se}</sentence>\n"
         f"<next_sentence>{nx}</next_sentence>"
-        for st, se, nx in zip(
-            sentences["statistic"].tolist(), sent_strs, next_strs, strict=True
-        )
+        for st, se, nx in zip(sentences["statistic"].tolist(), sent_strs, next_strs, strict=True)
     ]
     return sentences
 
@@ -634,7 +628,9 @@ def _p_nonsig_report_table(judged: pd.DataFrame) -> pd.DataFrame:
     },
 )
 def stat_p_nonsig(
-    paper: Any, seed: int = 8675309, llm: bool | None = None  # noqa: ARG001
+    paper: Any,
+    seed: int = 8675309,
+    llm: bool | None = None,  # noqa: ARG001
 ) -> dict[str, Any]:
     """Port of ``inst/modules/stat_p_nonsig.R::stat_p_nonsig()``."""
     from metacheck.llm.core import llm_max_calls, llm_use
@@ -769,11 +765,7 @@ def stat_p_nonsig(
 
         tl = "red" if n_clear > 0 else ("yellow" if (n_possible + n_unchecked) > 0 else "green")
         found_parts = [
-            *(
-                [f"{n_clear:d} clear misinterpretation{_plural(n_clear)}"]
-                if n_clear > 0
-                else []
-            ),
+            *([f"{n_clear:d} clear misinterpretation{_plural(n_clear)}"] if n_clear > 0 else []),
             *(
                 [f"{n_possible:d} possible misinterpretation{_plural(n_possible)}"]
                 if n_possible > 0
@@ -834,7 +826,10 @@ def stat_p_nonsig(
         report = [
             *explanation,
             scroll_table(
-                _p_nonsig_report_table(judged), colwidths=[0.1, 0.45, 0.15, 0.3], maxrows=10
+                _p_nonsig_report_table(judged),
+                colwidths=[0.1, 0.4, 0.15, 0.35],
+                maxrows=10,
+                maxchars=1000,
             ),
             collapse_section(guidance),
         ]
@@ -875,7 +870,7 @@ def stat_p_nonsig(
 
         report = [
             *explanation,
-            scroll_table(report_table, colwidths=[0.1, 0.9], maxrows=10),
+            scroll_table(report_table, colwidths=[0.1, 0.9], maxrows=10, maxchars=1000),
             collapse_section(guidance),
         ]
 

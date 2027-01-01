@@ -640,7 +640,9 @@ def test_ref_consistency_incomplete_gating_and_citation_linking() -> None:
                     "text_id": pd.Series([1, 2], dtype="Int64"),
                     "paragraph_id": pd.Series([1, 2], dtype="Int64"),
                     "section_id": pd.Series([1, 2], dtype="Int64"),
-                    "text": pd.Series(["Some text.", "Smith, A. (2020). Uncited work."], dtype="string"),
+                    "text": pd.Series(
+                        ["Some text.", "Smith, A. (2020). Uncited work."], dtype="string"
+                    ),
                 }
             ),
             "section": pd.DataFrame(
@@ -737,14 +739,16 @@ def test_notice_related_and_statements_and_licenses_and_peer_review() -> None:
     )
     assert _paper_notice(retraction_notice)[retraction_notice.paper_id] == "a retraction notice"
 
-    # funding_check: info_match.funder + section_type == "funding"
+    # funding_check: info_match.funder (context only, #861) + section_type == "funding"
     f_paper = _make_paper(
         ["We ran a study."],
+        info_extra={"doi": "10.1234/abc"},
         tables={
             "info_match": pd.DataFrame(
                 [
                     {
                         "service": "crossref",
+                        "doi": "10.1234/abc",
                         "score": 1.0,
                         "funder": [
                             {"name": "ERC", "doi": "10.13039/501100000781", "award": ["12345"]}
@@ -755,21 +759,30 @@ def test_notice_related_and_statements_and_licenses_and_peer_review() -> None:
         },
     )
     f_out = pc.module_run(f_paper, "funding_check")
-    assert f_out.traffic_light == "green"
-    assert int(f_out.summary_table["funder_n"].iloc[0]) == 1
+    assert f_out.traffic_light == "red"
+    assert int(f_out.summary_table["funder_n"].iloc[0]) == 0
+    assert f_out.matched_funders["funder"].tolist() == ["ERC"]
 
     # open_practices: info.open_practices_statement + author.role + info_match license_spdx
     op_paper = _make_paper(
         ["We studied memory."],
         info_extra={
-            "open_practices_statement": "All data are openly available at https://osf.io/xyz99/."
+            "doi": "10.1234/abc",
+            "open_practices_statement": "All data are openly available at https://osf.io/xyz99/.",
         },
         tables={
             "author": pd.DataFrame(
                 [{"author_id": 1, "given": "A", "family": "B", "role": ["Writing"]}]
             ),
             "info_match": pd.DataFrame(
-                [{"service": "crossref", "score": 1.0, "license_spdx": "CC-BY-4.0"}]
+                [
+                    {
+                        "service": "crossref",
+                        "score": 1.0,
+                        "doi": "10.1234/abc",
+                        "license_spdx": "CC-BY-4.0",
+                    }
+                ]
             ),
         },
     )
@@ -783,15 +796,23 @@ def test_notice_related_and_statements_and_licenses_and_peer_review() -> None:
     assert pc.module_run(lc_cp, "license_check").traffic_light == "yellow"
 
     lc_im = _make_paper(
+        info_extra={"doi": "10.1234/abc"},
         tables={
             "info_match": pd.DataFrame(
-                [{"service": "crossref", "score": 1.0, "license_spdx": "CC-BY-4.0"}]
+                [
+                    {
+                        "service": "crossref",
+                        "score": 1.0,
+                        "doi": "10.1234/abc",
+                        "license_spdx": "CC-BY-4.0",
+                    }
+                ]
             )
-        }
+        },
     )
     lc_im_out = pc.module_run(lc_im, "license_check")
-    assert lc_im_out.traffic_light == "green"
-    assert lc_im_out.table["found_by"].iloc[0] == "info_match"
+    assert lc_im_out.traffic_light == "info"
+    assert lc_im_out.table["found_by"].iloc[0] == "match"
 
     lc_url = _make_paper(
         tables={

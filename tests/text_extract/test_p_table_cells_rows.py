@@ -35,9 +35,7 @@ def _paper_with_table(
     return pc.Paper(
         "tbl_p_test",
         info=pd.DataFrame([{"paper_id": "tbl_p_test", "schema_version": "13.0"}]),
-        section=pd.DataFrame(
-            [{"section_id": 1, "header": "Results", "section_type": "results"}]
-        ),
+        section=pd.DataFrame([{"section_id": 1, "header": "Results", "section_type": "results"}]),
         text=pd.DataFrame(text_rows),
         table=pd.DataFrame(
             [

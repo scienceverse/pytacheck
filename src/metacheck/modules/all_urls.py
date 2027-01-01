@@ -284,6 +284,7 @@ def _table_link_rows(
         link_text=table_links["link_text"],
         start=table_links["start"],
         source="link",
+        from_table=table_links["table_id"],
     )
 
 
@@ -435,6 +436,11 @@ def _merge(links: pd.DataFrame, found: pd.DataFrame, positions: list[int]) -> pd
     URL as a link to a page on it. A link whose URL is printed takes the printed
     form as its ``text``; one printed longer than bibr read it (a line break
     inside the URL) also takes the longer URL.
+
+    A URL found in a row of a table is compared with the links in the cells of
+    that table too (``from_table``), which have no place of their own. The link
+    that matches gets the place of the row, once: the same URL in another row
+    is a link of its own.
     """
     keep: list[int] = []
     text = links["text"].astype("object").tolist()
@@ -446,11 +452,23 @@ def _merge(links: pd.DataFrame, found: pd.DataFrame, positions: list[int]) -> pd
     for i, (pid, tid) in enumerate(zip(links["paper_id"], links["text_id"], strict=True)):
         if not pd.isna(tid):
             by_sentence.setdefault((pid, tid), []).append(i)
+    by_table: dict[tuple[Any, Any], list[int]] = {}
+    if "from_table" in links.columns:
+        for i, (pid, table) in enumerate(zip(links["paper_id"], links["from_table"], strict=True)):
+            if not pd.isna(table):
+                by_table.setdefault((pid, table), []).append(i)
+    row_of: dict[int, int] = {}  # the link's place: the row of *found*
     for j, row in enumerate(found.itertuples(index=False)):
         written = str(row.text)
         k = _key(written)
         same = None
-        for i in by_sentence.get((row.paper_id, row.text_id), []):
+        table = getattr(row, "table_id", None)
+        in_table = (
+            by_table.get((row.paper_id, table), []) if by_table and not pd.isna(table) else []
+        )
+        for i in [*by_sentence.get((row.paper_id, row.text_id), []), *in_table]:
+            if i in row_of:
+                continue
             # Compare the occupied text, not the length of the destination.
             # A four-letter label can point at a long path also printed nearby.
             if positions[j] >= 0 and not pd.isna(starts[i]):
@@ -477,6 +495,8 @@ def _merge(links: pd.DataFrame, found: pd.DataFrame, positions: list[int]) -> pd
                 or (k.startswith("-") and lk.endswith(k))  # the part after a joined line break
             ):
                 same = i
+        if same in in_table:
+            row_of[same] = j
         if same is None:
             keep.append(j)
         elif (
@@ -499,6 +519,13 @@ def _merge(links: pd.DataFrame, found: pd.DataFrame, positions: list[int]) -> pd
         text=pd.Series(text, index=links.index, dtype="string"),
         url=pd.Series(url, index=links.index, dtype="string"),
     )
+    if row_of:
+        links = links.reset_index(drop=True)
+        for col in (set(found.columns) & set(links.columns)) - {"text", "source", *_ADDED}:
+            values = links[col].astype("object").tolist()
+            for i, j in row_of.items():
+                values[i] = found[col].iloc[j]
+            links[col] = pd.Series(values, dtype=found[col].dtype)
     extra = found.iloc[keep].assign(
         start=pd.array([positions[i] if positions[i] >= 0 else None for i in keep], dtype="Int64")
     )
@@ -648,11 +675,17 @@ def _article_rows(
     author=["Daniel Lakens <D.Lakens@tue.nl>"],
     params={
         "paper": "a paper object or paperlist object",
+        "use_bibr": "whether to list the links bibr extracted too, and to leave out dotted names that are not URLs; without it the table is that of `extract_urls()`",
         "scope": "main (default), article (omit publication notices), or with_furniture (add running headers and footers)",
         "llm": "whether this check may use the language model (TRUE or FALSE); the default copies the global setting `llm_use()`. This check calls no model itself, so the value has no effect yet",
     },
 )
-def all_urls(paper: Any, scope: str = "main", llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
+def all_urls(
+    paper: Any,
+    scope: str = "main",
+    use_bibr: bool = True,
+    llm: bool | None = None,  # noqa: ARG001
+) -> dict[str, Any]:
     """List every URL in the main text of *paper* (a paper or paper list).
 
     One row per URL, in document order: the links in bibr's ``url`` table
@@ -670,6 +703,14 @@ def all_urls(paper: Any, scope: str = "main", llm: bool | None = None) -> dict[s
 
     if scope not in ("main", "article", "with_furniture"):
         raise ValueError("scope must be 'main', 'article' or 'with_furniture'")
+    if not use_bibr:
+        table = extract_urls(paper)
+        return {
+            "table": table,
+            "summary_table": count(table, "paper_id", name="urls"),
+            "na_replace": 0,
+            "traffic_light": "info" if len(table) else "na",
+        }
     sentences = text_search(paper)
     context = (
         sentences.drop_duplicates(["paper_id", "text_id"])

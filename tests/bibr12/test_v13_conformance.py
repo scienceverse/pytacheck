@@ -252,8 +252,8 @@ def test_v13_roundtrip_preserves_furniture_null_offsets_ref_filter_and_html_tabl
 
     # 2. text.kind == "reference" without section_id excluded from text_search() by default
     body_rows = pc.text_search(paper)
-    assert body_rows["text_id"].tolist() == [1, 2]
-    all_rows = pc.text_search(paper, include_refs=True)
+    assert body_rows.loc[body_rows["place"] != "table_cell", "text_id"].tolist() == [1, 2]
+    all_rows = pc.text_search(paper, include_refs=True, tables=False)
     assert all_rows["text_id"].tolist() == [1, 2, 3]
 
     # 3. StatExport with null offsets preserved
@@ -288,7 +288,7 @@ def test_v13_roundtrip_preserves_furniture_null_offsets_ref_filter_and_html_tabl
     reread = read_bibr12(dst)
     assert reread.url["where"].tolist() == ["body", "furniture"]
     assert pd.isna(reread.stat["start"].iloc[0])
-    assert pc.text_search(reread)["text_id"].tolist() == [1, 2]
+    assert pc.text_search(reread, tables=False)["text_id"].tolist() == [1, 2]
 
 
 def test_strict_v13_write_warns_on_dropped_126_fields_and_lossless_sidecar(

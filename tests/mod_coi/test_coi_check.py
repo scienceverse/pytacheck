@@ -127,6 +127,8 @@ def test_coi_check_oi_demo(demo: pc.Paper) -> None:
         "paper_id",
         "header",
         "section_type",
+        "place",
+        "table_id",
     ]
     assert mo.table["text"].tolist() == ["The authors declare a conflict of interest."]
     assert mo.table["section_type"].tolist() == ["author_contributions"]

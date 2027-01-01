@@ -620,7 +620,7 @@ def _search_frame(paper: Any) -> pd.DataFrame | None:
         from metacheck.text.search import sentence_table
     except ImportError:  # pragma: no cover - search the whole paper instead
         return None
-    frame, is_vector = sentence_table(paper)
+    frame, is_vector = sentence_table(paper, tables=True)
     if is_vector or "text" not in frame.columns:
         return None
     return frame
@@ -652,7 +652,7 @@ def _link_matches(
         if frame is None and isinstance(paper, Paper):
             raw_text = paper._tables.get("text")
             if not (isinstance(raw_text, pd.DataFrame) and (raw_text.columns == "text").sum() > 1):
-                doc = Doc.of(paper)
+                doc = Doc.of(paper, tables=True)
                 if "text" not in doc.missing:
                     keep = grepl(prefilter, doc.text, ignore_case=True, perl=True)
                     keep_idx = [i for i, k in enumerate(keep) if k]

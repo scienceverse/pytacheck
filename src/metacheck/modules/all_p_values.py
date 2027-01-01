@@ -62,7 +62,7 @@ def all_p_values(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa
     # report ----
     report_table = text_expand(p, paper).loc[:, ["text", "expanded"]]
     report_table.columns = ["Text", "Sentence"]
-    report_table_code = scroll_table(report_table, colwidths=["5em", None])
+    report_table_code = scroll_table(report_table, colwidths=["5em", None], maxchars=1000)
     report = [report_table_code, _EXPLAN]
 
     # return a list ----

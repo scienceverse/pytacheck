@@ -80,19 +80,22 @@ def search_doc(paper: Any, tables: bool = False) -> tuple[Doc, bool]:
     return Doc.from_strings(strings), True
 
 
-def sentence_table(paper: Any) -> tuple[pd.DataFrame, bool]:
+def sentence_table(paper: Any, tables: bool = False) -> tuple[pd.DataFrame, bool]:
     """The table :func:`text_search` searches (raw text), and whether *paper* was strings.
 
     The table of a paper or a paper list has each sentence's section ``header``
     and ``section_type``; a table is returned as it is (a shallow copy). The
-    columns ``text_search()`` adds when they are missing are not added.
+    columns ``text_search()`` adds when they are missing are not added. With *tables*,
+    the table of a paper or a paper list also has the rows of its tables.
     """
     if isinstance(paper, pd.DataFrame):
         return paper.copy(deep=False), False
     if isinstance(paper, Paper):
+        if tables:
+            return Doc.of(paper, tables).frame().copy(deep=False), False
         return sentence_frame(paper).copy(deep=False), False
     if _is_papers(paper):
-        return _list_frame(paper), False
+        return _list_frame(paper, tables), False
     strings = _strings(paper)
     if strings is None:
         raise _not_a_paper()

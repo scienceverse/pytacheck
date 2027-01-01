@@ -346,6 +346,54 @@ def test_all_urls_keeps_table_cell_links() -> None:
     assert pd.isna(out.table["text_id"].iloc[0])
 
 
+def test_all_urls_gives_a_link_in_a_cell_the_row_that_prints_it() -> None:
+    def run(cell: str) -> pd.DataFrame:
+        paper = pc.test_paper(["Results.", "Table 1. Repositories."])
+        paper["table"] = pd.DataFrame(
+            {
+                "table_id": pd.array([1], dtype="Int64"),
+                "text_id": pd.array([2], dtype="Int64"),
+                "caption": pd.array(["Repositories."], dtype="string"),
+                "contents": pd.Series([[["Repo", "Link"], ["OSF", cell]]], dtype=object),
+            }
+        )
+        paper["url"] = pd.DataFrame(
+            {
+                "url_id": pd.array([1], dtype="Int64"),
+                "href": pd.array(["https://osf.io/xyz99"], dtype="string"),
+                "link_text": pd.array(["OSF data"], dtype="string"),
+                "text_id": pd.array([pd.NA], dtype="Int64"),
+                "table_id": pd.array([1], dtype="Int64"),
+                "start": pd.array([pd.NA], dtype="Int64"),
+                "end": pd.array([pd.NA], dtype="Int64"),
+            }
+        )
+        return pc.module_run(paper, MODULE).table
+
+    # listed once, at the row and not at the caption
+    (row,) = run("https://osf.io/xyz99").to_dict("records")
+    assert (row["text_id"], row["table_id"], row["place"]) == (1_000_010_001, 1, "table_cell")
+    assert (row["source"], row["link_text"]) == ("link", "OSF data")
+    # a link whose URL is not written in a cell has no place in the text (R: its caption)
+    (row,) = run("data").to_dict("records")
+    assert row["url"] == "https://osf.io/xyz99"
+    assert pd.isna(row["text_id"])
+
+
+def test_all_urls_without_bibr_s_links() -> None:
+    paper = pc.test_paper(["See osf.io/abcde and our data."])
+    paper["url"] = pd.DataFrame(
+        {
+            "href": pd.array(["https://zenodo.org/records/1"], dtype="string"),
+            "link_text": pd.array(["data"], dtype="string"),
+            "text_id": pd.array([1], dtype="Int64"),
+        }
+    )
+    assert len(pc.module_run(paper, MODULE).table) == 2
+    table = pc.module_run(paper, MODULE, use_bibr=False).table
+    assert table["text"].tolist() == ["osf.io/abcde"]
+
+
 def test_all_urls_ignores_tld_comments_and_split_email_addresses() -> None:
     paper = pc.test_paper(
         [

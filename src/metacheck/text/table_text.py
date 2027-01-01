@@ -103,6 +103,21 @@ _LETTER = compile_r("[[:alpha:]]")
 _ONE_DF = compile_r("^\\s*(\\d+\\.?\\d*)\\s*$", perl=True)
 _PAIR_DF = compile_r("^\\s*(\\d+\\.?\\d*)\\s*[,;/]\\s*(\\d+\\.?\\d*)\\s*$", perl=True)
 _WRITTEN = compile_r("^(\\S+) [<>=~\u2248\u2264\u2265]{1,2} ", perl=True)
+# a row below a regression model that says how well it fits: "Adj R\u00b2", "Observations"
+_FIT_ROW = compile_r(
+    "^\\W*(?:(?:(?:adj|adjusted|pseudo|within|between|overall|mcfadden|nagelkerke)\\b['\u2019s.\\s-]*)*"
+    "r\\s*[-^]?\\s*(?:2|\u00b2|sq|squared?)"
+    "|f[\\s-]*(?:stat\\w*|value|test)?|aic|bic|log[\\s-]*(?:pseudo)?likelihood)\\W*$",
+    ignore_case=True,
+    perl=True,
+)
+# the number of cases it is fitted on; "N" can also be a variable with a coefficient
+_COUNT_ROW = compile_r(
+    "^\\W*(?:n|(?:no\\.?|number)\\s*(?:of\\s*)?obs\\w*|obs|observations?)\\W*$",
+    ignore_case=True,
+    perl=True,
+)
+_COUNT = compile_r("^[1-9](?:\\d*|\\d{0,2}(?:[., ]\\d{3})+)$", perl=True)
 _ERROR_ROW = compile_r("^(error|residuals?|within)\\b", ignore_case=True)
 
 
@@ -121,6 +136,14 @@ def _heading_family(header: str | None) -> str | None:
             stat = str(m.group(1))
             family = stat if stat in ("t", "F", "r") else "z" if stat in ("z", "Z") else "chisq"
     return family
+
+
+def _is_fit_row(values: list[str]) -> bool:
+    """Whether the cells of a row say how well a model fits, or on how many cases it is fitted."""
+    label, *rest = values
+    return _FIT_ROW.search(label) is not None or (
+        _COUNT_ROW.search(label) is not None and all(_COUNT.search(v) for v in rest)
+    )
 
 
 def _last(header: str | None) -> str:
@@ -325,6 +348,10 @@ def table_lines(paper: Any) -> pd.DataFrame:
     their test, so that a row reads as a sentence reports its statistics ("Conflict, β = 0.29,
     t = 5.25, p < .001").
 
+    In a row that says how well a model fits ("Adj R\u00b2", "Observations") the values belong to the
+    label of the row, not to the heading of their column, and stand without a name (metacheck reads
+    the R\u00b2 in the column "t" as a t value).
+
     ``text_id`` is a number that no line of the text has: 1,000,000,000 + table_id * 10,000 +
     row, so the rows come after the text, in their own order, wherever a result is sorted by it.
     Rows after the 9,999th of a table are left out. ``paragraph_id`` is the same number: a row is
@@ -351,8 +378,9 @@ def table_lines(paper: Any) -> pd.DataFrame:
                 and _LETTER.search(values[0]) is not None
                 and VALUE_RX.search(values[0]) is None
             )
+            fit = row_cells[0].col == 1 and _is_fit_row(values)
             kept = [
-                texts[i]
+                values[k] if fit else texts[i]
                 for k, i in enumerate(places)
                 if i not in left_out and not (across and k > 0)
             ]

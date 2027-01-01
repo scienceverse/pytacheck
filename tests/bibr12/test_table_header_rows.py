@@ -18,7 +18,7 @@ from metacheck.statout.match_table import (
     _table_split_header,
     _table_tests,
 )
-from metacheck.stats.core import _table_cell_stat_rows
+from metacheck.stats.core import stats
 from metacheck.text.extract import extract_p_values
 from tests.httpmock import UPSTREAM_TESTS
 
@@ -110,9 +110,8 @@ def test_a_joined_header_is_one_row_also_when_html_has_as_many_rows_as_contents(
 def test_a_test_written_out_in_the_first_row_below_a_joined_header_is_read() -> None:
     rows = [["Item", "Model / Test"], ["A", "t(20) = 2.50, p = .021"], ["B", "0.3"]]
     html = "<table><tr></tr><tr></tr><tr></tr></table>"
-    cells = _table_cell_stat_rows(_paper(rows, 2, html=html))
-    assert cells is not None
-    assert cells["text"].tolist() == ["t(20) = 2.50, p = .021"]
+    found = stats(_paper(rows, 2, html=html))
+    assert found["raw"].tolist() == ["t(20) = 2.50, p = .021"]
 
 
 def test_metacheck_s_12_6_example_keeps_its_two_header_rows() -> None:

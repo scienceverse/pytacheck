@@ -468,7 +468,7 @@ def _host_links(
     if isinstance(paper, Paper):
         raw_text = paper._tables.get("text")
         if not (isinstance(raw_text, pd.DataFrame) and (raw_text.columns == "text").sum() > 1):
-            doc = Doc.of(paper)
+            doc = Doc.of(paper, tables=True)
             if "text" not in doc.missing:
                 host_mask = doc._literal_rows(host.casefold()) & doc.body
                 if not host_mask:

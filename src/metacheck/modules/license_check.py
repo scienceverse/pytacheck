@@ -57,7 +57,8 @@ _LICENSE_ARTICLE = (
     r"\bit is made available under\b"
 )
 _LICENSE_START = (
-    r"^\W{0,3}(?:copyright\b|\u00a9|the author\(s\) [0-9]{4}\b|open access\b|licen[cs]e:|"
+    r"^\W{0,3}(?:copyright\b|\u00a9|all rights reserved\b|the author\(s\) [0-9]{4}\b|open access\b|"
+    r"licen[cs]e:|"
     r"(?:published|distributed|licen[cs]ed|available) under\b|"
     r"published (?:on|by) .{1,80}?\b(?:under|open access)\b|"
     r"(?:see|to view a copy of this licen[cs]e,? visit) https?://creativecommons|"
@@ -75,6 +76,8 @@ def _license_of_article(sentence: str) -> bool:
     return bool(_RX_ARTICLE_FIRST.search(sentence)) or (
         bool(_RX_START.search(sentence)) and not bool(_RX_OTHER.search(sentence))
     )
+
+
 #: licenses that let anyone reuse the paper, also commercially
 OPEN = ("CC-BY", "CC-BY-SA", "CC0", "PDDL", "ODC-BY")
 
@@ -119,16 +122,20 @@ def _kind(spdx: str | None) -> str | None:
     return "other"
 
 
+def _words(value: Any) -> str | None:
+    """*value* with single spaces, or ``None`` when it has no words."""
+    return " ".join(value.split()) if isinstance(value, str) and value.strip() else None
+
+
 def _info(paper: Paper, field: str) -> str | None:
     info = paper.get("info")
     if not isinstance(info, pd.DataFrame) or field not in info.columns or not len(info):
         return None
-    value = info[field].iloc[0]
-    return " ".join(value.split()) if isinstance(value, str) and value.strip() else None
+    return _words(info[field].iloc[0])
 
 
 def _paper_row(paper: Paper) -> dict[str, Any]:
-    from metacheck.papers.tables import _best_info_match_row
+    from metacheck.papers.tables import _own_info_matches
     from metacheck.text.search import text_search
 
     url, text = _info(paper, "license_url"), _info(paper, "license")
@@ -144,20 +151,6 @@ def _paper_row(paper: Paper) -> dict[str, Any]:
             spdx = _from_text(cp)
             if spdx:
                 statement = cp
-    if spdx is None:
-        # Crossref / OpenAlex self-match license metadata (info_match)
-        match = _best_info_match_row(paper)
-        if match:
-            m_url = match.get("license_url")
-            m_spdx = match.get("license_spdx")
-            m_url_s = m_url.strip() if isinstance(m_url, str) and m_url.strip() else None
-            m_spdx_s = m_spdx.strip() if isinstance(m_spdx, str) and m_spdx.strip() else None
-            cand = m_spdx_s or (_from_text(m_url_s) if m_url_s else None)
-            if cand:
-                spdx = cand
-                url = url or m_url_s
-                found_by = "info_match"
-                statement = m_url_s or m_spdx_s
     if spdx is None:
         # Hyperlinked Creative Commons badge / icon in the url table
         u = paper.get("url")
@@ -188,7 +181,17 @@ def _paper_row(paper: Paper) -> dict[str, Any]:
             spdx = got[pick]
             found_by = "text"
             statement = own[pick]
-            url = None
+        url = None
+    if spdx is None:
+        # The record bibr matched to the paper (Crossref, OpenAlex), last: a preprint can have
+        # another license than the version of record, and even "all rights reserved" in the
+        # document goes first.
+        for match in _own_info_matches(paper):
+            m_url, m_spdx = _words(match.get("license_url")), _words(match.get("license_spdx"))
+            spdx = m_spdx or (_from_text(m_url) if m_url else None)
+            if spdx:
+                url, statement, found_by = m_url, m_url or spdx, "match"
+                break
     if spdx == "all-rights-reserved":
         spdx = None
     return {
@@ -210,6 +213,14 @@ def _paper_row(paper: Paper) -> dict[str, Any]:
         "Creative Commons Attribution License"). An open license (CC BY, CC BY-SA,
         CC0) is green; a license that forbids commercial reuse or derivatives,
         or "all rights reserved", is yellow; no license found is na.
+
+        Only when neither source identifies a license does the check use a record
+        bibr matched to the paper. The paper and record must have the same valid
+        DOI after normalization and the match score must be between 0.99 and 1
+        inclusive. A matched license gets an informational light because the
+        version of record may have a different license from the checked document.
+        Both `table` and `summary_table` mark this source with `found_by = "match"`.
+        The `open` column describes the license from the indicated source.
     """,
     keywords=["general"],
     author=["Jakub Werner <jakub@jakubwerner.com>"],
@@ -225,11 +236,14 @@ def license_check(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noq
     identifier such as ``CC-BY-4.0``; missing for "all rights reserved"),
     ``license_kind`` (``"open"``, ``"restricted"`` or ``"other"``),
     ``license_url``, ``statement`` and ``found_by`` (``"bibr"``: the license
-    bibr extracted; ``"text"``: a sentence of the paper). The summary table
-    has ``license`` and ``open`` per paper. The traffic light is ``"na"``
-    without a license, ``"green"`` for an open one, ``"yellow"`` otherwise,
-    and ``"info"`` for several papers.
+    bibr extracted; ``"url"``: a link in the paper; ``"text"``: a sentence of the
+    paper; ``"match"``: the record bibr matched to the paper). The summary table
+    has ``license``, ``open`` and ``found_by`` per paper. The traffic light is ``"na"``
+    without a license, ``"green"`` for an open one, ``"info"`` for one that only
+    the matched record gives, ``"yellow"`` otherwise, and ``"info"`` for several
+    papers.
     """
+    from metacheck._r.base import plural
     from metacheck.papers.model import PaperList
 
     papers = list(paper) if isinstance(paper, PaperList) else [paper]
@@ -245,24 +259,40 @@ def license_check(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noq
                 [None if k is pd.NA else k == "open" for k in every["license_kind"]],
                 dtype="boolean",
             ),
+            "found_by": every["found_by"],
         }
     )
 
     report: Any = ""
     if len(papers) > 1:
         tl = "info" if len(table) else "na"
-        n_open = int(summary_table["open"].fillna(False).sum())
-        summary_text = (
-            f"{n_open} of {len(papers)} papers have an open license; "
-            f"for {len(papers) - len(table)} we found no license of the paper that this check knows."
-        )
+        matched = summary_table["found_by"].eq("match").fillna(False)
+        n_open = int((summary_table["open"].fillna(False) & ~matched).sum())
+        n_matched, n_missing = int(matched.sum()), len(papers) - len(table)
+        if n_matched:
+            summary_text = (
+                f"An open license was found in {n_open} of {len(papers)} papers. For {n_matched} "
+                f"paper{plural(n_matched)}, only a matched record gives a license, which may differ "
+                "from the document's license."
+            )
+            if n_missing:
+                summary_text += f" No license was found for {n_missing} paper{plural(n_missing)}."
+            report = summary_text
+        else:
+            summary_text = (
+                f"{n_open} of {len(papers)} papers have an open license; "
+                f"for {n_missing} we found no license of the paper that this check knows."
+            )
     elif not len(table):
         tl, summary_text = "na", "We found no license of the paper that this check knows."
     else:
         row = table.iloc[0]
         name = row["license"] if row["license"] is not pd.NA else "All rights reserved"
         kind = row["license_kind"]
-        if kind == "open":
+        if row["found_by"] == "match":
+            tl = "info"
+            summary_text = f"The matched record lists {name}. The checked document may have a different license."
+        elif kind == "open":
             tl, summary_text = "green", f"The paper has an open license: {name}."
         elif kind == "restricted":
             tl = "yellow"

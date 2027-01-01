@@ -27,6 +27,7 @@ from collections.abc import Iterable, Iterator, Sequence
 from typing import Any, NamedTuple, cast
 
 import pandas as pd
+import regex
 
 from metacheck._values import is_missing
 from metacheck.module import module
@@ -968,9 +969,7 @@ def _classify_f_coherence(
         adjusted = 1.0 - _fdiv((1.0 - eta_implied) * (df1 + df2), df2)
         out["eta_coherence_assumption"] = "r_squared"
         fits_raw = (_fits(e.eta_value, e.comp, eta_implied, eta_implied, tol) for e in r_sq)
-        fits_adj = (
-            _fits(e.eta_value, e.comp, adjusted, adjusted, tol, signed=True) for e in r_sq
-        )
+        fits_adj = (_fits(e.eta_value, e.comp, adjusted, adjusted, tol, signed=True) for e in r_sq)
         if _cond(_any(fits_raw)):
             out["eta_coherence"] = "match_under_assumptions"
             out["eta_coherence_note"] = "Match under R-squared of the whole model from F and dfs."
@@ -1305,9 +1304,7 @@ def _assign_es(
             default_next = e_idx[0] < t_idx[0] and max(t_idx) > max(e_idx)
             resolved = [default_next] * len(e_idx)
 
-        to = [
-            a if nxt else b for nxt, a, b in zip(resolved, after, before, strict=True)
-        ]
+        to = [a if nxt else b for nxt, a, b in zip(resolved, after, before, strict=True)]
         # split t_idx by findInterval(t_idx, e_idx)
         buckets: dict[int, list[int]] = {}
         for ti, bucket in zip(t_idx, _find_interval(t_idx, e_idx), strict=True):
@@ -1316,8 +1313,7 @@ def _assign_es(
             row_set = set(row_t)
             mine = [t_val in row_set for t_val in to]
             take = [
-                m and not (fb and fa)
-                for m, fb, fa in zip(mine, far_before, far_after, strict=True)
+                m and not (fb and fa) for m, fb, fa in zip(mine, far_before, far_after, strict=True)
             ]
             if len(bundles([ei for ei, ok in zip(e_idx, take, strict=True) if ok])) < len(row_t):
                 take = mine
@@ -1390,8 +1386,7 @@ def _build_rows(
                 ve_items.append(f"{prefix}variance explained = {val}")
             if n_f > 1 and len(ve_items) != n_f:
                 ve_items = [
-                    v.replace("explained", "explained (by one of these tests)", 1)
-                    for v in ve_items
+                    v.replace("explained", "explained (by one of these tests)", 1) for v in ve_items
                 ]
             if len(ve_items) == n_f:
                 ve_iter = iter(ve_items)
@@ -1526,7 +1521,7 @@ def _string_frame(rows: list[dict[str, str | None]], columns: Sequence[str]) -> 
     details="""
         The Effect Size check searches for regular expressions that match typical ways in which effect sizes are reported. It subsequently checks different ways in which Cohen's d, g, and ηp2 can be computed against the reported value, and the R² of a regression model against its F test. Omega squared (ω2, ωp2) is found but not checked, because it depends on the total sample size. Eta-squared that is not partial, Cohen's f, r, b and β are also found but not checked. An effect size is found only when it is in the same sentence as the test. R² (or "42% of the variance") counts as the effect size of an F test only, not of a t test in the same sentence; an adjusted R² or a change in R² ("an additional 5% of the variance") is not checked, and neither is a percentage of the variance when it is not clear which of several F tests it belongs to. An R² that fits as an adjusted R² counts as a match. An effect size belongs to the test it stands next to, after it ("t(20) = 2.3, p = .03, d = 0.5") or before it ("b = 0.19, SE = 0.06, t(166) = 3.29"). Between two tests, it is of the one that no words separate from it, or of the first one when each test of the sentence is followed by an effect size. In a row of tests, η², ω² and Cohen's f go to the F tests and d and g to the t tests, as many effect sizes as tests go by their order, and one for all of them ("all ds < 0.20") counts for each. A test without an effect size next to it is listed as having none, and one that words separate from every test counts only for a test that has no other. Partial eta-squared that does not fit an F test with a whole first and a decimal second number of degrees of freedom is not called a mismatch, because Welch's ANOVA and mixed models do not follow the formula. An effect size given as a bound ("ηp² < .05") matches when a value computed from the test is on its side of the bound. Partial eta-squared is also read when it is written with a letter that looks like η (ƞ, Ƞ, ɳ) or as "np2" or "n2p". Degrees of freedom are also read as a subscript ("F1,97 = 7.80, p = .006") or after the value ("F = 11.12, df = 1/87, p = .001"), and a t that is a time ("t = 30 min") is no test. If effect sizes are missing, or might be incorrect, the module provides a warning. The module was validated on APA reported statistical tests, and might miss effect sizes that were reported in other reporting styles. It was validated by the Metacheck team on papers published in Psychological Science.
 
-        This module only checks statistical results reported in the running text of the manuscript. It cannot (yet) process statistics reported only in tables.
+        This module checks the statistical results in the running text of the manuscript and in the rows of its tables. A table row is read as one line of text, in which a value below a heading that names a statistic is written as in a sentence ("β = 0.29, t = 5.25, p < .001"); see `text_search()`. An effect size in the same row, among them a regression coefficient (b or β), counts as the effect size of a test in that row. The validation below was done before tables were read.
 
         <validation>In a sample of 161 papers with 1469 tests, this module correctly detected 1106 reported effect sizes (true positives) and correctly identified 295 cases where no effect size was present (true negatives). However, it missed 23 that were reported (false negatives), and incorrectly identified 45 effect sizes when none were reported (false positives). Among all instances detected by the module, 96% were true cases (positive predictive value). In a validation against 221 reported Cohen's d effect sizes, it correctly indicated coherence in 218 cases (99%). In a validation against 485 partial eta-squared effect sizes, it correctly indicated coherence in 480 (99%) </validation>
     """,
@@ -1573,11 +1568,11 @@ def stat_effect_size(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # 
         eq_text = [None if is_missing(x) else str(x) for x in eq_text]
         # changed as extract_eq() changes it before reading equations, plus minus normalisation
         eq_text = _df_brackets(
-            _stat_eta_lookalike_text(
-                _stat_chi_join_text(_stat_decimal_point_text(eq_text))
-            )
+            _stat_eta_lookalike_text(_stat_chi_join_text(_stat_decimal_point_text(eq_text)))
         )
-        en_minus_rx = re.compile(r"(?<=[=<>~\u2248\u2260\u2264\u2265\u226a\u226b])(\s*)\u2013\s?(?=[\d.,])")
+        en_minus_rx = re.compile(
+            r"(?<=[=<>~\u2248\u2260\u2264\u2265\u226a\u226b])(\s*)\u2013\s?(?=[\d.,])"
+        )
         eq_text = [
             en_minus_rx.sub(r"\1-", re.sub("\u2212\\s?", "-", s)) if isinstance(s, str) else s
             for s in eq_text
@@ -1658,14 +1653,15 @@ def stat_effect_size(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # 
             sent = eq_text[k] or ""
             if not rv or not sent:
                 return False
-            return (
-                re.search(rf"(?i)\bt\s*=\s*{_rx_esc(rv)}\s*(?:{after})", sent) is not None
-            )
+            return re.search(rf"(?i)\bt\s*=\s*{_rx_esc(rv)}\s*(?:{after})", sent) is not None
 
         for k in range(len(kinds)):
-            if no_df[k] and (
-                (whole_t[k] and followed_by(k, _T_COUNTER_TAIL)) or followed_by(k, _T_TIME_TAIL)
-            ):
+            if (
+                no_df[k]
+                and (
+                    (whole_t[k] and followed_by(k, _T_COUNTER_TAIL)) or followed_by(k, _T_TIME_TAIL)
+                )
+            ) or (no_df[k] and _is_subscript_t(eq_text[k], comps[k], rhss[k])):
                 kinds[k] = None
         # nor is a t with a whole number, without degrees of freedom, in a sentence without a p
         with_p = {
@@ -1685,8 +1681,11 @@ def stat_effect_size(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # 
         for k, kind in enumerate(kinds):
             if kind is not None and kind.startswith("es"):
                 pr, cp, rv, sent = printed_col[k], comps[k], rhss[k], eq_text[k] or ""
-                if pr and cp and rv and re.search(
-                    rf"{_rx_esc(pr)}\s*{_rx_esc(cp)}\s*{_rx_esc(rv)}\s?%", sent
+                if (
+                    pr
+                    and cp
+                    and rv
+                    and re.search(rf"{_rx_esc(pr)}\s*{_rx_esc(cp)}\s*{_rx_esc(rv)}\s?%", sent)
                 ):
                     percent[k] = "%"
 
@@ -1808,7 +1807,7 @@ def stat_effect_size(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # 
         # select cols for the report table
         report_table = table.loc[:, list(_REPORT_COLS)].rename(columns=_REPORT_COLS)
         detail_table = collapse_section(
-            scroll_table(report_table, maxrows=5), "All detected and assessed stats"
+            scroll_table(report_table, maxrows=5, maxchars=1000), "All detected and assessed stats"
         )
         detail = detail_table if isinstance(detail_table, list) else [detail_table]
 
@@ -1852,7 +1851,11 @@ def stat_effect_size(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # 
                 )
             report = [x for x in (report_text, coherence_text, f_coherence_text) if x is not None]
             if has_missing:
-                report.append(scroll_table(table_missing["text"].tolist()))
+                # the test next to its sentence, so that a long sentence is cut around the test and
+                # not before it (#957)
+                missing = table_missing.loc[:, ["test_text", "text"]]
+                missing.columns = ["Reported Test", "Sentence"]
+                report.append(scroll_table(missing, colwidths=[0.2, 0.8], maxchars=1000))
             report.append(collapse_section(_GUIDANCE))
             report.extend(detail)
 
@@ -1865,6 +1868,30 @@ def stat_effect_size(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # 
         "summary_text": summary_text,
         "report": report,
     }
+
+
+def _is_subscript_t(sentence: str | None, comp: str | None, value: str | None) -> bool:
+    """Whether a "t" is the subscript of another symbol, which a converted text can hold apart.
+
+    "R t = 1.35" (reproduction number), "\u03c9 t = .85" (omega total), "M t = .46" (#995). It
+    stays a test when its degrees of freedom or p value follow ("in group B t = 2.31, p = .03"),
+    and after a longer word or unit ("LMM t = 0.99"). The s of "Student's t" is no symbol, also
+    when its apostrophe was lost. When the sentence holds the same value after a "t" of its own
+    too, both stay.
+    """
+    if not sentence or not comp or not value:
+        return False
+    # extract_eq() writes every minus sign as a hyphen
+    number = _rx_esc(value).replace("-", "[-\u2212\u2013]\\s*")
+    t_value = rf"t\s*{_rx_esc(comp)}\s*{number}(?!\.?\d)"
+    of_symbol = regex.findall(
+        rf"(?<![^\s(\[{{,;:=])(?!s\s)\p{{L}}\s+{t_value}"
+        r"(?![\s,;(]*(?:df\b|p\b[^=<>\u2264\u2265.,;]{0,12}[=<>\u2264\u2265]))",
+        sentence,
+    )
+    return bool(of_symbol) and len(of_symbol) == len(
+        regex.findall(rf"(?<![\p{{L}}\p{{N}}]){t_value}", sentence)
+    )
 
 
 _DASH_VARIANTS_RE = re.compile(r"[\u2010-\u2015\u2212\ufe63\uff0d]")

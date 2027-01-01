@@ -30,6 +30,7 @@ from metacheck._r.regex import grepl, gsub, regexec, regextract_all, strsplit
 from metacheck._values import is_missing
 from metacheck.module import module
 from metacheck.modules._empty import empty_input_result, paper_is_empty
+from metacheck.modules._paper_type import notice_with_bibr
 from metacheck.papers.tables import paper_table
 from metacheck.report import scroll_table
 from metacheck.text import text_search
@@ -444,8 +445,7 @@ _INTEREST_HEADING = (
     r"dualit(?:y|ies)ofinterests?"
 )
 _COI_HEADING = re.compile(
-    _INTEREST_HEADING
-    + r"|^disclosures?(?:statement)?$|^statementofinterests?$|"
+    _INTEREST_HEADING + r"|^disclosures?(?:statement)?$|^statementofinterests?$|"
     r"^authors?disclosures?(?:statement)?$|^potentialconflicts$|^relationshipsandactivities$|"
     r"^interessenkonflikte?$"
 )
@@ -752,10 +752,16 @@ _OI_PATTERN_EXC = ["financial disclosure"]
     params={
         "paper": "a paper object or paperlist object",
         "overinclusive": "use the looser search, which returns more text but is less likely to miss a statement",
+        "use_bibr": "whether a paper that bibr confidently classifies as a notice (`corrigendum`, `erratum`, `retraction`) is one, for which no statement is expected",
         "llm": "whether this check may use the language model (TRUE or FALSE); the default copies the global setting `llm_use()`. This check calls no model itself, so the value has no effect yet",
     },
 )
-def coi_check(paper: Any, overinclusive: bool = False, llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
+def coi_check(
+    paper: Any,
+    overinclusive: bool = False,
+    use_bibr: bool = True,
+    llm: bool | None = None,  # noqa: ARG001
+) -> dict[str, Any]:
     """Port of ``inst/modules/coi_check.R::coi_check()``."""
     from metacheck._r.frames import bind_rows
     from metacheck.papers.tables import _paper_notice, paper_id
@@ -849,6 +855,8 @@ def coi_check(paper: Any, overinclusive: bool = False, llm: bool | None = None) 
     # when every paper is such a notice. The notice is given for every paper, so a paper
     # without a statement gets a row too.
     notice = _paper_notice(paper)
+    if use_bibr:
+        notice = notice_with_bibr(paper, notice)
     all_ids = [str(i) for i in paper_id(paper)]
     found = set(table["paper_id"].dropna().astype(str))
     source = [

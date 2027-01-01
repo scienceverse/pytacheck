@@ -509,7 +509,7 @@ def _sentence_kind(
     return out
 
 
-def _data_statement(paper: Any) -> pd.DataFrame:
+def _data_statement(paper: Any, use_bibr: bool = True) -> pd.DataFrame:
     """Port of ``.open_practices_data_statement()``: the sentences of each paper's data
     availability statement (``paper_id``, ``text_id``, None for a declared statement that is not
     in the text, and ``text``)."""
@@ -543,7 +543,7 @@ def _data_statement(paper: Any) -> pd.DataFrame:
         info = p.get("info")
         declared_parts: list[str] = []
         if isinstance(info, pd.DataFrame) and len(info):
-            for col in ("data_availability", "open_practices_statement"):
+            for col in ("data_availability", *(["open_practices_statement"] if use_bibr else [])):
                 if col in info.columns:
                     val = info[col].iloc[0]
                     if not _missing(val) and str(val).strip():
@@ -673,11 +673,19 @@ def _badges(paper: Any) -> pd.DataFrame:
 
 def _article_license(p: Paper) -> dict[str, Any]:
     """Port of ``.article_license()``: the licence an article declares (``url``, ``name``,
-    ``open``)."""
-    from metacheck.papers.tables import _paper_info_fallback
+    ``open``), else that of the record bibr matched to this very article (the same DOI)."""
+    from metacheck.papers.tables import _own_info_matches
 
-    url = _paper_info_fallback(p, "license_url")
-    spdx = _paper_info_fallback(p, "license_spdx")
+    info = p.get("info")
+    own = [info.iloc[0].to_dict()] if isinstance(info, pd.DataFrame) and len(info) else []
+    url = spdx = None
+    for record in (*own, *_own_info_matches(p)):
+        url, spdx = (
+            v if isinstance(v, str) and v.strip() else None
+            for v in (record.get("license_url"), record.get("license_spdx"))
+        )
+        if url or spdx:
+            break
     if _missing(url) or not str(url):
         if not _missing(spdx) and str(spdx).strip():
             s = str(spdx).strip()
@@ -914,12 +922,19 @@ def _best(x: Sequence[Any]) -> str | None:
     author=["Lisa DeBruine <lisa.debruine@glasgow.ac.uk>"],
     params={
         "paper": "a paper object or paperlist object",
+        "use_bibr": "whether a paper that bibr confidently classifies as a commentary, correction "
+        "or retraction is one that reports no research of its own, and whether the "
+        "`info$open_practices_statement` that bibr declares counts as a statement",
         "llm": "whether this check may use the language model (TRUE or FALSE); the default "
         "copies the global setting `llm_use()`. This check calls no model itself, so the value "
         "has no effect yet",
     },
 )
-def open_practices(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
+def open_practices(
+    paper: Any,
+    use_bibr: bool = True,
+    llm: bool | None = None,  # noqa: ARG001
+) -> dict[str, Any]:
     """Port of ``inst/modules/open_practices.R::open_practices()``.
 
     Searches *paper* (a paper or paper list) for sentences about open data, code, materials
@@ -944,7 +959,7 @@ def open_practices(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # no
     # ... and where: a repository word, a link one of the repository finders recognises, or a
     # numbered data file of the supplement. The finders run on these sentences only, and on
     # the sentences of the data availability statement (#750)
-    statement = _data_statement(paper)
+    statement = _data_statement(paper, use_bibr)
     in_text = statement[statement["text_id"].notna().to_numpy(dtype=bool)]
     candidates = _distinct(
         bind_rows([data, code, materials, in_text.loc[:, ["paper_id", "text_id", "text"]]])
@@ -1201,7 +1216,8 @@ def open_practices(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # no
     skipped = {
         str(pid): kind
         for pid, p in zip(paper_ids, _papers(paper), strict=False)
-        if isinstance(p, Paper)
+        if use_bibr
+        and isinstance(p, Paper)
         and notice.get(str(pid)) is None
         and (kind := skipped_type(p, NO_RESEARCH)) is not None
     }
@@ -1297,6 +1313,7 @@ def open_practices(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # no
                 "journal awarded; we did not find a sentence that says where."
             ]
         else:
+
             def _said(ks: Sequence[str]) -> list[str]:
                 return list(
                     dict.fromkeys(

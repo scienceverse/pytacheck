@@ -28,7 +28,9 @@ def test_stat_p_nonsig_llm_judging_clear_vs_possible(monkeypatch: pytest.MonkeyP
         # Mark every judged sentence as misinterpreting non-significance as absence of effect
         df = kwargs["text"].copy()
         n = len(df)
-        df["reported_result"] = ["did not differ" if "differ" in s else "showed no effect" for s in df["sentence"]]
+        df["reported_result"] = [
+            "did not differ" if "differ" in s else "showed no effect" for s in df["sentence"]
+        ]
         df["conclusion"] = [""] * n
         df["about_statistic_of_interest"] = [True] * n
         df["claim_form"] = ["absence"] * n
@@ -69,17 +71,13 @@ def test_stat_check_sphericity_corrected_fit_and_permanova() -> None:
     assert "correction for sphericity" in str(out_gg.table["note"].iloc[0])
 
     # Bonferroni-corrected p-value sets corrected_fit=True
-    p_bonf = pc.test_paper(
-        ["After Bonferroni correction across 4 tests, t(20) = 2.50, p = .085."]
-    )
+    p_bonf = pc.test_paper(["After Bonferroni correction across 4 tests, t(20) = 2.50, p = .085."])
     out_bonf = module_run(p_bonf, "stat_check")
     assert out_bonf.table is not None and len(out_bonf.table) == 1
     assert bool(out_bonf.table["corrected_fit"].iloc[0]) is True
 
     # PERMANOVA pseudo-F is excluded from parametric statcheck inconsistency checks
-    p_perm = pc.test_paper(
-        ["PERMANOVA revealed community differences, F(2, 30) = 4.10, p = .001."]
-    )
+    p_perm = pc.test_paper(["PERMANOVA revealed community differences, F(2, 30) = 4.10, p = .001."])
     out_perm = module_run(p_perm, "stat_check")
     assert out_perm.table is None or len(out_perm.table) == 0
 
@@ -128,7 +126,13 @@ def test_ref_consistency_unlinked_hyphenated_surname_and_undated() -> None:
                     "authors": "Penton-Voak, I.",
                     "year": "2001",
                 },
-                {"bib_id": 2, "text_id": 3, "doi": None, "authors": "Alpha, B.", "year": "in press"},
+                {
+                    "bib_id": 2,
+                    "text_id": 3,
+                    "doi": None,
+                    "authors": "Alpha, B.",
+                    "year": "in press",
+                },
             ]
         ),
         xref=pd.DataFrame(
@@ -154,9 +158,7 @@ def test_figure_table_refs_scheme_ranges_and_placement_notes() -> None:
     p = pc.Paper(
         "ftr_test",
         info=pd.DataFrame([{"paper_id": "ftr_test", "schema_version": "13.0"}]),
-        section=pd.DataFrame(
-            [{"section_id": 1, "header": "Results", "section_type": "results"}]
-        ),
+        section=pd.DataFrame([{"section_id": 1, "header": "Results", "section_type": "results"}]),
         text=pd.DataFrame(
             [
                 {
@@ -186,9 +188,7 @@ def test_figure_table_refs_scheme_ranges_and_placement_notes() -> None:
         table=pd.DataFrame(
             [{"table_id": 1, "label": "2", "caption": "Table 2. Unreferenced table."}]
         ),
-        xref=pd.DataFrame(
-            columns=["xref_id", "target_id", "xref_type", "contents", "text_id"]
-        ),
+        xref=pd.DataFrame(columns=["xref_id", "target_id", "xref_type", "contents", "text_id"]),
     )
     out = module_run(p, "figure_table_refs")
     # Scheme 1 and Figures 1, 2, 3 are all referenced; Table 2 only has a placement note -> unreferenced!

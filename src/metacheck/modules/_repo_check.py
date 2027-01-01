@@ -633,7 +633,7 @@ def _scan_active_repo_finders(paper: Any) -> tuple[set[int], dict[str, int], dic
     raw_text = paper._tables.get("text")
     if isinstance(raw_text, pd.DataFrame) and (raw_text.columns == "text").sum() > 1:
         return None
-    doc = Doc.of(paper)
+    doc = Doc.of(paper, tables=True)
     if "text" in doc.missing:
         return None
     urls = _paper_urls(paper)

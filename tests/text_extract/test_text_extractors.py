@@ -80,6 +80,8 @@ def test_extract_urls_demo(demo) -> None:
         "paper_id",
         "header",
         "section_type",
+        "place",
+        "table_id",
     ]
 
 

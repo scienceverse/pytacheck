@@ -14,6 +14,7 @@ from typing import Any
 
 import pandas as pd
 
+from metacheck._values import as_float, is_missing
 from metacheck.papers.model import Paper
 
 __all__ = [
@@ -84,3 +85,42 @@ def skipped_type(paper: Any, types: frozenset[str]) -> str | None:
 def type_name(kind: str) -> str:
     """``"a commentary"``, ``"a meta-analysis"``."""
     return _NAMES.get(kind, f"a {kind.replace('_', ' ')}")
+
+
+#: bibr's types for a notice about another article
+NOTICE_TYPES = frozenset({"corrigendum", "erratum", "retraction"})
+
+
+def notice_with_bibr(paper: Any, notice: dict[str, str | None]) -> dict[str, str | None]:
+    """Fill missing entries of *notice* from confident bibr ``info.paper_type`` notices."""
+    from metacheck.papers.tables import paper_table
+
+    try:
+        info = paper_table(paper, "info")
+    except (TypeError, ValueError, KeyError):
+        return notice
+    if (
+        not isinstance(info, pd.DataFrame)
+        or not len(info)
+        or not {"paper_id", "paper_type"} <= set(info.columns)
+    ):
+        return notice
+    confs = (
+        info["paper_type_confidence"].tolist()
+        if "paper_type_confidence" in info.columns
+        else [None] * len(info)
+    )
+    out = dict(notice)
+    for pid, kind, conf in zip(
+        info["paper_id"].tolist(), info["paper_type"].tolist(), confs, strict=True
+    ):
+        key = str(pid)
+        if key not in out or out[key] is not None:
+            continue
+        if is_missing(kind) or str(kind) not in NOTICE_TYPES:
+            continue
+        c = as_float(conf)
+        if c is not None and c < MIN_CONFIDENCE:
+            continue
+        out[key] = type_name(str(kind))
+    return out

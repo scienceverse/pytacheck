@@ -147,7 +147,7 @@ def _scan_links(
     if isinstance(paper, Paper):
         raw_text = paper._tables.get("text")
         if not (isinstance(raw_text, pd.DataFrame) and (raw_text.columns == "text").sum() > 1):
-            doc = Doc.of(paper)
+            doc = Doc.of(paper, tables=True)
             if "text" not in doc.missing:
                 texts = doc.text
                 if anchor is not None:
@@ -191,7 +191,7 @@ def _scan_links(
                 ]
                 return found.loc[:, sel_cols].rename(columns={"text": "href"})
 
-    frame, is_vector = sentence_table(paper)
+    frame, is_vector = sentence_table(paper, tables=True)
     if is_vector or "text" not in frame.columns:
         return _link_matches(paper, pattern)
 
