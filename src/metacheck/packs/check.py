@@ -37,6 +37,7 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 
+from metacheck._env import env_get, env_name
 from metacheck.module import (
     CAPABILITIES,
     SECTION_LEVELS,
@@ -635,7 +636,7 @@ def _code_import_issues(root: Path, *, skip_syntax_stems: set[str] | None = None
 def _test_issues(root: Path) -> list[CheckIssue]:
     """Run the pack's ``tests/`` suite with pytest when test files exist."""
     # Guard against recursion when a pack's own test suite invokes pack_check()
-    if os.environ.get("PYTACHECK_PACK_CHECK_TESTS"):
+    if env_get("PACK_CHECK_TESTS"):
         return []
     tests_dir = root / "tests"
     if not tests_dir.is_dir():
@@ -652,8 +653,8 @@ def _test_issues(root: Path) -> list[CheckIssue]:
     if importlib.util.find_spec("pytest") is None:
         return [_warn("tests", "tests/", "pytest is not installed; skipping pack tests")]
     env = dict(os.environ)
-    env["PYTACHECK_PACK_CHECK_TESTS"] = str(root)
-    env.setdefault("METACHECK_CONCEPTS", "llm")
+    env[env_name("PACK_CHECK_TESTS")] = str(root)
+    env.setdefault(env_name("CONCEPTS"), "llm")
     existing_pp = env.get("PYTHONPATH", "")
     env["PYTHONPATH"] = f"{root}{os.pathsep}{existing_pp}" if existing_pp else str(root)
     try:

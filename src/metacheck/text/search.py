@@ -71,7 +71,7 @@ def search_doc(paper: Any, tables: bool = False) -> tuple[Doc, bool]:
     if isinstance(paper, pd.DataFrame):
         return Doc.from_frame(paper.copy(deep=False)), False
     if isinstance(paper, Paper):
-        return Doc.of(paper, tables), False
+        return Doc.of(paper, with_table_lines if tables else None), False
     if _is_papers(paper):
         return Doc.from_frame(_list_frame(paper, tables)), False
     strings = _strings(paper)
@@ -92,7 +92,7 @@ def sentence_table(paper: Any, tables: bool = False) -> tuple[pd.DataFrame, bool
         return paper.copy(deep=False), False
     if isinstance(paper, Paper):
         if tables:
-            return Doc.of(paper, tables).frame().copy(deep=False), False
+            return Doc.of(paper, with_table_lines).frame().copy(deep=False), False
         return sentence_frame(paper).copy(deep=False), False
     if _is_papers(paper):
         return _list_frame(paper, tables), False
@@ -226,7 +226,7 @@ def text_search(
     # R checks each pattern before it builds the table to search for it
     _check_pattern(patterns[0], ignore_case, perl, fixed)
     if _is_papers(paper) and not exclude:
-        docs = Docs.of(paper, tables)
+        docs = Docs.of(paper, with_table_lines if tables else None)
         if len(docs) > 0:
             for src in patterns[1:]:
                 _check_pattern(src, ignore_case, perl, fixed)

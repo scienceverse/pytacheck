@@ -193,7 +193,7 @@ def test_match_mode_equals_the_frozen_search_on_the_paper_without_its_repeats() 
         clean["text"] = deduped
         for pattern in rng.sample(PATTERNS, 4):
             for ref in (False, True):
-                got = text_search(paper, pattern, "match", include_refs=ref)
+                got = text_search(paper, pattern, "match", include_refs=ref, tables=False)
                 want = legacy_text_search(clean, pattern, "match", include_refs=ref)
                 pd.testing.assert_frame_equal(got, want)
     assert n_repeated  # the generator does make papers with repeated rows

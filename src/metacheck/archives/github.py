@@ -439,6 +439,7 @@ def _host_links(
     from metacheck.core.doc import Doc, bits
     from metacheck.papers.model import Paper
     from metacheck.text.search import text_search
+    from metacheck.text.table_text import with_table_lines
 
     # Differs from metacheck (U196): the links are searched in `href`. metacheck
     # passes the url table to text_search(), which searches its first column:
@@ -468,7 +469,7 @@ def _host_links(
     if isinstance(paper, Paper):
         raw_text = paper._tables.get("text")
         if not (isinstance(raw_text, pd.DataFrame) and (raw_text.columns == "text").sum() > 1):
-            doc = Doc.of(paper, tables=True)
+            doc = Doc.of(paper, tables=with_table_lines)
             if "text" not in doc.missing:
                 host_mask = doc._literal_rows(host.casefold()) & doc.body
                 if not host_mask:

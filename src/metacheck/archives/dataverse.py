@@ -646,13 +646,14 @@ def _link_matches(
     from metacheck.core.doc import Doc
     from metacheck.papers.model import Paper
     from metacheck.text.search import text_search
+    from metacheck.text.table_text import with_table_lines
 
     target = paper
     if prefilter is not None:
         if frame is None and isinstance(paper, Paper):
             raw_text = paper._tables.get("text")
             if not (isinstance(raw_text, pd.DataFrame) and (raw_text.columns == "text").sum() > 1):
-                doc = Doc.of(paper, tables=True)
+                doc = Doc.of(paper, tables=with_table_lines)
                 if "text" not in doc.missing:
                     keep = grepl(prefilter, doc.text, ignore_case=True, perl=True)
                     keep_idx = [i for i, k in enumerate(keep) if k]

@@ -77,6 +77,8 @@ ENV_VARS: dict[str, EnvVar] = {
     # internal marker set inside memory-guarded child processes (R/memory_guard.R)
     "MEMORY_GUARDED": EnvVar(("METACHECK_MEMORY_GUARDED",), shared_with_r=True),
     "NO_SLEEP": EnvVar(("METACHECK_NO_SLEEP", "PYTACHECK_NO_SLEEP")),
+    # internal marker of the pytest run with which pack_check() runs a pack's own tests
+    "PACK_CHECK_TESTS": EnvVar(("METACHECK_PACK_CHECK_TESTS",)),
     "PDFTOTEXT": EnvVar(("METACHECK_PDFTOTEXT", "PYTACHECK_PDFTOTEXT")),
     "PRESET": EnvVar(("METACHECK_PRESET", "PYTACHECK_PRESET")),
     "R_PARSER": EnvVar(("METACHECK_R_PARSER", "PYTACHECK_R_PARSER")),

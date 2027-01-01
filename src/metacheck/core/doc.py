@@ -46,7 +46,7 @@ from metacheck._dtypes import INT64 as _INT64_DTYPE
 from metacheck._dtypes import STRING as _STRING_DTYPE
 from metacheck._dtypes import empty_frame as _empty_frame
 from metacheck._r.regex import _as_str, _compile, fold
-from metacheck._values import is_missing
+from metacheck._values import as_str, is_missing
 from metacheck.core.known_hosts import known_host_unbroken, unbreak_known_hosts
 from metacheck.core.patterns import Pat, PatternSet, as_patterns
 from metacheck.core.scope import count, trusted_token, watch_paper
@@ -72,6 +72,9 @@ __all__ = [
     "table_frame",
 ]
 
+#: adds the rows of a paper's tables to the frame of its sentences
+#: (:func:`metacheck.text.table_text.with_table_lines`): the frame, the paper, its sections
+AddRows = Callable[[pd.DataFrame, Paper, Callable[[], pd.DataFrame]], pd.DataFrame]
 #: the columns ``text_search()`` adds (as ``NA``) when its table lacks them
 REQUIRED = ("text", "text_id", "section_id", "paragraph_id", "paper_id", "header", "section_type")
 #: what joins the paragraphs of a group (the cleaning turns it into a blank line)
@@ -225,7 +228,8 @@ def sentence_subset(paper: Paper, text_ids: Sequence[Any]) -> Paper | None:
     The paper's text table is not built from its JSON records (the paper would lose
     the Doc it keeps for them). Inside a trusted scope, when the paper's Doc is held,
     the subset's Doc is those rows of it, so searching the subset indexes nothing
-    again; else the subset is indexed as any DataFrame-backed paper is.
+    again; else the subset is indexed as any DataFrame-backed paper is. The Doc with the
+    rows of the tables keeps all of those rows, as the subset keeps the tables.
     """
     text = table_frame(paper, "text")
     if text is None:
@@ -237,15 +241,25 @@ def sentence_subset(paper: Paper, text_ids: Sequence[Any]) -> Paper | None:
     sub = paper.copy(deep=False)
     sub["text"] = text[keep]
     token = trusted_token()
-    doc = Doc.held(paper) if token is not None else None
-    if doc is not None and doc.n == len(text) and "text_id" in doc.columns:
-        # one Doc row per sentence (a merge that repeats rows is left to the build)
-        tids = pd.Series(doc.values("text_id"), dtype=object)
-        rows = [i for i, k in enumerate(tids.isin(wanted).to_numpy(dtype=bool)) if k]
-        if rows == [i for i, k in enumerate(keep) if k]:
-            view = Doc.from_frame(doc.base_frame().take(rows).reset_index(drop=True), sub.paper_id)
-            _derived(sub)["doc"] = (_deps(sub), token, view)
-            watch_paper(sub, True)
+    if token is None:
+        return sub
+    n = len(text)
+    kept = [i for i, k in enumerate(keep) if k]
+    plain = Doc.held(paper)
+    # one Doc row per sentence (a merge that repeats rows is left to the build)
+    if plain is None or plain.n != n or "text_id" not in plain.columns:
+        return sub
+    tids = pd.Series(plain.values("text_id"), dtype=object)
+    if kept != [i for i, k in enumerate(tids.isin(wanted).to_numpy(dtype=bool)) if k]:
+        return sub
+    for tables, doc in ((False, plain), (True, Doc.held(paper, True))):
+        if doc is None:
+            continue
+        # the rows of the tables stand after the sentences
+        rows = [*kept, *range(n, doc.n)]
+        view = Doc.from_frame(doc.base_frame().take(rows).reset_index(drop=True), sub.paper_id)
+        _derived(sub)[_DOC_KEYS[tables]] = (_deps(sub, tables), token, view)
+    watch_paper(sub, True)
     return sub
 
 
@@ -506,33 +520,34 @@ class Doc:
     # -- construction ------------------------------------------------------------------
 
     @classmethod
-    def of(cls, paper: Paper, tables: bool = False) -> Doc:
+    def of(cls, paper: Paper, tables: AddRows | None = None) -> Doc:
         """*paper*'s Doc: the cached one when it may be trusted, else a new one (kept).
 
-        With *tables*, the Doc also has the rows of the paper's tables as lines of text
-        after its sentences (:func:`~metacheck.text.table_text.table_lines`), and the
-        columns ``place`` and ``table_id``. It is a Doc of its own beside the other one.
+        With *tables* (:func:`metacheck.text.table_text.with_table_lines`, which the core
+        cannot import), the Doc also has the rows of the paper's tables as lines of text
+        after its sentences, and the columns ``place`` and ``table_id``. It is a Doc of its
+        own beside the other one.
         """
         token = trusted_token()
-        held = cls.held(paper, tables)
+        held = cls.held(paper, tables is not None)
         if held is not None:
             if token is not None:
                 watch_paper(paper, False)  # the mutation check (CI), else nothing
             return held
         with _paper_lock(paper):
-            held = cls.held(paper, tables)
+            held = cls.held(paper, tables is not None)
             if held is not None:
                 if token is not None:
                     watch_paper(paper, False)
                 return held
             derived = _derived(paper)
-            doc = cls._build_tables(paper) if tables else cls._build(paper)
+            doc = cls._build(paper) if tables is None else cls._build_tables(paper, tables)
             count("doc_builds")
             # what it was built from, read after the build (which may build a table).
             # Kept only when a later call can be served from it: outside a trusted
             # scope a DataFrame-backed Doc never is, and would keep old frames alive.
-            deps = _deps(paper, tables)
-            key = _DOC_KEYS[tables]
+            deps = _deps(paper, tables is not None)
+            key = _DOC_KEYS[tables is not None]
             if token is not None or _all_raw(deps):
                 derived[key] = (deps, token, doc)
             else:
@@ -572,12 +587,10 @@ class Doc:
         return cls.from_frame(frame, paper.paper_id)
 
     @classmethod
-    def _build_tables(cls, paper: Paper) -> Doc:
+    def _build_tables(cls, paper: Paper, add_rows: AddRows) -> Doc:
         """The Doc of the paper's sentences and the rows of its tables."""
-        from metacheck.text.table_text import with_table_lines
-
         doc = cls.of(paper)
-        frame = with_table_lines(doc.base_frame(), paper, lambda: _paper_table(paper, "section"))
+        frame = add_rows(doc.base_frame(), paper, lambda: _paper_table(paper, "section"))
         return cls.from_frame(frame, paper.paper_id)
 
     @classmethod
@@ -1055,12 +1068,19 @@ def _dep(paper: Paper, name: str) -> tuple[str, Any]:
 #: where a paper keeps its Doc, without and with the rows of its tables
 _DOC_KEYS = {False: "doc", True: "doc_tables"}
 #: the tables that the Doc with the rows of the tables reads besides text and section
-_TABLE_DEPS = ("table", "figure", "footnote", "info")
+_TABLE_DEPS = ("table", "figure", "footnote")
 
 
 def _deps(paper: Paper, tables: bool = False) -> tuple[Any, ...]:
-    names = ("text", "section", *_TABLE_DEPS) if tables else ("text", "section")
-    return (paper.paper_id, *(_dep(paper, name) for name in names))
+    pid = paper.paper_id
+    if not tables:
+        return (pid, *(_dep(paper, name) for name in ("text", "section")))
+    # of the info table only the schema version is read, which says how headers are stored
+    info = paper.info
+    known = isinstance(info, pd.DataFrame) and len(info) and "schema_version" in info.columns
+    version = as_str(info["schema_version"].iloc[0]) if known else None
+    source = (type(pid), pid, version)
+    return (source, *(_dep(paper, name) for name in ("text", "section", *_TABLE_DEPS)))
 
 
 def _same_deps(a: tuple[Any, ...], b: tuple[Any, ...]) -> bool:
@@ -1085,13 +1105,13 @@ class Docs:
     docs: tuple[Doc, ...]
     papers: tuple[Paper, ...]
 
-    def __init__(self, papers: Sequence[Paper], tables: bool = False) -> None:
+    def __init__(self, papers: Sequence[Paper], tables: AddRows | None = None) -> None:
         # F6: papers that share an ID are renamed once, here (a no-op without repeats)
         self.papers = tuple(resolve(list(papers), stacklevel=5))
         self.docs = tuple(Doc.of(p, tables) for p in self.papers)
 
     @classmethod
-    def of(cls, paper: Any, tables: bool = False) -> Docs:
+    def of(cls, paper: Any, tables: AddRows | None = None) -> Docs:
         """The Docs of a paper or a paper list (with *tables*, see :meth:`Doc.of`)."""
         if isinstance(paper, Paper):
             return cls([paper], tables)

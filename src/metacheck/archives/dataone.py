@@ -143,11 +143,12 @@ def _scan_links(
 
     # Fast path for a single Paper: scan Doc.text directly without copying the sentence frame.
     from metacheck._r.regex import fold
+    from metacheck.text.table_text import with_table_lines
 
     if isinstance(paper, Paper):
         raw_text = paper._tables.get("text")
         if not (isinstance(raw_text, pd.DataFrame) and (raw_text.columns == "text").sum() > 1):
-            doc = Doc.of(paper, tables=True)
+            doc = Doc.of(paper, tables=with_table_lines)
             if "text" not in doc.missing:
                 texts = doc.text
                 if anchor is not None:

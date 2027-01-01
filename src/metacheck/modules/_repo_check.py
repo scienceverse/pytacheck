@@ -627,13 +627,14 @@ def _scan_active_repo_finders(paper: Any) -> tuple[set[int], dict[str, int], dic
     from metacheck.archives import _paper_urls
     from metacheck.core.doc import Doc
     from metacheck.papers.model import Paper
+    from metacheck.text.table_text import with_table_lines
 
     if not c_scanner_enabled() or not isinstance(paper, Paper):
         return None
     raw_text = paper._tables.get("text")
     if isinstance(raw_text, pd.DataFrame) and (raw_text.columns == "text").sum() > 1:
         return None
-    doc = Doc.of(paper, tables=True)
+    doc = Doc.of(paper, tables=with_table_lines)
     if "text" in doc.missing:
         return None
     urls = _paper_urls(paper)

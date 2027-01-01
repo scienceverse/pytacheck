@@ -1,6 +1,6 @@
 """The façades on the Doc against their frozen versions: 0 differences.
 
-``text_search()``, ``extract_eq()``, ``extract_urls()``, ``extract_p_values()``,
+``text_search()``, ``extract_urls()``,
 ``text_expand()``, ``sentence_table()`` and the one-paper ``paper_table()`` run
 on papers (JSON records, DataFrames, and metacheck's TEI conversion), paper
 lists, tables (chained results and odd tables) and strings, over many patterns,
@@ -17,6 +17,7 @@ from __future__ import annotations
 import random
 import warnings
 from collections.abc import Callable, Iterator
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -24,7 +25,6 @@ import pandas as pd
 import pytest
 
 import metacheck as pc
-from metacheck.modules import ethics_check as E
 from metacheck.modules import funding_check as F
 from metacheck.modules import open_practices as O
 from metacheck.papers.model import PaperList
@@ -75,7 +75,11 @@ LISTS: list[Any] = [
     ["zzz", "yyy"],
     ["data", "code", "the"],
     ["the", "the"],
-    list(E._ETHICS_WORDS),
+    [
+        r"(institutional|internal)\s+review\s+boards?",
+        r"ethik-?kommission",
+        r"declaration of helsinki",
+    ],
     list(X._LIVE_WORDS),
     list(O._REPO_WORDS),
     list(O._AVAILABILITY),
@@ -150,11 +154,17 @@ def _same(a: tuple[str, Any], b: tuple[str, Any]) -> bool:
     return bool(x == y)
 
 
-def _p_values_without_name(x: Any) -> pd.DataFrame:
-    """``extract_p_values()`` without the ``p_name`` column metacheck 0.4.4.2 added and the
-    ``place`` column of metacheck 0.5.2 (#736), which the frozen legacy oracle does not have."""
-    out = X.extract_p_values(x)
-    return out.drop(columns=[c for c in ("p_name", "place") if c in out])
+def _urls(x: Any) -> Any:
+    """``extract_urls()`` without the columns ``place`` and ``table_id`` of metacheck 0.6.2,
+    which the frozen oracle does not have.
+
+    ``extract_eq()`` and ``extract_p_values()`` are not compared: since metacheck 0.6 they find
+    what the frozen ones did not ("t10 = 2.63", "F1,106 = 20.9", "n.s."). The parity cases
+    compare them with R."""
+    out = X.extract_urls(x)
+    if isinstance(out, list):  # of strings
+        return out
+    return out.drop(columns=[c for c in ("place", "table_id") if c in out])
 
 
 class Cases:
@@ -189,7 +199,9 @@ class Cases:
             )
 
     def search(self, label: str, x_new: Any, x_old: Any, *a: Any, **k: Any) -> None:
-        self.check(label, text_search, LS.text_search, x_new, x_old, *a, **k)
+        # without the rows of the papers' tables, which the frozen one never searched
+        new = partial(text_search, tables=False)
+        self.check(label, new, LS.text_search, x_new, x_old, *a, **k)
 
     def assert_none(self) -> None:
         assert self.n > 0
@@ -219,11 +231,7 @@ def test_text_search_of_a_paper(path: Path, form: str) -> None:
     for pat in rng.sample(PATTERNS + LISTS, 5):
         for kw in FLAGS:
             cases.search(path.name, new, old, pat, **kw)
-    for fn, legacy in [
-        (X.extract_eq, LX.extract_eq),
-        (X.extract_urls, LX.extract_urls),
-        (_p_values_without_name, LX.extract_p_values),
-    ]:
+    for fn, legacy in [(_urls, LX.extract_urls)]:
         cases.check(path.name, fn, legacy, new, old)
     cases.check(path.name, sentence_table, LS._text_frame, new, old)
     for name in ("text", "section", "info", "references", "nope"):
@@ -233,9 +241,10 @@ def test_text_search_of_a_paper(path: Path, form: str) -> None:
     assert (new._raw_records("text") is not None) == raw
 
 
-def _legacy_expand(*a: Any, **k: Any) -> Any:
+def _expand(search: Callable[..., Any], *a: Any, **k: Any) -> Any:
+    """``text_expand()`` on *search*."""
     mp = pytest.MonkeyPatch()
-    mp.setattr(expand_module, "text_search", LS.text_search)
+    mp.setattr(expand_module, "text_search", search)
     try:
         return text_expand(*a, **k)
     finally:
@@ -249,13 +258,13 @@ def test_text_expand(path: Path) -> None:
     raw = new._raw_records("text") is not None
     cases = Cases()
     for pat in ["the", "data", r"\d+", "zzzqqq"]:
-        found = text_search(new, pat)
+        found = text_search(new, pat, tables=False)
         for to in ("sentence", "paragraph", "section", "paper"):
             for plus, minus in ((0, 0), (1, 1), (2, 0)):
                 cases.check(
                     path.name,
-                    lambda r, **k: text_expand(r, new, **k),
-                    lambda r, **k: _legacy_expand(r, old, **k),
+                    lambda r, **k: _expand(partial(text_search, tables=False), r, new, **k),
+                    lambda r, **k: _expand(LS.text_search, r, old, **k),
                     found,
                     found,
                     expand_to=to,
@@ -279,7 +288,7 @@ def test_text_search_of_a_paper_list() -> None:
             # an empty list is searched as an empty paper (U79, fixed in metacheck 0.4)
             cases.search("empty-list", PaperList([]), pc.paper(), pat, return_=ret)
     cases.search("plain-list", list(new)[:3], list(old)[:3], "ethic")
-    for fn, legacy in [(X.extract_eq, LX.extract_eq), (X.extract_urls, LX.extract_urls)]:
+    for fn, legacy in [(_urls, LX.extract_urls)]:
         cases.check("paperlist", fn, legacy, new, old)
     for name in ("text", "section", "info"):
         cases.check("paperlist", paper_table, LT.paper_table, new, old, name)
@@ -305,14 +314,14 @@ def test_text_search_of_a_table(path: Path) -> None:
     for ret in RETURNS:
         cases.search("dup", dup, dup, ["the", "a"], return_=ret)
         cases.search("dup1", dup, dup, "e", return_=ret)
-    for fn, legacy in [(X.extract_eq, LX.extract_eq), (X.extract_urls, LX.extract_urls)]:
+    for fn, legacy in [(_urls, LX.extract_urls)]:
         cases.check("table", fn, legacy, f, f)
         cases.check("chain", fn, legacy, sub, sub)
     if len(f):
         notext = f.drop(columns="text")
         cases.search("notext", notext, notext, ["1", "2"])
         cases.search("notext1", notext, notext, "1")
-        cases.check("notext", X.extract_eq, LX.extract_eq, notext, notext)
+        cases.check("notext", _urls, LX.extract_urls, notext, notext)
         noheader = f.drop(columns=["header", "section_type"])
         for ret in RETURNS:
             cases.search("nohdr", noheader, noheader, ["the", "data"], return_=ret)
@@ -321,14 +330,13 @@ def test_text_search_of_a_table(path: Path) -> None:
         cases.search("objtext-none", obj, obj, ["zzz", "yyy"])
         cases.search("objtext1", obj, obj, "zzz")
         cases.search("objtext-excl", obj, obj, ["the", "zzz"], exclude=True)
-        cases.check("objtext", X.extract_eq, LX.extract_eq, obj, obj)
+        cases.check("objtext", _urls, LX.extract_urls, obj, obj)
         na = f.copy()
         na.loc[na.index[:3], "text"] = pd.NA
         cases.search("na", na, na, ["the", "a"], exclude=True)
         cases.search("na2", na, na, ["the", "a"])
         cases.search("na3", na, na, "e", return_="section")
-        cases.check("na", X.extract_eq, LX.extract_eq, na, na)
-        cases.check("na", X.extract_urls, LX.extract_urls, na, na)
+        cases.check("na", _urls, LX.extract_urls, na, na)
     cases.assert_none()
 
 
@@ -346,11 +354,7 @@ def test_text_search_of_strings() -> None:
                 cases.search("strings", strings, strings, pat, exclude=ex, return_=ret)
                 cases.search("string", strings[0], strings[0], pat, exclude=ex, return_=ret)
     eqs = ["t(12) = 2.3, p < .05", "no stats", "r = .5 and d = 0.3", "see https://osf.io/abc"]
-    for fn, legacy in [
-        (X.extract_eq, LX.extract_eq),
-        (X.extract_urls, LX.extract_urls),
-        (_p_values_without_name, LX.extract_p_values),
-    ]:
+    for fn, legacy in [(_urls, LX.extract_urls)]:
         cases.check("strings", fn, legacy, eqs, eqs)
         cases.check("string", fn, legacy, eqs[0], eqs[0])
     cases.search("badret", strings, strings, "a", return_="nope")
@@ -380,6 +384,6 @@ def test_sentence_table_of_a_text_table_that_repeats_its_text_column(sections: b
     assert list(new.columns) == list(old.columns)
     assert new.equals(old)
     with pytest.raises(AttributeError, match="tolist"):
-        text_search(p, "a")
+        text_search(p, "a", tables=False)
     with pytest.raises(AttributeError, match="tolist"):
         LS.text_search(p, "a")
