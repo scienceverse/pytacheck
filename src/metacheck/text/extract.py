@@ -9,6 +9,7 @@ follow metacheck exactly.
 
 from __future__ import annotations
 
+import functools
 import re
 from typing import Any, cast
 
@@ -28,6 +29,7 @@ from metacheck._r.regex import (
 from metacheck._values import is_missing
 from metacheck.core.doc import Doc, bits
 from metacheck.core.patterns import Pat, patterns
+from metacheck.papers.model import Paper, PaperList
 from metacheck.text.search import _check_pattern, _Search, search_doc, text_search
 
 __all__ = ["extract_eq", "extract_p_values", "extract_urls"]
@@ -107,7 +109,8 @@ _P_END01 = r"\s*(?:[)\];]|,(?!\s*\d(?!\d*\s*%)))"
 _P_NUMBER = (
     r"n\.?s\.?"  # ns
     r"|\d?\.\d+"  # a number with a decimal point
-    f"|[1-9](?=\\s*(?:{_P_SCI_E}|{_P_SCI_X}))"  # 1e-10, 5 x 10^-8
+    # 1e-10, 5 x 10^-8, and with a decimal comma 2,0e-13
+    f"|[1-9](?:,\\d+)?(?=\\s*(?:{_P_SCI_E}|{_P_SCI_X}))"
     f"|{_P_SCI_TEN}"  # 10^-15, written "10 -15"
     # a decimal comma, only after a 0 and with no second comma glued to the digits: "p = 0,037",
     # not "p = 1,000 permutations" or "p = 0,1,2" (#647)
@@ -363,7 +366,9 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
     # "p = 0·0079" in the style of The Lancet (#648), plus bibr text.formatted superscripts
     table = _stat_decimal_point(_stat_formatted_text(table))
     pattern = _P_PATTERN_NEGATIVE if negative else _P_PATTERN
-    p = text_search(table, pattern, return_="match", perl=True, ignore_case=False)
+    # (without the rows of the tables as lines of text: the p-values in the cells are read
+    # below, by _p_table_cells())
+    p = text_search(table, pattern, return_="match", perl=True, ignore_case=False, tables=False)
     if not isinstance(p, pd.DataFrame):  # pragma: no cover - strings became a table
         raise TypeError("$ operator is invalid for atomic vectors")
     # where each p-value stands, and the p-values in the cells of the tables, which are no
@@ -440,7 +445,9 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
     def sentence_of(rows: list[int]) -> list[Any]:
         if not sent_cache:
             sent_cache.append(
-                text_search(table, pattern, return_="sentence", perl=True, ignore_case=False)
+                text_search(
+                    table, pattern, return_="sentence", perl=True, ignore_case=False, tables=False
+                )
             )
         sent = sent_cache[0]
         by = [
@@ -526,6 +533,15 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
         reports = _reports_test(sentence, zero)
         drop_idx = {i for i, k, r in zip(idx, ok, reports, strict=True) if not (k and r)}
         p = p.loc[[i not in drop_idx for i in range(len(p))]].reset_index(drop=True)
+
+    # "n.s." without a p, after a test statistic: "F(1, 47) = 0.02, n.s." (#949)
+    ns = _p_ns_alone(table)
+    if ns is not None:
+        ns["place"] = pd.Series(_p_place(ns, paper), index=ns.index, dtype=_STRING_DTYPE)
+        ns["p_comp"] = pd.Series(["="] * len(ns), index=ns.index, dtype=_STRING_DTYPE)
+        ns["p_value"] = pd.Series([None] * len(ns), index=ns.index, dtype=_FLOAT64_DTYPE)
+        ns["p_name"] = pd.Series([None] * len(ns), index=ns.index, dtype=_STRING_DTYPE)
+        p = _bind_cells(p, ns[[c for c in ns.columns if c in p.columns]])
     if cache_key is not None and isinstance(paper, Paper):
         with _DERIVED_LOCK:
             _derived(paper)[cache_key] = (tok, paper._generation, p)
@@ -533,17 +549,17 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
     return p
 
 
-_DECIMAL_COMMA = re.compile(r"^0,(\d+)$", re.ASCII)
+_DECIMAL_COMMA = re.compile(r"^(\d),(\d+)", re.ASCII)
 
 
 def _decimal_comma(value: str) -> str:
-    """A p-value written with a decimal comma (``0,037``) as one with a point (#647).
+    """A p-value written with a decimal comma (``0,037``, ``2,0e-13``) as one with a point (#647).
 
     The value is trimmed first: the match of a p-value inside a sentence keeps the white space
     after it (U268).
     """
-    m = _DECIMAL_COMMA.match(value.strip())
-    return f"0.{m[1]}" if m else value
+    value = value.strip()
+    return _DECIMAL_COMMA.sub(r"\1.\2", value, count=1)
 
 
 def _p_place(p: pd.DataFrame, paper: Any) -> list[str]:
@@ -638,10 +654,10 @@ _CELL_E = rf"[eE]\s*{_SCI_MINUS}\s*{_SCI_DIGITS}"
 _CELL_NUMBER = (
     rf"(?:0?\.\d+|0,\d+|1\.0+|\d\.?\d*\s*(?:{_CELL_E}|{_P_SCI_X})|{_P_SCI_TEN}|(?i:n\.?s\.?))"
 )
-_CELL_VALUE = rf"^\s*({_CELL_COMP})?\s*({_CELL_NUMBER})\s*[*∗†‡§a-z\p{{Lm}}]*\s*$"
+_CELL_VALUE = rf"^\s*({_CELL_COMP})?\s*({_CELL_NUMBER})\s*[*∗⁎†‡§a-z\p{{Lm}}]*\s*$"
 
 
-_CELL_VALUE_NEGATIVE = f"^\\s*({_CELL_COMP})?\\s*({_P_SIGN}\\s*(?:0?\\.\\d+|1\\.0+))\\s*[*\u2217\u2020\u2021\u00a7a-z]*\\s*$"
+_CELL_VALUE_NEGATIVE = f"^\\s*({_CELL_COMP})?\\s*({_P_SIGN}\\s*(?:0?\\.\\d+|1\\.0+))\\s*[*\u2217\u204e\u2020\u2021\u00a7a-z]*\\s*$"
 
 _HYPHEN_BREAK = re.compile(r"(?<=[a-z])- (?=[a-z])")
 _P_ENDS_TEST = compile_r(
@@ -741,7 +757,7 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
         tx_info = None if is_missing(tid) else tx_lookup.get((str(pid), tid))
         sec_id = tx_info[0] if tx_info is not None else sid
         para_id = tx_info[1] if tx_info is not None else None
-        hdr_cells, data_rows = _table_split_header([_cells(r) for r in ct], depth)
+        hdr_cells, data_rows = _table_split_header(ct, depth)
         if not data_rows:
             continue
         # Normalise Lancet raised dots, fullwidth/small comparators and whitespace once per row.
@@ -799,10 +815,7 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
                 # A cell spanning several columns or rows is repeated in the export:
                 # skip a cell whose prefix from col 0 through k duplicates the row above.
                 same_row = (
-                    k > 0
-                    and k < len(above)
-                    and any(row[:k])
-                    and row[: k + 1] == above[: k + 1]
+                    k > 0 and k < len(above) and any(row[:k]) and row[: k + 1] == above[: k + 1]
                 )
                 if same_row:
                     continue
@@ -846,13 +859,83 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
     )
 
 
-def _cells(row: Any) -> list[Any]:
-    """The cells of one row of a table's contents (a list; a single string is one cell)."""
-    if isinstance(row, list | tuple):
-        return list(row)
-    if isinstance(row, np.ndarray):
-        return cast("list[Any]", row.tolist())
-    return [row]
+@functools.cache
+def _ns_alone_patterns() -> tuple[tuple[Any, ...], Any]:
+    """The patterns of :func:`_p_ns_alone`: "n.s." after a statistic, and a p-value before it."""
+    from metacheck.stats.helpers import _TEST_STAT_HEAD
+
+    g = _GREEK
+    ns = r"(?:[nN]\.\s?[sS]\.?+|ns|NS)(?!\w)"
+    comp = "[=<>\u2264\u2265\u00bc]"
+    value = "[-\u2212\u00c0]?\\s*(?:\\d+(?:,\\d{3})*(?:\\.\\d+)?|\\.\\d+)"
+    # "Fs < 1, ns", "all ts(19) < 1.5, ns", "F's < 1, ns"
+    plural = (
+        f"(?<![\\w{g}-])(?:[tFzZrUWHQBbd]|\u03b2|\u03c7\\s?[\u00b22])[0-9]{{0,2}}['\u2019]?s\\s*"
+        r"(?:\([^()]{0,40}\)|\[[^\]\[]{0,40}\])?\s*"
+        f"{comp}\\s*[-\u2212\u00c0]?\\s*"
+    )
+    stat = f"(?:{_TEST_STAT_HEAD}|{plural})(?:\\d+(?:\\.\\d+)?|\\.\\d+)"
+    # at most three other values between them: "MSE = 133,716"
+    item = (
+        r"(?:\s*[,;]\s*(?!(?:[A-Za-z]+\s+){0,3}[pP]s?\b)[^\s,;()=<>][^,;()=<>]{0,18}"
+        f"{comp}\\s*(?:{value}|\\[[^\\]\\[]{{0,30}}\\]))"
+    )
+    # no exact p-value of the same result directly after it. The full stop of "n.s." is matched
+    # with ?+ in `ns`: given up, it would hide the p-value in "n.s. (p > 0.25)", and the result
+    # would count twice
+    no_p_after = (
+        r"(?!\s*[,;(]?\s*(?:(?:all|both|with)\s+){0,2}[pP]s?\s*[=<>"
+        "\u2264\u2265"
+        r"]\s*\d*\.\d)"
+    )
+    # after a comma, a semicolon or a bracket: "F(1, 27) = 1.78, ns"
+    mark = f"{stat}{item}{{0,3}}\\s*[)\\]]?\\s*[,;(\\[]\\s*\\K{ns}{no_p_after}"
+    # after a space, written with full stops: "B = -0.08 n.s."
+    dots = f"{stat}\\s+\\K[nN]\\.\\s?[sS]\\.?+(?!\\w){no_p_after}"
+    # after a space, when the statistic has degrees of freedom: "t(115) = 0.58 ns". Without
+    # them "ns" can be nanoseconds ("T2 = 1.62 ns")
+    df = (
+        f"(?<![\\w{g}-])(?:t|F|z|Z|r|\u03c7\\s?[\u00b22\u2082]?|X\\s?[2\u00b2]|H|U|W|Q)"
+        "[0-9]{0,4}(?:['\u2019]?s)?\\s*"
+        r"(?:\([^()]{0,40}\)|\[[^\]\[]{0,40}\])\s*\|?\s*"
+        f"{comp}\\s*{value}\\s+\\K{ns}{no_p_after}"
+    )
+    # an exact p-value of the same result before it: "p = 0.47, d = 0.01, ns"
+    p_before = (
+        "(?<!\\w)[pP]s?\\s*[=<>\u2264\u2265]\\s*\\d*\\.\\d+"
+        "(?:\\s*[,;]\\s*(?!(?:[A-Za-z]+\\s+){0,3}(?:t|F|z|Z|r|H|U|W|Q|\u03b2|\u03c7|X)[0-9]{0,2}"
+        "(?:['\u2019]?s)?\\b)[^\\s,;()=<>][^,;()=<>]{0,18}[=<>]\\s*"
+        f"{value}){{1,3}}\\s*[,;]\\s*$"
+    )
+    return tuple(compile_r(x, perl=True) for x in (mark, dots, df)), compile_r(p_before, perl=True)
+
+
+_NS_WORD = r"(?<!\w)(?:[nN]\.\s?[sS]|ns|NS)(?!\w)"
+
+
+def _p_ns_alone(table: Any) -> pd.DataFrame | None:
+    """The nonsignificant results written without a p (port of ``.p_ns_alone()``, #949).
+
+    "n.s.", "ns" or "NS" after a test statistic with its value: "F(1, 47) = 0.02, n.s.". Each
+    is a row with the ``text`` "p = n.s.", as :func:`_p_table_cells` writes a cell with "n.s.";
+    ``None`` when there is none. The plural names ("all Fs < 1, ns") are here and not in
+    ``_TEST_STAT_HEAD``, which other checks use too.
+    """
+    sent = text_search(
+        table, _NS_WORD, return_="sentence", perl=True, ignore_case=False, tables=False
+    )
+    if not len(sent):
+        return None
+    after_stat, p_before = _ns_alone_patterns()
+    rows: list[int] = []
+    for i, text in enumerate(sent["text"].tolist()):
+        at = {m.start() for rx in after_stat for m in rx.finditer(text)}
+        rows += [i] * sum(p_before.search(text[:k]) is None for k in at)
+    if not rows:
+        return None
+    out = sent.iloc[rows].reset_index(drop=True)
+    out["text"] = pd.Series(["p = n.s."] * len(out), dtype="string")
+    return out
 
 
 def _bind_cells(p: pd.DataFrame, cells: pd.DataFrame) -> pd.DataFrame:
@@ -906,7 +989,7 @@ def _strings_table(paper: Any) -> Any:
     return paper
 
 
-def extract_eq(paper: Any) -> pd.DataFrame:
+def extract_eq(paper: Any, tables: bool = True) -> pd.DataFrame:
     """List all equations in the text (port of ``extract_eq()``).
 
     This is metacheck's canonical extractor for reported statistics: one row
@@ -917,6 +1000,10 @@ def extract_eq(paper: Any) -> pd.DataFrame:
     ``grp_id``. *paper* can also be a text table or strings (numbered
     ``text_id`` 1, 2, ...; ``text_id`` and ``paper_id`` are ``NA`` when a table
     has none).
+
+    With *tables*, the equations in the cells of the paper's tables are listed too, each table
+    row read as one line of text (:func:`~metacheck.text.text_search`); such a row has a
+    ``text_id`` of 1,000,000,000 or more.
     """
     from metacheck.stats.helpers import (
         _stat_chi_join,
@@ -927,6 +1014,11 @@ def extract_eq(paper: Any) -> pd.DataFrame:
     )
 
     table = _strings_table(paper)
+    whole: Doc | None = None
+    if tables and isinstance(table, Paper | PaperList):
+        whole = search_doc(table, tables=True)[0]
+        table = whole.base_frame()
+    source = table
     # "p = 0·0079" in the style of The Lancet (#648), and "χ 2 (10) = 9.61": the chi joined to
     # its 2 (#351)
     # "ƞp2 = .03": a letter that looks like eta read as eta (#748)
@@ -935,7 +1027,9 @@ def extract_eq(paper: Any) -> pd.DataFrame:
     table = _stat_df_brackets(
         _stat_eta_lookalike(_stat_chi_join(_stat_decimal_point(_stat_formatted_text(table))))
     )
-    if isinstance(table, pd.DataFrame):
+    if whole is not None and table is source:
+        doc = whole
+    elif isinstance(table, pd.DataFrame):
         doc = Doc.from_frame(table.copy(deep=False))
     else:
         doc = search_doc(table)[0]

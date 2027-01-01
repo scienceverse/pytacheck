@@ -506,44 +506,50 @@ class Doc:
     # -- construction ------------------------------------------------------------------
 
     @classmethod
-    def of(cls, paper: Paper) -> Doc:
-        """*paper*'s Doc: the cached one when it may be trusted, else a new one (kept)."""
+    def of(cls, paper: Paper, tables: bool = False) -> Doc:
+        """*paper*'s Doc: the cached one when it may be trusted, else a new one (kept).
+
+        With *tables*, the Doc also has the rows of the paper's tables as lines of text
+        after its sentences (:func:`~metacheck.text.table_text.table_lines`), and the
+        columns ``place`` and ``table_id``. It is a Doc of its own beside the other one.
+        """
         token = trusted_token()
-        held = cls.held(paper)
+        held = cls.held(paper, tables)
         if held is not None:
             if token is not None:
                 watch_paper(paper, False)  # the mutation check (CI), else nothing
             return held
         with _paper_lock(paper):
-            held = cls.held(paper)
+            held = cls.held(paper, tables)
             if held is not None:
                 if token is not None:
                     watch_paper(paper, False)
                 return held
             derived = _derived(paper)
-            doc = cls._build(paper)
+            doc = cls._build_tables(paper) if tables else cls._build(paper)
             count("doc_builds")
             # what it was built from, read after the build (which may build a table).
             # Kept only when a later call can be served from it: outside a trusted
             # scope a DataFrame-backed Doc never is, and would keep old frames alive.
-            deps = _deps(paper)
+            deps = _deps(paper, tables)
+            key = _DOC_KEYS[tables]
             if token is not None or _all_raw(deps):
-                derived["doc"] = (deps, token, doc)
+                derived[key] = (deps, token, doc)
             else:
-                derived.pop("doc", None)
+                derived.pop(key, None)
             if token is not None:
                 watch_paper(paper, True)
             return doc
 
     @classmethod
-    def held(cls, paper: Paper) -> Doc | None:
+    def held(cls, paper: Paper, tables: bool = False) -> Doc | None:
         """*paper*'s cached Doc when it may be trusted (as :meth:`of` serves it), else
         ``None``; builds nothing."""
-        hit = _derived(paper).get("doc")
+        hit = _derived(paper).get(_DOC_KEYS[tables])
         if hit is None:
             return None
         deps, built_in, doc = hit
-        if _same_deps(deps, _deps(paper)) and (
+        if _same_deps(deps, _deps(paper, tables)) and (
             _all_raw(deps) or (built_in is not None and built_in == trusted_token())
         ):
             return doc  # type: ignore[no-any-return]
@@ -563,6 +569,15 @@ class Doc:
         frame = merge_sections(_paper_table(paper, "text"), lambda: _paper_table(paper, "section"))
         if (frame.columns == "text").sum() == 1:  # a repeated text column gives no Doc
             frame = unbreak_known_hosts(frame)
+        return cls.from_frame(frame, paper.paper_id)
+
+    @classmethod
+    def _build_tables(cls, paper: Paper) -> Doc:
+        """The Doc of the paper's sentences and the rows of its tables."""
+        from metacheck.text.table_text import with_table_lines
+
+        doc = cls.of(paper)
+        frame = with_table_lines(doc.base_frame(), paper, lambda: _paper_table(paper, "section"))
         return cls.from_frame(frame, paper.paper_id)
 
     @classmethod
@@ -1037,8 +1052,15 @@ def _dep(paper: Paper, name: str) -> tuple[str, Any]:
     return ("table", paper._tables.get(name))
 
 
-def _deps(paper: Paper) -> tuple[Any, ...]:
-    return (paper.paper_id, _dep(paper, "text"), _dep(paper, "section"))
+#: where a paper keeps its Doc, without and with the rows of its tables
+_DOC_KEYS = {False: "doc", True: "doc_tables"}
+#: the tables that the Doc with the rows of the tables reads besides text and section
+_TABLE_DEPS = ("table", "figure", "footnote", "info")
+
+
+def _deps(paper: Paper, tables: bool = False) -> tuple[Any, ...]:
+    names = ("text", "section", *_TABLE_DEPS) if tables else ("text", "section")
+    return (paper.paper_id, *(_dep(paper, name) for name in names))
 
 
 def _same_deps(a: tuple[Any, ...], b: tuple[Any, ...]) -> bool:
@@ -1048,8 +1070,8 @@ def _same_deps(a: tuple[Any, ...], b: tuple[Any, ...]) -> bool:
 
 
 def _all_raw(deps: tuple[Any, ...]) -> bool:
-    """Whether text and section were JSON records (which no caller edits in place)."""
-    return bool(deps[1][0] == _RAW and deps[2][0] == _RAW)
+    """Whether the tables were JSON records (which no caller edits in place), or absent."""
+    return all(d[0] == _RAW or (d[0] == "table" and d[1] is None) for d in deps[1:])
 
 
 # -- Docs -------------------------------------------------------------------------------
@@ -1063,18 +1085,18 @@ class Docs:
     docs: tuple[Doc, ...]
     papers: tuple[Paper, ...]
 
-    def __init__(self, papers: Sequence[Paper]) -> None:
+    def __init__(self, papers: Sequence[Paper], tables: bool = False) -> None:
         # F6: papers that share an ID are renamed once, here (a no-op without repeats)
         self.papers = tuple(resolve(list(papers), stacklevel=5))
-        self.docs = tuple(Doc.of(p) for p in self.papers)
+        self.docs = tuple(Doc.of(p, tables) for p in self.papers)
 
     @classmethod
-    def of(cls, paper: Any) -> Docs:
-        """The Docs of a paper or a paper list."""
+    def of(cls, paper: Any, tables: bool = False) -> Docs:
+        """The Docs of a paper or a paper list (with *tables*, see :meth:`Doc.of`)."""
         if isinstance(paper, Paper):
-            return cls([paper])
+            return cls([paper], tables)
         if isinstance(paper, PaperList) or (is_paper_list(paper) and not isinstance(paper, str)):
-            return cls(list(paper.values()) if isinstance(paper, Mapping) else list(paper))
+            return cls(list(paper.values()) if isinstance(paper, Mapping) else list(paper), tables)
         raise TypeError("paper must be a paper or paperlist object.")
 
     @classmethod
@@ -1125,14 +1147,16 @@ class Docs:
         from metacheck._r.frames import bind_rows
 
         order: dict[str, None] = {}
-        merged = False
+        last: dict[str, None] = {}
         for d in self.docs:
             cols = list(d.base_frame().columns)
-            if cols[-2:] == ["header", "section_type"]:
-                cols, merged = cols[:-2], True
+            # (the columns of a Doc with the rows of the tables stand after these two)
+            for added in (["place", "table_id"], ["header", "section_type"]):
+                if cols[-2:] == added:
+                    cols = cols[:-2]
+                    last = {**dict.fromkeys(added), **last}
             order.update(dict.fromkeys(cols))
-        if merged:
-            order.update(dict.fromkeys(["header", "section_type"]))
+        order.update(last)
         frame = bind_rows([d.base_frame().iloc[0:0] for d in self.docs])
         frame = frame.loc[:, [c for c in order if c in frame.columns]]
         for m in REQUIRED:

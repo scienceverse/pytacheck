@@ -181,14 +181,20 @@ def _table_contents_depths(paper: Any) -> list[Any]:
     the rows they take in ``html``. In older files it counts rows of ``contents``. Each paper of
     a list goes by its own schema version.
     """
+    from metacheck.core.doc import table_frame
     from metacheck.papers.tables import as_paper_list
+
+    def table(p: Any, name: str) -> Any:
+        # (from its JSON records while the paper has them, so that it keeps them)
+        frame = table_frame(p, name)
+        return p.get(name) if frame is None else frame
 
     depths: list[Any] = []
     for p in as_paper_list(paper):
-        tables = p.get("table")
+        tables = table(p, "table")
         if not isinstance(tables, pd.DataFrame):
             continue
-        if "header_rows" in tables and _joins_no_header_rows(p.get("info")):
+        if "header_rows" in tables and _joins_no_header_rows(table(p, "info")):
             depths += tables["header_rows"].tolist()
         else:
             depths += [1] * len(tables)

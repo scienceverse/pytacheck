@@ -23,6 +23,7 @@ from metacheck.core.hits import Hits, _drop_text
 from metacheck.core.patterns import Pat, PatternSet
 from metacheck.papers.model import Paper, PaperList, is_paper_list
 from metacheck.papers.tables import paper_table
+from metacheck.text.table_text import with_table_lines
 
 __all__ = ["search_text", "sentence_table", "text_search"]
 
@@ -34,9 +35,13 @@ def _is_papers(paper: Any) -> bool:
     return isinstance(paper, PaperList) or (is_paper_list(paper) and not isinstance(paper, str))
 
 
-def _list_frame(paper: Any) -> pd.DataFrame:
-    """A paper list's sentence table: its text tables with their sections merged."""
-    return merge_sections(paper_table(paper, "text"), lambda: paper_table(paper, "section"))
+def _list_frame(paper: Any, tables: bool = False) -> pd.DataFrame:
+    """A paper list's sentence table: its text tables with their sections merged (and, with
+    *tables*, the rows of its tables after them)."""
+    frame = merge_sections(paper_table(paper, "text"), lambda: paper_table(paper, "section"))
+    if tables:
+        frame = with_table_lines(frame, paper, lambda: paper_table(paper, "section"))
+    return frame
 
 
 def _strings(paper: Any) -> list[str] | None:
@@ -54,20 +59,21 @@ def _not_a_paper() -> TypeError:
     )
 
 
-def search_doc(paper: Any) -> tuple[Doc, bool]:
+def search_doc(paper: Any, tables: bool = False) -> tuple[Doc, bool]:
     """The Doc a search of *paper* searches, and whether *paper* was character strings.
 
     A paper's Doc is its cached one; a table, a paper list or strings get a Doc
     of their own. A Doc is searched as it is, so that several searches can share it.
+    With *tables*, the Doc of a paper or a paper list also has the rows of its tables.
     """
     if isinstance(paper, Doc):
         return paper, False
     if isinstance(paper, pd.DataFrame):
         return Doc.from_frame(paper.copy(deep=False)), False
     if isinstance(paper, Paper):
-        return Doc.of(paper), False
+        return Doc.of(paper, tables), False
     if _is_papers(paper):
-        return Doc.from_frame(_list_frame(paper)), False
+        return Doc.from_frame(_list_frame(paper, tables)), False
     strings = _strings(paper)
     if strings is None:
         raise _not_a_paper()
@@ -187,6 +193,7 @@ def text_search(
     exclude: bool = False,
     search_header: bool = False,
     include_refs: bool = False,
+    tables: bool = True,
 ) -> Any:
     """Search the text of a paper, a paper list, a previous result table, or strings.
 
@@ -196,6 +203,14 @@ def text_search(
     expressions (TRE unless ``perl=True``). Several patterns are searched
     separately and their results combined (or intersected when
     ``exclude=True``). References are skipped unless ``include_refs=True``.
+
+    With ``tables=True`` the cells of the tables of a paper or a paper list are searched too.
+    Each row of a table is one line of text, in which a value in a column headed by a statistic
+    is written as in a sentence ("Conflict, b = 0.41, t = 5.25, p < .001"). The result then has
+    the columns ``place`` ("table_cell" for a table row; "body", "table_note", "figure_caption"
+    or "footnote" for the text) and ``table_id``. A table row has a ``text_id`` of 1,000,000,000
+    or more, so that it comes after the text, and is a paragraph of its own (``paragraph_id``
+    equal to ``text_id``). Without it only the text is searched, and the two columns are absent.
 
     Returns a DataFrame, or a list of strings when *paper* is a string or a
     sequence of strings.
@@ -208,7 +223,7 @@ def text_search(
     # R checks each pattern before it builds the table to search for it
     _check_pattern(patterns[0], ignore_case, perl, fixed)
     if _is_papers(paper) and not exclude:
-        docs = Docs.of(paper)
+        docs = Docs.of(paper, tables)
         if len(docs) > 0:
             for src in patterns[1:]:
                 _check_pattern(src, ignore_case, perl, fixed)
@@ -249,7 +264,7 @@ def text_search(
             if return_ != "sentence":
                 hits = hits.group(return_)
             return hits.table()
-    doc, is_vector = search_doc(paper)
+    doc, is_vector = search_doc(paper, tables)
     for src in patterns[1:]:
         _check_pattern(src, ignore_case, perl, fixed)
     s = _Search(doc, is_vector, include_refs, isinstance(paper, Paper) or _is_papers(paper))

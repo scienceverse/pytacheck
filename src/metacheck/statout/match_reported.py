@@ -34,6 +34,7 @@ import pandas as pd
 
 from metacheck._r import (
     bind_rows,
+    compile_r,
     format_num,
     grepl,
     gsub,
@@ -279,7 +280,10 @@ def _stat_family_str(name: str) -> str | None:
     )
 
     as_written, without_bracket = _family_patterns()
-    n = gsub("[[:space:]]+", " ", _tolower(trimws(name)))
+    # a typeset apostrophe as a plain one ("Cohen\u2019s d"; 209 table columns in
+    # 16 of 27 collections were no statistic)
+    n = _tolower(trimws(name)).replace("\u2018", "'").replace("\u2019", "'")
+    n = gsub("[[:space:]]+", " ", n)
     n_pre_strip = n
     n = _stat_strip_variable_one(_stato_strip_variant(n))
     # 1. the patterns tried on the name as written (jamovi's stat[stud])
@@ -1254,6 +1258,67 @@ def _build_sites(out_long: pd.DataFrame) -> _Sites:
     return _Sites(names, rows, k_val, k_fam, k_sf, k_an, k_rl, k_lt)
 
 
+def _is_true(x: Any) -> bool:
+    """R's ``isTRUE()``: a single logical TRUE only."""
+    return isinstance(x, bool | np.bool_) and bool(x)
+
+
+# a statistic written out in a cell, as "t(21) = 2.28"
+_WRITTEN_STAT = compile_r(
+    "[[:alpha:]\u00b2)\\]]\\s*[=<>\u2264\u2265]\\s*[-\u2212+]?\\s*[.0-9]", perl=True
+)
+
+
+def _with_table_tests(tests: list[dict[str, Any]], paper: Any) -> list[dict[str, Any]]:
+    """Add the tests of the table cells, each table row once.
+
+    :func:`~metacheck.text.extract_tests.extract_tests` reads each table row as a line of text
+    as well, so a row could come twice. Its tests get the number ``_table_tests()`` gives the
+    row. A row with a statistic written out in a cell ("t(21) = 2.28, p = .025", which
+    ``_table_tests()`` does not read when the heading of its column names no statistic) is taken
+    as ``extract_tests()`` read it; every other row as ``_table_tests()`` typed it.
+    """
+    from metacheck.statout.match_table import _table_tests
+    from metacheck.text.table_text import table_lines
+
+    try:
+        typed = list(_table_tests(paper) or [])
+    except Exception:  # R: tryCatch(.table_tests(paper), error = NULL)
+        typed = []
+    try:
+        lines = table_lines(paper)
+    except Exception:  # R: tryCatch(.table_lines(paper), error = NULL)
+        lines = None
+    row_id: dict[int, int] = {}
+    written: set[int] = set()
+    if lines is not None:
+        for text_id, table_id, row, cells in zip(
+            lines["text_id"].tolist(),
+            lines["table_id"].tolist(),
+            lines["table_row"].tolist(),
+            lines["cells"].tolist(),
+            strict=True,
+        ):
+            number = -(int(table_id) * 1_000_000 + int(row))
+            row_id.setdefault(int(text_id), number)
+            if _WRITTEN_STAT.search(cells):
+                written.add(number)
+
+    def number(test: dict[str, Any]) -> Any:
+        return None if is_missing(test.get("text_id")) else test["text_id"]
+
+    out: list[dict[str, Any]] = []
+    for test in tests:
+        at = number(test)
+        if at is not None and int(at) in row_id:
+            at = row_id[int(at)]
+            test = {**test, "text_id": at}
+        if at is not None and at < 0 and at not in written:
+            continue
+        out.append(test)
+    return out + [t for t in typed if number(t) not in written]
+
+
 def match_reported_output(
     paper: Any,
     output: Any,
@@ -1337,7 +1402,7 @@ def match_reported_output(
         from metacheck.text.extract_tests import extract_tests
 
         try:
-            tt = extract_tests(paper)
+            tt = extract_tests(paper, tables=_is_true(include_tables))
         except Exception:  # R: tryCatch(extract_tests(paper), error = NULL)
             tt = None
         if tt is not None and len(tt):
@@ -1347,16 +1412,8 @@ def match_reported_output(
     if tests is None:
         tests = _recompose_eq(_paper_stat_tbl(paper) if isinstance(paper, Paper) else paper)
 
-    # isTRUE(include_tables): a single logical TRUE only
-    if isinstance(include_tables, bool | np.bool_) and include_tables and isinstance(paper, Paper):
-        from metacheck.statout.match_table import _table_tests
-
-        try:
-            tt_tab = _table_tests(paper)
-        except Exception:  # R: tryCatch(.table_tests(paper), error = NULL)
-            tt_tab = None
-        if tt_tab:
-            tests = tests + list(tt_tab)
+    if _is_true(include_tables) and isinstance(paper, Paper):
+        tests = _with_table_tests(tests, paper)
 
     out_long = _output_long(output)
     if not tests or out_long is None or len(out_long) == 0:
