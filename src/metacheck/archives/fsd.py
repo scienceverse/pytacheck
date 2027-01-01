@@ -142,6 +142,7 @@ def _fsd_info(fsd_url: Any, pb: Any = None) -> pd.DataFrame:
     with a warning) or ``FSD_title``, ``FSD_doi``, ``FSD_access`` and
     ``files`` (a table of ``name``, ``format``, ``cases``, ``variables``).
     """
+    from metacheck import http
     from metacheck.archives import _spinner, _tick
     from metacheck.archives.dataone import _find_first, _xml_text
     from metacheck.archives.dataverse import _cell, _paste
@@ -158,9 +159,9 @@ def _fsd_info(fsd_url: Any, pb: Any = None) -> pd.DataFrame:
             return pd.DataFrame(obj)
 
         doc = _fsd_ddi_xml(study_id)
-        if doc is None:
-            warnings.warn(f"{_paste(fsd_url)} could not be found", stacklevel=2)
-            obj["error"] = _cell("unfound")
+        if isinstance(doc, str):
+            http.unread_warning(_paste(fsd_url), doc)
+            obj["error"] = _cell(doc)
             return pd.DataFrame(obj)
 
         # `title` as in the other *_info() functions; `FSD_title` is kept for now
@@ -226,11 +227,10 @@ def _strip_default_ns(root: etree._Element) -> None:
     etree.cleanup_namespaces(root)
 
 
-def _fsd_ddi_xml(study_id: str) -> etree._Element | None:
+def _fsd_ddi_xml(study_id: str) -> etree._Element | str:
     """Port of R/archive-fsd.R::.fsd_ddi_xml(): a study's DDI record, namespace-stripped.
 
-    ``None`` when the record cannot be fetched (any failure or non-200) or
-    parsed.
+    The reason as text (:func:`metacheck.http.unread_reason`) when there is no record.
     """
     from metacheck import http
     from metacheck.archives.dataone import _read_xml, _resp_body_string
@@ -238,10 +238,13 @@ def _fsd_ddi_xml(study_id: str) -> etree._Element | None:
     url = f"{_FSD_DDI_BASE}/{study_id}/DDI/{study_id}_eng.xml"
     try:
         resp = http.request("GET", url, max_tries=1)  # httr2 default: no retries
-        if resp is None or resp.status_code != 200:
-            return None
+    except Exception:
+        resp = None
+    if resp is None or resp.status_code != 200:
+        return http.unread_reason(resp)
+    try:
         doc = _read_xml(_resp_body_string(resp))  # R: read_xml(resp_body_string(resp))
         _strip_default_ns(doc)
         return doc
     except Exception:
-        return None
+        return "parse_error"

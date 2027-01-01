@@ -2188,8 +2188,12 @@ def openalex_doi(doi: Any, select: Sequence[str] | None = None) -> Any:
                 oa[i] = work if keep is None else {k: work[k] for k in keep if k in work}
                 continue
             resp = fallback_by_lower.get(key)
-            value: Any = {"DOI": values[i], "error": "not found"}
             failed = resp is None or resp.status_code >= 400
+            reason = http.unread_reason(resp) if failed else "parse_error"
+            value: Any = {
+                "DOI": values[i],
+                "error": "not found" if reason == "unfound" else reason,
+            }
             limit = _openalex_limit(resp) if failed else None
             if limit is not None:
                 value = {"DOI": values[i], "error": limit}

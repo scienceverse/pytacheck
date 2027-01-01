@@ -580,6 +580,8 @@ def github_repo(repo: Any) -> Any:
     returns ``None`` when it does not. Several repositories give a list
     aligned with the input (R: a vector named by the input).
     """
+    from metacheck import http
+
     if repo is None:
         return None
     if _is_vector(repo):
@@ -597,6 +599,10 @@ def github_repo(repo: Any) -> Any:
 
     resp = _perform("HEAD", f"https://github.com/{simple_repo}")
     if resp.status_code != 200:
+        # any status but 404 says nothing about the repository (#974)
+        reason = http.unread_reason(resp)
+        if reason != "unfound":
+            http.unread_warning(simple_repo, reason, "github.com")
         return None
     return simple_repo
 
@@ -1057,6 +1063,8 @@ def github_tree_files(repo: Any) -> dict[str, Any]:
     (a rate limit, a server error), falls back to the recursive
     :func:`github_files` listing.
     """
+    from metacheck import http
+
     invalid = {
         "gated": True,
         "reason": "invalid or inaccessible GitHub repository",
@@ -1087,7 +1095,9 @@ def github_tree_files(repo: Any) -> dict[str, Any]:
             out["info"] = info
         return out
 
-    def fallback(default_branch: str, license: str | None, info: Any = None) -> dict[str, Any]:
+    def fallback(
+        default_branch: str, license: str | None, info: Any = None, failed: str | None = None
+    ) -> dict[str, Any]:
         try:
             files_df = github_files(repo, recursive=True)
         except Exception:
@@ -1099,6 +1109,13 @@ def github_tree_files(repo: Any) -> dict[str, Any]:
             # a crawl that GitHub's limit stopped is "not listed", not a repository without files
             reason = "API rate limit exhausted: " + key_problem_message(
                 "github", "limit", problem["until"]
+            )
+            return gated_by(reason, default_branch, license, info)
+        # *failed*: why the request before the crawl gave no list. When the crawl gives none
+        # either, the repository is not listed, rather than empty (#974)
+        if files_df is None and failed is not None:
+            reason = (
+                "GitHub did not answer" if failed == "unreachable" else f"GitHub answered {failed}"
             )
             return gated_by(reason, default_branch, license, info)
         out = {
@@ -1129,7 +1146,7 @@ def github_tree_files(repo: Any) -> dict[str, Any]:
     if limit is not None:
         return gated_by(limit, None, None)
     if meta_resp is None or meta_resp.status_code != 200:
-        return fallback("main", None)
+        return fallback("main", None, failed=http.unread_reason(meta_resp))
 
     meta = _body_json(meta_resp)
     default_branch = field(meta, "default_branch")
@@ -1154,7 +1171,10 @@ def github_tree_files(repo: Any) -> dict[str, Any]:
     if limit is not None:
         return gated_by(limit, default_branch, license_id, info)
     if tree_resp is None or tree_resp.status_code != 200:
-        return fallback(default_branch, license_id, info)
+        # 404 and 409 are GitHub's answers for a repository without any commit
+        empty = tree_resp is not None and tree_resp.status_code in (404, 409)
+        failed = None if empty else http.unread_reason(tree_resp)
+        return fallback(default_branch, license_id, info, failed)
 
     tree = _body_json(tree_resp)
     if field(tree, "truncated") is True:

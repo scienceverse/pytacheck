@@ -873,7 +873,12 @@ def _code_predownload(
 
     if _download_for_run():
         is_candidate = [
-            c or r for c, r in zip(is_candidate, _run_download_want(all_files), strict=True)
+            c or r
+            for c, r in zip(
+                is_candidate,
+                _run_download_want(all_files, max_download_size, sampled=True),
+                strict=True,
+            )
         ]
     file_url = _col(all_files, "file_url")
     archive_url = _col(all_files, "archive_url")

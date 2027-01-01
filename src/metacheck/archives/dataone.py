@@ -577,6 +577,7 @@ def _dataone_info(pid: Any, host: Any, pb: Any = None) -> pd.DataFrame:
     """
     import math
 
+    from metacheck import http
     from metacheck.archives import _spinner, _tick
     from metacheck.archives.dataverse import (
         _cell,
@@ -602,8 +603,9 @@ def _dataone_info(pid: Any, host: Any, pb: Any = None) -> pd.DataFrame:
         obj_url = f"https://{host}{api_base}object/{epid}"
         resp = _query(obj_url, lambda spec: spec)
         if resp is None or resp.status_code != 200:
-            warnings.warn(f"{_paste(pid)} could not be found on {_paste(host)}", stacklevel=2)
-            obj["error"] = _cell("unfound")
+            reason = http.unread_reason(resp)
+            http.unread_warning(_paste(pid), reason, _paste(host))
+            obj["error"] = _cell(reason)
             return pd.DataFrame(obj)
 
         # R: body <- tryCatch(resp_body_string(resp), error = NULL);

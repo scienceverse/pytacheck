@@ -333,11 +333,13 @@ def _archive_unpack_to(source: str, rel: str, d: str) -> pd.DataFrame | str:
                     re.search(r"(^|/)\.\.(/|$)", n) or re.match(r"^(/|[A-Za-z]:)", n) for n in names
                 ):
                     raise RuntimeError("unsafe name")
+                # only regular files, never links: a link to a file elsewhere on the computer would
+                # put that file in the archive that is made. An archive with a link is stored whole.
+                if any(not (m.isfile() or m.isdir()) for m in members):
+                    raise RuntimeError("it is a link or not in the archive")
                 files = [m.name for m in members if m.isfile()]
                 _archive_check_room(source, d, None)
-                tf.extractall(
-                    d, members=[m for m in members if m.isfile() or m.isdir()], filter="data"
-                )
+                tf.extractall(d, members=members, filter="data")
             _archive_check_written(files, _list_files(d))
         else:
             try:

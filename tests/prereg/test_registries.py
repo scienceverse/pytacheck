@@ -29,6 +29,7 @@ def test_registration_ids_contract() -> None:
         "source",
         "text_id",
         "text",
+        "error",
     ]
 
 

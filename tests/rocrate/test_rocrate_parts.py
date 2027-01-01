@@ -353,7 +353,9 @@ def test_repo_file_metadata_results_checks_failed_and_name(
     assert _rocrate_part(_rocrate_parts_read(parts_all), "data_check")[0]["failed"] is True
 
     # name= overrides folder name and is kept/updated in parts
-    monkeypatch.undo()
+    # (not monkeypatch.undo(), which also drops the settings of tests/conftest.py: data_check then
+    # downloaded its concept model)
+    monkeypatch.setattr(rep_mod, "report_module_run", report_module_run)
     parts_nm = tmp_path / "parts_nm.json"
     r1 = _root_of(
         repo_file_metadata(repo, tmp_path / "out_nm1", name="abc12_v1", parts=parts_nm, quiet=True)

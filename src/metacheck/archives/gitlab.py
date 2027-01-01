@@ -71,6 +71,7 @@ def gitlab_repo(repo: Any) -> Any:
     exists with a ``HEAD`` request. ``None`` when it does not. Several
     projects give a list aligned with the input.
     """
+    from metacheck import http
     from metacheck.archives.github import _as_list, _is_vector, _perform
 
     if repo is None:
@@ -90,6 +91,10 @@ def gitlab_repo(repo: Any) -> Any:
 
     resp = _perform("HEAD", f"https://gitlab.com/{path}")
     if resp.status_code != 200:
+        # any status but 404 says nothing about the project (#974)
+        reason = http.unread_reason(resp)
+        if reason != "unfound":
+            http.unread_warning(path, reason, "gitlab.com")
         return None
     return path
 
@@ -232,9 +237,10 @@ def gitlab_tree_files(repo: Any) -> dict[str, Any]:
     ``name``, ``path``, ``download_url``, ``size``, ``type``; ``None`` when
     the tree could not be fetched), ``default_branch`` and ``license`` (the
     licence key GitLab detected, e.g. ``"mit"``). A project the API does not
-    find (404), or any failed metadata request, is reported as invalid or
-    inaccessible.
+    find (404) is reported as invalid or inaccessible; any other failed
+    metadata request as GitLab's answer.
     """
+    from metacheck import http
     from metacheck.archives.github import (
         _as_list,
         _body_json,
@@ -283,7 +289,15 @@ def gitlab_tree_files(repo: Any) -> dict[str, Any]:
         out["reason"] = limit
         return out
     if meta_resp is None or meta_resp.status_code != 200:
-        return _unset()
+        # GitLab answers 404 for a project that does not exist or is private; anything else says
+        # nothing about the project (#974)
+        out = _unset()
+        reason = http.unread_reason(meta_resp)
+        if reason == "unreachable":
+            out["reason"] = "GitLab did not answer"
+        elif reason != "unfound":
+            out["reason"] = f"GitLab answered {reason}"
+        return out
 
     meta = _body_json(meta_resp)
     default_branch = field(meta, "default_branch")
@@ -316,9 +330,10 @@ def gitlab_tree_files(repo: Any) -> dict[str, Any]:
                 "license": license_key,
             }
         if tree_resp is None or tree_resp.status_code != 200:
-            # no answer, a server error, or a later page that fails says nothing about the
-            # files: not listed, rather than listed in part or as empty
-            failed = page > 1 or tree_resp is None or tree_resp.status_code >= 500
+            # GitLab answers 404 for a project without files. No answer, any other status, or a
+            # later page that fails says nothing about the files: not listed, rather than listed
+            # in part or as empty
+            failed = page > 1 or tree_resp is None or tree_resp.status_code != 404
             return {
                 "gated": failed,
                 "reason": "GitLab did not send the whole file list" if failed else None,

@@ -39,7 +39,7 @@ def test_ldbase_info_warns_and_marks_a_project_of_which_an_item_page_cannot_be_r
     def first(url: str) -> Any:
         if "projects" in url:
             return PROJ
-        return ITEM if "1111" in url else None
+        return ITEM if "1111" in url else "HTTP 500"
 
     def second(url: str) -> Any:
         if "projects" in url:

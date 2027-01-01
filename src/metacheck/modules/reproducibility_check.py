@@ -749,6 +749,7 @@ def _check(paper: Any, cleanup: list[str], **a: Any) -> dict[str, Any]:
         _in_renv_folder,
         _repro_fetch_files,
         _repro_fetchable,
+        _repro_leave_out_records,
         _repro_named_files,
         _repro_package_plan,
         _repro_unpack_archives,
@@ -828,28 +829,51 @@ def _check(paper: Any, cleanup: list[str], **a: Any) -> dict[str, Any]:
     a["plan_of"] = plan_of
     plan = plan_of(structure_df)
     # Before a run, the files the code names that the repository lists but the first download
-    # left out (an image, a sound file) are fetched, in one call for those files only (#568)
-    if execute and _download_on(a["download"]) and code_tbl is not None and len(code_tbl) > 0:
+    # left out (an image, a sound file) are fetched, in one call for those files only (#568).
+    # Not when too little time is left to run anything: medRxiv 2026.12.22.26371140v1 spent 4
+    # minutes on it
+    from metacheck.repro.core import _message
+
+    def fetch_files(s: pd.DataFrame, rows: Sequence[bool]) -> pd.DataFrame:
+        return _repro_fetch_files(
+            s,
+            rows,
+            a["max_file_size"],
+            a["max_download_size"],
+            a["cache"],
+            a["skip_on_api_limit"],
+        )
+
+    def leave_out_records(s: pd.DataFrame, named: list[bool]) -> tuple[pd.DataFrame, list[bool]]:
+        """Of many files that may be a program's records of its own runs, a few are fetched first"""
+
+        def fetch(rows: list[int]) -> list[str | None]:
+            got = fetch_files(s, [i in rows for i in range(len(s))])
+            loc = h._chr_col(got, "file_location")
+            return [loc[i] for i in rows]
+
+        s = _repro_leave_out_records(s, named, fetch)
+        return s, [n and f for n, f in zip(named, _repro_fetchable(s), strict=True)]
+
+    if (
+        execute
+        and _download_on(a["download"])
+        and code_tbl is not None
+        and len(code_tbl) > 0
+        and not h.no_time_to_prepare(a, lambda *x: _message("[repro] ", *x))
+    ):
         code_txt: list[str] = []
         for loc in h._chr_col(code_tbl, "file_location"):
             if h._file_exists(loc):
                 code_txt.extend(_read_text(loc)[0])
-        from metacheck.repro.core import _message
-
         if any(_repro_fetchable(structure_df)):
             named = _repro_named_files(structure_df, code_txt)
+            structure_df, named = leave_out_records(structure_df, named)
             if any(named):
                 _message(
                     f"[repro] fetching {sum(named)} file(s) the code names that were not downloaded"
                 )
-                structure_df = _repro_fetch_files(
-                    structure_df,
-                    named,
-                    a["max_file_size"],
-                    a["max_download_size"],
-                    a["cache"],
-                    a["skip_on_api_limit"],
-                )
+                structure_df = fetch_files(structure_df, named)
         if isinstance(others_in, pd.DataFrame) and len(others_in) > 0:
             cols = [
                 c
@@ -867,19 +891,13 @@ def _check(paper: Any, cleanup: list[str], **a: Any) -> dict[str, Any]:
             others_in = others_in[cols].copy()
             others_in["file_location"] = pd.array([None] * len(others_in), dtype="string")
             named = _repro_named_files(others_in, code_txt, by_extension=False)
+            others_in, named = leave_out_records(others_in, named)
             if any(named):
                 _message(
                     f"[repro] fetching {sum(named)} file(s) the code names from deposits that "
                     "are not this paper's"
                 )
-                others_in = _repro_fetch_files(
-                    others_in,
-                    named,
-                    a["max_file_size"],
-                    a["max_download_size"],
-                    a["cache"],
-                    a["skip_on_api_limit"],
-                )
+                others_in = fetch_files(others_in, named)
                 locs = h._chr_col(others_in, "file_location")
                 got = [
                     n and loc is not None and h._file_exists(loc)

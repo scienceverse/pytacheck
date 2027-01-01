@@ -264,8 +264,8 @@ def _inplasy_fetch(id: str) -> dict[str, Any] | str:
         return page
     hrefs = [str(a.get("href") or "") for a in page.xpath("//a[contains(@href, '.pdf')]")]
     pdfs = [h for h in hrefs if "inplasy.com/wp-content/uploads" in h]
-    if not pdfs:
-        return "not found on INPLASY"
+    if not pdfs:  # a number it does not have is answered with 404, read above
+        return "INPLASY gave a page without a protocol"
     title_nodes = page.xpath(
         "//*[contains(@class, 'elementor-heading-title')]"
         "[not(starts-with(normalize-space(), 'INPLASY'))]"

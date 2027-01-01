@@ -70,7 +70,10 @@ class Runner:
         files = [str(f) for f in run_tbl["file_name"]] if len(run_tbl) else []
         paths = dict(zip(files, run_tbl["script_path"], strict=True)) if files else {}
         dirs = dict(zip(files, run_tbl["run_dir"], strict=True)) if files else {}
-        texts = {f: Path(p).read_text(encoding="utf-8") for f, p in paths.items()}
+        # (a script is not written when too little time is left to run it)
+        texts = {
+            f: "" if pd.isna(p) else Path(p).read_text(encoding="utf-8") for f, p in paths.items()
+        }
         call = Call(files, list(order), dict(kw), texts, dirs)
         n = len(self.calls)
         self.calls.append(call)

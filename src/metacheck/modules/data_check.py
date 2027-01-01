@@ -18,7 +18,7 @@ from typing import Any
 import pandas as pd
 
 from metacheck._r import grepl, plural, r_round
-from metacheck._values import is_true
+from metacheck._values import as_str, is_true
 from metacheck.archives._useless import is_useless_file
 from metacheck.archives.download import (
     _budget_free,
@@ -431,7 +431,10 @@ def _sample_values(df: pd.DataFrame, j: int) -> str:
         "max_download_size": "largest total download per repository, in MB (default 500).\n"
         "Time is limited too: downloading one repository may take 15 minutes\n"
         "(`options(metacheck.max_download_time = )`), and reading one paper's data\n"
-        "files 15 minutes (`options(metacheck.max_read_time = )`).",
+        "files 15 minutes (`options(metacheck.max_read_time = )`). All\n"
+        "repositories of one paper together may take twice the time for one, and\n"
+        "the search for keys in the files gets the time that reading the data\n"
+        "left, and at least a third of it.",
         "max_files_per_repo": "largest file COUNT a single repository may have\n"
         "before it is refused outright (default 100,000; `Inf` for no cap), before\n"
         "data_check looks at its files one by one (#702).",
@@ -1127,7 +1130,15 @@ def _data_check_body(
         )
 
     # -- 5c. keys in the files (metacheck #607) ----------------------------------------
-    key_found, key_block, summary_keys = _keys_in_files(all_files, file_previews, cache)
+    key_found, key_block, summary_keys, n_late = _keys_in_files(
+        all_files, file_previews, cache, ex["key_time"]
+    )
+    if n_late:
+        report.append(
+            f"{n_late} file{plural(n_late, ' was', 's were')} not searched for keys (such as API "
+            "keys), because the time for it was used up; the smallest files were searched first. "
+            "Raise `options(metacheck.max_read_time = )` to search more."
+        )
     report[1:1] = key_block
 
     # -- 6. traffic light + summary table ------------------------------------------
@@ -1292,13 +1303,17 @@ def _count_by_paper(pids: Sequence[Any], paper_ids: list[Any]) -> pd.Series:
 
 
 def _keys_in_files(
-    all_files: pd.DataFrame, previews: Mapping[str, pd.DataFrame], cache: Any
-) -> tuple[pd.DataFrame, list[Any], list[str]]:
-    """Section 5c: the keys in the files, the report block about them and the summary sentence.
+    all_files: pd.DataFrame,
+    previews: Mapping[str, pd.DataFrame],
+    cache: Any,
+    time_limit: float = math.inf,
+) -> tuple[pd.DataFrame, list[Any], list[str], int]:
+    """Section 5c: the keys in the files, the report block about them, the summary sentence and
+    how many files were not searched because *time_limit* was used up.
 
-    Every file on disk is searched for a key (an API key, an access token, a
-    private key): anyone who downloads it can use the service at the authors'
-    cost. code_check's downloads are searched too, as they are kept in the same
+    The files on disk of the kinds in which authors keep keys are searched, for at most
+    *time_limit* seconds, for a key (an API key, an access token, a private key):
+    anyone who downloads it can use the service at the authors' cost. code_check's downloads are searched too, as they are kept in the same
     place. The report shows only the beginning of a key, and ``module_run()``
     removes any whole key from every module's result. Of a tabular data file,
     only the column names and first rows of the table as read are searched: a
@@ -1310,7 +1325,12 @@ def _keys_in_files(
     from metacheck.report import scroll_table
 
     seen = KeySeen()
-    found, not_searched = _key_scan_repo_files(all_files, cache=cache, seen=seen)
+    found, not_searched = _key_scan_repo_files(
+        all_files, cache=cache, seen=seen, time_limit=time_limit
+    )
+    late = not_searched["reason"] == "no time"
+    n_late = int(late.sum())
+    not_searched = not_searched[~late]
     found = found.assign(row=pd.Series([pd.NA] * len(found), dtype="Int64"))
     tab = _key_scan_tables(previews, seen=seen)
     if len(tab) > 0:
@@ -1340,7 +1360,7 @@ def _keys_in_files(
         found = pd.concat([found, added], ignore_index=True) if len(found) else added
     n_key = len(found)
     if n_key == 0:
-        return found, [], []
+        return found, [], [], n_late
     # n_key counts places; a key repeated in a file or in several files (a survey's
     # key in every response) is one key
     n_keys = found["key"].nunique()
@@ -1402,7 +1422,7 @@ def _keys_in_files(
             f"{n_skip:d} file{plural(n_skip)} over {round(max_bytes / 1024**2):d} MB "
             f"{plural(n_skip, 'was', 'were')} not searched for keys."
         )
-    return found, block, [summary]
+    return found, block, [summary], n_late
 
 
 def _nz(v: Any) -> Any:
@@ -1622,6 +1642,7 @@ def _download(
     from metacheck.archives.similar_files import (
         _archive_data_signature,
         _data_sample_similar,
+        _is_sampled_kind,
         _sample_similar_on,
         _similar_plan,
     )
@@ -1747,19 +1768,11 @@ def _download(
             or (archive_url_col[i] is not None and archive_member_col[i] is not None)
             for i in range(n)
         ]
-        is_data_file = [
-            (t == "data" and f == "tabular") or bool(tx)
-            for t, f, tx in zip(data_type, data_format, txt_iq, strict=True)
-        ]
-        is_arch = _is_readable_archive(names)
+        sampled_kind = _is_sampled_kind(all_files)
         cand = [
             i
             for i in range(n)
-            if want[i]
-            and remote[i]
-            and is_data_file[i]
-            and similar_to[i] is None
-            and not is_arch[i]
+            if want[i] and remote[i] and sampled_kind[i] and similar_to[i] is None
         ]
         if len(cand) >= 10:
             sim = _data_sample_similar(all_files, cand, fetch_sample)
@@ -1777,11 +1790,13 @@ def _download(
     if any(s is not None for s in similar_to):
         _set(all_files, "similar_to", similar_to)
 
-    # When the code will run, every file the run could need is fetched too (see
-    # _run_download_want()); code_check, which runs first in a chain, has usually fetched
-    # them already, and download_repo_files() then finds them on disk.
+    # When the code will run, the files to give the run at first are fetched too (see
+    # _run_download_want()); code_check, which runs first in a chain, has usually fetched them
+    # already, and download_repo_files() then finds them on disk. A file taken to be like the
+    # sampled ones above is not.
     if download != "none" and _download_for_run():
-        want = [w or r for w, r in zip(want, _run_download_want(all_files), strict=True)]
+        for_run = _run_download_want(all_files, max_download_size, sampled=True)
+        want = [w or r for w, r in zip(want, for_run, strict=True)]
 
     file_url = h._col(all_files, "file_url")
     if is_true(peek_zips) and download != "none" and file_url is not None:
@@ -2434,6 +2449,7 @@ def _extract(
     from metacheck.datacheck.columns import _find_codebook_cols
     from metacheck.datacheck.files import (
         _data_llm_classify,
+        _is_one_line_text,
         _rds_is_workspace,
         _sheet_is_notes,
         data_is_manifest,
@@ -2642,6 +2658,9 @@ def _extract(
                         or (f_ext == "rds" and robj is not None and not robj.get("missing"))
                     ):
                         workspace_files.append(skey)
+                    # a long text on one line is set aside as no table (#908)
+                    if _is_one_line_text(loc):
+                        non_tabular[skey] = "one long text on a single line, not a table"
                     continue
 
                 # Compare against every other file in the repo, not itself.
@@ -2920,6 +2939,15 @@ def _extract(
         ),
         "time_stopped": time_stopped,
         "read_limit": read_limit,
+        # the search for keys gets what reading the data files left of each paper's time, and at
+        # least a third of that time
+        "key_time": sum(
+            max(read_limit / 3, read_limit - read_spent.get(k, 0.0))
+            for k in dict.fromkeys(
+                f"paper:{as_str(p) or 'NA'}"
+                for p in h._col(all_files, "paper_id") or [None] * len(all_files)
+            )
+        ),
         "scale_blocks": scale_blocks,
         "n_tabular_all": n_tabular_all,
         "n_no_local": n_no_local,

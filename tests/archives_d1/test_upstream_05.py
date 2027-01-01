@@ -71,7 +71,7 @@ def test_fsd_info_goes_on_after_a_study_it_cannot_read(monkeypatch: pytest.Monke
 
     def ddi(study_id: str) -> Any:
         if study_id == "FSD0001":
-            return None
+            return "unfound"
         return etree.fromstring(
             b"<codeBook><stdyDscr><citation><titlStmt><titl>Election Study</titl>"
             b"<IDNo agency='DOI'>10.60686/t-fsd2653</IDNo></titlStmt></citation>"

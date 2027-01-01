@@ -419,7 +419,7 @@ def _dspace7_rest(path: str, host: str | None = None, url: str | None = None) ->
     return _rest_json(url if url is not None else f"https://{host}/server/api{path}")
 
 
-def _dspace7_find_uuid(host: str, handle: str) -> str | None:
+def _dspace7_find_uuid(host: str, handle: str) -> tuple[str | None, str | None]:
     """Port of R/archive-dspace7.R::.dspace7_find_uuid(): the uuid of the item a handle names.
 
     ``/pid/find`` answers 302 with the item's own address
@@ -427,6 +427,8 @@ def _dspace7_find_uuid(host: str, handle: str) -> str | None:
     ``Location`` header, without following it (which downloaded the whole
     item, only for it to be requested again with ``embed``). A 200 answer
     (an installation that does not redirect) gives the uuid in its body.
+    Returns the uuid and, when there is none, the reason
+    (:func:`metacheck.http.unread_reason`).
     """
     from metacheck import http
     from metacheck.archives.dataverse import _url_encode_reserved
@@ -443,28 +445,29 @@ def _dspace7_find_uuid(host: str, handle: str) -> str | None:
         )
     except Exception:
         resp = None
-    if resp is None:
-        return None
-    if 300 <= resp.status_code < 400:
+    if resp is not None and 300 <= resp.status_code < 400:
         found = regextract(_UUID_RX, resp.headers.get("location", ""), ignore_case=True)
-        return None if found is None else found.lower()
-    if resp.status_code == 200:
+        return None if found is None else found.lower(), None
+    if resp is not None and resp.status_code == 200:
         uuid = field(_resp_json(resp), "uuid")
-        return uuid if isinstance(uuid, str) and uuid != "" else None
-    return None
+        return uuid if isinstance(uuid, str) and uuid != "" else None, None
+    return None, http.unread_reason(resp)
 
 
-def _dspace7_item(host: str, uuid: str) -> Any:
+def _dspace7_item(host: str, uuid: str) -> tuple[Any, str | None]:
     """Port of R/archive-dspace7.R::.dspace7_item(): an item with its bundles and bitstreams.
 
     One request: ``embed=bundles/bitstreams`` returns the item, its bundles
     and each bundle's bitstreams together (three requests before), and
     ``embed.size=bundles/bitstreams=200`` raises the embedded bitstream
-    page from DSpace's default 20 to 200.
+    page from DSpace's default 20 to 200. Returns the item and, when it could not be read, the
+    reason.
     """
-    return _dspace7_rest(
-        f"/core/items/{uuid}?embed=bundles/bitstreams&embed.size=bundles/bitstreams=200",
-        host=host,
+    from metacheck.archives.psycharchives import _json_answer
+
+    return _json_answer(
+        f"https://{host}/server/api/core/items/{uuid}"
+        "?embed=bundles/bitstreams&embed.size=bundles/bitstreams=200"
     )
 
 
@@ -529,6 +532,7 @@ def _dspace7_info(host: Any, uuid: Any = None, handle: Any = None, pb: Any = Non
     ``updated_date`` and ``files`` (``name``, ``size``, ``checksum``,
     ``retrieve``: the item's ``ORIGINAL`` bundle).
     """
+    from metacheck import http
     from metacheck.archives import _spinner, _tick
     from metacheck.archives.dataverse import (
         _as_numeric,
@@ -555,17 +559,18 @@ def _dspace7_info(host: Any, uuid: Any = None, handle: Any = None, pb: Any = Non
         _tick(bar, f"* Retrieving info from {_paste(host)} ({ident})...")
         obj: dict[str, pd.Series] = {"dspace7_host": _cell(host)}
 
-        item = None
+        item, why = None, None
         if uuid is not None and str(uuid) != "":
-            item = _dspace7_item(_paste(host), _paste(uuid))
+            item, why = _dspace7_item(_paste(host), _paste(uuid))
         if item is None and handle is not None and str(handle) != "":
-            found_uuid = _dspace7_find_uuid(_paste(host), str(handle))
+            found_uuid, why = _dspace7_find_uuid(_paste(host), str(handle))
             if found_uuid is not None:
-                item = _dspace7_item(_paste(host), found_uuid)
+                item, why = _dspace7_item(_paste(host), found_uuid)
         item_uuid = field(item, "uuid")
         if item is None or item_uuid is None:
-            warnings.warn(f"{_paste(host)} ({ident}) could not be found", stacklevel=2)
-            obj["error"] = _cell("unfound")
+            reason = why or "unfound"
+            http.unread_warning(f"{_paste(host)} ({ident})", reason)
+            obj["error"] = _cell(reason)
             return pd.DataFrame(obj)
         obj["dspace7_uuid"] = _field_cell(item_uuid)
 

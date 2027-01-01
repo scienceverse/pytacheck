@@ -387,6 +387,7 @@ def _reshare_info(reshare_id: Any, pb: Any = None) -> pd.DataFrame:
     ``license`` (always ``NA``) and ``files`` (every file of every document,
     as parsed JSON records with the document's ``content`` added).
     """
+    from metacheck import http
     from metacheck.archives import _spinner, _tick
     from metacheck.archives.dataverse import (
         _cell,
@@ -408,8 +409,11 @@ def _reshare_info(reshare_id: Any, pb: Any = None) -> pd.DataFrame:
         resp = _query(f"https://{host}/id/eprint/{rid.rsplit('/', 1)[-1]}", _reshare_headers)
         if resp is None or resp.status_code != 200:
             where = "ReShare" if host == "reshare.ukdataservice.ac.uk" else host
-            warnings.warn(f"{rid} could not be found on {where}", stacklevel=2)
-            obj["error"] = _cell("unfound")
+            # EPrints answers 401 at this address for a deposit that does not exist (ReShare,
+            # datacompass.lshtm.ac.uk and eprints.soton.ac.uk, checked 2026-12-28)
+            reason = http.unread_reason(resp, gone=(401, 404, 410))
+            http.unread_warning(rid, reason, where)
+            obj["error"] = _cell(reason)
             return pd.DataFrame(obj)
 
         rec = _resp_json(resp)

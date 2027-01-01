@@ -394,7 +394,7 @@ def desc_file_tabset(desc: pd.DataFrame) -> list[Any] | None:
 
 def data_file_tabset(
     previews: Mapping[str, pd.DataFrame],
-    preview_rows: int = 100,
+    preview_rows: int = 20,
     previews_partial: pd.DataFrame | None = None,
 ) -> list[Any] | None:
     """One raw-data preview per file (port of ``data_file_tabset()``); a table kept with

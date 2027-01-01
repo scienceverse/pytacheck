@@ -1563,6 +1563,7 @@ def _dataverse_info(host: Any, doi: Any, pb: Any = None) -> pd.DataFrame:
     ``error`` (``"unfound"``, with a warning, or ``"parse_error"``) or the
     dataset's metadata and file listing.
     """
+    from metacheck import http
     from metacheck.archives import _spinner, _tick
 
     with _spinner(pb) as bar:
@@ -1576,8 +1577,9 @@ def _dataverse_info(host: Any, doi: Any, pb: Any = None) -> pd.DataFrame:
         )
         resp = _query(api_url, _dataverse_headers)
         if resp is None or resp.status_code != 200:
-            warnings.warn(f"{_paste(doi)} could not be found on {_paste(host)}", stacklevel=2)
-            obj["error"] = _cell("unfound")
+            reason = http.unread_reason(resp)
+            http.unread_warning(_paste(doi), reason, _paste(host))
+            obj["error"] = _cell(reason)
             return pd.DataFrame(obj)
 
         rec = _resp_json(resp)

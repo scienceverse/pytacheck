@@ -249,7 +249,7 @@ def _ckan_info(url: str, cid: str | None, pb: Any = None) -> pd.DataFrame:
     )
     resp = http.batch_query([api], msg=None)[0]
     if resp is None or resp.status_code != 200:
-        obj["error"] = _cell("unfound")
+        obj["error"] = _cell(http.unread_reason(resp))
         return obj
     try:
         rec = field(http.resp_json(resp, check_type=False), "result")

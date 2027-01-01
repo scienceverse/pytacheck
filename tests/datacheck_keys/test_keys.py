@@ -6,6 +6,7 @@ keys, so that no file holds one: GitHub refuses a push with a key it recognises.
 
 from __future__ import annotations
 
+import base64
 import random
 import time
 from pathlib import Path
@@ -404,3 +405,101 @@ def test_run_of_carriage_returns_is_read_at_once():
     start = time.perf_counter()
     assert k._key_find("amplitude\rKEY" + "\r" * 32 + "x") == []
     assert time.perf_counter() - start < 5
+
+
+def _jwt(seed: int) -> str:
+    """A token like a Zenodo draft's, made at random."""
+    rng = random.Random(seed)
+
+    def b64(text: str) -> str:
+        return base64.urlsafe_b64encode(text.encode()).decode().rstrip("=")
+
+    end = "".join(rng.choice(_AN + "-_") for _ in range(86))
+    head, body = '{"alg":"HS512","typ":"JWT"}', '{"id":"4499a7f3-85ab","data":{},"random":"abc"}'
+    return f"{b64(head)}.{b64(body)}.{end}"
+
+
+def test_every_copy_of_a_key_is_removed_also_where_the_rule_alone_misses_it() -> None:
+    # the token's rule finds it only before a space, a quote, ";" or the end of a text, not before
+    # "]", ")" or "<", as in a Markdown link or an HTML link's visible text (44nea_v1)
+    tok = _jwt(4)
+    u = f"https://zenodo.org/records/1?preview=1&token={tok}"
+    short = u.removeprefix("https://")
+    md, html = f"[{short}]({u})", f"<a href='{u}'>{short}</a>"
+    assert len(k._key_find(md)) == 0  # the rule alone misses the Markdown link
+    out, n = k._key_remove({"table": pd.DataFrame({"repo_url": [u]}), "report": [md, html]})
+    gone = u.replace(tok, "[key removed]")
+    short = gone.removeprefix("https://")
+    assert out["table"]["repo_url"].tolist() == [gone]
+    assert out["report"] == [f"[{short}]({gone})", f"<a href='{gone}'>{short}</a>"]
+    # one in the table, one in the link's address, three found as copies
+    assert n == 5
+    # a key inside a longer key found too is not split
+    key = fake_keys(5)["github-pat"]
+    out, _ = k._key_remove({"a": f"token {key}", "b": f"({key})"})
+    assert out["b"] == "([key removed])"
+
+
+def test_the_search_of_files_stops_when_its_time_is_used_up_the_smallest_first(
+    tmp_path: Path,
+) -> None:
+    keys = fake_keys(6)
+    (tmp_path / "large.txt").write_text("word " * 2000 + "\nk = " + keys["github-pat"])
+    (tmp_path / "small.txt").write_text("k = " + keys["openrouter-api-key"])
+    (tmp_path / "blob.bin").write_bytes(bytes(50))
+    names = ["large.txt", "small.txt", "blob.bin"]
+    paths = [str(tmp_path / n) for n in names]
+    found, late = k._key_scan_files(paths, names=names, time_limit=0)
+    assert len(found) == 0
+    # a binary file is never searched, so it is not named
+    assert late["file"].tolist() == ["small.txt", "large.txt"]
+    assert set(late["reason"]) == {"no time"}
+    found, late = k._key_scan_files(paths, names=names, time_limit=60)
+    assert set(found["file"]) == {"large.txt", "small.txt"}
+    assert len(late) == 0
+
+
+def test_data_check_names_the_number_of_files_not_searched_for_keys(tmp_path: Path) -> None:
+    pd.DataFrame({"id": range(5), "score": range(5)}).to_csv(tmp_path / "data.csv", index=False)
+    (tmp_path / "a.R").write_text("x <- 1\n")
+    (tmp_path / "b.R").write_text("y <- 1\n")
+    said = "not searched for keys (such as API keys), because the time"
+
+    def report() -> str:
+        mo = module_run(pc.test_paper("x"), "data_check", local_path=str(tmp_path), local_only=True)
+        return " ".join(map(str, mo.report))
+
+    assert said not in report()
+    with local_options({"metacheck.max_read_time": 0}):
+        assert f"2 files were {said}" in report()
+
+
+def test_only_the_kinds_of_files_authors_keep_keys_in_are_searched(tmp_path: Path) -> None:
+    key = fake_keys(9)["github-pat"]
+    kinds: dict[str, str | None] = {
+        "a.py": "code",
+        "notes.txt": "documentation",
+        "survey.qsf": "documentation",
+        "page.html": "output",
+        "chat.jsonl": "unknown",
+        "task.psyexp": "materials",
+        "settings.ini": "materials",
+        ".env": "materials",
+        "secrets.json": "data",
+        "id_rsa": "unknown",
+        "new.xyz": None,
+    }
+    for name in kinds:
+        (tmp_path / name).write_text(f"token = '{key}'\n")
+    files = pd.DataFrame(
+        {
+            "paper_id": "p",
+            "repo_url": "https://zenodo.org/records/1",
+            "file_name": list(kinds),
+            "file_path": list(kinds),
+            "file_location": [str(tmp_path / name) for name in kinds],
+            "data_type": list(kinds.values()),
+        }
+    )
+    found, _ = k._key_scan_repo_files(files)
+    assert set(found["file"]) == set(kinds) - {"chat.jsonl", "task.psyexp"}

@@ -670,13 +670,15 @@ def _repro_prov_note_before_run(
 
     The folder is hashed once, before the first script of either language; the scripts of
     every run table are noted. Done before the scripts' time starts, so hashing does not
-    take from it.
+    take from it. *run_tbl* is ``None`` when the scripts were not written, as too little time was
+    left to run them.
     """
     if state is None:
         return
     if state["before"] is None:
         state["before"] = _repro_artifacts(root, "before_run")
-    state["scripts"].append(_repro_prov_scripts(run_tbl, root))
+    if run_tbl is not None:
+        state["scripts"].append(_repro_prov_scripts(run_tbl, root))
 
 
 def _repro_prov_finish(

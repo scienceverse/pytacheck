@@ -39,12 +39,19 @@ import threading
 import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import TYPE_CHECKING, Any, TypeVar, cast
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 from metacheck._env import env_get
 from metacheck._r import grepl, gsub, plural, sub
 from metacheck._values import as_float, as_str, is_missing
 from metacheck.archives._atomic import atomic_write
+from metacheck.archives.git_download import (
+    GIT_DOWNLOAD_MIN,
+    GitFile,
+    download_with_git,
+    git_available,
+    git_source,
+)
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -611,6 +618,7 @@ def _storage_request(
                     throttle=throttle,
                     sink=read,
                     on_reset=_host_rate_limit_record,
+                    long_waits=True,
                     raise_errors=True,
                 )
         except http.RateLimited as e:
@@ -1323,10 +1331,22 @@ def _auth_for_url(req: Mapping[str, Any]) -> dict[str, Any]:
             spec["url"] = _osf_file_server_url(url, pat)
             spec = _with_headers(spec, {"Authorization": f"Bearer {pat}"})
     elif _url_host_is(url, "zenodo.org"):
+        from metacheck.archives.zenodo import _DRAFT_TOKENS
         from metacheck.archives.zenodo_upload import zenodo_pat
 
+        # A file of a draft shared for review (.../api/records/<id>/draft/files/) opens with the
+        # draft's token, kept when its link was read, and with that alone: with the user's own
+        # token as well, Zenodo answers 403 (checked 2026-12-24)
+        m = re.search(r"zenodo\.org/api/records/([0-9]+)/draft/", url)
+        draft_token = _DRAFT_TOKENS.get(m.group(1)) if m else None
+        has_token = re.search(r"[?&]token=", url) is not None
+        if draft_token is not None and not has_token:
+            spec["url"] = f"{url}{'&' if '?' in url else '?'}token={quote(draft_token, safe='')}"
         try:
-            pat = zenodo_pat(sandbox=_url_host_is(url, "sandbox.zenodo.org"))
+            if draft_token is not None or has_token:
+                pat = ""
+            else:
+                pat = zenodo_pat(sandbox=_url_host_is(url, "sandbox.zenodo.org"))
         except Exception:
             pat = ""
         if pat:
@@ -1593,6 +1613,10 @@ def _download_for_run() -> bool:
 _DOWNLOAD_TIME_ERROR = "the time for downloading was used up"
 _download_time_error = _DOWNLOAD_TIME_ERROR
 
+#: All repositories of one paper together get this many times the limit of one repository: three
+#: large repositories each used their own 14 minutes, and the check was stopped from outside at 70.
+_DOWNLOAD_PAPER_FACTOR = 2
+
 
 def _time_limit_option(name: str, default_minutes: float = 15.0) -> float:
     from metacheck.utils import get_option
@@ -1692,92 +1716,199 @@ def _download_priority(files: pd.DataFrame | None) -> list[int]:
     return out
 
 
+#: Images, sound, video and documents, by the extension of their names: the files that are not
+#: stored unless the code reads them, and that a folder named in the code does not bring in.
 _MEDIA_RX = re.compile(
     r"\.(png|jpe?g|gif|bmp|svg|eps|ps|ico|webp|heic|wav|mp3|flac|ogg|m4a|aac|mp4|avi|mov|mkv"
     r"|wmv|webm|pdf|docx?|pptx?|odt|odp|key|pages)$",
     re.IGNORECASE,
 )
+#: Settings files, by name: a script can need one, and keys are often kept in one
+#: (``keys._key_scan_repo_files()``). Metacheck's file types class most of them as materials
+#: ("settings.ini", ".env") or as data ("config.json").
+_SETTINGS_FILE = re.compile(
+    r"^\.(env|renviron|rprofile|netrc|npmrc|pypirc|pgpass|git-credentials)([.].+)?$|"
+    r"[.](env|ini|cfg|conf|config|properties|toml|ya?ml|netrc|pem|ppk)$|"
+    r"^(config|settings|secrets?|credentials?|api[-_ ]?keys?)([-_.][^.]*)?([.](json|txt|xml))?$|"
+    r"^id_(rsa|dsa|ecdsa|ed25519)$",
+    re.IGNORECASE,
+)
 _WHOLE_ARCHIVE_RX = re.compile(r"github\.com|gitlab\.com|datadryad\.org", re.IGNORECASE)
 _GITHUB_COM_RX = re.compile(r"github\.com", re.IGNORECASE)
+_GIT_HOST_RX = re.compile(r"(^|[/.])(github|gitlab)\.com/", re.IGNORECASE)
 _GITHUB_RAW_HOST_RX = re.compile(r"^https?://raw\.githubusercontent\.com/", re.IGNORECASE)
-_RENV_RX = re.compile(r"(^|/)renv/", re.IGNORECASE)
 
 
-def _run_download_want(files: pd.DataFrame | None) -> list[bool]:
-    """Port of ``R/repo-download.R::.run_download_want()``: the files of a listing a run of the
-    code could need.
+def _texts(files: pd.DataFrame, name: str) -> list[str | None]:
+    """A column as texts; missing values where there is none."""
+    if name not in files.columns:
+        return [None] * len(files)
+    return [as_str(v) for v in files[name].tolist()]
 
-    Every file, except images, sound, video and documents that hosts send one by one, since
-    there each such file is a request of its own and a script rarely reads one; a script that
-    names one gets it from ``reproducibility_check()`` before the run. From a host that
-    :func:`download_repo_files` fetches as one archive of the whole repository (GitHub, GitLab,
-    Dryad), every file is kept: its bytes arrive anyway (metacheck #568). renv's own library is
-    left out, as in ``code_check``. The size limits of :func:`download_repo_files` still apply.
+
+def _names_and_paths(files: pd.DataFrame) -> tuple[list[str | None], list[str | None]]:
+    """``file_name`` and ``file_path``, each standing in for the other when there is no such column."""
+    paths = _texts(files, "file_path")
+    if "file_name" not in files.columns:
+        return [None if p is None else os.path.basename(p) for p in paths], paths
+    names = _texts(files, "file_name")
+    return names, paths if "file_path" in files.columns else names
+
+
+def _run_download_want(
+    files: pd.DataFrame | None, max_download_size: float = 500, sampled: bool = False
+) -> list[bool]:
+    """Port of ``R/repo-download.R::.run_download_want()``: the files of a listing to download
+    first when the code will be run.
+
+    From a repository that :func:`download_repo_files` fetches as one archive (GitHub, GitLab,
+    Dryad, within the size limit of :func:`_archive_size_refusal`): every file, as its bytes
+    arrive anyway (metacheck #568). From any other, where each file is a request of its own: only
+    the files the checks download themselves (:func:`_check_download_kinds`) and settings files.
+    What else the code names, by file, extension or folder, ``reproducibility_check()`` fetches
+    before the run, and a file a script then looks for in vain after it. Every file but images,
+    sound, video and documents was asked for before: of two GitHub repositories too large for one
+    archive that was 3,516 MB in 19,076 files, mostly logs of language models, where the checks
+    need 168 MB in 7,417. renv's own library and folders of installed software such as
+    ``node_modules`` are left out, as in ``code_check`` (#920).
+
+    With *sampled*, the tables of a group of similar files (one per participant, say) are not
+    asked for: ``data_check`` looks at three of them first, and fetches the others only when these
+    differ (#864). Not for a repository that is fetched as one archive, which brings them anyway,
+    nor for a settings file, in which ``data_check`` looks for keys.
     """
     if files is None or len(files) == 0:
         return []
-    n = len(files)
-
-    def column(name: str) -> list[Any]:
-        return files[name].tolist() if name in files.columns else [None] * n
-
-    names, urls, paths = column("file_name"), column("repo_url"), column("file_path")
-    file_urls = column("file_url")
-    # A Dryad dataset by any address download_repo_files() takes it by (_dryad_doi()): papers
-    # link Dryad as "doi.org/10.5061/dryad...", which the text "datadryad.org" does not match, so
-    # images and documents of such a dataset were left out although its archive brings them
-    # anyway (metacheck 0.5)
     from metacheck.archives.dryad import _dryad_doi
+    from metacheck.archives.similar_files import (
+        _in_similar_group,
+        _is_sampled_kind,
+        _sample_similar_on,
+    )
+    from metacheck.codecheck.core import _in_installed_software_rows, _in_renv_folder
 
-    dryad: set[str] = set()
-    for url in dict.fromkeys(u for u in urls if not is_missing(u)):
+    def is_dryad(url: str) -> bool:
+        # A Dryad dataset by any address download_repo_files() takes it by: papers link Dryad as
+        # "doi.org/10.5061/dryad...", which the text "datadryad.org" does not match
         try:
-            doi = _dryad_doi(str(url))
+            return bool(_dryad_doi(url))
         except Exception:
-            doi = None
-        if isinstance(doi, str) and doi != "":
-            dryad.add(str(url))
-    out: list[bool] = []
-    for name, url, path, file_url in zip(names, urls, paths, file_urls, strict=True):
-        media = bool(_MEDIA_RX.search("" if is_missing(name) else str(name)))
-        # a GitHub repository linked to an OSF project is fetched as one archive too,
-        # known by its files' addresses (metacheck #675)
-        whole = (
-            bool(_WHOLE_ARCHIVE_RX.search("" if is_missing(url) else str(url)))
-            or (not is_missing(url) and str(url) in dryad)
-            or bool(_GITHUB_RAW_HOST_RX.search("" if is_missing(file_url) else str(file_url)))
+            return False
+
+    repo = [r or "" for r in _texts(files, "repo_url")]
+    dryad = {r for r in dict.fromkeys(repo) if r and is_dryad(r)}
+    # a GitHub repository linked to an OSF project is fetched as one archive too, known by its
+    # files' addresses (#675)
+    linked = [bool(_GITHUB_RAW_HOST_RX.search(u or "")) for u in _texts(files, "file_url")]
+    groups: dict[tuple[str, bool], list[int]] = {}
+    for i, key in enumerate(zip(repo, linked, strict=True)):
+        if key[1] or key[0] in dryad or _WHOLE_ARCHIVE_RX.search(key[0]):
+            groups.setdefault(key, []).append(i)
+    whole = [False] * len(files)
+    for (r, _), rows in groups.items():
+        # too large for one archive: its files are fetched one by one. Without sizes it is not
+        # known here, and the archive is not used either.
+        size = _archive_size_estimate(files.iloc[rows], r)
+        if math.isnan(size) or _archive_size_refusal(size, max_download_size, _MB) is None:
+            for i in rows:
+                whole[i] = True
+    settings = [bool(_SETTINGS_FILE.search(x or "")) for x in _names_and_paths(files)[0]]
+    want = [
+        (w or kind > 0 or setting) and not renv and not installed
+        for w, kind, setting, renv, installed in zip(
+            whole,
+            _check_download_kinds(files),
+            settings,
+            _in_renv_folder(files),
+            _in_installed_software_rows(files),
+            strict=True,
         )
-        where = str(name) if is_missing(path) or str(path) == "" else str(path)
-        if is_missing(path) and is_missing(name):
-            where = "NA"  # R: grepl() on NA is FALSE
-        in_renv = bool(_RENV_RX.search(where.replace("\\", "/")))
-        out.append((not media or whole) and not in_renv)
-    return out
+    ]
+    if sampled and _sample_similar_on():
+        kinds = _is_sampled_kind(files)
+        rows = [
+            i for i, w in enumerate(want) if w and not whole[i] and not settings[i] and kinds[i]
+        ]
+        for i, similar in zip(rows, _in_similar_group(files, rows), strict=True):
+            want[i] = want[i] and not similar
+    return want
 
 
-_BUDGET_COUNTED_MEMO: dict[str, list[bool]] = {}
+_BUDGET_GROUP_MEMO: dict[str, list[int]] = {}
 
 
-def _budget_counted(listing: pd.DataFrame | None) -> list[bool]:
-    """Port of ``R/repo-download.R::.budget_counted()``: the files of a listing that count for a
-    repository's download budget.
+def _budget_group(listing: pd.DataFrame | None, max_download_size: float = 500) -> list[int]:
+    """Port of ``R/repo-download.R::.budget_group()``: which files of a listing count for a
+    repository's download budget, and in which order :func:`_repo_budget` chooses them.
 
     The kinds the checks download, judged by name only, so that every check, in any order, makes
-    the same choice from the same listing (#699). Code (and the output files code_check recovers
-    code from: .spv, .smcl, .out, .html), what data_check downloads with ``download = "data"``
-    (tabular data, codebooks and readmes, .txt and .iqdat, archives that can be opened) and, when
-    the code will run, what the run needs. Without the language-model step of data_check: a file
-    it later calls data is downloaded from what is left of the budget after these. renv's own
-    folder is left out, as in code_check. Kept for the session per listing:
-    :func:`download_repo_files` asks for it in each call, code_check makes about ten, and sorting
-    repo_from_hell's 10,158 entries takes 5 seconds.
+    the same choice from the same listing (#699), and, when the code will run, what the run
+    needs. Without the language-model step of data_check: a file it later calls data is downloaded
+    from what is left of the budget after these. renv's own folder and folders of installed
+    software such as ``node_modules`` are left out, as in code_check.
+
+    1 for code in a language code_check knows, readmes and codebooks, 2 for tables of data, the
+    output files code_check recovers code from and other code, 3 for the rest; 0 is a file that
+    does not count. When only the size decided, thousands of small files used up the budget first,
+    and 33 of the 60 notebooks of one repository were left out (#920). Output files are not in
+    group 1, unlike in :func:`_download_priority`: one deposit held 1.9 GB of them, which left
+    room for 28 of its 305 tables. Kept for the session per listing: :func:`download_repo_files`
+    asks for it in each call, code_check makes about ten, and sorting repo_from_hell's 10,158
+    entries takes 5 seconds.
     """
     import hashlib
 
     if listing is None or len(listing) == 0:
         return []
+    from metacheck.codecheck.core import _in_installed_software_rows, _in_renv_folder
+
+    run = _download_for_run()
+    similar = _texts(listing, "similar_to")
+    parts: list[Any] = [*_names_and_paths(listing), run, similar]
+    parts += [_texts(listing, c) for c in ("repo_url", "file_url")]
+    if run:
+        parts += [max_download_size, *(_texts(listing, c) for c in ("file_size", "repo_size"))]
+    key = hashlib.sha1(
+        repr(parts).encode("utf-8", "surrogateescape"), usedforsecurity=False
+    ).hexdigest()
+    with _STATE_LOCK:
+        hit = _BUDGET_GROUP_MEMO.get(key)
+    if hit is not None:
+        return list(hit)
+    kinds = _check_download_kinds(listing)
+    want = _run_download_want(listing, max_download_size) if run else [False] * len(listing)
+    group = [
+        # A file taken to be like a sampled one (similar_to, #864) is not downloaded, so it does
+        # not count against the budget.
+        0 if renv or installed or not (w or (kind and like is None)) else kind or 3
+        for kind, like, w, renv, installed in zip(
+            kinds,
+            similar,
+            want,
+            _in_renv_folder(listing),
+            _in_installed_software_rows(listing),
+            strict=True,
+        )
+    ]
+    with _STATE_LOCK:
+        _BUDGET_GROUP_MEMO[key] = group
+    return list(group)
+
+
+def _budget_counted(listing: pd.DataFrame | None) -> list[bool]:
+    """Port of ``R/repo-download.R::.budget_counted()``: see :func:`_budget_group`."""
+    return [g > 0 for g in _budget_group(listing)]
+
+
+_OTHER_READ = re.compile(r"[.](txt|iqdat|html?)$", re.IGNORECASE)
+
+
+def _check_download_kinds(listing: pd.DataFrame) -> list[int]:
+    """Port of ``R/repo-download.R::.check_download_kinds()``: the kinds of files the checks
+    download, by name only: the groups 1, 2 and 3 of :func:`_budget_group`, 0 for a file no check
+    downloads."""
     from metacheck.archives.zip_peek import _is_readable_archive
-    from metacheck.codecheck.core import _in_renv_folder, code_lang
+    from metacheck.codecheck.core import code_lang
     from metacheck.datacheck.files import (
         _data_doc_role,
         _file_ext,
@@ -1785,65 +1916,26 @@ def _budget_counted(listing: pd.DataFrame | None) -> list[bool]:
         data_format,
     )
 
-    n = len(listing)
-
-    def column(name: str) -> list[Any] | None:
-        return listing[name].tolist() if name in listing.columns else None
-
-    names_col = column("file_name")
-    paths_col = column("file_path")
-    if names_col is None:
-        names_col = [None if is_missing(p) else os.path.basename(str(p)) for p in (paths_col or [])]
-    if paths_col is None:
-        paths_col = list(names_col)
-    name = [None if is_missing(x) else str(x) for x in names_col]
-    path = [None if is_missing(x) else str(x) for x in paths_col]
-    repo_col = column("repo_url") or [None] * n
-    url_col = column("file_url") or [None] * n
-    similar_col = column("similar_to") or [None] * n
-    similar = [as_str(x) for x in similar_col]
-    run = _download_for_run()
-    key = hashlib.sha1(
-        repr(
-            (name, path, [as_str(x) for x in repo_col], [as_str(x) for x in url_col], run, similar)
-        ).encode("utf-8", "surrogateescape"),
-        usedforsecurity=False,
-    ).hexdigest()
-    with _STATE_LOCK:
-        hit = _BUDGET_COUNTED_MEMO.get(key)
-    if hit is not None:
-        return list(hit)
-    typ = data_classify_files(name, path, group=[as_str(x) for x in repo_col])
-    ext = [(_file_ext(x) or "").lower() if x is not None else "" for x in name]
-    fmt = data_format(ext)
-    role = _data_doc_role([x or "" for x in name])
-    arch = _is_readable_archive(name)
-    renv = _in_renv_folder(listing)
-    want_run = _run_download_want(listing) if run else [False] * n
-    counted: list[bool] = []
-    for i in range(n):
-        nm = name[i]
-        lang = None if nm is None else code_lang(nm)
-        c = (
-            typ[i] in ("code", "output")
-            or lang is not None
-            or (typ[i] == "data" and fmt[i] == "tabular")
-            or (typ[i] == "documentation" and role[i] in ("codebook", "readme"))
-            or (
-                nm is not None
-                and re.search(r"[.](txt|iqdat|html?)$", nm, re.IGNORECASE) is not None
-            )
-            or bool(arch[i])
-        )
-        # A file taken to be like a sampled one (similar_to, #864) is not
-        # downloaded, so it does not count against the budget.
-        c = bool(c) and similar[i] is None
-        if run:
-            c = c or want_run[i]
-        counted.append(c and not renv[i])
-    with _STATE_LOCK:
-        _BUDGET_COUNTED_MEMO[key] = counted
-    return list(counted)
+    name, path = _names_and_paths(listing)
+    formats = data_format([(_file_ext(x) or "").lower() if x is not None else "" for x in name])
+    out: list[int] = []
+    for x, kind, fmt, role, archive in zip(
+        name,
+        data_classify_files(name, path, group=_texts(listing, "repo_url")),
+        formats,
+        _data_doc_role([x or "" for x in name]),
+        _is_readable_archive(name),
+        strict=True,
+    ):
+        if (x is not None and kind != "output" and code_lang(x) is not None) or (
+            kind == "documentation" and role in ("codebook", "readme")
+        ):
+            out.append(1)
+        elif kind in ("code", "output") or (kind == "data" and fmt == "tabular"):
+            out.append(2)
+        else:
+            out.append(3 if archive or (x is not None and _OTHER_READ.search(x)) else 0)
+    return out
 
 
 def _repo_disk_bytes(directory: str) -> float:
@@ -2020,8 +2112,9 @@ def _repo_budget(
     """Port of ``R/repo-download.R::.repo_budget()``: the download budget of one repository (#699).
 
     From its full listing (*listing*, repo_check's table), the files of the kinds the checks
-    download (:func:`_budget_counted`), with a known size and none over *max_file_size*, are
-    chosen smallest first until *max_download_size* is reached. A file of the choice may be
+    download (:func:`_budget_group`), with a known size and none over *max_file_size*, are
+    chosen until *max_download_size* is reached: code, readmes and codebooks first, then tables,
+    then the rest (#920), the smallest first within each. A file of the choice may be
     downloaded while the folder stays within the budget; any other file, or the files unpacked
     from an archive, only from what is left after the whole choice (:func:`_budget_free`), so
     that no step crowds out a chosen file a later step still has to download. Used by
@@ -2057,20 +2150,20 @@ def _repo_budget(
         (not is_missing(u) and str(u) != "") or m for u, m in zip(url_col, is_mem, strict=True)
     ]
     restricted = [v is True for v in col("file_restricted", False)]
-    counted = _budget_counted(sub_df) if n else []
+    group = _budget_group(sub_df, max_download_size)
     ok = [
         has_target[j]
         and not restricted[j]
         and not is_missing(size[j])
         and size[j] <= max_file_size * _MB
-        and counted[j]
+        and group[j] > 0
         for j in range(n)
     ]
     keys = _budget_row_key(sub_df)
     pick = [False] * n
     used = 0.0
     cand = [j for j in range(n) if ok[j]]
-    for o in _r_order([(size[j], keys[j]) for j in cand]):
+    for o in _r_order([((group[j], size[j]), keys[j]) for j in cand]):
         j = cand[o]
         if used + size[j] <= st.cap:
             pick[j] = True
@@ -2703,8 +2796,11 @@ def download_repo_files(
     ``max_download_size`` (MB) is a budget per repository, for everything its download folder
     holds. From the repository's full listing (*repo_listing*, else the rows of *files*), the
     files of the kinds the checks download (code, tabular data, codebooks and readmes, text
-    files, archives) are chosen smallest first, none over ``max_file_size``, until the budget is
-    reached. The same listing and limits give the same choice in every call, whichever check
+    files, archives) are chosen, none over ``max_file_size``, until the budget is reached: first
+    the code that the checks read, readmes and codebooks, then tabular data, the output files of
+    programs such as SPSS and Stata and other code (such as JavaScript), then the rest, and the
+    smallest first within each of these groups. Files in folders of installed software, such as
+    ``node_modules``, are not chosen. The same listing and limits give the same choice in every call, whichever check
     calls and in whatever order, so code files cannot be crowded out by data files fetched
     earlier. A requested file outside that choice (another kind, or one of unknown size) is
     downloaded only from what is left of the budget after the whole choice. Whatever the choice,
@@ -2825,34 +2921,70 @@ def download_repo_files(
     # `refused_time`, like a file over the byte budget.
     time_limit = _download_time_limit()
     clock = _download_clock()
+    # All repositories of one paper share a limit too. A repository of several papers counts for
+    # each, and stops only when none of them has time left. Rows without a paper have the limit
+    # per repository only.
+    paper_limit = time_limit * _DOWNLOAD_PAPER_FACTOR
+    paper_keys: dict[str, list[str]] = {}
+    for url, paper in zip(repo_urls, _col(df, "paper_id") or [None] * n, strict=True):
+        if not is_missing(paper):
+            of_repo = paper_keys.setdefault("NA" if is_missing(url) else str(url), [])
+            if f"paper:{paper}" not in of_repo:
+                of_repo.append(f"paper:{paper}")
 
-    def clock_key(repo: Any) -> str:
-        return f"repo:{'NA' if is_missing(repo) else repo}"
+    def clock_keys(repo: Any) -> list[str]:
+        name = "NA" if is_missing(repo) else str(repo)
+        return [f"repo:{name}", *paper_keys.get(name, [])]
+
+    def time_left_paper(repo: Any) -> float:
+        with _STATE_LOCK:
+            return max(
+                (paper_limit - clock.get(k, 0.0) for k in clock_keys(repo)[1:]), default=math.inf
+            )
 
     def time_left(repo: Any) -> float:
         if not math.isfinite(time_limit):
             return math.inf
         with _STATE_LOCK:
-            spent = clock.get(clock_key(repo), 0.0)
-        return time_limit - spent
+            spent = clock.get(clock_keys(repo)[0], 0.0)
+        return min(time_limit - spent, time_left_paper(repo))
+
+    # until when a paper's time is counted: repositories are fetched at the same time, and a
+    # second that two of them took together is one second for the paper
+    counted_to: dict[str, float] = {}
 
     def time_spend(repos_arg: Any, since: float, share: float = 1.0) -> None:
-        secs = (time.monotonic() - since) * share
         items = (
             [repos_arg]
             if isinstance(repos_arg, str) or not isinstance(repos_arg, Iterable)
             else list(repos_arg)
         )
         with _STATE_LOCK:
-            for r in dict.fromkeys(items):
-                k = clock_key(r)
-                clock[k] = clock.get(k, 0.0) + secs
+            now = time.monotonic()
+            for k in dict.fromkeys(k for r in items for k in clock_keys(r)):
+                start = since
+                if k.startswith("paper:") and share == 1.0:
+                    start = max(since, counted_to.get(k, 0.0))
+                    counted_to[k] = now
+                clock[k] = clock.get(k, 0.0) + (now - start) * share
 
-    refused_time = (
-        "it was not downloaded, because the "
-        f"{_cap_num(float(r_round(time_limit / 60.0, 1)))} minutes for downloading the files of "
-        "one repository were used up (options(metacheck.max_download_time))"
-    )
+    # which of the two limits left a repository's files out
+    time_reasons = {
+        f"it was not downloaded, because the {minutes} were used up "
+        "(options(metacheck.max_download_time))": minutes
+        for minutes in (
+            f"{_cap_num(float(r_round(limit / 60.0, 1)))} minutes for downloading the files of "
+            f"{whose}"
+            for limit, whose in (
+                (time_limit, "one repository"),
+                (paper_limit, "all repositories of one paper"),
+            )
+        )
+    }
+
+    def refused_time(repo: Any) -> str:
+        return list(time_reasons)[1 if time_left_paper(repo) <= 0 else 0]
+
     # defined before the archive-member block, which records into it too (#429)
     failed_rows: list[tuple[Any, Any, Any, Any, str | None]] = []
     paper_ids = _col(df, "paper_id")
@@ -2923,8 +3055,9 @@ def download_repo_files(
     # a 50 MB budget (#699).
     #
     # Now each repository's files are chosen once, from its full listing (repo_listing, else
-    # `files`): the kinds the checks download (_budget_counted()), with a known size and none
-    # over max_file_size, smallest first, until the budget is reached. Every call makes the same
+    # `files`): the kinds the checks download (_budget_group()), with a known size and none over
+    # max_file_size, code first, then tables, then the rest (#920), smallest first in each, until
+    # the budget is reached. Every call makes the same
     # choice, so the order of the checks does not matter. A file of the choice is downloaded as
     # long as the folder stays within the budget; any other file (another kind, a file the
     # listing does not hold, a file of unknown size) only from what is left after the whole
@@ -3084,9 +3217,9 @@ def download_repo_files(
             if n_omitted > 0 and math.isfinite(cap_bytes):
                 msg = (
                     f"Repository {as_str(repo) or 'NA'} exceeds the "
-                    f"{_cap_num(max_download_size)} MB per-repository budget: fetched the "
-                    f"smallest archive members up to the cap, {n_omitted} "
-                    f"member{plural(n_omitted)} omitted. "
+                    f"{_cap_num(max_download_size)} MB per-repository budget: fetched "
+                    "archive members up to the cap (code first, then tables, then the rest), "
+                    f"{n_omitted} member{plural(n_omitted)} omitted. "
                     "Raise `max_download_size` to include more."
                 )
                 _cap_report(msg)
@@ -3098,7 +3231,7 @@ def download_repo_files(
                 # no time left for this repository (#839)
                 if time_left(repo) <= 0:
                     for k in idx:
-                        limit_refused[k] = refused_time
+                        limit_refused[k] = refused_time(repo_urls[k])
                     continue
                 arc_t0 = time.monotonic()
                 arc_deadline = time.time() + time_left(repo) if math.isfinite(time_limit) else None
@@ -3207,7 +3340,7 @@ def download_repo_files(
                         why = "unknown failure" if f_error is None else as_str(f_error[j])
                         # not asked for, because the repository's time was used up (#839)
                         if why == _DOWNLOAD_TIME_ERROR:
-                            limit_refused[k] = refused_time
+                            limit_refused[k] = refused_time(repo_urls[k])
                             continue
                         # a file whose path would leave its folder ("../escape.txt") is refused on
                         # purpose: reported as "failed after retries ... Re-run to retry", which
@@ -3325,8 +3458,8 @@ def download_repo_files(
         if omitted and math.isfinite(cap_bytes):
             msg = (
                 f"Repository {repo} exceeds the {_cap_num(max_download_size)} MB per-repository "
-                "budget: downloaded the smallest files up to the cap, "
-                f"{len(omitted)} file{plural(len(omitted))} omitted. "
+                "budget: downloaded files up to the cap (code first, then tables, then the "
+                f"rest), {len(omitted)} file{plural(len(omitted))} omitted. "
                 "Raise `max_download_size` to include more."
             )
             _cap_report(msg)
@@ -3472,6 +3605,54 @@ def download_repo_files(
             finally:
                 time_spend(zip_repo, zip_t0)
             remaining_set.difference_update(filled(rows))
+
+        def fetch_with_git(rows: list[int]) -> None:
+            """Fetch the rows of a GitHub or GitLab repository, more than GIT_DOWNLOAD_MIN of
+            them, by one request with git."""
+            sources: dict[tuple[str, ...], list[int]] = {}
+            raw = _github_raw_parts([file_urls[i] for i in rows])
+            for i, raw_repo, ref in zip(rows, raw["repo"], raw["ref"], strict=True):
+                url = as_str(repo_urls[i]) or ""
+                if _GIT_HOST_RX.search(url):
+                    sources.setdefault((url,), []).append(i)
+                elif not is_missing(raw_repo):
+                    sources.setdefault((url, raw_repo, ref), []).append(i)
+            for idx in sources.values():
+                repo = repo_urls[idx[0]]
+                if len(idx) <= GIT_DOWNLOAD_MIN or time_left(repo) <= 0:
+                    continue
+                # most needed first, as in the file-by-file loop below
+                prio = _download_priority(df.iloc[idx])
+                idx = [i for _, i in sorted(zip(prio, idx, strict=True), key=lambda x: x[0])]
+                source = git_source(df.iloc[idx])
+                if source is None:
+                    continue
+                _message(f"Downloading {len(idx)} files of {repo} with git...")
+                t0 = time.monotonic()
+                # half of the time at most, so that when git does not get on, some is left to
+                # fetch files one by one
+                end = t0 + time_left(repo) / 2
+                sizes = df["file_size"].tolist()
+
+                def seconds_left(end: float = end) -> float:
+                    return end - time.monotonic()
+
+                arrived = download_with_git(
+                    [
+                        GitFile(path, str(cache_paths[i]), _num(sizes[i]))
+                        for path, i in zip(source.paths, idx, strict=True)
+                    ],
+                    source.url,
+                    source.branch,
+                    source.header,
+                    timeout_s=zip_timeout_s,
+                    seconds=seconds_left,
+                )
+                time_spend(repo, t0)
+                for i, ok in zip(idx, arrived, strict=True):
+                    if ok:
+                        df.iat[i, _loc(df)] = cache_paths[i]
+                        remaining_set.discard(i)
 
         def flush_zips() -> None:
             if not zip_jobs:
@@ -3751,6 +3932,13 @@ def download_repo_files(
 
         flush_zips()
 
+        # GitHub and GitLab, with git: what the archives left (a repository too large for one, or
+        # with only a part of its files wanted). A file of unknown size is left out, as its bytes
+        # could not be held to its limit.
+        by_git = [i for i in remaining_rows() if i not in byte_cap]
+        if len(by_git) > GIT_DOWNLOAD_MIN and git_available():
+            fetch_with_git(by_git)
+
         # File by file: ResearchBox and every zip fallback
         remaining = remaining_rows()
         if remaining:
@@ -3835,7 +4023,7 @@ def download_repo_files(
                             active_rows: list[int] = []
                             for i in group_rows:
                                 if time_left(repo_urls[i]) <= 0:
-                                    limit_refused[i] = refused_time
+                                    limit_refused[i] = refused_time(repo_urls[i])
                                     if pb is not None:
                                         pb.tick()
                                 else:
@@ -3936,7 +4124,7 @@ def download_repo_files(
                         if i in throttled_results:
                             err, was_late = throttled_results[i]
                             if was_late:
-                                limit_refused[i] = refused_time
+                                limit_refused[i] = refused_time(repo_urls[i])
                             elif err is None:
                                 df.iat[i, _loc(df)] = cache_now[i]
                             else:
@@ -3946,7 +4134,7 @@ def download_repo_files(
                             continue
                         # no time left for this file's repository (#839)
                         if time_left(repo_urls[i]) <= 0:
-                            limit_refused[i] = refused_time
+                            limit_refused[i] = refused_time(repo_urls[i])
                             if pb is not None:
                                 pb.tick()
                             continue
@@ -4131,13 +4319,12 @@ def download_repo_files(
 
     # -- report files left out because a repository's time was used up (#839) -
     timed_out = [
-        limit_refused[i] == refused_time and is_missing(df.iat[i, _loc(df)]) for i in range(n)
+        limit_refused[i] in time_reasons and is_missing(df.iat[i, _loc(df)]) for i in range(n)
     ]
     if any(timed_out):
-        mins_txt = _cap_num(float(r_round(time_limit / 60.0, 1)))
         for repo in dict.fromkeys(repo_urls[i] for i in range(n) if timed_out[i]):
-            n_late = sum(
-                1
+            late_reasons = [
+                limit_refused[i]
                 for i in range(n)
                 if timed_out[i]
                 and (
@@ -4148,12 +4335,15 @@ def download_repo_files(
                         and repo_urls[i] == repo
                     )
                 )
+            ]
+            # the limit per paper, when it left any file out
+            minutes = next(
+                m for reason, m in reversed(time_reasons.items()) if reason in late_reasons
             )
             msg = (
-                f"Repository {as_str(repo) or 'NA'}: {n_late} file{plural(n_late)} not "
-                f"downloaded, because the {mins_txt} minutes for downloading the files of one "
-                "repository were used up. Raise `options(metacheck.max_download_time = )` to "
-                "include more."
+                f"Repository {as_str(repo) or 'NA'}: {len(late_reasons)} file{plural(len(late_reasons))} not "
+                f"downloaded, because the {minutes} were used up. Raise "
+                "`options(metacheck.max_download_time = )` to include more."
             )
             _cap_report(msg)
             gated_rows.append((repo, msg))

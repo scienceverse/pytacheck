@@ -241,10 +241,12 @@ def _resolves(resp: Any) -> bool | None:
     if resp is None:
         return None
     status = resp.status_code
-    if status == 429 or status >= 500:
-        return None
-    if status != 200:
+    # only 404 says that the DOI is not registered; a refusal (403), too many requests or a
+    # server error says nothing about it (metacheck #974)
+    if status == 404:
         return False
+    if status != 200:
+        return None
     try:
         body = resp_body_json(resp)
     except Exception:  # tryCatch(error = ) catches every error
@@ -280,8 +282,8 @@ def doi_resolves(doi: Any, timeout: float = 10) -> Any:
     Queries ``https://doi.org/api/handles/<doi>?type=URL``: ``True`` if the
     DOI is registered with a URL, ``False`` if it does not exist or has no
     URL (or is clearly invalid, i.e. not of the form ``10.xxx/...``, which is
-    decided without a request), and ``None`` (NA) if the check failed (including
-    HTTP 429/5xx) or the DOI is missing/empty.
+    decided without a request), and ``None`` (NA) if the check failed (no answer, or any
+    status other than 200 and 404) or the DOI is missing/empty.
     """
     from metacheck import http
 

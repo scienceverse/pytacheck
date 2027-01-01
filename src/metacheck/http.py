@@ -38,7 +38,7 @@ import socket
 import threading
 import time
 import warnings
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor, TimeoutError, as_completed
 from contextvars import ContextVar, copy_context
 from typing import TYPE_CHECKING, Any, ParamSpec, TypeVar, cast
@@ -408,13 +408,47 @@ def longest_wait(seconds: float) -> Iterator[None]:
         _longest_wait.reset(token)
 
 
-def skips_wait(host: str, reset: float) -> bool:
-    """Whether a request to *host* gives up instead of waiting until *reset* (epoch seconds)."""
+def _max_retry_wait() -> float:
+    """Port of ``.max_retry_wait()``: the longest wait, in seconds, that a service may ask for.
+
+    OpenAlex, whose budget starts again at midnight UTC, can ask for hours, and a run stood still
+    for that time without a message. ``options(metacheck.max_retry_wait = )``, 300 by default.
+    """
+    from metacheck._values import as_float
+    from metacheck.utils import get_option
+
+    wait = as_float(get_option("metacheck.max_retry_wait", 300))
+    return 300.0 if wait is None or math.isnan(wait) or wait < 0 else wait
+
+
+#: the hosts that asked for a longer wait, with the time at which it ends, so that the message is
+#: given once and not for every request
+_LONG_WAIT_TOLD: dict[str, float] = {}
+
+
+def skips_wait(host: str, reset: float, most: float = math.inf) -> bool:
+    """Whether a request to *host* gives up instead of waiting until *reset* (epoch seconds).
+
+    Without :func:`skip_on_api_limit` and :func:`longest_wait`, a wait of over *most* seconds is
+    not waited for, and a message says so, once for each host until its wait is over.
+    """
     if skipping_api_limits():
         return True
     limit = _longest_wait.get()
     if limit is None:
-        return False
+        now = time.time()
+        if reset - now <= most:
+            return False
+        if _LONG_WAIT_TOLD.get(host, 0.0) < now:
+            _LONG_WAIT_TOLD[host] = reset
+            from metacheck.utils import message
+
+            message(
+                f"{host} refused a request and asks to wait {_format_wait_duration(reset - now)}; "
+                "not waited for, so this information is missing (to wait up to n seconds, set "
+                "options(metacheck.max_retry_wait = n))."
+            )
+        return True
     most, waits, lock = limit
     announce = False
     with lock:
@@ -838,6 +872,7 @@ def request(
     block_private: bool = False,
     raise_errors: bool = False,
     on_reset: Callable[[str, float], None] | None = None,
+    long_waits: bool = False,
     cache: bool = True,
     **kwargs: Any,
 ) -> httpx.Response | None:
@@ -847,7 +882,8 @@ def request(
     raised), or ``None`` after a connection-level failure on every try, or
     when the host is known to be rate-limited and :func:`skip_on_api_limit`
     is active (or the reset is later than :func:`longest_wait` allows). ``kwargs`` go to
-    :meth:`httpx.Client.request`.
+    :meth:`httpx.Client.request`. A wait of over 5 minutes (``options(metacheck.max_retry_wait)``)
+    is not waited for, unless *long_waits* (a file download): the refusal is then the answer.
 
     A response is retried when its status is in *retry_statuses*, or, with
     *is_transient*, when that function says so (it replaces the list). A
@@ -891,13 +927,14 @@ def request(
         check_public_url(url, resolve=resolve_dns)
     stream = sink is not None or resend_headers
     retry = is_transient or (lambda r: r.status_code in retry_statuses)
+    most = math.inf if long_waits else _max_retry_wait()
     resp: httpx.Response | None = None
     attempt = 0
     while attempt < max_tries:
         check_interrupt()
         reset = host_reset_at(limited)
         if reset is not None:
-            if skips_wait(host, reset):
+            if skips_wait(host, reset, most):
                 if resp is None and raise_errors:
                     raise RateLimited(f"{host} is rate-limited and waiting was skipped")
                 return resp
@@ -915,7 +952,7 @@ def request(
                 if (
                     env_get("NO_SLEEP")
                     and queued_reset is not None
-                    and not skips_wait(host, queued_reset)
+                    and not skips_wait(host, queued_reset, most)
                 ):
                     queued_reset = None
                 if queued_reset is None:
@@ -957,7 +994,7 @@ def request(
             sleep(_backoff(attempt))
             continue
         if queued_reset is not None:
-            if skips_wait(host, queued_reset):
+            if skips_wait(host, queued_reset, most):
                 if resp is None and raise_errors:
                     raise RateLimited(f"{host} is rate-limited and waiting was skipped")
                 return resp
@@ -983,6 +1020,41 @@ def safe_request(method: str, url: str, **kwargs: Any) -> httpx.Response | None:
     """Like :func:`request`, with SSRF protection (``block_private=True``) on initial URL
     and every redirect hop. For untrusted URLs extracted from papers and supplements."""
     return request(method, url, block_private=True, **kwargs)
+
+
+def unread_reason(resp: httpx.Response | None, gone: Collection[int] = (404, 410)) -> str:
+    """Why a record could not be read, from the archive's answer (port of ``.unread_reason()``).
+
+    ``"unfound"`` when the archive says that it has no such record (a status in *gone*),
+    ``"unreachable"`` when there was no answer, and otherwise the status (``"HTTP 403"``), because
+    an archive that refuses a request or is out of order says nothing about the record. All of
+    these were ``"unfound"``: with Harvard Dataverse offline (December 2026, every request answered
+    403 by its status page) each of its datasets was reported as one that could not be found
+    (metacheck #974).
+    """
+    if resp is None:
+        return "unreachable"
+    return "unfound" if resp.status_code in gone else f"HTTP {resp.status_code}"
+
+
+def unread_warning(what: str, reason: str, where: str | None = None, stacklevel: int = 2) -> None:
+    """The warning that goes with :func:`unread_reason` (port of ``.unread_warning()``).
+
+    *what* names the record and *where* the archive.
+    """
+    archive = where if where is not None else "the archive"
+    if reason == "unfound":
+        text = " could not be found" + (f" on {where}" if where is not None else "")
+    elif reason == "unreachable":
+        text = f" could not be read: {archive} did not answer"
+    elif reason == "parse_error":
+        text = f" could not be read: the answer of {archive} was not in the expected form"
+    else:
+        text = (
+            f" could not be read: {archive} answered {reason}, which does not mean that the "
+            "record does not exist"
+        )
+    warnings.warn(f"{what}{text}", stacklevel=stacklevel + 1)
 
 
 def _is_json_type(media_type: str) -> bool:

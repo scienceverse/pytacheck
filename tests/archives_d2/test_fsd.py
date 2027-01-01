@@ -36,9 +36,9 @@ def test_links() -> None:
 
 def test_ddi_record_is_namespace_stripped(mock_api: object) -> None:
     doc = _fsd_ddi_xml("FSD2653")
-    assert doc is not None
+    assert not isinstance(doc, str)
     assert doc.tag == "codeBook"
-    assert _fsd_ddi_xml("FSD9999") is None
+    assert _fsd_ddi_xml("FSD9999") == "unfound"
 
 
 def test_private_info(mock_api: object) -> None:

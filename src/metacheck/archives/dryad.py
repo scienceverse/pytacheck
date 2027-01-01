@@ -369,6 +369,7 @@ def _dryad_info(dryad_doi: Any, pb: Any = None) -> pd.DataFrame:
     listing of its latest version (``files``), ``storage_size``,
     ``files_total`` and ``files_incomplete`` (see :func:`dryad_info`).
     """
+    from metacheck import http
     from metacheck.archives import _spinner, _tick
 
     _dryad_warn_if_no_key()
@@ -379,8 +380,9 @@ def _dryad_info(dryad_doi: Any, pb: Any = None) -> pd.DataFrame:
         api_url = f"https://datadryad.org/api/v2/datasets/{encoded}"
         resp = _dryad_query(api_url)
         if resp is None or resp.status_code != 200:
-            warnings.warn(f"{_paste(dryad_doi)} could not be found on Dryad", stacklevel=2)
-            obj["error"] = _cell("unfound")
+            reason = http.unread_reason(resp)
+            http.unread_warning(_paste(dryad_doi), reason, "Dryad")
+            obj["error"] = _cell(reason)
             return pd.DataFrame(obj)
         rec = _resp_json(resp)
         if rec is None:

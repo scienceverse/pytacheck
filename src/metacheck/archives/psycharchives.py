@@ -457,6 +457,7 @@ def _psycharchives_info(pa_url: Any, pb: Any = None) -> pd.DataFrame:
     is not an access level (DSpace 5's datastorre.stir.ac.uk: ``"CC-BY
     4.0"``). A DSpace 5 item has a numeric ``id`` instead of a uuid.
     """
+    from metacheck import http
     from metacheck.archives import _spinner, _tick
     from metacheck.archives.dataverse import _cell, _empty_or, _field_cell, _paste
 
@@ -479,15 +480,16 @@ def _psycharchives_info(pa_url: Any, pb: Any = None) -> pd.DataFrame:
             return pd.DataFrame(obj)
         handle = str(handle_v)
 
-        item = _psycharchives_rest(
-            f"/handle/{handle}?expand=metadata,bitstreams", host=_paste(host)
+        item, why = _json_answer(
+            f"https://{_paste(host)}/rest/handle/{handle}?expand=metadata,bitstreams"
         )
         item_id = field(item, "uuid")
         if item_id is None:
             item_id = field(item, "id")  # DSpace 5 numbers its items
         if item is None or item_id is None:
-            warnings.warn(f"{_paste(pa_url)} could not be found", stacklevel=2)
-            obj["error"] = _cell("unfound")
+            reason = why or "unfound"
+            http.unread_warning(_paste(pa_url), reason)
+            obj["error"] = _cell(reason)
             return pd.DataFrame(obj)
 
         # R: paste0("/items/", id, ...) -- several strings for an array, which
@@ -693,15 +695,25 @@ def _psycharchives_rest(path: str, host: str = "www.psycharchives.org") -> Any:
 
 def _rest_json(url: str) -> Any:
     """``tryCatch(request |> Accept json |> perform; 200 ? resp_body_json : NULL, error = NULL)``."""
+    return _json_answer(url)[0]
+
+
+def _json_answer(url: str) -> tuple[Any, str | None]:
+    """Port of ``.json_answer()``: the parsed body of *url*, and why there is none.
+
+    The reason is :func:`metacheck.http.unread_reason`'s, ``"parse_error"`` for an answer that is
+    no JSON, or ``None``.
+    """
     from metacheck import http
 
     try:
         resp = http.request("GET", url, headers={"Accept": "application/json"}, max_tries=1)
     except Exception:
-        return None
+        resp = None
     if resp is None or resp.status_code != 200:
-        return None
-    return _resp_json(resp)
+        return None, http.unread_reason(resp)
+    body = _resp_json(resp)
+    return body, "parse_error" if body is None else None
 
 
 def _resp_json(resp: Any) -> Any:

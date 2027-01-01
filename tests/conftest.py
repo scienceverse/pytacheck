@@ -134,6 +134,7 @@ def _no_rate_limit_memory(monkeypatch: pytest.MonkeyPatch) -> None:
     from metacheck import http
 
     monkeypatch.setattr(http, "_host_reset", {})
+    monkeypatch.setattr(http, "_LONG_WAIT_TOLD", {})
 
 
 @pytest.fixture(autouse=True)

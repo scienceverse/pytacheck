@@ -256,8 +256,8 @@ def _ldbase_info(url: str, pb: Any = None) -> pd.DataFrame:
     obj["ldbase_type"] = _cell(kind)
 
     html = _ldbase_get(page)
-    if html is None:
-        return failed("unfound")
+    if isinstance(html, str):
+        return failed(html)
     meta = _ldbase_page_meta(html)
     obj["title"] = _cell(meta["title"])
     obj["doi"] = _cell(meta["doi"])
@@ -270,7 +270,7 @@ def _ldbase_info(url: str, pb: Any = None) -> pd.DataFrame:
     unread = 0
     for item in items:
         item_html = html if item == page else _ldbase_get(item)
-        if item_html is None:
+        if isinstance(item_html, str):
             unread += 1
             continue
         f = _ldbase_item_files(item_html, item)
@@ -324,7 +324,9 @@ def _throttle() -> Any:
 
 
 def _ldbase_get(url: str) -> Any:
-    """Port of R/archive-ldbase.R::.ldbase_get(): one LDbase page as an HTML tree, or ``None``.
+    """Port of R/archive-ldbase.R::.ldbase_get(): one LDbase page as an HTML tree.
+
+    The reason as text when it could not be read (:func:`metacheck.http.unread_reason`).
 
     The request is retried on LDbase's occasional 500/503 answers. A firewall
     browser check is an error, recorded as the link's ``error``.
@@ -336,15 +338,15 @@ def _ldbase_get(url: str) -> Any:
         "GET", url, headers={"Accept": "text/html"}, throttle=_throttle(), timeout=60
     )
     if resp is None:
-        return None
+        return http.unread_reason(resp)
     if _waf_challenge_check(resp, url):
         raise RuntimeError("firewall browser check (AWS WAF challenge); try again later")
     if resp.status_code != 200:
-        return None
+        return http.unread_reason(resp)
     try:
         return _read_html(_resp_body_string(resp))
     except Exception:
-        return None
+        return "parse_error"
 
 
 def _read_html(text: str | None) -> Any:

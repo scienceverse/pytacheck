@@ -127,8 +127,9 @@ _COL_LABELS = {
         "is skipped on its own; the rest of the repository is still downloaded. Set `Inf` for "
         "no cap.",
         "max_download_size": "largest total download per repository, in MB (default 500), used "
-        "as a budget: files already in the cache count first, then the smallest missing files "
-        "are added until the next one would not fit. A file whose size cannot be found out is "
+        "as a budget: files already in the cache count first, then missing files are added while "
+        "they fit: code, readmes and codebooks first, then tabular data, then the rest, the "
+        "smallest first within each. A file whose size cannot be found out is "
         "downloaded only up to `max_file_size` or what is left of the budget, whichever is "
         "smaller, and left out if it is larger. Set `Inf` for no cap.",
         "max_files_per_repo": "largest file COUNT a single repository may have before it is "

@@ -2388,6 +2388,32 @@ def text_peek(path: str | os.PathLike[str] | None, n: float = 20) -> list[str]:
     return [s for s in lines if s is not None][: int(n) if math.isfinite(n) else None]
 
 
+_TEXT_TABLES = frozenset({"csv", "txt", "tsv", "dat", "tab", "table", "iqdat"})
+
+
+def _is_one_line_text(path: str | os.PathLike[str] | None, n: int = 100_000) -> bool:
+    """Whether a text file is one long text instead of a table (port of ``.is_one_line_text()``).
+
+    Its first *n* bytes hold no line break and no comma, semicolon, tab or vertical bar.
+    Collections of texts (books, transcripts) are sometimes written on one line. That line was
+    taken for the header of a table with a single column, whose name was the whole text: up to
+    196 million characters, for which every step that works on column names took so long that
+    data_check did not finish in two hours (#908). A file smaller than *n* bytes is never one: it
+    is read fast enough. A null byte counts as a break, because a UTF-16 file has one in each of
+    its separators.
+    """
+    if path is None or _tolower(_file_ext(str(path)) or "") not in _TEXT_TABLES:
+        return False
+    try:
+        if os.path.getsize(path) < n:
+            return False
+        with open(path, "rb") as file:
+            start = file.read(n)
+    except OSError:
+        return False
+    return re.search(rb"[\n\r\t,;|\x00]", start) is None
+
+
 def txt_classify_content(path: str | os.PathLike[str]) -> str | None:
     """Classify a downloaded ``.txt`` file from its content.
 
@@ -2395,6 +2421,8 @@ def txt_classify_content(path: str | os.PathLike[str]) -> str | None:
     an E-Prime export or a delimited table with a header row, else ``None``
     (keep the name-based classification).
     """
+    if _is_one_line_text(path):
+        return None
     head_lines = text_peek(path, n=30)
     if not head_lines:
         return None
@@ -2957,7 +2985,7 @@ def _default_strings(df: pd.DataFrame) -> pd.DataFrame:
     default = pd.StringDtype()
     if default.storage == RAW_STRING.storage:  # no pyarrow: they are the same
         return df
-    raw = [j for j in range(df.shape[1]) if df.dtypes.iloc[j] == RAW_STRING]
+    raw = [j for j, dtype in enumerate(df.dtypes) if dtype == RAW_STRING]
     if raw:
         df = df.copy(deep=False)
         for j in raw:
@@ -3045,6 +3073,8 @@ def data_read_head(
 
     path = str(path)
     ext = _tolower(_file_ext(path) or "")
+    if _is_one_line_text(path):  # no table (#908)
+        return None
     # a large file is read in a separate process that is stopped before the
     # computer runs out of memory (.run_memory_guarded())
     if _memory_guard_needed(path):
