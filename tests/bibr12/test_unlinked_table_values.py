@@ -28,7 +28,7 @@ def _read(
         for i in range(1, 16)
     ]
     parts = [rows] if len(links) == 1 else [rows[:12], rows[12:]]
-    tables = [
+    tables: list[dict[str, object]] = [
         {
             "table_id": ids[i],
             "label": "1",
@@ -39,6 +39,10 @@ def _read(
         }
         for i, (link, part) in enumerate(zip(links, parts, strict=True))
     ]
+    return _read_tables(tmp_path, tables)
+
+
+def _read_tables(tmp_path: Path, tables: list[dict[str, object]]) -> pc.Paper:
     body = {
         "text_id": 1,
         "paragraph_id": 1,
@@ -49,7 +53,7 @@ def _read(
     captions = [
         {"text_id": i, "paragraph_id": i, "kind": "caption", "text": f"Table 1, part {i - 1}."}
         for i in (2, 3)
-        if i in links
+        if any(t["text_id"] == i for t in tables)
     ]
     export = {
         "schema_version": "13.0",
@@ -90,6 +94,34 @@ def test_each_cell_once_with_or_without_caption(
     assert summary is not None
     assert summary["p_values"].tolist() == [16]
     assert len(pc.module_run(paper, "stat_p_exact").table) == 16
+
+
+def test_qualified_p_value_heading_spans_both_header_rows(tmp_path: Path) -> None:
+    # Schema 13 folds a shared heading with " / ", but a heading spanning
+    # both rows appears only once. Neither summary column is a test statistic.
+    groups = ["Summary / East", "Summary / West"]
+    first = [
+        ["Table 1. Comparisons", *groups, "Two-sided exact P value", "Notes"],
+        ["First group", "", "", "", ""],
+        ["A", "8 (40%)", "12 (60%)", "0.025", ""],
+        ["B", "15 (75%)", "3 (15%)", "<0.001", ""],
+        ["C", "7 (35%)", "9 (45%)", "0.54", ""],
+    ]
+    second = [["", *groups, "P value"], ["D", "2 (10%)", "16 (80%)", "<0.001"]]
+    paper = _read_tables(
+        tmp_path,
+        [
+            {"table_id": 1, "section_id": 1, "text_id": None, "header_rows": 2, "contents": first},
+            {"table_id": 2, "section_id": 1, "text_id": 2, "header_rows": 2, "contents": second},
+        ],
+    )
+    assert len(_table_tests(paper)) == 4
+    found = pc.module_run(paper, "stat_p_exact").table
+    assert found["place"].tolist() == ["body"] + ["table_cell"] * 4
+    assert found["p_value"].tolist() == [0.025, 0.025, 0.001, 0.54, 0.001]
+    assert found["p_comp"].tolist() == ["=", "=", "<", "=", "<"]
+    assert found["text_id"].tolist() == [1, pd.NA, pd.NA, pd.NA, 2]
+    assert found.iloc[1:4][["paragraph_id", "page_number"]].isna().all().all()
 
 
 @pytest.mark.parametrize("ids", [(1, 1), (None, 1), (None, None)])

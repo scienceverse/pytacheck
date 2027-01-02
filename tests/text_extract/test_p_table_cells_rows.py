@@ -168,6 +168,39 @@ def test_unlinked_cells_need_evidence_for_a_bare_p() -> None:
     assert out["text_id"].isna().all()
 
 
+def test_unlinked_summary_needs_an_explicit_p_value_heading() -> None:
+    paper = _paper_with_table(
+        [
+            [
+                "Bin",
+                "p",
+                "Group value",
+                "−log10 P value",
+                "Change in p-value",
+                "Threshold P value",
+                "Two-sided P value threshold",
+            ],
+            ["Low", "0.25", "0.48", "0.30", "0.12", "0.05", "0.025"],
+            ["High", "0.75", "0.52", "0.60", "0.17", "0.05", "0.025"],
+        ],
+        has_caption=False,
+    )
+    assert extract_p_values(paper).empty
+
+
+def test_qualified_p_value_headings_stand_alone() -> None:
+    paper = _paper_with_table(
+        [
+            ["Bin", "One-tailed p-value", "Exact P value", "Raw p-values", "Unadjusted p-value"],
+            ["A", ".025", "<.001", ".03", ".04"],
+        ],
+        has_caption=False,
+    )
+    found = extract_p_values(paper)
+    assert found["p_value"].tolist() == [0.025, 0.001, 0.03, 0.04]
+    assert found["p_comp"].tolist() == ["=", "<", "=", "="]
+
+
 def test_an_unlinked_cell_does_not_expand_to_unrelated_prose_without_ids() -> None:
     paper = _paper_with_table(
         [["Term", "P-value"], ["A", ".025"]], has_caption=False, body_text="Elsewhere, p = .025."

@@ -649,7 +649,14 @@ def _only_paper(paper_ids: list[Any]) -> str:
 
 
 # a p-value in a cell of a p-value column: the cell's own comparison and its number (#736)
-_P_VALUE_HEADER = re.compile(r"^(?:adjusted\s+)?p\s*[-‐‑–−]?\s*values?\b", re.I)
+_P_VALUE_LABEL = r"p\s*[-‐‑–−]?\s*values?"
+# A qualified heading such as "Two-sided exact P value" must name the value
+# itself. Searching anywhere also matches "Group value" and "Change in p-value".
+_P_VALUE_HEADER = re.compile(
+    rf"^(?:adjusted\s+)?{_P_VALUE_LABEL}\b"
+    rf"|^{_P_SIDES}?(?:(?:exact|raw|(?:un)?adjusted)\s+)?{_P_VALUE_LABEL}\s*$",
+    re.I,
+)
 _TRAILING_COMP = re.compile(r"(?:^|\s)([<>≤≥])$")
 _CELL_SIGNS = str.maketrans("﹤﹥＜＞", "<><>")
 _CELL_COMP = "[<>=~\u2248\u2264\u2265]{1,2}"
