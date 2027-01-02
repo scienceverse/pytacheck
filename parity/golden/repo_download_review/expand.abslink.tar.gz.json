@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 3,
+    "nrow": 2,
     "names": [
       "repo_url",
       "file_name",
@@ -24,14 +24,12 @@
         "t": "chr",
         "v": [
           "r",
-          "r",
           "r"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "abs_link.csv",
           "first.csv",
           "last.csv"
         ]
@@ -39,7 +37,6 @@
       {
         "t": "chr",
         "v": [
-          "abslink.tar.gz/abs_link.csv",
           "abslink.tar.gz/first.csv",
           "abslink.tar.gz/last.csv"
         ]
@@ -48,14 +45,12 @@
         "t": "chr",
         "v": [
           null,
-          null,
           null
         ]
       },
       {
         "t": "chr",
         "v": [
-          "<tempdir>/metacheck-archives/f5b1954c08757257c347be7c35239fd2/abs_link.csv",
           "<tempdir>/metacheck-archives/f5b1954c08757257c347be7c35239fd2/first.csv",
           "<tempdir>/metacheck-archives/f5b1954c08757257c347be7c35239fd2/last.csv"
         ]
@@ -63,7 +58,6 @@
       {
         "t": "dbl",
         "v": [
-          33,
           817,
           817
         ]
@@ -72,14 +66,12 @@
         "t": "chr",
         "v": [
           "data",
-          "data",
           "data"
         ]
       },
       {
         "t": "chr",
         "v": [
-          null,
           null,
           null
         ]
@@ -88,7 +80,6 @@
         "t": "chr",
         "v": [
           "tabular",
-          "tabular",
           "tabular"
         ]
       },
@@ -96,14 +87,12 @@
         "t": "chr",
         "v": [
           "abslink.tar.gz",
-          "abslink.tar.gz",
           "abslink.tar.gz"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "<TMP>/abslink.tar.gz",
           "<TMP>/abslink.tar.gz",
           "<TMP>/abslink.tar.gz"
         ]

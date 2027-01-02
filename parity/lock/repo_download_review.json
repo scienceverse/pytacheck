@@ -1,6 +1,5 @@
 {
 "download.rate_limit_skip": {"r": "767d2b09fbacd241", "py": "4c47f9225261bbe0", "diff": ["failed.error[]"]},
-"expand.abslink.tar.gz": {"r": "cf87e8a295be5aa2", "py": "f9d454632cf050d3", "diff": ["<root>"]},
 "expand.bzcrc.zip": {"r": "68e9a68f6acac423", "py": "dcce02b6e40daab5", "diff": ["<root>"]},
 "expand.hostile.tar.gz": {"r": "ce4bdd24713c31df", "py": "d7667815a6dd5692", "diff": ["<root>"]},
 "expand.lzma.zip": {"r": "0cda733fe8557820", "py": "2f317e3db6d7dee1", "diff": ["<root>"]},

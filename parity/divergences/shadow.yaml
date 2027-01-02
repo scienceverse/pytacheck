@@ -828,12 +828,11 @@
   kind: deliberate
   ref: D189
   reason: "the texts say when Crossref could not be asked"
-# D190: archive
-"repo_download_review/expand.abslink.tar.gz": &archive
-  kind: deliberate
-  ref: D190
-  reason: "a link in a tar archive is not made and not listed as a data file; an archive that leads outside its folder is not followed"
-"repo_download_review/expand.hostile.tar.gz": *archive
+# U388: archive
+"repo_download_review/expand.hostile.tar.gz":
+  kind: r_bug_fixed
+  ref: U388
+  reason: "the file whose name holds a backslash (sub\\win.csv) is unpacked; metacheck looks for the name with two backslashes, as GNU tar lists it, and does not find it"
 # D190: repo
 "mod_repo_check/repo_check.all_platforms.report": &repo
   kind: deliberate
@@ -955,6 +954,36 @@
 "mod_repro/reproducibility_check.fuzzy_source": *repro
 "mod_repro/reproducibility_check.missing_input": *repro
 "mod_repro/reproducibility_check.missing_mixed": *repro
+"mod_repro/reproducibility_check.project": *repro
+"mod_repro/reproducibility_check.project_exec": *repro
+"mod_repro/reproducibility_check.exec_ok": *repro
+"mod_repro/reproducibility_check.exec_errors": *repro
+"mod_repro/reproducibility_check.exec_setwd": *repro
+"mod_repro/reproducibility_check.exec_undefined": *repro
+"mod_repro/reproducibility_check.exec_library": *repro
+"mod_repro/reproducibility_check.exec_mixed": *repro
+"mod_repro/reproducibility_check.exec_font": *repro
+"mod_repro/reproducibility_check.exec_model_object": *repro
+"mod_repro/reproducibility_check.exec_timeout_10s": *repro
+"mod_repro/reproducibility_check.exec_install": *repro
+"mod_repro/reproducibility_check.exec_docker": *repro
+"mod_repro/reproducibility_check.exec_chatty": *repro
+"mod_repro/reproducibility_check.exec_jasp": *repro
+"mod_repro/reproducibility_check.exec_lib_repair": *repro
+"mod_repro/reproducibility_check.exec_groups": *repro
+"mod_repro/reproducibility_check.exec_total_timeout": *repro
+"mod_repro/reproducibility_check.exec_ok_no_keep": *repro
+"mod_repro_review/review.exec_rv_latin1": *repro
+"mod_repro_review/review.exec_rv_definers": *repro
+"mod_repro_review/review.exec_rv_both": *repro
+"mod_repro_review/review.exec_rv_base_pkgs": *repro
+# D191, D192: repro after psychds_check
+"mod_repro_review/review.chain": &repro_chain
+  kind: deliberate
+  ref: D191
+  reason: "the texts are those of the shadow branch; psychds_check does not count descriptions of variables as missing when codebook_check did not look for them (D192)"
+"mod_repro_review/review.chain_exec": *repro_chain
+"mod_repro_review/review.chain_proc": *repro_chain
 # D192: codebook
 "mod_codebook/codebook_check.conflict": &codebook
   kind: deliberate
