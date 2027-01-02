@@ -475,7 +475,7 @@ case(
 )  # fmt: skip
 case(
     ".zenodo_verify_downloads.empty",
-    ".zenodo_verify_downloads",
+    ".archive_verify_downloads",
     "metacheck.archives.download._archive_verify_downloads",
     {"files": {"$expr": {"r": "data.frame(path = character(0))",
                          "py": 'pd.DataFrame({"path": pd.Series([], dtype="string")})'}},
