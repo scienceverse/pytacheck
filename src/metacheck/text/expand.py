@@ -145,6 +145,9 @@ def text_expand(
     )
     if "text" in expanded.columns:
         missing = expanded["expanded"].isna()
+        if expand_to == "sentence" and {"place", "text_id"} <= set(expanded.columns):
+            # A null join key can match a sentence with no ID. It is not a caption.
+            missing |= expanded["place"].eq("table_cell").fillna(False) & expanded["text_id"].isna()
         expanded["expanded"] = expanded["expanded"].astype(object).where(~missing, expanded["text"])
         expanded["expanded"] = expanded["expanded"].astype("string")
     return expanded

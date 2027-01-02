@@ -12,7 +12,7 @@ cells are read, so that every check sees a table the same way:
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from functools import lru_cache
 from itertools import groupby
@@ -35,11 +35,17 @@ __all__ = [
 
 #: The numbers of the table rows start here (:func:`table_lines`).
 TABLE_LINE_BASE = 1_000_000_000
+_LINES_PER_TABLE = 10_000
 
 
 def is_table_line(text_id: Any) -> bool:
     """Whether a ``text_id`` is that of a table row, not of a line of the text."""
     return not is_missing(text_id) and text_id >= TABLE_LINE_BASE
+
+
+def _line_table_number(text_id: int) -> int:
+    """The internal table number encoded by :func:`table_lines`."""
+    return (text_id - TABLE_LINE_BASE) // _LINES_PER_TABLE
 
 
 @dataclass(slots=True)
@@ -157,27 +163,33 @@ def table_cells(paper: Any) -> list[Cell]:
     Port of ``.table_cells()``. A table without contents, or with a header only, has no cells
     here.
     """
+    return [cell for _, cells in _cells_by_table(paper) for cell in cells]
+
+
+def _cells_by_table(paper: Any) -> Iterator[tuple[int, list[Cell]]]:
+    """Keep distinct tables separate even when their source IDs coincide."""
     from metacheck.papers.model import Paper, PaperList
     from metacheck.papers.tables import paper_table
     from metacheck.statout.match_table import (
         _table_contents_depths,
         _table_effective_contents,
+        _table_numbers,
         _table_split_header,
     )
 
     if not isinstance(paper, Paper | PaperList):
-        return []
+        return
     tb = paper_table(paper, "table")
     # (a paper read before 12.x has no contents for its tables)
     if not len(tb) or not {"contents", "html"} & set(tb.columns):
-        return []
+        return
 
     def column(name: str) -> list[Any]:
         if name not in tb.columns:
             return [None] * len(tb)
         return [None if is_missing(v) else v for v in tb[name].tolist()]
 
-    out: list[Cell] = []
+    numbers = _table_numbers(tb)
     for i_table, (depth, pid, table_id, text_id, section_id) in enumerate(
         zip(
             _table_contents_depths(paper),
@@ -194,6 +206,7 @@ def table_cells(paper: Any) -> list[Cell]:
         rows, depth = effective
         header, data = _table_split_header(rows, depth)
         families = [_heading_family(h) for h in header]
+        out: list[Cell] = []
         for i, cells in enumerate(data, start=1):
             for k, value in enumerate(cells):
                 cell = "" if is_missing(value) else str(value).strip(" \t\r\n")
@@ -216,7 +229,7 @@ def table_cells(paper: Any) -> list[Cell]:
                         cell,
                     )
                 )
-    return out
+        yield numbers[i_table], out
 
 
 def cell_texts(cells: Iterable[Cell]) -> list[str]:
@@ -353,18 +366,18 @@ def table_lines(paper: Any) -> pd.DataFrame:
     the R\u00b2 in the column "t" as a t value).
 
     ``text_id`` is a number that no line of the text has: 1,000,000,000 + table_id * 10,000 +
-    row, so the rows come after the text, in their own order, wherever a result is sorted by it.
+    row. A missing or repeated ID gets a free number for this calculation only. The source
+    ``table_id`` stays as supplied.
     Rows after the 9,999th of a table are left out. ``paragraph_id`` is the same number: a row is
     a paragraph of its own. ``table_text_id`` is the line of the caption and ``cells`` the row as
     it stands in the table, its cells joined with " | ".
     """
     lines: list[tuple[Any, ...]] = []
-    usable = (c for c in table_cells(paper) if c.table_id is not None and c.row < 10_000)
-    for (pid, table_id), group in groupby(usable, key=lambda c: (c.paper_id, c.table_id)):
-        cells = list(group)
+    for number, group in _cells_by_table(paper):
+        cells = [c for c in group if c.row < _LINES_PER_TABLE]
         texts = cell_texts(cells)
         left_out = _join_df(cells, texts)
-        base = TABLE_LINE_BASE + int(table_id) * 10_000
+        base = TABLE_LINE_BASE + number * _LINES_PER_TABLE
         at = 0
         for row, members in groupby(cells, key=lambda c: c.row):
             row_cells = list(members)
@@ -390,9 +403,9 @@ def table_lines(paper: Any) -> pd.DataFrame:
                     base + row,
                     base + row,
                     row_cells[0].section_id,
-                    pid,
+                    row_cells[0].paper_id,
                     "table_cell",
-                    table_id,
+                    row_cells[0].table_id,
                     row,
                     row_cells[0].text_id,
                     " | ".join(values),

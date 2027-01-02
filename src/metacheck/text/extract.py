@@ -579,6 +579,7 @@ def _p_place(p: pd.DataFrame, paper: Any) -> list[str]:
     pids = p["paper_id"].tolist() if "paper_id" in p.columns else [None] * len(p)
     tids = p["text_id"].tolist() if "text_id" in p.columns else [None] * len(p)
     sids = p["section_id"].tolist() if "section_id" in p.columns else None
+    kinds = p["kind"].tolist() if "kind" in p.columns else None
     # In bibr 12+/13+ exports, a captionless table/figure (text_id=None) carries the
     # enclosing prose section's section_id (e.g. "results"); never let the pre-12.x
     # section_id fallback relabel body prose sections as table_note / figure_caption.
@@ -621,6 +622,9 @@ def _p_place(p: pd.DataFrame, paper: Any) -> list[str]:
             pid = _key_part(pids[i]) if "paper_id" in p.columns else _only_paper(rp)
             at = (pid, _key_part(tids[i])) in by_text
             if not at and by_section and sids is not None:
+                # Schema 13 can identify prose even when the section type is missing.
+                if kinds is not None and isinstance(kinds[i], str) and kinds[i] == "body":
+                    continue
                 at = (pid, _key_part(sids[i])) in by_section
             if at:
                 place[i] = label
@@ -645,7 +649,14 @@ def _only_paper(paper_ids: list[Any]) -> str:
 
 
 # a p-value in a cell of a p-value column: the cell's own comparison and its number (#736)
-_P_VALUE_HEADER = re.compile(r"^(?:adjusted\s+)?p\s*[-‐‑–−]?\s*values?\b", re.I)
+_P_VALUE_LABEL = r"p\s*[-‐‑–−]?\s*values?"
+# A qualified heading such as "Two-sided exact P value" must name the value
+# itself. Searching anywhere also matches "Group value" and "Change in p-value".
+_P_VALUE_HEADER = re.compile(
+    rf"^(?:adjusted\s+)?{_P_VALUE_LABEL}\b"
+    rf"|^{_P_SIDES}?(?:(?:exact|raw|(?:un)?adjusted)\s+)?{_P_VALUE_LABEL}\s*$",
+    re.I,
+)
 _TRAILING_COMP = re.compile(r"(?:^|\s)([<>≤≥])$")
 _CELL_SIGNS = str.maketrans("﹤﹥＜＞", "<><>")
 _CELL_COMP = "[<>=~\u2248\u2264\u2265]{1,2}"
@@ -711,8 +722,8 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
     A p-value written out in a cell ("p = .03"), found with *pattern*, and the value in a column
     whose header names a p-value (a header of the family "p", as the readers of statistical
     output type it), written as "p = .03" or "p < .001" with the cell's own comparison. A bare 0
-    or 1 is left out: in a p column it is as often a count. Each row stands at its table's line
-    in the text (``text_id``, the caption) with place "table_cell".
+    or 1 is left out: in a p column it is as often a count. Each row has place "table_cell"
+    and the caption's ``text_id`` if there is one. An unlinked cell keeps its missing ID.
     """
     from metacheck.papers.model import Paper, PaperList
     from metacheck.papers.tables import paper_table
@@ -722,17 +733,18 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
         _table_header_family,
         _table_split_header,
     )
-    from metacheck.stats.helpers import _stat_numeric_text
+    from metacheck.stats.helpers import _TEST_STAT_PATTERN, _stat_numeric_text
+    from metacheck.text.table_text import _SYMBOL, VALUE_RX, _heading_family
 
     if not isinstance(paper, Paper | PaperList):
         return None
     tb = paper_table(paper, "table")
-    # (a paper read before 12.x has no contents/html or no line for its tables)
-    if not len(tb) or "text_id" not in tb.columns or not ({"contents", "html"} & set(tb.columns)):
+    if not len(tb) or not ({"contents", "html"} & set(tb.columns)):
         return None
     cell_value_rx = compile_r(_CELL_VALUE, perl=True)
     cell_rx = compile_r(_CELL_VALUE_NEGATIVE, perl=True) if negative else cell_value_rx
     hit_rx = compile_r(pattern, perl=True)
+    test_rx = compile_r(_TEST_STAT_PATTERN, perl=True)
     tx = paper_table(paper, "text")
     tx_lookup: dict[tuple[Any, Any], tuple[Any, Any]] = {}
     if len(tx) and {"paper_id", "text_id"} <= set(tx.columns):
@@ -744,7 +756,7 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
             if not is_missing(t_v):
                 tx_lookup.setdefault((str(p_v), t_v), (s_v, par_v))
     sids = tb["section_id"].tolist() if "section_id" in tb.columns else [None] * len(tb)
-    tids = tb["text_id"].tolist()
+    tids = tb["text_id"].tolist() if "text_id" in tb.columns else [None] * len(tb)
     pids = tb["paper_id"].tolist()
     depths = _table_contents_depths(paper)
     rows: list[tuple[Any, Any, Any, Any, str]] = []
@@ -770,26 +782,35 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
             ]
             for row in data_rows
         ]
-        last_hdr = [sub("^.* / ", "", h) if isinstance(h, str) else h for h in hdr_cells]
-        # A PDF can break the heading at the hyphen ("P- value"). Without
-        # a caption, require an explicit p-value heading, since a bare "p"
-        # can instead label a probability. Leave the absent text_id missing.
-        p_col = {
-            k for k, h in enumerate(last_hdr) if isinstance(h, str) and _P_VALUE_HEADER.match(h)
-        }
+        # A PDF can break the heading at the hyphen ("P- value"). Without a caption
+        # a bare "p" can mean a probability. Require a test statistic in the same row
+        # before treating it as a p-value. An explicit p-value heading stands alone.
         no_caption = is_missing(tid)
+        fam = [_heading_family(h) for h in hdr_cells]
+        explicit = {
+            k
+            for k, h in enumerate(hdr_cells)
+            if h
+            and (
+                _P_VALUE_HEADER.match(h.rpartition(" / ")[2])
+                or (fam[k] == "p" and _P_VALUE_HEADER.match(h))
+            )
+        }
+        test_cols = [k for k, f in enumerate(fam) if f in _SYMBOL]
+        p_cols = explicit | {k for k, f in enumerate(fam) if f == "p"}
         if not no_caption:
-            fam = _table_header_family(hdr_cells)
-            p_col.update(k for k, f in enumerate(fam) if f == "p")
             for k, (f, h) in enumerate(zip(fam, hdr_cells, strict=True)):
                 if f is None and _p_ends_name(h):
                     col_cells = [r[k] if k < len(r) else "" for r in norm_rows]
                     if not _no_p(col_cells, cell_value_rx):
-                        p_col.add(k)
+                        p_cols.add(k)
         above: list[str] = []
         previous: dict[int, str] = {}
         for row in norm_rows:
             pending: dict[int, str] = {}
+            p_col = p_cols
+            if no_caption and not any(k < len(row) and VALUE_RX.search(row[k]) for k in test_cols):
+                p_col = explicit
             # Row-oriented p-values ("p | .92 | .80 | .41", "2. SM | p | 0.000",
             # "Anxiety | Sig. | .02 | .31"). Exclude bare "P" (phosphorus) and a
             # bare "p" followed by text cells ("p | Dropout rate | 0.3").
@@ -809,8 +830,6 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
                 p_row = False
             for k, cell in enumerate(row):
                 if not cell:
-                    continue
-                if no_caption and k not in p_col:
                     continue
                 # A cell spanning several columns or rows is repeated in the export:
                 # skip a cell whose prefix from col 0 through k duplicates the row above.
@@ -835,9 +854,13 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
                         else (previous.get(k, "=") if k in p_col else "=")
                     )
                     rows.append((pid, sec_id, para_id, tid, f"p {op} {m.group(2)}"))
-                elif not no_caption:
+                else:
                     hits = [h.group(0) for h in hit_rx.finditer(cell)]
                     if hits:
+                        # Without a caption, take a written p-value on its own or with
+                        # a test, leaving out mentions in prose such as a table legend.
+                        if no_caption and cell != hits[0] and not test_rx.search(cell):
+                            continue
                         left_same = k > 0 and cell == row[k - 1]
                         above_same = k < len(above) and cell == above[k]
                         if (left_same or above_same) and len(cell) > len(hits[0]) + 10:

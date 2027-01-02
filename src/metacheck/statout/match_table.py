@@ -568,6 +568,28 @@ def _table_effective_contents(
     return None
 
 
+def _table_numbers(tab: pd.DataFrame) -> list[int]:
+    """Internal table numbers for both the text and typed views of a row.
+
+    Keep the first use of each ID within a paper. Give missing and repeated IDs
+    the first free numbers in document order, reserving even the IDs used later.
+    """
+    pids = tab["paper_id"].tolist() if "paper_id" in tab else [None] * len(tab)
+    tids = tab["table_id"].tolist() if "table_id" in tab else [None] * len(tab)
+    numbers: list[int] = []
+    for _, tables in groupby(zip(pids, tids, strict=True), key=lambda pair: pair[0]):
+        ids = [None if is_missing(t) else int(t) for _, t in tables]
+        reserved = set(ids)
+        free = (n for n in range(1, len(ids) + 1) if n not in reserved)
+        seen: set[int] = set()
+        for tid in ids:
+            if tid is None or tid in seen:
+                tid = next(free)
+            numbers.append(tid)
+            seen.add(tid)
+    return numbers
+
+
 def _table_tests(paper: Any) -> list[dict[str, Any]]:
     """Build reported-test elements from a paper's table contents (or HTML fallback).
 
@@ -588,9 +610,8 @@ def _table_tests(paper: Any) -> list[dict[str, Any]]:
     from metacheck.io.bibr12 import is_bibr12
 
     has_sid = "section_id" in tab.columns
-    has_tid = "table_id" in tab.columns
     section_ids = tab["section_id"].tolist() if has_sid else [None] * len(tab)
-    table_ids = tab["table_id"].tolist() if has_tid else list(range(1, len(tab) + 1))
+    numbers = _table_numbers(tab)
     v12 = is_bibr12(paper)
     captions = tab["caption"].tolist() if "caption" in tab.columns else [None] * len(tab)
     depths = _table_contents_depths(paper)
@@ -603,5 +624,5 @@ def _table_tests(paper: Any) -> list[dict[str, Any]]:
         caption = _scalar(captions[i])
         if not v12 and (caption is None or caption == "") and has_sid:
             caption = _table_caption(paper, _scalar(section_ids[i]))
-        out.extend(_table_tests_one(table_ids[i], content, caption, depth))
+        out.extend(_table_tests_one(numbers[i], content, caption, depth))
     return out
