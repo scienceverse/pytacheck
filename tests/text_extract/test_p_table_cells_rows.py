@@ -73,6 +73,7 @@ def test_row_oriented_p_values_correlation_table_triggers_red_for_exact_zeros() 
 
     res = module_run(paper, "stat_p_exact")
     assert res.traffic_light == "red"
+    assert res.summary_table is not None
     assert int(res.summary_table["n_zero"].iloc[0]) == 2
     assert len(res.table) == 3
 
@@ -147,3 +148,46 @@ def test_p_ends_name_and_spanned_cell_deduplication() -> None:
     )
     out = extract_p_values(paper)
     assert out["p_value"].tolist() == pytest.approx([0.012, 0.45])
+
+
+def test_unlinked_cells_need_evidence_for_a_bare_p() -> None:
+    paper = _paper_with_table(
+        [
+            ["Term", "t", "p", "Result"],
+            ["A", "2.40", ".025", ""],
+            ["B", "", ".40", "t(18) = 2.45, p = .025"],
+            ["C", "unknown", ".60", "p < .001"],
+            ["D", "", ".70", "Threshold p < .05"],
+        ],
+        has_caption=False,
+    )
+    paper.table = paper.table.drop(columns=["text_id"])
+    out = extract_p_values(paper)
+    assert out["p_value"].tolist() == [0.025, 0.025, 0.001]
+    assert out["p_comp"].tolist() == ["=", "=", "<"]
+    assert out["text_id"].isna().all()
+
+
+def test_an_unlinked_cell_does_not_expand_to_unrelated_prose_without_ids() -> None:
+    paper = _paper_with_table(
+        [["Term", "P-value"], ["A", ".025"]], has_caption=False, body_text="Elsewhere, p = .025."
+    )
+    paper.text = paper.text.assign(text_id=None, paragraph_id=None)
+    paper.section = paper.section.iloc[:0]
+    out = pc.text_expand(extract_p_values(paper), paper)
+    assert out["place"].tolist() == ["body", "table_cell"]
+    assert out["expanded"].tolist() == ["Elsewhere, p = .025.", "p = .025"]
+
+
+def test_identical_values_under_a_shared_heading_in_distinct_tables() -> None:
+    paper = _paper_with_table(
+        [["Item", "P-value / Linear", "P-value / Quadratic"], ["A", ".04", ".04"]],
+        has_caption=False,
+        body_text="Elsewhere, p = .04.",
+    )
+    paper.table = pd.concat(
+        [paper.table, paper.table.assign(table_id=2, label="2")], ignore_index=True
+    )
+    out = extract_p_values(paper)
+    assert out["place"].tolist() == ["body"] + ["table_cell"] * 4
+    assert out["p_value"].tolist() == [0.04] * 5

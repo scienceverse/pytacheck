@@ -1279,7 +1279,7 @@ def _with_table_tests(tests: list[dict[str, Any]], paper: Any) -> list[dict[str,
     as ``extract_tests()`` read it; every other row as ``_table_tests()`` typed it.
     """
     from metacheck.statout.match_table import _table_tests
-    from metacheck.text.table_text import table_lines
+    from metacheck.text.table_text import _line_table_number, table_lines
 
     try:
         typed = list(_table_tests(paper) or [])
@@ -1292,14 +1292,13 @@ def _with_table_tests(tests: list[dict[str, Any]], paper: Any) -> list[dict[str,
     row_id: dict[int, int] = {}
     written: set[int] = set()
     if lines is not None:
-        for text_id, table_id, row, cells in zip(
+        for text_id, row, cells in zip(
             lines["text_id"].tolist(),
-            lines["table_id"].tolist(),
             lines["table_row"].tolist(),
             lines["cells"].tolist(),
             strict=True,
         ):
-            number = -(int(table_id) * 1_000_000 + int(row))
+            number = -(_line_table_number(int(text_id)) * 1_000_000 + int(row))
             row_id.setdefault(int(text_id), number)
             if _WRITTEN_STAT.search(cells):
                 written.add(number)
