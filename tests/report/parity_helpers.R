@@ -35,6 +35,8 @@ rp_mask <- function(x) {
   x <- pc_mask_report(x)
   x <- gsub("(?s)\n\n```\\{=html\\}\n<style>\n.*?\n</script>\n```", "", x, perl = TRUE)
   x <- rp_static_table_cells(x)
+  # the day the report was made, in the checklist's header
+  x <- gsub("(<p class=\"meta\">)[0-9]{4}-[0-9]{2}-[0-9]{2}", "\\1<date>", x, perl = TRUE)
   # a failed module's summary row links the module's file name, lower-cased and bare
   x <- gsub("#[a-z0-9_-]*testsreportmodules([a-z_]+)(r|py)\\b", "#\\1", x, perl = TRUE)
   gsub("(?m)^(\\s*(?:version|report-created): ).*$", "\\1<masked>", x, perl = TRUE)
