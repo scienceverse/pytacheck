@@ -456,6 +456,18 @@ def _prereg_get_html(url: str, name: str) -> Any:
         return f"{name}'s page could not be read"
 
 
+def _prereg_no_record(doc: Any, name: str, missing: str) -> str:
+    """Port of ``.prereg_no_record()``: the error for a page without a record.
+
+    *missing* is a pattern of the words on the page a registry gives for a number it does not
+    have; any other page without a record, such as a notice of maintenance or a firewall's page,
+    does not say that there is no such record (metacheck #974).
+    """
+    if regex.search(missing, "".join(doc.itertext())):
+        return f"not found on {name}"
+    return f"{name} gave a page without a registration"
+
+
 def _apply_key_fn(key: Callable[..., Any] | None, values: Sequence[Any]) -> list[str | None]:
     if key is None:
         return [None if is_missing(v) else str(v) for v in values]

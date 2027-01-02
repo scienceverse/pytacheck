@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from tests.mod_power.support import NO_POWER, SET_OUT
+
 # -- texts --------------------------------------------------------------------
 
 POWER_TEXT = [
@@ -213,6 +215,12 @@ REPLIES: dict[str, Any] = {
         pa(power_type="unknown", sample_size=50, power=0.8, software="pwr"),
     ],
 }
+
+
+def class_for(text: str) -> dict[str, str]:
+    """The reply to the first question of the module: does the paragraph set out a power analysis
+    of the authors' own study?"""
+    return NO_POWER if reply_for(text) == [] else SET_OUT
 
 
 def reply_for(text: str) -> Any:

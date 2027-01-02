@@ -16,7 +16,7 @@ import math
 import os
 import re
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any, cast
 
 import pandas as pd
@@ -33,9 +33,18 @@ from metacheck._r import (
     strsplit,
     sub,
 )
-from metacheck._values import field, is_missing
+from metacheck._values import as_float, field, is_missing
+from metacheck.archives.similar_files import (
+    _PROGRAM_RECORD_RX,
+    _is_sampled_kind,
+    _program_record,
+    _sample_similar_on,
+    _similar_name_words,
+    _similar_sample,
+)
 from metacheck.codecheck._rcoerce import r_unlist_chr
 from metacheck.codecheck.core import _CODE_WRITE_CALLS, _json_load
+from metacheck.datacheck._strings import file_ext1
 from metacheck.datacheck.files import _utf8_lines
 from metacheck.report.blocks import scroll_table
 from metacheck.repro.core import (
@@ -419,7 +428,8 @@ def _repro_fetchable(structure_df: pd.DataFrame | None) -> list[bool]:
     """Port of ``R/reproducibility_check.R::.repro_fetchable()``.
 
     The rows of a repository listing (data_check's ``structure``) that are not on disk
-    but can be fetched: a file address, or an archive and the member in it.
+    but can be fetched: a file address, or an archive and the member in it. Not a file left out as
+    a program's record (:func:`_repro_leave_out_records`).
     """
     if structure_df is None or len(structure_df) == 0:
         return []
@@ -427,8 +437,11 @@ def _repro_fetchable(structure_df: pd.DataFrame | None) -> list[bool]:
     url = _chr_or_none(structure_df, "file_url")
     arc = _chr_or_none(structure_df, "archive_url")
     mem = _chr_or_none(structure_df, "archive_member")
+    left_out = _chr_or_none(structure_df, "left_out")
     return [
-        (not _nzchar(loc[i])) and (_nzchar(url[i]) or (_nzchar(arc[i]) and mem[i] is not None))
+        (not _nzchar(loc[i]))
+        and left_out[i] is None
+        and (_nzchar(url[i]) or (_nzchar(arc[i]) and mem[i] is not None))
         for i in range(len(structure_df))
     ]
 
@@ -440,23 +453,293 @@ def _repro_named_files(
 ) -> list[bool]:
     """Port of ``R/repro-paths.R::.repro_named_files()``.
 
-    Before a run: the files the repository lists, but that were not downloaded, which
-    the code names (:func:`_repro_code_names`). The first download leaves
-    out images, sound, video and documents from hosts that send files one by one; a
-    script that reads one gets it here (#568). With ``by_extension=False`` only names count: for
-    the files of deposits that are not the paper's own (#648), where a pattern such as
-    ``"\\.csv$"`` fetched all 1,327 files of another team's repository. A file the code names
-    only where it saves a file is not fetched: it is made by the code.
+    Before a run: the files the repository lists, but that were not downloaded, which the code
+    names (:func:`_repro_code_names`), or whose folder it lists (:func:`_repro_code_folders`). The
+    first download leaves out the files no check reads from hosts that send files one by one
+    (:func:`metacheck.archives.download._run_download_want`); a script that reads one gets it here
+    (#568). A folder brings in no images, sound, video or documents: they must be named. A named
+    file brings in those with the same name and another extension beside it, such as the parts of a
+    shapefile, and a named folder such as "regions.gdb" all files in it. With
+    ``by_extension=False`` only names count: for the files of deposits that are not the paper's own
+    (#648), where a pattern such as ``"\\.csv$"`` fetched all 1,327 files of another team's
+    repository. A file the code names only where it saves a file is not fetched: it is made by the
+    code.
+
+    Of a group of similar tables only a sample is downloaded before. When the code lists files in
+    any way, all are fetched here: a script would find the three of the sample and take them for
+    all, which gives wrong results and no error. A script that names a table some other way stops on
+    it, and gets it after the run.
     """
+    from metacheck.archives.download import _MEDIA_RX
+
     want = _repro_fetchable(structure_df)
     code = _chr_list(code_text)
     if not any(want) or not code or structure_df is None:
         return want
+    n = len(want)
     base = [_basename(_bs2fs(x)) for x in _utf8_lines(_chr_list(structure_df["file_name"]))]
-    named = iter(
-        _repro_code_names([b for b, w in zip(base, want, strict=True) if w], code, by_extension)
+
+    def hits(rows: Sequence[int]) -> set[int]:
+        by_name, by_ext = _repro_code_name_hits([base[i] for i in rows], code, by_extension)
+        return {i for i, a, b in zip(rows, by_name, by_ext, strict=True) if a or b}
+
+    named = hits([i for i in range(n) if want[i]])
+    rest = [i for i in range(n) if want[i] and i not in named]
+    if rest and _repro_lists_files(code):
+        kinds = _is_sampled_kind(structure_df.iloc[rest])
+        named.update(i for i, kind in zip(rest, kinds, strict=True) if kind)
+    if by_extension and any(want[i] and i not in named for i in range(n)):
+        repo = _chr_or_none(structure_df, "repo_url")
+        path = _lower_paths(structure_df)
+        media = [b is not None and bool(_MEDIA_RX.search(b)) for b in base]
+        # The other files of a data set kept in several: the code names "roads.shp" and the reader
+        # opens roads.dbf and roads.shx beside it. Also when the named file is on disk already, and
+        # only for files that are not media.
+        loc = _chr_or_none(structure_df, "file_location")
+        have = hits([i for i in range(n) if not want[i] and loc[i] is not None])
+        stem = [(repo[i], re.sub(r"[.][^/]*\Z", "", path[i])) for i in range(n)]
+        sets = {stem[i] for i in named | have if not media[i]}
+        named.update(i for i in range(n) if want[i] and not media[i] and stem[i] in sets)
+        folder = [_folder_of(p) for p in path]
+        # A folder with an extension that the code names is one data set
+        # (st_read("regions.gdb"), open_zarr("x.zarr"))
+        parts = _unique(
+            x
+            for d in _unique(folder[i] for i in range(n) if want[i] and i not in named)
+            for x in d.split("/")
+            if _DATA_FOLDER_RX.search(x) and not _ARCHIVE_FOLDER_RX.search(x)
+        )
+        in_code = _repro_code_names(parts, code, by_extension=False)
+        listed = [x for x, ok in zip(parts, in_code, strict=True) if ok]
+        for f in [*listed, *_repro_code_folders(code, folder)]:
+            named.update(i for i in range(n) if want[i] and not media[i] and f"/{f}/" in folder[i])
+    return [i in named for i in range(n)]
+
+
+#: A folder that is one data set: "regions.gdb", "x.zarr"
+_DATA_FOLDER_RX = re.compile(r"[^.][.][a-z][a-z0-9]{1,7}\Z")
+_ARCHIVE_FOLDER_RX = re.compile(r"[.](zip|tar|gz|tgz)\Z")
+
+
+def _lower_paths(structure_df: pd.DataFrame) -> list[str]:
+    """The path of each file of a listing in lower case, with ``/`` (the name when it has none)."""
+    col = "file_path" if "file_path" in structure_df.columns else "file_name"
+    return [_tolower(_bs2fs(x)) or "" for x in _utf8_lines(_chr_list(structure_df[col]))]
+
+
+def _folder_of(path: str) -> str:
+    """The folder a file is in, between slashes: ``"/data/raw/"``, ``"//"`` for the top."""
+    return f"/{path.rpartition('/')[0]}/"
+
+
+def _repro_leave_out_records(
+    structure_df: pd.DataFrame,
+    named: Sequence[bool],
+    fetch: Callable[[list[int]], Sequence[str | None]],
+    min_n: int = 10,
+) -> pd.DataFrame:
+    """Port of ``R/repro-paths.R::.repro_leave_out_records()``.
+
+    Of the files the code names (*named*, from :func:`_repro_named_files`), which are only a
+    program's records of its own runs: logs, lists of files and checksums
+    (:func:`metacheck.archives.similar_files._program_record`). Files of one repository with the
+    same extension and the same name, or the same recurring words in their names, make a group, in
+    whatever folders they are. Of a group of *min_n* or more files that can be such a record (JSON,
+    .log and checksum files), the first, middle and last by path are fetched, of those that are not
+    empty; a group of only empty files is left out. When all three are such a record, of the same
+    kind, the group is left out. Whenever this is not certain the group is fetched.
+    ``fetch(rows)`` downloads the (0-based) rows and gives their locations. The files of an archive
+    are not looked at: they arrive together with the archive.
+
+    Returns *structure_df* with the location of the files that were fetched and, when a group was
+    left out, with the column ``left_out``, a text that describes the group, missing for the other
+    files. Such a file is not fetched later either (:func:`_repro_fetchable`), and a script that
+    needs it is not run (:func:`_repro_needs_left_out`): with three of the files it could give wrong
+    results. github.com/schminin/Ebola_data_Codex holds 1,037 files "events.jsonl", the log of an AI
+    assistant (medrxiv 2026.12.22.26371140v1).
+    (``options(metacheck.sample_similar=False)`` fetches every file.)
+    """
+    if not _sample_similar_on():
+        return structure_df
+    n = len(structure_df)
+    base = [
+        _tolower(_basename(_bs2fs(x))) or ""
+        for x in _utf8_lines(_chr_or_none(structure_df, "file_name"))
+    ]
+    member = _chr_or_none(structure_df, "archive_member")
+    rows = [
+        i for i in range(n) if named[i] and member[i] is None and _PROGRAM_RECORD_RX.search(base[i])
+    ]
+    if len(rows) < min_n:
+        return structure_df
+    repo = _chr_or_none(structure_df, "repo_url")
+    together: dict[tuple[str | None, str], list[int]] = {}
+    for i in rows:
+        together.setdefault((repo[i], file_ext1(base[i])), []).append(i)
+    groups: list[list[int]] = []
+    for same in together.values():
+        copies = Counter(base[i] for i in same)
+        by_name: dict[str, list[int]] = {}
+        for i in same:
+            if copies[base[i]] >= min_n:
+                by_name.setdefault(base[i], []).append(i)
+        other = [i for i in same if copies[base[i]] < min_n]
+        by_words: dict[str, list[int]] = {}
+        for i, words in zip(other, _similar_name_words([base[i] for i in other]), strict=True):
+            by_words.setdefault(words, []).append(i)
+        groups += [g for g in [*by_name.values(), *by_words.values()] if len(g) >= min_n]
+    if not groups:
+        return structure_df
+    path_col = "file_path" if "file_path" in structure_df.columns else "file_name"
+    paths = [x or "" for x in _utf8_lines(_chr_list(structure_df[path_col]))]
+    size = _col(structure_df, "file_size") if "file_size" in structure_df.columns else [None] * n
+    empty = [as_float(v) == 0 for v in size]
+    samples: list[list[int]] = []
+    for g in groups:
+        filled = [i for i in g if not empty[i]]
+        samples.append(_similar_sample(filled, [paths[i] for i in filled], max_dirs=0))
+    sampled = [i for smp in samples for i in smp]
+    loc = _chr_or_none(structure_df, "file_location")
+    if sampled:
+        for i, got in zip(sampled, fetch(sampled), strict=True):
+            loc[i] = got
+    left_out: list[str | None] = [None] * n
+    for g, smp in zip(groups, samples, strict=True):
+        kinds = {_program_record(loc[i]) for i in smp} if smp else {"empty"}
+        if None in kinds or len(kinds) > 1:
+            continue
+        text = (
+            f"{len(g):,} files such as {_basename(paths[(smp or g)[0]])}, "
+            f"{_RECORD_KINDS[cast(str, kinds.pop())]}"
+        )
+        for i in g:
+            left_out[i] = text
+            # a script must not find three files of a group, and take them for all
+            loc[i] = None
+    out = structure_df.copy()
+    out["file_location"] = pd.Series(loc, index=out.index, dtype="string")
+    if any(x is not None for x in left_out):
+        out["left_out"] = pd.Series(left_out, index=out.index, dtype="string")
+    return out
+
+
+_RECORD_KINDS = {
+    "log": "logs that a program kept of its own run",
+    "file list": "lists of files that a program made",
+    "checksums": "checksums of other files",
+    "empty": "which are empty",
+}
+
+
+def _repro_needs_left_out(
+    structure_df: pd.DataFrame | None, code_text_list: Mapping[str, Any], lang: str
+) -> pd.DataFrame:
+    """Port of ``R/repro-paths.R::.repro_needs_left_out()``.
+
+    The scripts that need files left out as a program's records
+    (:func:`_repro_leave_out_records`): one row per script and group of files, as
+    :func:`_repro_not_downloaded` gives them. A script needs a group when its code, without
+    comments, names one of the files, lists the folder they are directly in, or reads all files with
+    their extension when all of the repository's files with that extension were left out
+    (``Path("data")`` says nothing about the logs in data/agent-runs/1, nor does ``glob("*.json")``
+    when there are other JSON files). A script that then still stops on such a file is reported in
+    the same way. *code_text_list* holds the text of each script of the language *lang*, by its
+    name.
+    """
+    scripts: list[str] = []
+    files: list[str | None] = []
+    left_out = [] if structure_df is None else _chr_or_none(structure_df, "left_out")
+    rows = [i for i, x in enumerate(left_out) if x is not None]
+    if structure_df is not None and rows and len(code_text_list):
+        base = [_basename(_bs2fs(x)) for x in _utf8_lines(_chr_or_none(structure_df, "file_name"))]
+        repo = _chr_or_none(structure_df, "repo_url")
+        key = [(r, file_ext1(b or "").lower()) for r, b in zip(repo, base, strict=True)]
+        others = {k for k, x in zip(key, left_out, strict=True) if x is None}
+        path = _lower_paths(structure_df)
+        folder = [_folder_of(path[i]) for i in rows]
+        for script, code in code_text_list.items():
+            text: list[str | None] = [x for x in _chr_list(code) if x is not None]
+            try:
+                text = _code_remove_comments(text, lang)
+            except Exception:  # noqa: S110 - the code with its comments, as R
+                pass
+            if not text:
+                continue
+            by_name, by_ext = _repro_code_name_hits([base[i] for i in rows], text)
+            listed = tuple(f"/{f}/" for f in _repro_code_folders(text))
+            need = _unique(
+                left_out[i]
+                for k, i in enumerate(rows)
+                if by_name[k] or (by_ext[k] and key[i] not in others) or folder[k].endswith(listed)
+            )
+            scripts += [str(script)] * len(need)
+            files += need
+    return _frame(
+        {
+            "script": ("string", scripts),
+            "file": ("string", files),
+            "size": ("Float64", [None] * len(files)),
+        }
     )
-    return [w and next(named) for w in want]
+
+
+#: A call that lists the files of a folder, or reads all files in it, whichever folder that is
+_LISTS_FILES_RX = re.compile(
+    r"\b(list\.files|list\.dirs|list_files|dir_ls|dir_info|dir_map|dir_copy|dir|listdir|scandir|"
+    r"walk|r?glob|iglob|iterdir|Sys\.glob|read_dir|open_dataset|read_bulk|copytree|"
+    r"datastore|tabularTextDatastore)\s*\("
+)
+
+
+def _repro_lists_files(code_text: Sequence[str | None]) -> bool:
+    """Port of ``R/repro-paths.R::.repro_lists_files()``: whether the code lists the files of a
+    folder, or hands a whole folder to a function that reads all files in it."""
+    return any(x is not None and _LISTS_FILES_RX.search(x) for x in code_text)
+
+
+_LISTED_FOLDER_RX = re.compile(
+    r"\b(?:list\.files|list\.dirs|dir_ls|dir_info|dir|listdir|scandir|walk|i?glob|Path|"
+    r"read_dir|Sys\.glob)\s*\(\s*(?:(?:path|paths)\s*=\s*)?"
+    r"(?:(?:here::)?here\(\s*|(?:file|os)\.path(?:\.join)?\(\s*)?[rf]?(['\"])([^'\"]+)\1"
+)
+_LISTED_VARIABLE_RX = re.compile(
+    r"\b(list\.files|list\.dirs|dir_ls|dir|listdir|scandir|walk|i?glob|Sys\.glob)"
+    r"\s*\(\s*(?:path\s*=\s*)?[A-Za-z_][A-Za-z0-9_.]*\s*[,)/]|[.](iterdir|r?glob)\s*\("
+)
+_SHORT_TEXT_RX = re.compile(r"(['\"])([^'\"\n]{1,200})\1")
+
+
+def _repro_code_folders(code_text: Sequence[str | None], dirs: Sequence[str] = ()) -> list[str]:
+    """Port of ``R/repro-paths.R::.repro_code_folders()``: the folders whose files the code lists.
+
+    In lower case and without "./", "../" and a "/" at the end: "data/raw" of
+    ``list.files("data/raw")``, ``os.listdir("../data/raw/")``, ``glob("data/raw/*")``,
+    ``dir('data/raw')``. When the code lists a folder it keeps in a variable (``RAW = ROOT / "data"
+    / "raw"``, ``RAW.iterdir()``), every folder of the repository (*dirs*, as "/data/raw/") whose own
+    name is a text in the code counts. The whole repository (``list.files()``) does not: a script
+    that stops on a file for that reason gets the file after the run.
+    """
+    txt = [x for x in code_text if x is not None]
+    in_text: list[str] = []
+    if dirs and any(_LISTED_VARIABLE_RX.search(x) for x in txt):
+        said = {
+            part
+            for x in txt
+            for m in _SHORT_TEXT_RX.finditer(x)
+            for part in re.split(r"[/\\]+", m[2].lower())
+        }
+        own = _unique(d.strip("/") for d in dirs)
+        in_text = [d for d in own if d and d.rpartition("/")[2] in said]
+    out: list[str] = []
+    for m in (m for x in txt for m in _LISTED_FOLDER_RX.finditer(x)):
+        arg = re.sub(r"\\+", "/", m[2]).lower()
+        # what a pattern asks for in the folder ("data/raw/*", "data/**/x*.json")
+        arg = re.sub(r"/?[^/]*[*?\[{].*\Z", "", arg, count=1)
+        arg = re.sub(r"(^|/)\.{1,2}(?=/|\Z)", "", arg).strip("/")
+        # (a file in `Path("data/x.csv")` is found by its name)
+        if arg and not re.search(r"\.[a-z][a-z0-9]{0,6}\Z", arg):
+            out.append(arg)
+    return _unique([*out, *in_text])
 
 
 def _repro_code_names(
@@ -468,15 +751,28 @@ def _repro_code_names(
     names.
 
     By file name or, with *by_extension*, by extension in a pattern such as
-    ``list.files(pattern = "\\.wav$")`` or ``glob("*.tif")``. A name counts only where the code
-    does more than save a file by it (:func:`_repro_unsaved_code`): ``ggsave("Figure6.png")``
-    makes the figure.
+    ``list.files(pattern = "\\.wav$")`` or ``glob("*.tif")``, or in a name put together from parts:
+    ``paste0(id, ".mat")``, ``f"{id}.npy"``, ``sprintf("%03d.mat", id)``. A name counts only where
+    the code does more than save a file by it (:func:`_repro_unsaved_code`):
+    ``ggsave("Figure6.png")`` makes the figure.
     """
+    by_name, by_ext = _repro_code_name_hits(base, code_text, by_extension)
+    return [a or b for a, b in zip(by_name, by_ext, strict=True)]
+
+
+def _repro_code_name_hits(
+    base: Sequence[str | None],
+    code_text: str | Sequence[str | None] | None,
+    by_extension: bool = True,
+) -> tuple[list[bool], list[bool]]:
+    """Port of ``R/repro-paths.R::.repro_code_name_hits()``: as :func:`_repro_code_names`, the names
+    found by file name and those found by extension."""
     from metacheck.repro.software import _sw_escape
 
     code = [x for x in _utf8_lines(_chr_list(code_text)) if x is not None]
+    none = [False] * len(base)
     if not base or not code:
-        return [False] * len(base)
+        return none, list(none)
     # bytes that are not UTF-8 stopped tolower() for the whole paper (#568)
     txt = _paste_lines(_repro_unsaved_code(code)).lower()
     low = [_tolower(b) for b in base]
@@ -484,23 +780,39 @@ def _repro_code_names(
     # every listed file took more than 4 minutes in a software repository (#568). A name with
     # other characters than these is still searched for in the text.
     words = set(re.findall(r"[a-z0-9._+-]+", txt))
+    words |= {w.rstrip(".") for w in words}  # a name at the end of a sentence in a comment
     found = {
         b
         for b in _unique(low)
         if b is not None
         and (b in words if grepl(r"^[a-z0-9._+-]+$", b) else b in txt)  # fixed=TRUE
     }
-    if not by_extension:
-        return [b in found for b in low]
     ext = [b.rpartition(".")[2] if b is not None and "." in b else "" for b in low]
+    # MATLAB's load('results') reads results.mat
+    loaded: set[str] = set()
+    if "mat" in ext:
+        loaded = {
+            re.sub(r"^.*[^a-z0-9_.-]", "", x)
+            for x in re.findall(r"\bload[ (]+['\"]?[a-z0-9_./\\-]+", txt)
+        }
+    by_name = [
+        b in found or (e == "mat" and b is not None and b.removesuffix(".mat") in loaded)
+        for b, e in zip(low, ext, strict=True)
+    ]
+    if not by_extension:
+        return by_name, none
     ext_named = {
         e
         for e in _unique(e for e in ext if e)
         # the extension is escaped: what follows the last dot of a name such as
         # "README (v1.2)" ("2)") made the pattern invalid (0.4.4.41)
-        if grepl(r"""(\\{1,2}\.|\*\.|['"]\.)""" + _sw_escape(cast(str, e)) + r"\b", txt, perl=True)
+        if grepl(
+            r"""(\\{1,2}\.|\*\.|['"]\.|\}\.|%[0-9.]*[sdi]\.)""" + _sw_escape(cast(str, e)) + r"\b",
+            txt,
+            perl=True,
+        )
     }
-    return [b in found or e in ext_named for b, e in zip(low, ext, strict=True)]
+    return by_name, [e in ext_named for e in ext]
 
 
 #: The calls by which code saves a file under a name it gives (``.repro_save_calls()``): the writes
@@ -767,6 +1079,7 @@ def _repro_not_downloaded(
     absent = [not _nzchar(x) for x in loc]
     if not any(absent):
         return none
+    left_out = _chr_or_none(structure_df, "left_out")
     names = _utf8_lines(_chr_or_none(structure_df, "file_name"))
     listed = _utf8_lines(
         _chr_list(structure_df["file_path"]) if "file_path" in structure_df.columns else names
@@ -804,10 +1117,16 @@ def _repro_not_downloaded(
             if any(a and not ab for a, ab in zip(m, absent, strict=True)):
                 continue
             hits.extend(j for j in range(n) if m[j] and absent[j])
+        # a group of files left out as a program's records is named once
+        shown: set[str | None] = set()
         for j in _unique(hits):
+            name = listed[j] if left_out[j] is None else left_out[j]
+            if name in shown:
+                continue
+            shown.add(name)
             out_script.append(script[i])
-            out_file.append(listed[j])
-            out_size.append(sizes[j])
+            out_file.append(name)
+            out_size.append(sizes[j] if left_out[j] is None else None)
     return result(out_script, out_file, out_size)
 
 
@@ -2858,8 +3177,17 @@ def _repro_archive_text(
     if not txt:
         return ""
 
+    # A name counts where a quote or a slash stands on both sides of it. The code is cut at those
+    # marks once and the names are looked up among the pieces: searching all the code again for
+    # every name took 39 minutes for 44,182 files and 1,583 scripts (#839). Only a name that holds
+    # such a mark itself ("author's data.csv") is searched for.
+    pieces = set(re.split(r"[\"'/\\]", txt))
+
     def named(x: str) -> bool:
-        pat = "(^|[\"'/\\\\])" + _sw_escape(x.lower()) + "([\"'/\\\\]|$)"
+        x = x.lower()
+        if not re.search(r"[\"'/\\]", x):
+            return x in pieces
+        pat = "(^|[\"'/\\\\])" + _sw_escape(x) + "([\"'/\\\\]|$)"
         return bool(re.search(pat, txt))
 
     used: list[str] = []
@@ -2913,6 +3241,7 @@ def _repro_plan_rewrites(
     ``here_dirs`` (``None`` for Python).
     """
     from metacheck.repro.core import (
+        _repro_plan_names,
         _repro_plan_sources,
         repro_file_io,
         repro_rewrite_paths,
@@ -2938,6 +3267,7 @@ def _repro_plan_rewrites(
         and all(c in structure_df.columns for c in ("file_name", "file_location"))
         else None
     )
+    plan_names = _repro_plan_names(plan) if n > 0 else None
     rewrites = [
         repro_rewrite_paths(
             texts[i],
@@ -2947,6 +3277,7 @@ def _repro_plan_rewrites(
             structure_df=structure_df,
             script_path=script_paths[i],
             plan_sources=plan_sources,
+            plan_names=plan_names,
         )
         for i in range(n)
     ]

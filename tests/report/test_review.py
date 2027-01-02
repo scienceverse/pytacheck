@@ -35,7 +35,7 @@ def _report(flex: str, **kwargs) -> str:
     return module_report(module_run(pc.test_paper(["x"]), flex, **kwargs))
 
 
-def test_module_report_recycles_summary_comparison(flex):
+def test_module_report_recycles_summary_comparison(flex, full_report):
     # R: all(summary_text == report) recycles, so c("S.", "S.") == "S." drops the report
     rep = _report(flex, summary_text=["S.", "S."], report="S.")
     assert "S.\n\nS.\n\n::: {.callout-note" in rep
@@ -170,14 +170,15 @@ def test_link_and_cap_num_like_r():
     assert _cap_num(float("nan")) == "unknown"
 
 
+@pytest.mark.usefixtures("full_report")
 def test_render_module_outputs(quiet):
     paper = pc.demopaper()
     outputs = [module_run(paper, "marginal")]
     html = render_module_outputs(outputs, paper)
     assert html.lstrip().lower().startswith("<!doctype html")
     assert "Marginal Significance" in html
-    assert render_module_outputs(outputs, paper, "qmd").startswith("---\ntitle: MetaCheck Report")
-    assert "# MetaCheck Report" in render_module_outputs(outputs, paper, "md")
+    assert render_module_outputs(outputs, paper, "qmd").startswith("---\ntitle: Metacheck Report")
+    assert "# Metacheck Report" in render_module_outputs(outputs, paper, "md")
     with pytest.raises(ValueError, match="output_format"):
         render_module_outputs(outputs, paper, "pdf")
 
@@ -230,6 +231,7 @@ def test_datatable_cells_show_numbers_like_the_browser():
     assert _cell_text(True) == "true"
 
 
+@pytest.mark.usefixtures("full_report")
 def test_report_with_ported_modules(tmp_path, quiet, test_module):
     # upstream test-report.R: "report return list" and "report pass args"
     from metacheck.module import ModuleError, module_find

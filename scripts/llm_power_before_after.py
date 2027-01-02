@@ -242,14 +242,15 @@ def _report_facts(mo: Any) -> dict[str, Any]:
     texts = importlib.import_module("metacheck.modules.power")
     report = mo.report if isinstance(mo.report, list) else [mo.report]
     text = "\n".join(str(x) for x in report) + "\n" + str(mo.summary_text)
-    model = re.search(r"We used the LLM model '([^']+)'", text)
-    n = re.search(r"contents of (\d+) paragraph", text)
+    # the wordings before and since metacheck 0.6.2
+    model = re.search(r"used the LLM\s+model '([^']+)'", text)
+    n = re.search(r"(?:contents of|to check) (\d+) paragraph", text)
     return {
         "model": model.group(1) if model else None,
         "n_candidates": int(n.group(1)) if n else None,
         "llm_failed": texts._LLM_FAILED_TEXT in text,
         "llm_off": texts._NO_LLM_TEXT in text,
-        "prompt_fallback": texts._NOT_STRUCTURED_TEXT in text,
+        "prompt_fallback": "prompt-based extraction instead" in text,
     }
 
 

@@ -9,7 +9,6 @@
     "text":
       "$paper": "demo"
 - "id": "stats.psychsci"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U285", "reason": "one more row: the chi-squared test of 0956797614527830, printed as χ² (1, N = 32) = 5.24, p = .022; R's statcheck knows the sign only with a plain 2"}
   "r": "stats"
   "py": "metacheck.stats.stats"
   "args":
@@ -263,7 +262,6 @@
   "args":
     "text": "t(28) = 2.20, p = .03"
 - "id": "stats.paperlist"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U285", "reason": "one more row: the chi-squared test of 0956797614527830, printed as χ² (1, N = 32) = 5.24, p = .022; R's statcheck knows the sign only with a plain 2"}
   "r": "stats"
   "py": "metacheck.stats.stats"
   "args":
@@ -2533,7 +2531,7 @@
     - "table.paper_id"
     - "summary_table.paper_id"
 - "id": "stat_check.red.several"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U4", "reason": "stats() keeps the valid results of sentences R drops when statcheck stops on one of them (t(20) = (2.1, r = 1.00; R mutes warnings since 0.4.3.7, so p = .05-.10 no longer drops a sentence) and drops a Q result that borrowed another result's p-value (U5)"}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U4", "reason": "stats() keeps the valid results of sentences R drops when statcheck stops on one of them (t(20) = (2.1, r = 1.00; R mutes warnings since 0.4.3.7, so p = .05-.10 no longer drops a sentence) and drops a Q result that borrowed another result's p-value (U5) (also D185)"}
   "module": "stat_check"
   "args":
     "paper": *id002

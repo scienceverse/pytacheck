@@ -62,6 +62,7 @@ from metacheck.report.blocks import (
     _report_inert_code,
     _report_is_brief,
     _report_is_static,
+    _report_type_state,
     collapse_section,
 )
 from metacheck.report.blocks import report_type as _report_type
@@ -69,9 +70,12 @@ from metacheck.report.emojis import emojis
 from metacheck.report.render import (
     TableSlots,
     _asset,
+    fold_markdown,
     html_page,
     markdown_to_gfm,
     render_blocks,
+    static_markdown,
+    static_table_chunk,
     table_chunk,
     table_gfm,
 )
@@ -467,9 +471,18 @@ def module_report(module_output: ModuleOutput, header: Any = 3) -> str:
 
     ``header`` is the heading level (1-6), ``0`` for an unmarked title,
     ``None`` for no heading, or a string to use as the heading. Tables are
-    written as raw HTML blocks (metacheck writes R chunks; D75).
+    written as raw HTML blocks (D75). The text is in the form of the session's
+    :func:`~metacheck.report.blocks.report_type`: under ``"checklist"`` (the
+    default) callouts fold in ``<details>`` boxes, in the static reports they
+    are open, and in the others they are Quarto callouts.
     """
-    return render_blocks(_module_report_blocks(module_output, header), table_chunk)
+    blocks = _module_report_blocks(module_output, header)
+    rt = _report_type()
+    if rt == "checklist":
+        return fold_markdown(render_blocks(blocks, static_table_chunk))
+    if _report_is_static(rt):
+        return static_markdown(render_blocks(blocks, static_table_chunk))
+    return render_blocks(blocks, table_chunk)
 
 
 # ---------------------------------------------------------------------------
@@ -1383,15 +1396,13 @@ class _ReportParts:
         if not self.brief:  # (R collapses blank lines only in the module sections)
             text = re.sub(r"\n{3,}", "\n\n", text)
         if self.static:
-            from metacheck.report.render import static_markdown
-
             text = static_markdown(text)
         return text
 
     def info_lines(self) -> list[str]:
         """The version, date and DOI lines of the report's info box."""
         lines = [
-            f"[MetaCheck](http://www.scienceverse.org/metacheck) version {self.version}",
+            f"[Metacheck](http://www.scienceverse.org/metacheck) version {self.version}",
             f"Report Created: {self.date}",
         ]
         doi = f"{self.doi_text} <!-- doi, if exists -->".strip()
@@ -1516,9 +1527,16 @@ def _report_parts(
     )
 
 
-def _resolve_report_type(report_type: str | Sequence[str] | None) -> str:
-    """*report_type*, or the session's :func:`~metacheck.report.blocks.report_type` when ``None``."""
-    return _report_type() if report_type is None else _check_report_type(report_type)
+def _resolve_report_type(
+    report_type: str | Sequence[str] | None, renderer: str = "pytacheck"
+) -> str:
+    """*report_type*, or the session's :func:`~metacheck.report.blocks.report_type` when ``None``.
+
+    Quarto cannot render the default, static report, so it gets a full one unless a type is asked.
+    """
+    if report_type is not None:
+        return _check_report_type(report_type)
+    return "full" if renderer == "quarto" and not _report_type_state else _report_type()
 
 
 def report_qmd(
@@ -1548,8 +1566,6 @@ def report_qmd(
         raise ValueError(
             "'tables' should be 'html': the R table chunks of metacheck's .qmd are not written"
         )
-    from metacheck.report.render import static_table_chunk
-
     rt = _resolve_report_type(report_type)
     if rt == "checklist":
         from metacheck.report.checklist import checklist_qmd
@@ -1601,7 +1617,7 @@ def _simple_html(parts: _ReportParts) -> str:
         body_parts.append(parts.extraction_banner)
     body_parts.extend([parts.summary(), parts.body_text(slots), "</div>"])
     body = "\n\n".join(body_parts)
-    title = f"MetaCheck Report – {parts.subtitle}" if parts.subtitle else "MetaCheck Report"
+    title = f"Metacheck Report – {parts.subtitle}" if parts.subtitle else "Metacheck Report"
     return simple_page(
         title=title, css=css, body_md=body, tables=slots, generator=f"pytacheck {__version__}"
     )
@@ -1631,11 +1647,12 @@ def report_html(
     if rt == "checklist":
         from metacheck.report.checklist import checklist_html
 
-        return checklist_html(module_output, paper, version=version)
-    page = inert_page(
-        _module_output_list(module_output),
-        lambda outputs: _html_page_of(_report_parts(outputs, paper, rt, version)),
-    )
+        page = checklist_html(module_output, paper, version=version)
+    else:
+        page = inert_page(
+            _module_output_list(module_output),
+            lambda outputs: _html_page_of(_report_parts(outputs, paper, rt, version)),
+        )
     if include_highlights and paper is not None:
         import json
 
@@ -1665,7 +1682,7 @@ def _html_page_of(parts: _ReportParts) -> str:
     body_parts.extend([parts.summary(), parts.body_text(slots)])
     body = "\n\n".join(body_parts)
     return html_page(
-        title="MetaCheck Report",
+        title="Metacheck Report",
         subtitle=parts.subtitle,
         intro_md=_intro_markdown(parts),
         body_md=body,
@@ -1690,7 +1707,7 @@ def report_markdown(
         return checklist_markdown(module_output, paper, version=version)
     parts = _report_parts(module_output, paper, rt, version)
     intro = _intro_markdown(parts)
-    title = "# MetaCheck Report\n\n"
+    title = "# Metacheck Report\n\n"
     if parts.subtitle:
         title += f"**{parts.subtitle}**\n\n"
     md_parts = [title + intro]
@@ -1857,13 +1874,15 @@ def report(
         For HTML: ``"pytacheck"`` (built in, the default) or ``"quarto"``
         (render the ``.qmd`` with an installed Quarto).
     report_type:
-        ``"full"``, ``"brief"``, ``"simple"``, ``"simple_brief"`` or
-        ``"checklist"`` (see :func:`~metacheck.report.blocks.report_type`,
-        whose setting ``None`` uses): ``"simple"`` writes a static page with
-        no script, to send by email; ``"brief"`` lists only what needs
-        attention; ``"checklist"`` sorts every check by its result (to fix,
-        to check, decide by hand, for information, fine, not applicable)
-        and lists the repository's files. A static report is always rendered
+        ``"checklist"``, ``"full"``, ``"brief"``, ``"simple"`` or
+        ``"simple_brief"`` (see :func:`~metacheck.report.blocks.report_type`,
+        whose setting ``None`` uses; ``"checklist"`` unless it was changed).
+        ``"checklist"`` sorts every check by its result (to fix, to check,
+        decide by hand, for information, fine, not applicable) and lists the
+        repository's files; ``"full"`` is an interactive page with a section
+        for every module; ``"simple"`` is the same as a static page with no
+        script, to send by email; ``"brief"`` lists only what needs
+        attention. A static report is always rendered
         by pytacheck (Quarto's HTML carries scripts).
 
     Returns
@@ -1880,7 +1899,7 @@ def report(
         raise ValueError("The output_format must be either 'html', 'qmd' or 'md'.")
     if renderer not in ("pytacheck", "quarto"):
         raise ValueError("The renderer must be either 'pytacheck' or 'quarto'.")
-    rt = _resolve_report_type(report_type)
+    rt = _resolve_report_type(report_type, renderer)
     # no file name given: the report goes to the temporary folder, and a message says where
     default_file = output_file is None
     if renderer == "quarto" and _report_is_static(rt):

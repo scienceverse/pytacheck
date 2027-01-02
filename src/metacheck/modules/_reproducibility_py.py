@@ -399,7 +399,6 @@ def assess_py(
     candidate = [x for x, w in zip(unres_lower, in_written, strict=True) if not w]
     missing_inputs = repro_missing_inputs(candidate, plan, structure_df)
     n_missing = len(missing_inputs)
-    n_withheld = sum(s == "withheld_size" for s in h._chr_col(missing_inputs, "status"))
 
     # -- Parsing ----------------------------------------------------------------------------
     # code_check only checks R files for syntax errors, so Python files are checked here,
@@ -673,7 +672,7 @@ def assess_py(
     if execute:
         intro = (
             "This module also assesses whether the paper's Python code could be run on its "
-            "data, and — because `execute = TRUE` — **actually ran it**. "
+            "data, and — because `execute = TRUE` — **also tried to run it**. "
         )
     else:
         intro = (
@@ -719,9 +718,9 @@ def assess_py(
     else:
         report_missing = (
             f"{n_missing:d} input file{plural(n_missing)} the code reads "
-            f"{plural(n_missing, 'is', 'are')} not available. Files withheld only because of "
-            "their size are distinguished from files absent from the repository — the former "
-            "are a size-cap issue, not a reproducibility failure."
+            f"{plural(n_missing, 'is', 'are')} not available. The table says of each whether "
+            "it is absent from the repository, only inside an archive there, or listed there "
+            "but not downloaded."
         )
         missing_table = rc._missing_frame(missing_inputs)
 
@@ -895,10 +894,7 @@ def assess_py(
             lines.append(groups_sentence)
     if len(reported_inputs) > 0:
         nr = len(reported_inputs)
-        lines.append(
-            f"{nr:d} referenced Python input{plural(nr)} unavailable ({n_withheld:d} withheld "
-            "due to size)."
-        )
+        lines.append(f"{nr:d} referenced Python input{plural(nr)} unavailable.")
     lines.append(
         f"{n_deps:d} installable Python dependenc{'y' if n_deps == 1 else 'ies'} detected."
     )
@@ -1047,6 +1043,7 @@ def _execute_py(
         _repro_fetchable,
         _repro_lfs_stopped,
         _repro_make_failed_write_folders,
+        _repro_needs_left_out,
         _repro_not_downloaded,
         _repro_package_plan,
         _repro_place_from_deposit,
@@ -1141,6 +1138,7 @@ def _execute_py(
         script_paths=list(script_places),
         writes_in_place=True,
         run_dirs=list(run_dirs),
+        write=not py_no_time,
     )
     _message(f"[repro/py]   wrote {len(run_tbl)} script(s).")
     # where each script finds the repository's own modules
@@ -1162,7 +1160,7 @@ def _execute_py(
     ):
         # the script's imports and those of the repository's files it imports (#568); only for
         # files that run, which keeps this short in a copy of a tool
-        if fn in skip_modules:
+        if py_no_time or fn in skip_modules:
             folders.append("")
             continue
         place = (
@@ -1267,10 +1265,15 @@ def _execute_py(
             failed_deps = list(install_pkgs)
     ex["install_results"] = install_results
 
+    # as for R: a script that needs files left out as a program's records is not run
+    needs_left_out = _repro_needs_left_out(structure_df, code_text_list, "Python")
+    held = set(h._chr_col(needs_left_out, "script"))
     parses_named = pd.Series(
         [
-            p and not na and not sv and not nr and not em
-            for p, na, sv, nr, em in zip(parses, not_analysis, server, not_read, empty, strict=True)
+            p and not na and not sv and not nr and not em and n not in held
+            for n, p, na, sv, nr, em in zip(
+                names, parses, not_analysis, server, not_read, empty, strict=True
+            )
         ],
         index=names,
         dtype=bool,
@@ -1283,7 +1286,7 @@ def _execute_py(
     ok_parse = {n for n, p, nr in zip(names, parses, not_read, strict=True) if p and not nr}
     imported = {m: v for m, v in imported.items() if m in ok_parse}
     # a test is not run, so a module only a test imports is not run by it
-    na_names = {n for n, na in zip(names, not_analysis, strict=True) if na}
+    na_names = {n for n, na in zip(names, not_analysis, strict=True) if na} | held
     imported = {m: [x for x in v if x not in na_names] for m, v in imported.items()}
     imported = {m: v for m, v in imported.items() if v}
     ex["imported"] = imported
@@ -1676,7 +1679,9 @@ def _execute_py(
                 outcome[i] = "out_of_memory"
         run_results["outcome"] = pd.array(outcome, dtype="string")
         # stopped on a file we did not download (#568; as for R)
-        not_downloaded = _repro_not_downloaded(run_results, structure_df)
+        not_downloaded = bind_rows(
+            [_repro_not_downloaded(run_results, structure_df), needs_left_out]
+        )
         nd_scripts = set(h._chr_col(not_downloaded, "script"))
         for i in range(len(outcome)):
             if fn_col[i] in nd_scripts:

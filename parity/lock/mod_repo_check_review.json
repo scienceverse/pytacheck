@@ -1,0 +1,10 @@
+{
+"repo_check.local.edat_many.report": {"r": "7fcb4bff4bf67092", "py": "e70b64090c904ee5", "diff": ["[]"]},
+"repo_check.local.edat_one": {"r": "db529372a7911d77", "py": "b3226a3e9d826f94", "diff": ["[]"]},
+"repo_check.local.suggest_only.report": {"r": "55d6874fde093e3b", "py": "2f3897d769471034", "diff": ["[]"]},
+"repo_check.local.two_folders.report": {"r": "b842b0482f4e52f3", "py": "861b20c60e786e29", "diff": ["[]"]},
+"repo_check.local.unknown_many.report": {"r": "3f6daba9bb7be643", "py": "6d6849368dddaa15", "diff": ["[]"]},
+"repo_check.osf.reg.closed_parent_linked.report": {"r": "d3e76f57f30a2ad5", "py": "537d2acebb407d04", "diff": ["[]"]},
+"repo_check.zenodo.no_peek.report": {"r": "b9e715caa2a18bdf", "py": "25ad74f204eb3e29", "diff": ["[]"]},
+"repo_check.zenodo.peek_rich.report": {"r": "d0b3f28d3ef2e3c7", "py": "6606d7d0b62461e5", "diff": ["[]"]}
+}

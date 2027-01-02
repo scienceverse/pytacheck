@@ -46,7 +46,7 @@ from metacheck._dtypes import INT64 as _INT64_DTYPE
 from metacheck._dtypes import STRING as _STRING_DTYPE
 from metacheck._dtypes import empty_frame as _empty_frame
 from metacheck._r.regex import _as_str, _compile, fold
-from metacheck._values import is_missing
+from metacheck._values import as_str, is_missing
 from metacheck.core.known_hosts import known_host_unbroken, unbreak_known_hosts
 from metacheck.core.patterns import Pat, PatternSet, as_patterns
 from metacheck.core.scope import count, trusted_token, watch_paper
@@ -72,6 +72,9 @@ __all__ = [
     "table_frame",
 ]
 
+#: adds the rows of a paper's tables to the frame of its sentences
+#: (:func:`metacheck.text.table_text.with_table_lines`): the frame, the paper, its sections
+AddRows = Callable[[pd.DataFrame, Paper, Callable[[], pd.DataFrame]], pd.DataFrame]
 #: the columns ``text_search()`` adds (as ``NA``) when its table lacks them
 REQUIRED = ("text", "text_id", "section_id", "paragraph_id", "paper_id", "header", "section_type")
 #: what joins the paragraphs of a group (the cleaning turns it into a blank line)
@@ -225,7 +228,8 @@ def sentence_subset(paper: Paper, text_ids: Sequence[Any]) -> Paper | None:
     The paper's text table is not built from its JSON records (the paper would lose
     the Doc it keeps for them). Inside a trusted scope, when the paper's Doc is held,
     the subset's Doc is those rows of it, so searching the subset indexes nothing
-    again; else the subset is indexed as any DataFrame-backed paper is.
+    again; else the subset is indexed as any DataFrame-backed paper is. The Doc with the
+    rows of the tables keeps all of those rows, as the subset keeps the tables.
     """
     text = table_frame(paper, "text")
     if text is None:
@@ -237,15 +241,25 @@ def sentence_subset(paper: Paper, text_ids: Sequence[Any]) -> Paper | None:
     sub = paper.copy(deep=False)
     sub["text"] = text[keep]
     token = trusted_token()
-    doc = Doc.held(paper) if token is not None else None
-    if doc is not None and doc.n == len(text) and "text_id" in doc.columns:
-        # one Doc row per sentence (a merge that repeats rows is left to the build)
-        tids = pd.Series(doc.values("text_id"), dtype=object)
-        rows = [i for i, k in enumerate(tids.isin(wanted).to_numpy(dtype=bool)) if k]
-        if rows == [i for i, k in enumerate(keep) if k]:
-            view = Doc.from_frame(doc.base_frame().take(rows).reset_index(drop=True), sub.paper_id)
-            _derived(sub)["doc"] = (_deps(sub), token, view)
-            watch_paper(sub, True)
+    if token is None:
+        return sub
+    n = len(text)
+    kept = [i for i, k in enumerate(keep) if k]
+    plain = Doc.held(paper)
+    # one Doc row per sentence (a merge that repeats rows is left to the build)
+    if plain is None or plain.n != n or "text_id" not in plain.columns:
+        return sub
+    tids = pd.Series(plain.values("text_id"), dtype=object)
+    if kept != [i for i, k in enumerate(tids.isin(wanted).to_numpy(dtype=bool)) if k]:
+        return sub
+    for tables, doc in ((False, plain), (True, Doc.held(paper, True))):
+        if doc is None:
+            continue
+        # the rows of the tables stand after the sentences
+        rows = [*kept, *range(n, doc.n)]
+        view = Doc.from_frame(doc.base_frame().take(rows).reset_index(drop=True), sub.paper_id)
+        _derived(sub)[_DOC_KEYS[tables]] = (_deps(sub, tables), token, view)
+    watch_paper(sub, True)
     return sub
 
 
@@ -455,6 +469,7 @@ class Doc:
     text: list[str | None]  #: the stage-0 field: each sentence, as a string
     header: list[str | None]
     section_type: list[Any]
+    kind: list[Any] | None
     all: int
     body: int  #: the rows outside the references (what a search skips by default)
 
@@ -477,6 +492,7 @@ class Doc:
         "body",
         "columns",
         "header",
+        "kind",
         "missing",
         "n",
         "paper_id",
@@ -504,44 +520,51 @@ class Doc:
     # -- construction ------------------------------------------------------------------
 
     @classmethod
-    def of(cls, paper: Paper) -> Doc:
-        """*paper*'s Doc: the cached one when it may be trusted, else a new one (kept)."""
+    def of(cls, paper: Paper, tables: AddRows | None = None) -> Doc:
+        """*paper*'s Doc: the cached one when it may be trusted, else a new one (kept).
+
+        With *tables* (:func:`metacheck.text.table_text.with_table_lines`, which the core
+        cannot import), the Doc also has the rows of the paper's tables as lines of text
+        after its sentences, and the columns ``place`` and ``table_id``. It is a Doc of its
+        own beside the other one.
+        """
         token = trusted_token()
-        held = cls.held(paper)
+        held = cls.held(paper, tables is not None)
         if held is not None:
             if token is not None:
                 watch_paper(paper, False)  # the mutation check (CI), else nothing
             return held
         with _paper_lock(paper):
-            held = cls.held(paper)
+            held = cls.held(paper, tables is not None)
             if held is not None:
                 if token is not None:
                     watch_paper(paper, False)
                 return held
             derived = _derived(paper)
-            doc = cls._build(paper)
+            doc = cls._build(paper) if tables is None else cls._build_tables(paper, tables)
             count("doc_builds")
             # what it was built from, read after the build (which may build a table).
             # Kept only when a later call can be served from it: outside a trusted
             # scope a DataFrame-backed Doc never is, and would keep old frames alive.
-            deps = _deps(paper)
+            deps = _deps(paper, tables is not None)
+            key = _DOC_KEYS[tables is not None]
             if token is not None or _all_raw(deps):
-                derived["doc"] = (deps, token, doc)
+                derived[key] = (deps, token, doc)
             else:
-                derived.pop("doc", None)
+                derived.pop(key, None)
             if token is not None:
                 watch_paper(paper, True)
             return doc
 
     @classmethod
-    def held(cls, paper: Paper) -> Doc | None:
+    def held(cls, paper: Paper, tables: bool = False) -> Doc | None:
         """*paper*'s cached Doc when it may be trusted (as :meth:`of` serves it), else
         ``None``; builds nothing."""
-        hit = _derived(paper).get("doc")
+        hit = _derived(paper).get(_DOC_KEYS[tables])
         if hit is None:
             return None
         deps, built_in, doc = hit
-        if _same_deps(deps, _deps(paper)) and (
+        if _same_deps(deps, _deps(paper, tables)) and (
             _all_raw(deps) or (built_in is not None and built_in == trusted_token())
         ):
             return doc  # type: ignore[no-any-return]
@@ -561,6 +584,13 @@ class Doc:
         frame = merge_sections(_paper_table(paper, "text"), lambda: _paper_table(paper, "section"))
         if (frame.columns == "text").sum() == 1:  # a repeated text column gives no Doc
             frame = unbreak_known_hosts(frame)
+        return cls.from_frame(frame, paper.paper_id)
+
+    @classmethod
+    def _build_tables(cls, paper: Paper, add_rows: AddRows) -> Doc:
+        """The Doc of the paper's sentences and the rows of its tables."""
+        doc = cls.of(paper)
+        frame = add_rows(doc.base_frame(), paper, lambda: _paper_table(paper, "section"))
         return cls.from_frame(frame, paper.paper_id)
 
     @classmethod
@@ -608,6 +638,7 @@ class Doc:
         d.text = [_as_str(v) for v in joined.text.column("text").tolist()]
         d.header = joined.section_values("header")
         d.section_type = joined.section_values("section_type")
+        d.kind = joined.text.column("kind").tolist() if "kind" in joined.text.wanted else None
         d._finish()
         return d
 
@@ -635,6 +666,7 @@ class Doc:
         d.text = [_as_str(v) for v in frame["text"].tolist()]
         d.header = [_as_str(v) for v in frame["header"].tolist()]
         d.section_type = frame["section_type"].tolist()
+        d.kind = frame["kind"].tolist() if "kind" in frame.columns else None
         d._finish()
         return d
 
@@ -681,9 +713,15 @@ class Doc:
     def _finish(self) -> None:
         self.all = (1 << self.n) - 1
         body = 0
+        kinds = getattr(self, "kind", None)
         for i, t in enumerate(self.section_type):
-            if not (isinstance(t, str) and t == "references"):
-                body |= 1 << i
+            if isinstance(t, str) and t == "references":
+                continue
+            if kinds is not None:
+                k = kinds[i]
+                if isinstance(k, str) and k.lower() == "reference":
+                    continue
+            body |= 1 << i
         self.body = body
 
     # -- columns -----------------------------------------------------------------------
@@ -1027,8 +1065,22 @@ def _dep(paper: Paper, name: str) -> tuple[str, Any]:
     return ("table", paper._tables.get(name))
 
 
-def _deps(paper: Paper) -> tuple[Any, ...]:
-    return (paper.paper_id, _dep(paper, "text"), _dep(paper, "section"))
+#: where a paper keeps its Doc, without and with the rows of its tables
+_DOC_KEYS = {False: "doc", True: "doc_tables"}
+#: the tables that the Doc with the rows of the tables reads besides text and section
+_TABLE_DEPS = ("table", "figure", "footnote")
+
+
+def _deps(paper: Paper, tables: bool = False) -> tuple[Any, ...]:
+    pid = paper.paper_id
+    if not tables:
+        return (pid, *(_dep(paper, name) for name in ("text", "section")))
+    # of the info table only the schema version is read, which says how headers are stored
+    info = paper.info
+    known = isinstance(info, pd.DataFrame) and len(info) and "schema_version" in info.columns
+    version = as_str(info["schema_version"].iloc[0]) if known else None
+    source = (type(pid), pid, version)
+    return (source, *(_dep(paper, name) for name in ("text", "section", *_TABLE_DEPS)))
 
 
 def _same_deps(a: tuple[Any, ...], b: tuple[Any, ...]) -> bool:
@@ -1038,8 +1090,8 @@ def _same_deps(a: tuple[Any, ...], b: tuple[Any, ...]) -> bool:
 
 
 def _all_raw(deps: tuple[Any, ...]) -> bool:
-    """Whether text and section were JSON records (which no caller edits in place)."""
-    return bool(deps[1][0] == _RAW and deps[2][0] == _RAW)
+    """Whether the tables were JSON records (which no caller edits in place), or absent."""
+    return all(d[0] == _RAW or (d[0] == "table" and d[1] is None) for d in deps[1:])
 
 
 # -- Docs -------------------------------------------------------------------------------
@@ -1053,18 +1105,18 @@ class Docs:
     docs: tuple[Doc, ...]
     papers: tuple[Paper, ...]
 
-    def __init__(self, papers: Sequence[Paper]) -> None:
+    def __init__(self, papers: Sequence[Paper], tables: AddRows | None = None) -> None:
         # F6: papers that share an ID are renamed once, here (a no-op without repeats)
         self.papers = tuple(resolve(list(papers), stacklevel=5))
-        self.docs = tuple(Doc.of(p) for p in self.papers)
+        self.docs = tuple(Doc.of(p, tables) for p in self.papers)
 
     @classmethod
-    def of(cls, paper: Any) -> Docs:
-        """The Docs of a paper or a paper list."""
+    def of(cls, paper: Any, tables: AddRows | None = None) -> Docs:
+        """The Docs of a paper or a paper list (with *tables*, see :meth:`Doc.of`)."""
         if isinstance(paper, Paper):
-            return cls([paper])
+            return cls([paper], tables)
         if isinstance(paper, PaperList) or (is_paper_list(paper) and not isinstance(paper, str)):
-            return cls(list(paper.values()) if isinstance(paper, Mapping) else list(paper))
+            return cls(list(paper.values()) if isinstance(paper, Mapping) else list(paper), tables)
         raise TypeError("paper must be a paper or paperlist object.")
 
     @classmethod
@@ -1115,14 +1167,16 @@ class Docs:
         from metacheck._r.frames import bind_rows
 
         order: dict[str, None] = {}
-        merged = False
+        last: dict[str, None] = {}
         for d in self.docs:
             cols = list(d.base_frame().columns)
-            if cols[-2:] == ["header", "section_type"]:
-                cols, merged = cols[:-2], True
+            # (the columns of a Doc with the rows of the tables stand after these two)
+            for added in (["place", "table_id"], ["header", "section_type"]):
+                if cols[-2:] == added:
+                    cols = cols[:-2]
+                    last = {**dict.fromkeys(added), **last}
             order.update(dict.fromkeys(cols))
-        if merged:
-            order.update(dict.fromkeys(["header", "section_type"]))
+        order.update(last)
         frame = bind_rows([d.base_frame().iloc[0:0] for d in self.docs])
         frame = frame.loc[:, [c for c in order if c in frame.columns]]
         for m in REQUIRED:

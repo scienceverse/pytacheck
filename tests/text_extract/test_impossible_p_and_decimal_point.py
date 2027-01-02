@@ -6,14 +6,27 @@ Port of the new tests of ``tests/testthat/test-text-extractors.R`` and ``test-mo
 
 from __future__ import annotations
 
+import pandas as pd
 import pytest
 
 import metacheck as pc
 from metacheck.module import module_run
-from metacheck.stats.helpers import _TEST_STAT_PATTERN
+from metacheck.stats.helpers import _TEST_STAT_PATTERN, _stat_numeric_text
 from metacheck.text.extract import _p_extract, extract_eq, extract_p_values
 
 pytestmark = pytest.mark.filterwarnings("ignore::UserWarning")
+
+
+def test_extract_eq_reads_only_a_leading_numeric_en_dash_as_a_sign() -> None:
+    eq = extract_eq(
+        "t(20) = –2.1, d ≈ – .50, b ~ –.4, r ≤ – 1, beta = -2.3, "
+        "95% CI = [–2.1, –1.8], a = –-, c = –."
+    )
+    assert eq["lhs"].tolist() == ["t", "d", "b", "r", "beta", "95% CI"]
+    assert eq["rhs"].tolist() == ["-2.1", "-.50", "-.4", "-1", "-2.3", "[–2.1, –1.8]"]
+    p = pc.test_paper("An effect, t(28) = –2.15, p = –.04, d = –0.80.")
+    assert extract_p_values(p).empty
+    assert module_run(p, "stat_p_exact").table["impossible"].tolist() == [True]
 
 
 def test_stat_p_exact_lists_impossible_p_values() -> None:
@@ -81,6 +94,116 @@ def test_a_raised_dot_between_two_digits_is_a_decimal_point() -> None:
         ]
     )
     assert extract_p_values(pl)["p_value"].tolist() == [0.0079, 0.039]
+
+
+def test_spaced_p_value_with_its_own_comparison_and_test() -> None:
+    txt = [
+        "P value = 2.7e−06.",
+        "Adjusted p value = .10.",
+        "t(18) = 4.899, p value < .001; a p value < .001 was our criterion.",
+        "P value > .12, F(1, 21) = 1.3.",
+        "We considered a P value < 0.02 significant.",
+        "Asterisks mean p value < .01.",
+        "The p value was 0.04.",
+        "p value in group A = .13",
+        "p values < .06",
+        "p-value < .002",
+        "p = .4",
+    ]
+    pv = extract_p_values(txt)
+    assert pv["text_id"].tolist() == [1, 2, 3, 4, 10, 11]
+    assert pv["p_value"].tolist() == pytest.approx([2.7e-6, 0.10, 0.001, 0.12, 0.002, 0.4])
+
+
+@pytest.mark.parametrize("eta", list("𝛈𝜂𝜼𝝶𝞰"))
+def test_math_eta_keeps_its_own_subscript_and_the_next_real_p_value(eta: str) -> None:
+    text = f"F(1, 20) = 5, {eta}2 p = .20, p = .037."
+    paper = pc.test_paper(text)
+    assert extract_p_values(paper)["p_value"].tolist() == [0.037]
+    assert extract_eq(paper)["lhs"].tolist() == ["F", "η2 p", "p"]
+    paper.text["formatted"] = [text.replace(f"{eta}2 p", f"<i>{eta}</i><sup>2</sup> <sub>p</sub>")]
+    assert extract_p_values(paper)["p_value"].tolist() == [0.037]
+    assert module_run(paper, "stat_effect_size").table["es"].tolist() == ["ηp² = .20"]
+    assert paper.text["text"].tolist() == [text]
+
+
+def test_partial_eta_in_a_table_cell_cannot_contribute_a_p_value() -> None:
+    paper = pc.test_paper("Table 1. Effects.")
+    grid = [["Group", "Results"], ["A", "𝜂2 p < .001, p = .42"], ["B", "η² p = .12"]]
+    paper.table = pd.DataFrame(
+        {"table_id": [1], "section_id": [1], "text_id": [1], "contents": [grid]}
+    )
+    assert extract_p_values(paper)["p_value"].tolist() == [0.42]
+
+
+def test_captionless_table_needs_a_p_value_heading_and_keeps_its_missing_text_id() -> None:
+    paper = pc.test_paper(["We observed p = .41."])
+    grid = [
+        ["Group", "Model / P- value", "Adjusted p‐value", "p", "Rate"],
+        ["A", "8.0 × 10−7", "0·012", "0.32", "0.5"],
+        ["B", "1.3e− 04", "2×10⁻⁵", "0.62", "0.2"],
+        ["C", "﹤0.05ᵃ", "10^-7", "0.11", "0.1"],
+        ["D", "0.1–0.2", "1", "0.22", "0.9"],
+    ]
+    paper.table = pd.DataFrame(
+        {"table_id": [1], "section_id": [1], "text_id": [None], "contents": [grid]}
+    )
+    pv = extract_p_values(paper)
+    assert pv["place"].tolist() == ["body"] + ["table_cell"] * 6
+    assert pv["text_id"].iloc[1:].isna().all()
+    assert pv["p_value"].tolist() == pytest.approx(
+        [0.41, 8e-7, 0.012, 1.3e-4, 2e-5, 0.05, 1e-7], abs=1e-14
+    )
+    assert pv["p_comp"].iloc[5] == "<"
+    assert len(module_run(paper, "stat_p_exact").table) == 7
+
+
+def test_p_column_wrap_keeps_a_comparison_in_its_own_column_and_next_row() -> None:
+    paper = pc.test_paper(["Table 1. Effects."])
+    grid = [
+        ["Group", "p", "P-value"],
+        ["A", "<", "0.03 <"],
+        ["B", ".02", ".005"],
+        ["C", ">", "<"],
+        ["D", "", "≤.004"],
+        ["E", ".15", "n.s."],
+    ]
+    paper.table = pd.DataFrame(
+        {"table_id": [1], "section_id": [1], "text_id": [1], "contents": [grid]}
+    )
+    pv = extract_p_values(paper)
+    assert pv["text"].tolist() == [
+        "p = 0.03",
+        "p < .02",
+        "p < .005",
+        "p ≤ .004",
+        "p = .15",
+        "p = n.s.",
+    ]
+
+
+def test_raised_decimals_and_multiplication_by_a_power_of_ten_stay_distinct() -> None:
+    txt = [
+        "F(2, 45) = 3⋅41, p = 0⋅040",
+        "p = 6⋅10−4",
+        "p < 3·10^-4",
+        "p = 2.3 10−5",
+        "p = 1.2 10^-3",
+    ]
+    assert extract_p_values(txt)["p_value"].tolist() == pytest.approx(
+        [0.04, 0.0006, 0.0003, 0.000023, 0.0012]
+    )
+    assert extract_eq(txt)["rhs"].tolist() == [
+        "3.41",
+        "0.040",
+        "6×10-4",
+        "3×10^-4",
+        "2.3×10-5",
+        "1.2×10^-3",
+    ]
+    assert _stat_numeric_text("0⋅10–0⋅20") == "0.10–0.20"
+    for other in ["2 ⋅ 3", "p = .4 10–14", "p = 0.4 10−4", "n = 2.5 10−4"]:
+        assert _stat_numeric_text(other) == other
 
 
 def test_a_p_that_is_the_subscript_of_another_symbol_is_not_a_p_value() -> None:

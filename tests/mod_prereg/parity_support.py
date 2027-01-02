@@ -26,7 +26,9 @@ from tests.httpmock import UPSTREAM_TESTS, fixture_response, r_digest
 
 ROOT = Path(__file__).resolve().parents[2]
 # a table: an R chunk in R, a raw HTML block in pytacheck (D75)
-_R_CHUNK = re.compile(r'\n```(?:\{r\}|\{=html\}\n<div class="datatables).*?\n```\n', re.S)
+_R_CHUNK = re.compile(
+    r'\n```(?:\{r\}|\{=html\}\n<div class="(?:datatables|dt-static-wrap)).*?\n```\n', re.S
+)
 _REDACT = re.compile(r"[?&]page(%5[Bb]size%5[Dd]|\[size\])=100")
 # the contributors osf_info() asks for with each guid: the recordings predate it
 _REDACT_EMBED = re.compile(

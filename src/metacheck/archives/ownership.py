@@ -13,11 +13,12 @@ information:
 - the deposit's files: a software package's layout, installation instructions in its README,
   file names that share words with the paper.
 
-Each link gets one of six labels -- ``own_this`` (made by the authors for this paper),
+Each link gets a label -- ``own_this`` (made by the authors for this paper),
 ``own_earlier_data`` / ``own_earlier_code`` (the authors' own, from earlier work),
-``others_data`` / ``others_code`` (made by other people) and ``not_data`` (not a deposit: a
-preprint, an article, a manuscript) -- with the group (``own``, ``others``, ``not_data``) and
-the step that decided it. repo_check() adds a seventh, ``preregistration``
+``others_data`` / ``others_code`` (made by other people), ``unconfirmed`` (a link only DataCite
+gives, without enough evidence of whose it is) and ``not_data`` (not a deposit: a preprint, an
+article, a manuscript) -- with the group (``own``, ``others``, ``unconfirmed``, ``not_data``) and
+the step that decided it. repo_check() adds one more, ``preregistration``
 (:func:`_own_preregistrations`).
 """
 
@@ -526,12 +527,18 @@ def _paste0(*parts: Any) -> str:
     return "".join("NA" if _na(p) else str(p) for p in parts)
 
 
-def _own_text_context(paper: Any, urls: Sequence[Any]) -> pd.DataFrame:
+def _own_text_context(
+    paper: Any, urls: Sequence[Any], resolved: pd.DataFrame | None = None
+) -> pd.DataFrame:
     """Port of ``.own_text_context()``: the sentences of the main text holding each link.
 
     At most two sentences (``context``), their sections (``sections``, "type:header"), and
     whether those sentences cite other people's work (``cites_others``) or the authors' own
     (``cites_own``: a reference sharing a family name with them).
+
+    *resolved*: the addresses a DOI in this paper leads to (``href``, ``doi``, ``text_id``, from
+    :func:`~metacheck.archives.datacite.unknown_doi_links`). The sentences are then those with the
+    DOI, or the one whose link it is, also when the link stands on a word such as "here".
     """
     urls = list(urls)
     n = len(urls)
@@ -583,15 +590,34 @@ def _own_text_context(paper: Any, urls: Sequence[Any]) -> pd.DataFrame:
         for row_idx, tid_val in enumerate(text_ids):
             if tid_val is not None:
                 tid_to_rows.setdefault(tid_val, []).append(row_idx)
+        by_doi: dict[Any, tuple[Any, Any]] = {}
+        doi_rows: dict[str, set[int]] = {}
+        if resolved is not None and len(resolved):
+            from metacheck.archives.datacite import _datacite_mentions
+
+            for h, d, t in zip(resolved["href"], resolved["doi"], resolved["text_id"], strict=True):
+                by_doi.setdefault(h, (d, t))
+            for j, d in _datacite_mentions(texts):
+                doi_rows.setdefault(d, set()).add(j)
         for i in range(n):
             nd = needles[i]
             if nd is None:
                 continue
-            hit = [
-                j
-                for j in range(len(texts))
-                if texts[j] is not None and nd in (squeezed[j] or "") and not refs[j]
-            ]
+            doi = by_doi.get(urls[i])
+            if doi is not None:
+                with_doi = doi_rows.get(doi[0], set())
+                hit = [
+                    j
+                    for j in range(len(texts))
+                    if not refs[j]
+                    and (j in with_doi or (text_ids[j] is not None and text_ids[j] == doi[1]))
+                ]
+            else:
+                hit = [
+                    j
+                    for j in range(len(texts))
+                    if texts[j] is not None and nd in (squeezed[j] or "") and not refs[j]
+                ]
             if not hit and url_tids:
                 matched_tids = [utid for uh, utid in url_tids if nd in uh]
                 hit = [
@@ -1177,9 +1203,14 @@ def _own_not_this(ownership: Any, reg_parent: Mapping[str, str] | None = None) -
     out = [
         (p, u)
         for s, lb, p, u in zip(src, lab, pids, urls, strict=True)
-        if s == "text"
-        and lb is not None
-        and (re.match(r"^(others|own_earlier)", str(lb)) or lb == "preregistration")
+        if (
+            s == "text"
+            and lb is not None
+            and (re.match(r"^(others|own_earlier)", str(lb)) or lb == "preregistration")
+        )
+        # a deposit that only DataCite links to the paper is checked only when there is evidence
+        # that the authors made it for this paper
+        or (s == "datacite" and lb != "own_this")
     ]
     if not out:
         return none
@@ -1188,7 +1219,7 @@ def _own_not_this(ownership: Any, reg_parent: Mapping[str, str] | None = None) -
         own = {
             (p, u)
             for s, lb, p, u in zip(src, lab, pids, urls, strict=True)
-            if s == "text" and lb == "own_this"
+            if s in ("text", "datacite") and lb == "own_this"
         }
         for r in regs:
             p = next(p for p, u in out if u == r)
@@ -1306,7 +1337,7 @@ def _own_preregistrations(
         _col(ownership, "repo_type"),
     )
     k = [
-        s == "text" and lb == "own_this" and t == "osf"
+        s in ("text", "datacite") and lb == "own_this" and t == "osf"
         for s, lb, t in zip(src, lab, rtype, strict=True)
     ]
     if not any(k):
@@ -2203,13 +2234,13 @@ def _tok(o: str) -> list[str]:
 def _repo_ownership(x: pd.DataFrame, pf: Mapping[str, Any]) -> pd.DataFrame:
     """Port of ``.repo_ownership()``: whose deposit is each repository link?
 
-    *x* has one row per link: ``source`` ("text" or "reference"), ``repo_url``, ``repo_type``,
+    *x* has one row per link: ``source`` ("text", "reference", or "datacite" for a deposit that
+    only DataCite links to the paper), ``repo_url``, ``repo_type``,
     the citing text (``context``, ``sections`` for the main text; ``ref_text``, ``ref_authors``,
     ``ref_year``, ``ref_title``, ``citing``, ``citing_sections`` for the reference list), and the
     deposit's record and files (see :data:`_own_columns`); missing columns count as unknown.
-    *pf* is the paper's facts (:func:`_own_paper_facts`). Returns *x* with ``ownership`` (one
-    of six labels), ``ownership_group`` ("own", "others" or "not_data") and
-    ``ownership_reason``.
+    *pf* is the paper's facts (:func:`_own_paper_facts`). Returns *x* with ``ownership``,
+    ``ownership_group`` ("own", "others", "not_data" or "unconfirmed") and ``ownership_reason``.
     """
     x = pd.DataFrame(x).reset_index(drop=True).copy()
     n = len(x)
@@ -2236,6 +2267,13 @@ def _repo_ownership(x: pd.DataFrame, pf: Mapping[str, Any]) -> pd.DataFrame:
     yr = None if pyear is None else _chr(float(pyear))
     labels: list[str] = []
     reasons: list[str] = []
+    target = None
+    if "datacite" in _col(x, "source"):
+        from metacheck.db.doi import doi_clean
+
+        target = _chr(doi_clean(pdoi))
+        target = None if target is None else target.lower()
+    preprint_rx = "^10\\.(" + _own_preprint_prefixes + "|17605/osf\\.io)/"
     for i in range(n):
         g = {cc: c[cc][i] for cc in _own_columns}
         rtype = _chr(g["repo_type"])
@@ -2359,8 +2397,27 @@ def _repo_ownership(x: pd.DataFrame, pf: Mapping[str, Any]) -> pd.DataFrame:
         #    its title's words), relates to its DOI, or the reference's title begins "Data for"
         rel = _chr(g["dep_related"])
         dc = _paste0(g["dep_title"]) + " " + _paste0(g["dep_description"])
+        # A deposit that only DataCite links to the paper: no sentence of the paper is about it.
+        # Dryad names the papers that reused the data as "article" beside the "primary_article",
+        # and other repositories name the papers that cite them too. Only a primary article or a
+        # supplement says which paper a deposit belongs to, before any mention in the record. A
+        # preprint named beside the article need not be another study; the DOI we asked for
+        # counts also when it is a preprint's. A README can cite a paper, or say that it
+        # "accompanies the paper", when the deposit is another study's.
+        reverse = source == "datacite"
+        primary = (
+            [
+                v
+                for v in _own_rel_dois(rel, "primary_article|IsSupplementTo")
+                if v == target or not _g(preprint_rx, v, perl=True)
+            ]
+            if reverse
+            else []
+        )
         names_paper = (
-            _own_title_in(ptitle, rd)
+            (primary == [target] if primary else _own_title_in(ptitle, _chr(g["dep_title"])))
+            if reverse
+            else _own_title_in(ptitle, rd)
             or _own_doi_in(pdoi, rd)
             or _own_title_in(ptitle, dc)
             or _own_doi_in(pdoi, dc)
@@ -2407,7 +2464,7 @@ def _repo_ownership(x: pd.DataFrame, pf: Mapping[str, Any]) -> pd.DataFrame:
                 )
                 or accompanies
             )
-        names_paper = names_paper or named_after
+        names_paper = names_paper or (named_after and not reverse)
 
         # authorship: a family name of the paper's authors among the reference's authors, the
         # deposit's creators (20 at most: community software lists many), the OSF
@@ -2535,10 +2592,14 @@ def _repo_ownership(x: pd.DataFrame, pf: Mapping[str, Any]) -> pd.DataFrame:
         d = [
             v
             for v in _own_rel_dois(rel, _SUPP_REL)
-            if not _g("^10\\.(" + _own_preprint_prefixes + "|17605/osf\\.io)/", v, perl=True)
+            if not _g(preprint_rx, v, perl=True)
             and not _g("^10\\.5281/|^10\\.6084/|^10\\.5061/", v)
         ]
-        other_paper = bool(d) and pdoi is not None and pdoi not in d
+        other_paper = (
+            bool(primary) and target not in primary
+            if reverse
+            else bool(d) and pdoi is not None and pdoi not in d
+        )
         this_paper = False
         if pdoi is not None:
             cff = _chr(g["cff_dois"])
@@ -2549,7 +2610,7 @@ def _repo_ownership(x: pd.DataFrame, pf: Mapping[str, Any]) -> pd.DataFrame:
                 else ""
             )
             this_paper = pdoi in dd or _g(_ACCOMPANIES_DESC, txt, perl=True)
-        names_paper = names_paper or this_paper
+        names_paper = names_paper or (this_paper and not reverse)
         # a software paper's own repository: its name is a word of the paper's title (#710)
         title_names_repo = _own_title_names_repo([href], [rtype], ptitle)[0]
         old_osf_others = rtype == "osf" and gap_years is not None and gap_years < -5 and not author
@@ -2728,6 +2789,9 @@ def _repo_ownership(x: pd.DataFrame, pf: Mapping[str, Any]) -> pd.DataFrame:
                 o,
                 "the sentence says it is taken from elsewhere, and only the institute is shared",
             ),
+            # a link is taken for the paper's own unless shown otherwise because the paper gives
+            # it; a DataCite search has no such evidence
+            (reverse, "unconfirmed", "the available record does not establish ownership"),
             (
                 gh_release and known_not_author and not presented,
                 "others_code",
@@ -2741,7 +2805,9 @@ def _repo_ownership(x: pd.DataFrame, pf: Mapping[str, Any]) -> pd.DataFrame:
     x["ownership"] = _ser(labels, "chr")
     x["ownership_group"] = _ser(
         [
-            "own" if lb.startswith("own") else "others" if lb.startswith("others") else "not_data"
+            lb
+            if lb == "unconfirmed"
+            else next((g for g in ("own", "others") if lb.startswith(g)), "not_data")
             for lb in labels
         ],
         "chr",

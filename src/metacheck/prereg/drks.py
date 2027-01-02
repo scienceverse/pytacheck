@@ -14,6 +14,7 @@ from metacheck.prereg.readers import (
     _prereg_fields_row,
     _prereg_get_html,
     _prereg_html_value,
+    _prereg_no_record,
     _prereg_read,
     _prereg_registry_fields,
     _prereg_timing,
@@ -51,7 +52,8 @@ def _drks_fetch(id: str) -> Any:
     if isinstance(doc, str):
         return doc
     if not doc.xpath("//dt[normalize-space()='DRKS-ID:']"):
-        return "not found on DRKS"
+        # a number it does not have leads to its error page (checked 2026-12-28)
+        return _prereg_no_record(doc, "DRKS", "No study data for the given DRKS ID")
     return doc
 
 

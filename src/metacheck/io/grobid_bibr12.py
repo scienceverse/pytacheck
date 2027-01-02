@@ -63,8 +63,6 @@ from metacheck.io.grobid import (
     _header_text,
     _html_refs,
     _na,
-    _print_hrefs_at,
-    _printed_before,
     _r_max,
     _series_list,
     _tei_authors,
@@ -585,8 +583,22 @@ def _grobid_to_bibr12(
         if grepl(label_rx, c, ignore_case=True) or _tolower(c).startswith(_tolower(h)):
             continue
         caption[i] = f"{h} {c}"
+    # notes below a table, which Grobid keeps apart from figDesc ("* p < .05")
+    float_notes = [xml_find_all(f, "./note[not(@place='foot')]") for f in floats]
+    for i, ns in enumerate(float_notes):
+        below = " ".join(t for t in (_squish(xml_text(n)) for n in ns) if t)
+        if below:
+            start = float_head[i] if caption[i] is None else caption[i]
+            caption[i] = trimws(f"{start} {below}")
     cap_idx = [i for i, c in enumerate(caption) if c is not None]
     note_text = [_squish(xml_text(n)) for n in notes]
+
+    def _cap_markup(i: int) -> str:
+        parts: list[str] = []
+        if desc[i] is not None:
+            parts.append(as_character(desc[i]))
+        parts.extend(as_character(n) for n in float_notes[i])
+        return " ".join(parts)
 
     # the text table, and the TEI markup of each row to find <ref>s in
     n_body = len(body["text"])
@@ -595,7 +607,7 @@ def _grobid_to_bibr12(
     markup: list[Any] = [
         *body["formatted"],
         *([None] * n_bib),
-        *(as_character(desc[i]) for i in cap_idx),
+        *(_cap_markup(i) for i in cap_idx),
         *(as_character(n) for n in notes),
     ]
     text_id = list(range(1, len(text) + 1))
@@ -613,6 +625,22 @@ def _grobid_to_bibr12(
 
     # figures, tables and footnotes: 1-based positions in document order ----
     float_label = _na_if_empty([gsub(r"\s", "", _xml_find1_text(f, "./label")) for f in floats])
+    import re as _re
+
+    _num_head_rx = _re.compile(
+        r"\b(?:(?:fig(?:ure)?s?|tab(?:le)?)\b\.?\s*([0-9]+)|"
+        r"(?:f i g u r e|t a b l e)\s*([0-9](?: ?[0-9])?)\b)",
+        _re.IGNORECASE,
+    )
+    for i, (fl, fh) in enumerate(zip(float_label, float_head, strict=True)):
+        if fl is not None and _re.fullmatch(r"[0-9]+", fl) and fh:
+            m = _num_head_rx.search(fh)
+            num_found = None
+            if m is not None:
+                raw_n = m.group(1) or m.group(2)
+                num_found = raw_n.replace(" ", "") if raw_n else None
+            if num_found is not None or fl not in fh:
+                float_label[i] = num_found
     float_page: list[int | None] = []
     for f in floats:
         coords = xml_attr(f, "coords")
@@ -650,6 +678,7 @@ def _grobid_to_bibr12(
         "footnote_id": list(range(1, len(notes) + 1)),
         "label": _na_if_empty([xml_attr(n, "n") for n in notes]),
         "text_id": note_text_id,
+        "type": _na_if_empty([xml_attr(n, "type") for n in notes]),
     }
 
     # references ----
@@ -734,20 +763,21 @@ def _grobid_to_bibr12(
         else:
             target_id.append(lookup.get(str(sub("^#", "", target))))
 
-    # URLs, cleaned up as the older conversion does ----
+    # URLs, keeping link text and appending the address when needed (metacheck 0.6.1.34) ----
     href: list[Any] = gsub(r"\.$", "", gsub(r"\s", "", [u[1] for u in urls]))
     link_text: list[Any] = [u[2] for u in urls]
-    strip_scheme = gsub("^https?://", "", href)
-    link_nospace = gsub("^https?://", "", gsub(r"\s", "", link_text))
-    # each link is printed at its own place, in its own row (U28)
-    occurrence = [
-        _printed_before(node, u[2], squish=True) for node, u in zip(url_nodes, urls, strict=True)
-    ]
-    text, shown = _print_hrefs_at(text, text_id, link_text, href, [u[3] for u in urls], occurrence)
-    link_text = [
-        None if (a is not None and b is not None and a == b) else lt
-        for a, b, lt in zip(strip_scheme, link_nospace, link_text, strict=True)
-    ]
+    same = _link_text_is_url(link_text, href)
+    url_tids = [u[3] for u in urls]
+    seen_tids = list(dict.fromkeys(url_tids))
+    for tid in seen_tids:
+        idxs = [k for k, t in enumerate(url_tids) if t == tid]
+        text[tid - 1] = _print_link_urls(
+            text[tid - 1],
+            [link_text[k] for k in idxs],
+            [href[k] for k in idxs],
+            [same[k] for k in idxs],
+        )
+    link_text = [None if s else lt for s, lt in zip(same, link_text, strict=True)]
 
     # where each item is printed in its sentence, when that is unambiguous
     def span(tids: Sequence[Any], xs: Sequence[Any]) -> tuple[list[Any], list[Any]]:
@@ -765,10 +795,7 @@ def _grobid_to_bibr12(
         return starts, ends
 
     xref_start, xref_end = span([x[3] for x in xrefs], [x[2] for x in xrefs])
-    # the text now prints each href (a relative link: as the paper prints it)
-    url_start, url_end = span(
-        [u[3] for u in urls], [h if p is None else p for p, h in zip(shown, href, strict=True)]
-    )
+    url_start, url_end = span(url_tids, href)
 
     # authors and their affiliations ----
     au = _tei_authors(xml, all_affiliations=True)
@@ -792,7 +819,7 @@ def _grobid_to_bibr12(
         "given": _na_if_empty(au_col("given")),
         "family": _na_if_empty(au_col("family")),
         "email": _na_if_empty(au_col("email")),
-        "corresponding": [False] * n_au,
+        "corresponding": [bool(c) if not _na(c) else False for c in au_col("corresponding")],
         "orcid": orcid,
         "role": [[] for _ in range(n_au)],
         "credit_roles": [[] for _ in range(n_au)],
@@ -864,7 +891,7 @@ def _grobid_to_bibr12(
     if doc is not None:
         from metacheck.text.extract import eq_table
 
-        eq = eq_table(doc)
+        eq = eq_table(doc, normalise=True)
     else:
         tmp = Paper(paper_id)
         tmp.text = pd.DataFrame(
@@ -977,3 +1004,102 @@ def _as_integer(x: Sequence[Any]) -> list[int | None]:
     """``as.integer()`` of a character vector (``None`` for NA)."""
     values = coerce_column(pd.Series(list(x), dtype=object), "integer").tolist()
     return [None if _na(v) else int(v) for v in values]
+
+
+def _link_text_is_url(link_text: Sequence[Any], href: Sequence[Any]) -> list[bool]:
+    """Port of ``R/import-grobid-bibr12.R::.link_text_is_url()``."""
+    import re
+
+    def key(v: Any) -> str | None:
+        if v is None:
+            return None
+        s = re.sub(r"[\s-]+", "", str(v)).lower()
+        s = re.sub(r"^(?:(?:https?|ftp)://|mailto:)", "", s)
+        s = re.sub(r"^(?:doi:|(?:dx\.)?doi\.org/(?:doi:)?|www\.)", "", s)
+        return re.sub(r"[\].,;:)/]+$", "", s)
+
+    out: list[bool] = []
+    for lt, h in zip(link_text, href, strict=True):
+        shown = key(lt)
+        url = key(h)
+        if not shown or url is None:
+            out.append(False)
+        else:
+            out.append(shown == url or (bool(re.search(r"[./]", shown)) and url.startswith(shown)))
+    return out
+
+
+def _url_is_printed(href: str, text: str) -> bool:
+    """Port of ``R/import-grobid-bibr12.R::.url_is_printed()``."""
+    import re
+
+    bare = re.sub(r"^https?://", "", href)
+    if not bare:
+        return False
+    pos = 0
+    while True:
+        at = text.find(bare, pos)
+        if at < 0:
+            return False
+        rest = text[at + len(bare) :]
+        if not re.match(r"^/?[A-Za-z0-9_=&?%-]", rest):
+            return True
+        pos = at + 1
+
+
+def _print_link_urls(
+    text: str | None,
+    link_text: Sequence[Any],
+    href: Sequence[Any],
+    same: Sequence[bool],
+) -> str | None:
+    """Port of ``R/import-grobid-bibr12.R::.print_link_urls()``."""
+    import re
+
+    if text is None:
+        return None
+    done = ""
+    todo = text
+    after: list[tuple[int, str]] = []
+    scheme_rx = re.compile(r"^(?:https?|ftp)://", re.IGNORECASE)
+    valid_host_rx = re.compile(
+        r"^[a-z]+://[^/?#]*[A-Za-z0-9]\.[A-Za-z][A-Za-z0-9-]*\.?(?::[0-9]+)?(?:[/?#]|$)",
+        re.IGNORECASE,
+    )
+    for lt, h, is_same in zip(link_text, href, same, strict=True):
+        if not h or not lt:
+            continue
+        if scheme_rx.match(h) and not valid_host_rx.match(h):
+            continue
+        at = todo.find(lt)
+        if at < 0:
+            continue
+        done += todo[:at]
+        todo = todo[at + len(lt) :]
+        if is_same:
+            m_close = re.search(r"([\].,;:)]*)$", lt)
+            close = m_close.group(1) if m_close else ""
+            if close and h.endswith(close):
+                close = ""
+            shown = h + close
+        else:
+            m_rest = re.match(r"(?:[A-Za-z0-9]|[.,](?=[0-9]))+", todo)
+            inside = len(m_rest.group(0)) if m_rest else 0
+            if inside:
+                stop = 0
+            else:
+                m_stop = re.search(r"([.,;:]*)$", lt)
+                stop = len(m_stop.group(1)) if m_stop else 0
+            after.append((len(done) + len(lt) + inside - stop, h))
+            shown = lt
+        done += shown
+    result = done + todo
+    shift = 0
+    for pos, h in after:
+        if _url_is_printed(h, result):
+            continue
+        add = f" ({h})"
+        idx = pos + shift
+        result = result[:idx] + add + result[idx:]
+        shift += len(add)
+    return result

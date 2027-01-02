@@ -360,9 +360,9 @@ def test_dryad_oauth_unreachable_is_a_failed_request() -> None:
         dryad_auth("cid", "secret")
         with pytest.raises(ConnectionError):
             _dryad_headers({"url": "https://datadryad.org/api/v2/x", "headers": {}})
-        with pytest.warns(UserWarning, match="could not be found on Dryad"):
+        with pytest.warns(UserWarning, match="could not be read: Dryad did not answer"):
             info = _dryad_info("10.5061/dryad.x")
-    assert info["error"].tolist() == ["unfound"]
+    assert info["error"].tolist() == ["unreachable"]
 
 
 def _revoking_router(router: object, tokens: list[str]) -> list[str]:
@@ -431,9 +431,9 @@ def test_dryad_oauth_reauthenticates_once_after_invalid_token(tmp_path: Path) ->
     with respx.mock(assert_all_called=False) as router:
         dryad._TOKENS.clear()
         seen = _revoking_router(router, ["a", "b", "c"])  # only the third is accepted
-        with pytest.warns(UserWarning, match="could not be found on Dryad"):
+        with pytest.warns(UserWarning, match="could not be read: Dryad answered HTTP 401"):
             info = _dryad_info("10.5061/dryad.x")
-        assert info["error"].tolist() == ["unfound"]  # one re-authentication only
+        assert info["error"].tolist() == ["HTTP 401"]  # one re-authentication only
         assert seen == ["Bearer a", "Bearer b"]
 
 

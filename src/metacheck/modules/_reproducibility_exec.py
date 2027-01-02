@@ -346,7 +346,7 @@ def _execute(
     # _repro_upgrade_stan_in_r())
     stan_in_r: list[tuple[str, str]] = []
     texts = list(code_text_list.values())
-    for k, (fn, txt) in enumerate(code_text_list.items()):
+    for k, (fn, txt) in enumerate([] if no_time else code_text_list.items()):
         up = rec._repro_upgrade_stan_in_r(txt)
         if not up["changes"]:
             continue
@@ -395,6 +395,7 @@ def _execute(
             replace_env_calls=replace_env_calls,
             run_dirs=r_run_dirs,
             prepend=prepend,
+            write=not no_time,
         )
 
     dbg(f"writing {len(code_text_list)} rewritten script(s) into the layout ...")
@@ -559,8 +560,12 @@ def _execute(
     #    predicted to be missing does not stop a script from being run: the prediction is
     #    often wrong (a read inside if (file.exists()), a name built at run time), and
     #    running the script gives its real outcome and error.
+    # Nor is a script that needs files left out as a program's records.
+    r_needs_left_out = layout._repro_needs_left_out(structure_df, code_text_list, "R")
+    held = set(h._chr_col(r_needs_left_out, "script"))
+    r_held = [f in held for f in file_names]
     parses_named = pd.Series(
-        [r and s is None for r, s in zip(runs_as_r, sniff_type, strict=True)],
+        [r and s is None and not x for r, s, x in zip(runs_as_r, sniff_type, r_held, strict=True)],
         index=file_names,
         dtype=bool,
     )
@@ -574,7 +579,10 @@ def _execute(
     # _repro_run_by_source() for when a sourced script still runs on its own. A test is not
     # run, so what it sources is not run by it either.
     can_run = pd.Series(
-        [r and s != "not_analysis" for r, s in zip(runs_as_r, sniff_type, strict=True)],
+        [
+            r and s != "not_analysis" and not x
+            for r, s, x in zip(runs_as_r, sniff_type, r_held, strict=True)
+        ],
         index=file_names,
         dtype=bool,
     )
@@ -628,7 +636,7 @@ def _execute(
     if state.get("script_deadline") is None:
         state["script_deadline"] = core._repro_deadline(total_timeout)
     # the run folder before the first script runs, hashed; before the scripts' time starts
-    _repro_prov_note_before_run(a.get("prov"), run_tbl, sandbox_root)
+    _repro_prov_note_before_run(a.get("prov"), None if no_time else run_tbl, sandbox_root)
     # the files there before the run, to see which a script wrote (see the end)
     r_names_before = layout._repro_sandbox_names(sandbox_root)
     run_results = run_r_scripts(run_tbl, run_order_names)
@@ -1177,8 +1185,11 @@ def _execute(
     _set_col(run_results, "outcome", outcome)
     _set_col(run_results, "error_type", error_type)
     # Stopped on a file the repository lists but that we did not download, such as one
-    # over the size limit: the script could not be tried (#568).
-    r_not_downloaded = layout._repro_not_downloaded(run_results, structure_df)
+    # over the size limit: the script could not be tried (#568). A script that needs files left
+    # out as a program's records was not run.
+    r_not_downloaded = bind_rows(
+        [layout._repro_not_downloaded(run_results, structure_df), r_needs_left_out]
+    )
     nd = set(h._chr_col(r_not_downloaded, "script"))
     relabel([f in nd for f in rr_names], "not_downloaded")
     _set_col(run_results, "outcome", outcome)

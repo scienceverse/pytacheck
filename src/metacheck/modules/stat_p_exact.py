@@ -17,7 +17,7 @@ from metacheck.report import collapse_section, format_ref, scroll_table
 # R: format_ref(apa), rendered by R's bibentry html style.
 _APA_REF = (
     "American Psychological Association (2020). <em>Publication manual of the American "
-    "Psychological Association</em>, 7 edition. American Psychological Association."
+    "Psychological Association</em>, Seventh edition. American Psychological Association."
 )
 
 # The threshold words cannot always tell a sentence that sets a threshold from one that
@@ -35,20 +35,23 @@ _REPORT_TEXT = (
 )
 _GUIDANCE = (
     "The APA manual states: Report exact *p* values (e.g., *p* = .031) to two or three decimal "
-    "places. However, report *p* values less than .001 as *p* < .001. However, 2 decimals is too "
-    "imprecise for many use-cases (e.g., a *p* value meta-analysis), so report *p* values with "
-    "three digits."
+    "places. However, report *p* values less than .001 as *p* < .001. Metacheck advises three "
+    "decimal places, because two are too imprecise for many use-cases (e.g., a *p* value "
+    "meta-analysis)."
 )
 _ZERO_TEXT = (
     "*P* values are never exactly zero. A *p* value of .000 is a rounding artifact — the actual "
-    "value is simply smaller than the reported precision. Very small *p* values should be "
-    "reported as *p* < .001 rather than *p* = .000. A *p* = 0 can also be a model parameter, such "
-    "as an ARIMA order; check that it is a *p* value."
+    "value is simply smaller than the reported precision. Report the exact *p* value from the "
+    "analysis output, or *p* < .001 when it is smaller than .001: a *p* value written as .00 can "
+    "be anything below .005. A *p* = 0 can also be a model parameter, such as an ARIMA order; "
+    "check that it is a *p* value."
 )
 _IMPOSSIBLE_TEXT = (
     "*P* values lie between 0 and 1, so a negative *p* value or one above 1 cannot be right. "
     "Often the value of the test statistic before it, or its minus sign, was copied into the *p* "
-    "value. Check the analysis output and report the *p* value it gives."
+    "value. Check the analysis output and report the *p* value it gives. If the paper itself "
+    "gives another number here, such as one with a power of ten, the file was read wrongly and "
+    "nothing needs to change."
 )
 _ZERO_GUIDANCE = "The APA manual states: report *p* values less than .001 as *p* < .001."
 
@@ -79,6 +82,8 @@ def _full_join(x: pd.DataFrame, y: pd.DataFrame, by: str) -> pd.DataFrame:
     details="""
         This module uses regular expressions to identify p-values. It will flag any values reported as p > ? or p < numbers greater than .001. It will also flag p-values reported as exactly zero (e.g., p = .000, p = 0.00), which are mathematically impossible — p-values are never exactly zero and should instead be reported as p < .001.
 
+        A result reported only as "n.s.", "ns" or "NS" after a test statistic ("F(1, 47) = 0.02, n.s.") has no p-value at all, and is flagged as imprecise. It is listed as "p = n.s.".
+
         A p-value that is not the result of a test is not flagged: a table note ("* p < .05, ** p < .01"), a figure legend ("Asterisks indicate significant differences (p < .05)", "Values in bold are significant at p < .05") or a stated threshold ("p < .05 was considered significant", "thresholded at p < .001"). GROBID often puts such notes into the running text, so each p-value is judged by the words in its own clause (the text up to a ";" or a full stop), and never left out when a test statistic belongs to it ("F(1, 7) = 8.03, # p < .05"). The column `not_a_test` of the table says why a p-value was left out ("marker", "threshold", "legend" or "named").
 
         A p-value with the name of a correction or a test after the p ("pFWE < .05", "padj < 0.05", "p Wilcoxon = .02") is flagged only when a test statistic comes before it in its clause ("t(37) = 7.17, p FWE < .05"). Without one it is mostly the rule that decided what was significant ("genes with padj < 0.05 were selected"); such a p-value is "named" in `not_a_test`. Notes in other forms, such as a marker after the p-value ("p < .05 (*)"), are still flagged.
@@ -89,7 +94,7 @@ def _full_join(x: pd.DataFrame, y: pd.DataFrame, by: str) -> pd.DataFrame:
 
         This module checks the p-values in the running text of the manuscript and in the cells of its tables: a p-value written out in a cell, and the values in a column whose heading names a p-value. Tables for which no caption was found are skipped. The notes below a table are read as well; the module tries to leave them out (see above).
 
-        <validation>Validated on 226 Psychological Science papers with 5,019 hand-coded p-values, 438 of them imprecise (scienceverse/validation, branch stat_p_exact). Version 0.4.4.3 reported 419 p-values as imprecise, 388 of them correctly (93%), and missed 50 (89% found). Of the misses, 13 are starred table notes ("*p < .05") that the module leaves out on purpose and 11 are p-values it did not find; of the wrong reports, 20 are p-values the ground truth does not contain (such as "ps < .05") and 6 use ≤ or ≥. These figures measure agreement with the hand-coding, which has known errors in both directions (scienceverse/validation#48).</validation>
+        <validation>Validated on 226 Psychological Science papers with 5,019 hand-coded p-values, 438 of them imprecise (scienceverse/validation, branch stat_p_exact). Version 0.4.4.3 reported 419 p-values as imprecise, 388 of them correctly (93%), and missed 50 (89% found). Of the misses, 13 are starred table notes ("*p < .05") that the module leaves out on purpose and 11 are p-values it did not find; of the wrong reports, 20 are p-values the ground truth does not contain (such as "ps < .05") and 6 use ≤ or ≥. These figures measure agreement with the hand-coding, which has known errors in both directions (scienceverse/validation#48). Since version 0.6.2.9, "n.s." after a test statistic is also read. In these papers this adds 10 results, all in one paper; all 10 are nonsignificant results without a p-value, which the hand-coding does not contain, so they are not in the figures above.</validation>
     """,
     keywords=["results"],
     # one R @author line naming both authors (metacheck's module_report() kept only the first; U6)
@@ -219,8 +224,9 @@ def stat_p_exact(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa
             w and (bl or (ab and st))
             for w, bl, ab, st in zip(whole, below[in_sent], above[in_sent], has_stat, strict=True)
         ]
-    # an impossible p-value is listed once, as impossible
-    imprecise = imprecise & ~impossible
+    # an impossible p-value is listed once, as impossible; another value above 1
+    # has lost its power of ten or is no p-value, so it is not imprecise either
+    imprecise = imprecise & ~impossible & ~above
 
     p["imprecise"] = pd.Series(imprecise, index=p.index, dtype=_BOOL_DTYPE)
     p["not_a_test"] = p["not_a_test"].astype(_STRING_DTYPE)
@@ -290,14 +296,19 @@ def stat_p_exact(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa
         # Guidance text
         report = []
         if n_imposs > 0:
-            report.extend([_IMPOSSIBLE_TEXT, scroll_table(impossible_table, colwidths=[0.1, 0.9])])
+            report.extend(
+                [
+                    _IMPOSSIBLE_TEXT,
+                    scroll_table(impossible_table, colwidths=[0.1, 0.9], maxchars=1000),
+                ]
+            )
         if n_imp > 0:
             guidance = [_GUIDANCE, format_ref(_APA_REF)]
             report.extend(
                 [
                     _REPORT_TEXT,
                     _CAUTION,
-                    scroll_table(report_table, colwidths=[0.1, 0.9]),
+                    scroll_table(report_table, colwidths=[0.1, 0.9], maxchars=1000),
                     collapse_section(guidance),
                 ]
             )
@@ -306,7 +317,7 @@ def stat_p_exact(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa
             report.extend(
                 [
                     _ZERO_TEXT,
-                    scroll_table(zero_table, colwidths=[0.1, 0.9]),
+                    scroll_table(zero_table, colwidths=[0.1, 0.9], maxchars=1000),
                     collapse_section(zero_guidance),
                 ]
             )

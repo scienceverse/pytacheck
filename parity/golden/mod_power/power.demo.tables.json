@@ -9,33 +9,103 @@
     "v": [
       {
         "t": "df",
-        "nrow": 3,
+        "nrow": 2,
         "names": [
           "power_id",
-          "power_type"
+          "described",
+          "power_type",
+          "statistical_test",
+          "sample_size",
+          "sample_size_is",
+          "alpha_level",
+          "power",
+          "effect_size",
+          "effect_size_metric",
+          "software"
         ],
         "v": [
           {
             "t": "int",
             "v": [
               1,
-              2,
-              3
+              2
             ]
           },
           {
             "t": "chr",
             "v": [
-              "unknown",
+              "brief",
+              "brief"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               "sensitivity",
-              "unknown"
+              "posthoc"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "50",
+              "50"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "per group",
+              "total"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.8",
+              "0.8"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.5",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Cohen's d",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "pwr"
             ]
           }
         ]
       },
       {
         "t": "df",
-        "nrow": 3,
+        "nrow": 2,
         "names": [
           "power_id",
           "text"
@@ -45,14 +115,12 @@
             "t": "chr",
             "v": [
               "1",
-              "2",
-              "3"
+              "2"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "This paper demonstrates some good and poor practices for use with the {metacheck} R package. All data are simulated. The paper shows examples of (1) open and closed OSF links; (2a) citation of retracted papers, (2b) citations without a doi, (2c) citations with Pubpeer comments, (2d) citations in the…",
               "We conducted a <strong>sensitivity<\/strong> <strong>power<\/strong> analysis 2 to determine that a Cohen's d of 0.50 is the smallest effect size that we could detect with N = 50 participants in each group and 80% <strong>power<\/strong>.",
               "pwr::pwr.t.test(n = 50, <strong>power<\/strong> = 0.8, alternative = \"greater\") is useful. We conclude the use of automated checks has potential to reduce the number of mistakes in scientific manuscripts."
             ]
@@ -61,6 +129,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

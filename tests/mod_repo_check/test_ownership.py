@@ -1542,3 +1542,62 @@ def test_zenodos_copy_of_a_github_release_by_others() -> None:
         "data_availability:Data availability",
     )
     assert x["ownership_group"].tolist() == ["own"]
+
+
+def test_a_reverse_match_needs_evidence_for_this_paper() -> None:
+    """A deposit only DataCite links to the paper (#786)."""
+    x = own1(
+        source="datacite",
+        repo_type="dryad",
+        repo_url="https://doi.org/10.5061/dryad.x",
+        dep_creators=["B Smith", None, None, None, None],
+        dep_date=["2050-01-01", None, None, None, None],
+        dep_title=[None, None, PF["title"], None, PF["title"]],
+        readme=[None, "This accompanies the paper.", None, "Cites 10.1234/abcd.56789", None],
+        dep_related=[
+            None,
+            "article:10.1234/abcd.5678",
+            "primary_article:10.5555/other",
+            None,
+            None,
+        ],
+    )
+    assert x["ownership"].tolist() == [
+        "unconfirmed",
+        "unconfirmed",
+        "others_data",
+        "unconfirmed",
+        "own_this",
+    ]
+
+
+def test_general_words_and_citations_do_not_outweigh_another_primary_article() -> None:
+    x = own1(
+        source="datacite",
+        repo_type=["osf", "github", "zenodo"],
+        repo_url=[
+            "https://osf.io/abcde",
+            "https://github.com/lab/test",
+            "https://doi.org/10.5281/zenodo.1",
+        ],
+        dep_creators=[None, None, "Anna Smith"],
+        dep_date="2023-01-01",
+        dep_description=["Data for the paper", None, None],
+        readme=[None, "Code to reproduce the study", None],
+        dep_related=[None, None, "isSupplementTo:10.5555/other | isCitedBy:10.1234/abcd.5678"],
+    )
+    assert x["ownership"].tolist() == ["unconfirmed", "others_code", "own_earlier_data"]
+
+
+def test_a_preprint_does_not_displace_the_primary_article() -> None:
+    x = own1(
+        source="datacite",
+        repo_type="zenodo",
+        repo_url="https://doi.org/10.5281/zenodo.5",
+        dep_related=[
+            "IsSupplementTo:10.1101/preprint | IsSupplementTo:10.1234/abcd.5678",
+            "IsSupplementTo:10.1101/preprint | IsCitedBy:10.1234/abcd.5678",
+            "IsSupplementTo:10.1234/abcd.5678 | IsSupplementTo:10.2222/other",
+        ],
+    )
+    assert x["ownership"].tolist() == ["own_this", "unconfirmed", "unconfirmed"]

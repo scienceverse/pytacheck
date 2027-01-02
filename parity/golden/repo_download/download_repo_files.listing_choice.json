@@ -3,7 +3,7 @@
   "ok": true,
   "error": null,
   "warnings": [
-    "Repository https://example.org/repo-a exceeds the 0.0 MB per-repository budget: downloaded the smallest files up to the cap, 1 file omitted. Raise `max_download_size` to include more."
+    "Repository https://example.org/repo-a exceeds the 0.0 MB per-repository budget: downloaded files up to the cap (code first, then tables, then the rest), 1 file omitted. Raise `max_download_size` to include more."
   ],
   "value": {
     "t": "list",
@@ -38,7 +38,7 @@
           {
             "t": "chr",
             "v": [
-              "Repository https://example.org/repo-a exceeds the 0.0 MB per-repository budget: downloaded the smallest files up to the cap, 1 file omitted. Raise `max_download_size` to include more."
+              "Repository https://example.org/repo-a exceeds the 0.0 MB per-repository budget: downloaded files up to the cap (code first, then tables, then the rest), 1 file omitted. Raise `max_download_size` to include more."
             ]
           }
         ]
@@ -101,6 +101,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

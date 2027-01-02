@@ -75,12 +75,15 @@ R_FAKES = (
     '.fake_error <- function(...) { .calls <<- .calls + 1; stop("RegCheck server unreachable") }; '
     ".fake_partial <- function(...) { .calls <<- .calls + 1; "
     'if (.calls == 1) .tbl else stop("second prereg failed") }; '
+    ".fake_no_judgement <- function(...) { .calls <<- .calls + 1; "
+    '.tbl$deviation_judgement <- c("", NA, "Insufficient evidence"); '
+    '.tbl$deviation_information <- "model not found"; .tbl }; '
     ".cap <- new.env(); .cap$n <- 0; "
     ".submit <- function(url, api_token, paper_text, prereg_text = NULL, "
     'registration_id = NULL, client = "ollama", dimensions = NULL, '
-    'reasoning_effort = "medium") { .cap$n <- .cap$n + 1; '
+    'dimension_set = "psychology", reasoning_effort = "medium") { .cap$n <- .cap$n + 1; '
     ".cap$paper_text <- paper_text; .cap$prereg_text <- prereg_text; .cap$client <- client; "
-    '.cap$dims <- if (is.null(dimensions)) "default" else '
+    ".cap$dims <- if (is.null(dimensions)) dimension_set else "
     'paste(dimensions$dimension, collapse = "|"); '
     'list(task_id = paste0("task-", .cap$n)) }; '
     ".poll <- function(url, api_token, task_id, poll_interval = 5, timeout = 3600) { "
@@ -113,8 +116,8 @@ R_REVIEW_FAKES += (
     "registration_content_summary = .cap$prereg_text))) }; "
     # httr2 mocked responses: endpoint kind -> list(list(status, json or NULL), ...)
     ".http <- function(spec) { n <- new.env(); function(req) { u <- req$url; "
-    'kind <- if (grepl("/api/v1/comparisons/text$", u)) "text" '
-    'else if (grepl("/api/v1/comparisons$", u)) "multipart" else "poll"; '
+    'kind <- if (grepl("/api/v1/compare$", u)) "submit" '
+    'else if (grepl("/api/v1/status/", u)) "status" else "reports"; '
     "n[[kind]] <- (if (is.null(n[[kind]])) 0 else n[[kind]]) + 1; "
     "rs <- spec[[kind]]; if (is.null(rs)) rs <- list(list(404L, NULL)); "
     "r <- rs[[min(n[[kind]], length(rs))]]; "
@@ -307,12 +310,12 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
         {"demo": True, "fake": "echo"},
     ),
     (
-        "echo.groq_dimensions",
+        "echo.openai_dimensions",
         "hosted client with a token and custom dimensions",
         {
             **OER,
             "fake": "echo",
-            "args": {"client": "groq"},
+            "args": {"client": "openai"},
             "dims": ["Sample size", "Hypotheses"],
             "envvars": {"REGCHECK_API_TOKEN": "tok"},
         },
@@ -394,14 +397,46 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     # --- errors raised by regcheck_compare() itself
     ("unknown_client", "an unknown client", {**OER, "fake": "real", "args": {"client": "foo"}}),
     (
-        "groq_no_token",
+        "openai_no_token",
         "a hosted client without REGCHECK_API_TOKEN",
+        {**OER, "fake": "real", "args": {"client": "openai"}},
+    ),
+    (
+        "groq",
+        "a client that RegCheck no longer offers",
         {**OER, "fake": "real", "args": {"client": "groq"}},
+    ),
+    (
+        "echo.public_key",
+        "the key of the public server is not sent to the local one, and a set of dimensions",
+        {
+            **OER,
+            "fake": "echo",
+            "args": {"dimension_set": "economics"},
+            "envvars": {"REGCHECK_API_TOKEN": "rc_live_secret"},
+        },
+    ),
+    (
+        "no_judgement",
+        "no usable judgement on any dimension is a failure, not zero deviations",
+        {**OER, "fake": "no_judgement"},
+    ),
+    (
+        "paperlist.partial",
+        "papers whose comparison failed are unknown, papers without a preregistration have 0",
+        {
+            "papers": [
+                {"url": osf("5xysn"), "id": "p1"},
+                {"url": osf("48ncu"), "id": "p2"},
+                {"id": "p3", "text": ["No links."]},
+            ],
+            "fake": "partial",
+        },
     ),
     (
         "empty_text",
         "a paper without text",
-        {**one(osf("5xysn"), "p_blank", [" ", ""]), "fake": "real"},
+        {**one(osf("5xysn"), "p_blank", [" ", ""]), "fake": "echo"},
     ),
     (
         "connfail",
@@ -571,33 +606,34 @@ REVIEW: list[tuple[str, str, dict[str, Any]]] = [
     (
         "echo.partial_client",
         "match.arg() partial matching of client",
-        {**OER, "fake": "echo", "args": {"client": "gr"}, "envvars": {"REGCHECK_API_TOKEN": "tok"}},
+        {**OER, "fake": "echo", "args": {"client": "cl"}, "envvars": {"REGCHECK_API_TOKEN": "tok"}},
     ),
     (
         "ambiguous_client",
         "an ambiguous partial client",
-        {**OER, "fake": "real", "args": {"client": "o"}},
+        {**OER, "fake": "real", "args": {"client": ""}},
     ),
     # the real RegCheck client against faked HTTP responses (real httr2 errors)
     (
         "http.404",
-        "no /text endpoint, multipart fallback 404",
+        "a server without the address",
         {**OER, **CHAIN, "fake": "http:http404"},
     ),
     ("http.500", "server error on submit", {**OER, **CHAIN, "fake": "http:http500"}),
     ("http.422", "unprocessable request", {**OER, **CHAIN, "fake": "http:http422"}),
     ("http.401", "the local server rejects the token", {**OER, **CHAIN, "fake": "http:http401"}),
     (
-        "http.401_groq",
+        "http.401_openai",
         "the hosted server rejects the token",
         {
             **OER,
             **CHAIN,
             "fake": "http:http401",
-            "args": {"client": "groq"},
+            "args": {"client": "openai"},
             "envvars": {"REGCHECK_API_TOKEN": "tok"},
         },
     ),
+    ("http.400", "the server explains the refusal", {**OER, **CHAIN, "fake": "http:http400"}),
     ("http.pollfail", "the task fails on the server", {**OER, **CHAIN, "fake": "http:pollfail"}),
     (
         "http.pollfail_nostatus",
@@ -626,9 +662,9 @@ REVIEW: list[tuple[str, str, dict[str, Any]]] = [
         {**OER, **CHAIN, "fake": "http:success", "report": True},
     ),
     (
-        "http.fallback",
-        "405 on /text: multipart upload, then success",
-        {**OER, **CHAIN, "fake": "http:fallback"},
+        "http.warnings",
+        "RegCheck's own warnings are shown in the report",
+        {**OER, **CHAIN, "fake": "http:warnings", "report": True},
     ),
     (
         "refused",

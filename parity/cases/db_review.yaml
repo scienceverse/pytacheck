@@ -682,8 +682,8 @@
   "args":
     "x":
       "$expr":
-        "r": "regcheck_compare(\"p\", \"r\", client = c(\"groq\", \"openai\"))"
-        "py": "__import__('metacheck.db.regcheck', fromlist=['x']).regcheck_compare('p', 'r', client=['groq', 'openai'])"
+        "r": "regcheck_compare(\"p\", \"r\", client = c(\"claude\", \"openai\"))"
+        "py": "__import__('metacheck.db.regcheck', fromlist=['x']).regcheck_compare('p', 'r', client=['claude', 'openai'])"
 - "id": "regcheck_compare.msg.client_unknown"
   "r": "identity"
   "py": "copy.copy"
@@ -698,8 +698,8 @@
   "args":
     "x":
       "$expr":
-        "r": "regcheck_compare(\"p\", \"r\", client = \"gr\")"
-        "py": "__import__('metacheck.db.regcheck', fromlist=['x']).regcheck_compare('p', 'r', client='gr')"
+        "r": "regcheck_compare(\"p\", \"r\", client = \"cl\")"
+        "py": "__import__('metacheck.db.regcheck', fromlist=['x']).regcheck_compare('p', 'r', client='cl')"
 - "id": "regcheck_compare.msg.no_server"
   "r": "identity"
   "py": "copy.copy"

@@ -280,7 +280,14 @@ class FilePlan:
 
 
 #: files that stay at the top of a dataset, by name in small letters
-_PLAN_TOP_FILES = ("dataset_description.json", "renv.lock")
+_PLAN_TOP_FILES = (
+    "dataset_description.json",
+    "ro-crate-metadata.json",
+    "renv.lock",
+    "changes",
+    "changes.md",
+    "changes.txt",
+)
 
 
 def file_plan(structure_df: pd.DataFrame) -> FilePlan:
@@ -315,13 +322,58 @@ def file_plan(structure_df: pd.DataFrame) -> FilePlan:
     # Each file's path in the repository, without the archive it is in and without a top folder
     # that holds every file (a repository downloaded from GitHub sits in "<name>-<commit>/").
     rel = _plan_relative_paths(raw_path)
+    # A folder can be the top of a dataset: one that only names a study ("study1/"), or one
+    # with its own dataset_description.json and data/.
+    top_folder: list[str | None] = [
+        _dirname(p) if p is not None and re.match(r"^[^/]+/[^/]+$", p) else None for p in rel
+    ]
+    desc_folders = {
+        tf
+        for tf, p in zip(top_folder, rel, strict=True)
+        if tf is not None
+        and p is not None
+        and (_tolower(_basename(p)) or "") == "dataset_description.json"
+    }
+    data_folders = {
+        p.split("/", 1)[0]
+        for p in rel
+        if p is not None and re.match(r"^[^/]+/data/", p, re.IGNORECASE)
+    }
+    dataset_folders = desc_folders & data_folders
+    rel_set = {p for p in rel if p is not None}
+    study_dir_re = re.compile(
+        r"^((study|experiment|expt?|ex)[ ._-]?[0-9]{1,2}[a-z]?|pilot[ ._-]?[0-9]{0,2}[a-z]?)$",
+        re.IGNORECASE,
+    )
+    in_study_top: list[bool] = []
+    in_top: list[bool] = []
+    top_rel: list[str | None] = []
+    for i in range(n_files):
+        is_study = multi_study and groups[i] is not None
+        tf = top_folder[i]
+        ist = (
+            is_study and tf is not None and (tf in dataset_folders or bool(study_dir_re.match(tf)))
+        )
+        in_study_top.append(ist)
+        ri = rel[i]
+        bn = _basename(ri) if ri is not None else None
+        it = ist or (
+            not is_study
+            and len(dataset_folders) == 1
+            and tf in dataset_folders
+            and bn is not None
+            and bn not in rel_set
+        )
+        in_top.append(it)
+        top_rel.append(bn if it else ri)
+
     # Which READMEs at the top of a study are its main README: one named just "README" (any
     # extension), or the only README at that top.
     is_readme = [
         dt == "documentation" and role == "readme"
         for dt, role in zip(dtypes, doc_role, strict=True)
     ]
-    at_top = [r and _plan_readme_folder(p) is None for r, p in zip(is_readme, rel, strict=True)]
+    at_top = [r and _plan_readme_folder(p) is None for r, p in zip(is_readme, top_rel, strict=True)]
     plain = [
         (_tolower(_file_path_sans_ext([_basename(_backslash_to_slash(f or ""))])[0]) or "")
         == "readme"
@@ -363,7 +415,7 @@ def file_plan(structure_df: pd.DataFrame) -> FilePlan:
                 # A README in a subfolder describes that folder, so it goes to documentation/
                 # named after the folder; at the top, the README is a file named just "README",
                 # or the only README there is, and one about a single file keeps its name.
-                folder = _plan_readme_folder(rel[i])
+                folder = _plan_readme_folder(top_rel[i])
                 if folder is not None:
                     return f"{prefix}documentation/{folder}_{name}"
                 if not top_readme_main[i]:
@@ -371,7 +423,7 @@ def file_plan(structure_df: pd.DataFrame) -> FilePlan:
             if role == "readme" or role == "license":
                 base = "README" if role == "readme" else "LICENSE"
                 return prefix + (f"{base}.{ext}" if ext else base)
-            if re.match(r"^changes(\.|$)", low) and _plan_readme_folder(rel[i]) is None:
+            if re.match(r"^changes(\.|$)", low) and _plan_readme_folder(top_rel[i]) is None:
                 # the dataset's CHANGES log sits at the root, under its own name; a copy in
                 # a subfolder is not the dataset's own and goes to documentation/<folder>/
                 return prefix + name
@@ -403,18 +455,20 @@ def file_plan(structure_df: pd.DataFrame) -> FilePlan:
     for i in range(n_files):
         if is_raw_data[i]:
             target_path[i] = same_dir_real_name(i)
-    # A file that programs look for at the top of a dataset stays there (the Psych-DS
-    # description of the dataset, and renv's list of package versions), when it is at the
-    # top of the repository.
+    # A file that programs or readers look for at the top of a dataset stays there
+    repo_urls = _col(structure_df, "repo_url")
+    n_repos = len({u for u in (repo_urls or []) if u is not None})
     for i in range(n_files):
         nm = names[i]
         if (
             nm is not None
             and nm.lower() in _PLAN_TOP_FILES
-            and (rel_i := rel[i]) is not None
-            and "/" not in rel_i
+            and rel[i] is not None
+            and (tr_i := top_rel[i]) is not None
+            and "/" not in tr_i
         ):
-            prefix = f"study-{groups[i]}/" if multi_study and groups[i] is not None else ""
+            of_study = multi_study and groups[i] is not None and (in_study_top[i] or n_repos > 1)
+            prefix = f"study-{groups[i]}/" if of_study else ""
             target_path[i] = prefix + nm
             needs_convert[i] = False
             original_target[i] = None

@@ -198,7 +198,7 @@ def tortured_phrases(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # 
         )
         report = [
             report_text,
-            scroll_table(report_table),
+            scroll_table(report_table, maxchars=1000),
             collapse_section(guidance),
         ]
 

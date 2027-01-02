@@ -54,7 +54,8 @@ def test_info_returns_a_table_of_links_with_the_records_joined(
     # they returned one row per distinct link, without the table's other columns; the other
     # *_info() functions return the table they were given
     monkeypatch.setattr(http, "batch_query", _json_answers)
-    monkeypatch.setattr(seq, "_seq_get", lambda url: '{"Package":"Reol","Title":"A CRAN package"}')
+    cran_json = '{"Package":"Reol","Title":"A CRAN package"}'
+    monkeypatch.setattr(seq, "_seq_fetch", lambda url: {"text": cran_json, "unreachable": False})
     f, u, title, suffix = CASES[host]
     tb = pd.DataFrame({"text_id": [1, 2, 3, 4], "link": [u, None, u, ""], "note": list("abcd")})
     info = f(tb, id_col="link")

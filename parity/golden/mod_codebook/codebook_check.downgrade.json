@@ -186,7 +186,7 @@
           "::: {.panel-tabset}\n\n## s.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Documented<\/th><th>Label<\/th><th>Codebook Variable<\/th><th>Source<\/th><th>Status<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>q1<\/td><td>yes<\/td><td>Agreement<\/td><td>q1<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "#### Values Outside the Documented Range",
           "1 column contains 1 value the codebook does not list. Each is either an unrecoded missing code (a stray -99 or 999), a keying error (a 55 where 5 was meant), or unexplained — the `Kind` column says which. Only columns whose codebook documents a value range are checked, so every row here is a discrepancy between what the authors declared and what the data contains.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Column<\/th><th>Codebook range<\/th><th class=\"dt-right\">N values<\/th><th>Values found<\/th><th>Kind<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>s.csv<\/td><td>q1<\/td><td>[1, 3]<\/td><td class=\"dt-right\">1<\/td><td>9<\/td><td>unexplained<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Column<\/th><th>Codebook range<\/th><th class=\"n\">N values<\/th><th>Values found<\/th><th>Kind<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>s.csv<\/td><td>q1<\/td><td>[1, 3]<\/td><td class=\"n\">1<\/td><td>9<\/td><td>unexplained<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -667,6 +667,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

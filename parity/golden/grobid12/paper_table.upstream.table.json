@@ -568,13 +568,13 @@
         "t": "chr",
         "v": [
           "Table 1: The average number of mistakes and usefulness score for the control and experimental conditions.",
-          "Table 1 Percentage of men and women who chose the self-morph from a choice of five child faces in response to the following questions",
+          "Table 1 Percentage of men and women who chose the self-morph from a choice of five child faces in response to the following questions P values were calculated using an exact binomial test with a chance value of 20%. L.M. DeBruine / Evolution and Human Behavior 25 (2004) 142-154",
           "Table 1. Comparison of the Demographic and Clinical Characteristics of the Posttraumatic Stress Disorder (PTSD) and Control Groups",
           "Table 1: The average number of mistakes and usefulness score for the control and experimental conditions.",
           "Table 1: The average number of mistakes and usefulness score for the control and experimental conditions.",
           "Table 1: The average number of mistakes and usefulness score for the control and experimental conditions.",
           "Table 1: The average number of mistakes and usefulness score for the control and experimental conditions.",
-          "Table 1 Percentage of men and women who chose the self-morph from a choice of five child faces in response to the following questions"
+          "Table 1 Percentage of men and women who chose the self-morph from a choice of five child faces in response to the following questions P values were calculated using an exact binomial test with a chance value of 20%. L.M. DeBruine / Evolution and Human Behavior 25 (2004) 142-154"
         ]
       },
       {
@@ -618,6 +618,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

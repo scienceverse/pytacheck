@@ -360,7 +360,32 @@ class _FirstRows:
         return self.txt[col].dtype
 
 
-def extract_tests(paper: Any) -> pd.DataFrame:
+def _with_table_lines(
+    eq: pd.DataFrame | None, txt: pd.DataFrame | None, paper: Paper
+) -> tuple[pd.DataFrame | None, pd.DataFrame | None]:
+    """*eq* and *txt* with the rows of the paper's tables, each read as a line of text.
+
+    The equations stored with a paper are those of its text only.
+    """
+    from metacheck._r.frames import bind_rows
+    from metacheck.text.extract import extract_eq
+    from metacheck.text.table_text import table_lines
+
+    lines = table_lines(paper)
+    if not len(lines):
+        return eq, txt
+    eq_lines = extract_eq(lines[["text", "text_id"]])
+    if not len(eq_lines):
+        return eq, txt
+    eq_lines = eq_lines.drop(columns="paper_id")
+    lines = lines[["text", "text_id", "paragraph_id", "section_id"]]
+    return (
+        bind_rows([t for t in (eq, eq_lines) if t is not None and len(t)]),
+        bind_rows([t for t in (txt, lines) if t is not None and len(t)]),
+    )
+
+
+def extract_tests(paper: Any, tables: bool = True) -> pd.DataFrame:
     """Extract the statistical tests a paper reports (port of ``extract_tests()``).
 
     Uses the paper's ``eq`` table (or :func:`extract_eq` when it is empty) and
@@ -376,6 +401,10 @@ def extract_tests(paper: Any) -> pd.DataFrame:
     paper). metacheck grouped a list's sentences by ``text_id`` across papers,
     left the sentence metadata ``NA`` and repeated every test once per paper
     id (U10).
+
+    With *tables*, the tests in the cells of the paper's tables are listed too, each table row
+    read as one line of text (:func:`~metacheck.text.text_search`); such a test has a
+    ``text_id`` of 1,000,000,000 or more, and its ``sentence`` is the row.
     """
     from metacheck.papers.model import is_paper_list
     from metacheck.papers.tables import paper_id as get_paper_id
@@ -385,7 +414,7 @@ def extract_tests(paper: Any) -> pd.DataFrame:
         from metacheck._r.frames import bind_rows
 
         papers = paper.values() if isinstance(paper, Mapping) else paper
-        parts = [extract_tests(p) for p in papers]
+        parts = [extract_tests(p, tables) for p in papers]
         parts = [t for t in parts if len(t) > 0]
         return bind_rows(parts).reset_index(drop=True) if parts else _empty_tests()
 
@@ -419,15 +448,17 @@ def extract_tests(paper: Any) -> pd.DataFrame:
                 )
     if not isinstance(eq, pd.DataFrame) or len(eq) == 0:
         try:
-            eq = extract_eq(paper)
+            eq = extract_eq(paper, tables=False)
         except Exception:  # R: tryCatch(..., error = function(e) NULL)
             eq = None
-    if eq is None or len(eq) == 0 or "text_id" not in eq.columns:
-        return _empty_tests()
-
     txt = paper.get("text") if is_paper else None
     if not isinstance(txt, pd.DataFrame):
         txt = None
+    if tables and is_paper:
+        eq, txt = _with_table_lines(eq, txt, paper)
+    if eq is None or len(eq) == 0 or "text_id" not in eq.columns:
+        return _empty_tests()
+
     try:
         pid: list[Any] = list(get_paper_id(paper))
     except Exception:  # R: tryCatch(..., error = NA)

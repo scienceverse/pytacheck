@@ -264,7 +264,20 @@ def encode_column(s: pd.Series) -> dict[str, Any]:
     return {"t": "list", "names": None, "v": [_encode(v) for v in values]}
 
 
+#: a column only pytacheck's tables have, left out of a result while it holds nothing (a url
+#: table's place on the page, which bibr 13.0 writes; D186 in docs/UPSTREAM_ISSUES.md)
+_OWN_COLUMNS = {"where": {"href", "link_text"}}
+
+
+def _without_own_columns(df: pd.DataFrame) -> pd.DataFrame:
+    for own, beside in _OWN_COLUMNS.items():
+        if own in df.columns and beside <= set(df.columns) and bool(df[own].isna().all()):
+            df = df.drop(columns=own)
+    return df
+
+
 def encode_frame(df: pd.DataFrame) -> dict[str, Any]:
+    df = _without_own_columns(df)
     return {
         "t": "df",
         "nrow": len(df),

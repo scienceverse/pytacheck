@@ -322,7 +322,7 @@ def test_report_qmd(demo) -> None:
     modules = "stat_p_nonsig"
     mo = report_module_run(demo, modules)
     report_text = report_qmd(mo, demo)
-    assert "MetaCheck Report" in report_text
+    assert module_info(modules).title in report_text.splitlines()[1]
     assert demo.info["title"].iloc[0] in report_text
     assert module_info(modules).title in report_text
 
@@ -393,15 +393,14 @@ def test_stat_p_exact_comparator_quirks() -> None:
 
 
 def test_stat_p_nonsig_comparator_quirks() -> None:
-    # the "much less than" sign is not in the significant comparators; "==" is
-    # (U127: metacheck counts "p == .03" as non-significant)
+    # 0.6.1.34+: "≪" is a significant comparator alongside "<", "=<", "≤", "=="
     paper = pc.test_paper(
         ["Double p == .03 here.", "Much less p ≪ .01 here.", "Fine p =< .05 and p ≤ .05."]
     )
     out = module_run(paper, "stat_p_nonsig")
-    assert out.traffic_light == "yellow"
-    assert out.table["p_comp"].tolist() == ["≪"]
-    assert out.summary_table["n_nonsignificant"].tolist() == [1]
+    assert out.traffic_light == "na"
+    assert len(out.table) == 0
+    assert out.summary_table["n_nonsignificant"].tolist() == [0]
 
 
 def test_report_tables_match_r() -> None:

@@ -2,22 +2,21 @@
 
 Ports tests/testthat/test-module-ethics_check.R, plus checks of R's quirks
 (errors, report on a one-paper list, duplicated statements in the report)
-measured with R 4.5.3 / metacheck, and of the literal prefilter.
+measured with R 4.5.3 / metacheck. The tests with a language model are in
+``test_ethics_llm.py``.
 """
 
 from __future__ import annotations
 
 import re
-from pathlib import Path
 from typing import Any
 
 import pandas as pd
 import pytest
 
 import metacheck as pc
-from metacheck._r import grepl
 from metacheck.core.errors import PytacheckWarning
-from metacheck.modules.ethics_check import _ETHICS_WORDS
+from metacheck.modules._ethics_statements import ethics_kind
 from tests.mod_ethics.make_parity_cases import SWEEP
 from tests.mod_ethics.parity_support import ds_paper, ec_paper, ec_papers
 
@@ -254,6 +253,16 @@ def test_declaration_of_helsinki() -> None:
     assert mo.table["ethics"].any()
 
 
+def test_institution_prefixed_boards_require_approval_wording() -> None:
+    papers = plist(
+        "All protocols were approved by the ABCIACUC.",
+        "Recruitment was approved by XYZIRB-14.",
+        "The ABCIACUC data file contained dates.",
+        "The release was approved by ABCIRBsoftware.",
+    )
+    assert run(papers).summary_table["ethics_approved"].tolist() == [True, True, False, False]
+
+
 def test_animal_research_committee() -> None:
     mo = run(pc.test_paper("All procedures were approved by the Animal Ethics Committee."))
     assert mo.table["ethics"].any()
@@ -298,8 +307,7 @@ def test_approval_phrasing_without_leading_ethics_word() -> None:
     # near-miss phrasing that should NOT match
     not_approved = plist(
         "Approved the submitted version for publication: FGH, JDH, MP, AR, and FAS.",
-        "The current research was performed in compliance with ethical guidelines at the "
-        "Faculty of Psychology, University of Bergen.",
+        "Researchers should perform studies in compliance with the wishes of the faculty.",
         "CloudResearch approved participants for high-quality survey responses.",
     )
     mo2 = run(not_approved)
@@ -355,14 +363,16 @@ def test_output_elements_and_types() -> None:
     assert list(mo.summary_table.columns) == [
         "paper_id",
         "ethics_approved",
+        "ethics_kind",
         "ethics_statements",
         "data_source",
         "needs_ethics",
         "data_source_signs",
         "data_source_statements",
         "ethics_source",
+        "ethics_flag",
     ]
-    assert list(mo.table.columns)[-3:] == ["ethics", "sign", "live_data"]
+    assert list(mo.table.columns)[-4:] == ["ethics_kind", "ethics", "sign", "live_data"]
     # a statement row, then the sentence the data source rests on
     assert mo.table["ethics"].tolist() == [True, pd.NA]
     assert mo.table["sign"].tolist() == [pd.NA, "own"]
@@ -606,8 +616,11 @@ def test_text_table_without_text_column() -> None:
         "paper_id",
         "header",
         "section_type",
-        "ethics",
+        "place",
+        "table_id",
         "text",
+        "ethics_kind",
+        "ethics",
         "sign",
         "live_data",
     ]
@@ -653,50 +666,360 @@ def test_rows_sorted_by_text_id_with_missing_last() -> None:
     assert ethics["text"].tolist() == ["Ethics approval was obtained.", "The IRB approved it."]
 
 
-# -- the literal prefilter never changes the result ---------------------------------
+# -- the kind of statement (.ethics_kind()) ---------------------------------------------
+
+_KINDS = {
+    "approval": [
+        "The study was approved by the Human Investigation Committee of the university.",
+        "The Eye Research Institute Review Board approved this study.",
+        "Animal experiments were conducted under the guidance of the Animal Commission of the "
+        "university.",
+        "A pesquisa foi aprovada pelo Comitê de Ética em Pesquisa da universidade.",
+        "An ethics review of the study was conducted by the research ethics committee.",
+        "The study was approved by the ethics committees of both universities.",
+        "The work was done after the appropriate bioethics approval.",
+    ],
+    "not_needed": [
+        "Ethical review and approval were waived for this study.",
+        "No permits were required for collecting the beetles.",
+        "This article does not contain any studies with human participants or animals performed by "
+        "any of the authors.",
+        "Neither humans nor animals have been handled in this study.",
+    ],
+    "permit": [
+        "Field work was carried out under permit number 16823-2 issued by the ministry.",
+        "We thank the landowners for permission to work on their land.",
+        "Fish were caught with a collections permit.",
+        "All owls were caught and handled under license.",
+        # in a page of credits
+        "Conceptualization (lead); data curation (equal); writing - review and editing (equal). "
+        * 8
+        + "Fieldwork was conducted under the permit ABC-123 issued by the Ministry of Environment.",
+    ],
+    "rules": [
+        "Participants were treated in accordance with the ethical standards of the American "
+        "Psychological Association.",
+        "All procedures followed the Declaration of Helsinki.",
+        "The study was conducted according to the ethical standards of the university.",
+    ],
+    # ethics as a topic or as what participants judged, and approval of something else
+    None: [
+        "Robots require addressing ethical challenges through ethics by design and clinical ethics "
+        "committees.",
+        "The model must respect the ethical challenges of autonomy, agency and virtue.",
+        "To view a copy of this license, visit http://creativecommons.org/licenses/by/4.0/.",
+        "All authors read and approved the final manuscript.",
+        "Verteporfin is an FDA-approved drug.",
+        "We did not require approval from the company to disseminate the findings.",
+        "Managers followed ethical guidelines more often when observed.",
+        "Patients who did not need approval from their insurer were excluded.",
+        "No human participants could detect the difference.",
+        "Ethics approval and consent to participate.",
+        "The same proposal must also be submitted to ethics committees.",
+        "Institutional review boards can also impede the plans of researchers.",
+        "Participants indicated how ethical and moral they thought the man was, and how much they "
+        "approved of his behavior.",
+        "Participants then rated the company on the following dimensions: moral, ethical, and "
+        "selfish.",
+        "According to their condition, participants were reminded of the code of conduct they had "
+        "read.",
+        "All staff including study participants are expected to behave according to the highest "
+        "ethical standards.",
+        "In our study, collectivism permits the use of dominance to reinforce the hierarchy.",
+        "B was the IEC 62471 blue-light hazard function.",
+        "RT was recorded in milliseconds. [Add ethics approval, recruitment, and stimulus details "
+        "here.]",
+    ],
+}
 
 
-def test_sweep_sentences_match_their_patterns() -> None:
-    # every pattern is the one that finds at least one sentence of the sweep (the last six
-    # are near misses)
-    sentences = SWEEP[:-6]
-    for pattern in _ETHICS_WORDS:
-        assert any(grepl(pattern, sentences, ignore_case=True)), pattern
+@pytest.mark.parametrize("kind", list(_KINDS))
+def test_kind_of_statement(kind: str | None) -> None:
+    texts = _KINDS[kind]
+    assert dict(zip(texts, ethics_kind(texts), strict=True)) == dict.fromkeys(texts, kind)
+    assert ethics_kind([]) == []
 
 
-def _ethics_rows(table: pd.DataFrame) -> pd.DataFrame:
-    rows = table.loc[table["ethics"].fillna(False).astype(bool)]
-    rows = rows.drop(columns=["ethics", "sign", "live_data"], errors="ignore")
-    return rows.sort_values(["paper_id", "text_id"], kind="stable").reset_index(drop=True)
+def test_more_committee_names_and_exemptions() -> None:
+    texts = [
+        "This study was evaluated and approved by the ETH Zurich Ethics Commission as proposal "
+        "EK-2023-N-258.",
+        "The empirical study was approved by the Bioethics Commission of the university.",
+        "It was approved by the Regional Committees for Medical and Health Research Ethics "
+        "(2017/2205).",
+        "All procedures were approved by the University of Nebraska-Lincoln Internal Review Board.",
+        "The Swedish Ethical Review Authority approved the study protocol.",
+        "The data were collected under a protocol approved by the Office for Human Subjects "
+        "Protection at Florida State University.",
+        "This secondary analysis did not require further ethical review.",
+        "As such, this work was exempt from formal human research ethics review.",
+        "This study was approved by the XXX University ethics committee.",
+        "The study received ethical approval from the institutional review board (EK 227052019). "
+        "[INSERT TABLE 1 HERE]",
+    ]
+    assert all(ethics_kind(texts))
 
 
-def test_module_search_equals_plain_search() -> None:
-    paper = pc.test_paper(SWEEP)
-    mo = run(paper)
-    ethics = mo.table.loc[mo.table["ethics"].fillna(False).astype(bool)]
-    ethics = ethics.drop(columns=["ethics", "sign", "live_data"]).reset_index(drop=True)
-    plain = pc.text_search(paper, list(_ETHICS_WORDS))
-    plain = plain.sort_values("text_id", kind="stable").reset_index(drop=True)
-    pd.testing.assert_frame_equal(ethics, plain, check_dtype=False)
+def test_the_sweep_of_ethics_sentences() -> None:
+    # sentences made for the patterns of older versions, which also took the name of a committee
+    # or an approval by anyone for a statement (the kinds are those of R 0.6.2.30)
+    assert [t for t, k in zip(SWEEP, ethics_kind(SWEEP), strict=True) if k is None] == [
+        "The Office of Research Ethics was consulted.",
+        "The IEC was consulted.",
+        "The METC was consulted.",
+        "The IvD was consulted.",
+        "The TvK was consulted.",
+        "The CEEA was consulted.",
+        "This study was reviewed by colleagues.",
+        "The study was approved by the dean.",
+        "The protocol was approved by the dean.",
+        "The experiment was reviewed by the dean.",
+        "All procedures were approved by the dean.",
+        "The methods reported in this paper were approved by the dean.",
+        "This research was reviewed by the dean.",
+        "We followed the ethical guidelines of the APA.",
+        "Review was waived by the review board.",
+        "The Swedish Ethical Review Authority was consulted.",
+        "This falls within the scope of the ethical review.",
+        "We used the recognition heuristic (REC/basic) to forecast the rank order.",
+        "Ethical decision-making was measured.",
+        "All authors approved the final version.",
+        "See https://example.org/ethics/approval for details.",
+        "The committee of experts met twice.",
+        "Participants were recruited via Prolific.",
+    ]
 
 
-def test_module_search_equals_the_search_before_the_core(fixtures_dir: Path) -> None:
-    # the frozen text_search() of tests/_legacy/ has no literal prefilter at all
-    from tests._legacy import search as legacy
+def test_a_short_sentence_counts_under_a_heading_about_ethics() -> None:
+    s = ["Not applicable.", "This study was approved by MIT.", "Parental consent was not required."]
+    assert ethics_kind(s) == [None] * 3
+    heading = "Ethics approval and consent to participate"
+    assert ethics_kind(s, [heading] * 3) == ["not_needed", "approval", None]
+    assert ethics_kind(s, ["Consent for publication"] * 3) == [None] * 3
 
-    papers = pc.read(
-        [
-            *sorted((fixtures_dir / "psychsci").glob("*.json")),
-            *sorted((fixtures_dir / "debruine").glob("*.xml")),
-            fixtures_dir / "problems" / "0956797615569889.xml",
-        ]
+
+@pytest.mark.parametrize(
+    "header",
+    [
+        "Ethics approval and consent to participate",
+        "ETHICS APPROVAL STATEMENT",
+        "Institutional Review Board Statement",
+        "Ethics",
+        "7. Ethics",
+        "IRB approval",
+    ],
+)
+def test_not_applicable_under_an_ethics_heading(header: str) -> None:
+    mo = run(ds_paper(body=["Not applicable."], header=header))
+    row = mo.summary_table.iloc[0]
+    assert (row["ethics_source"], row["ethics_kind"]) == ("text", "not_needed")
+    assert row["ethics_statements"] == ["Not applicable."]
+
+
+@pytest.mark.parametrize(
+    ("header", "answer"),
+    [
+        ("Consent for publication", "Not applicable."),
+        ("Funding", "None."),
+        ("Ethical statement", "None of the participants withdrew."),
+        ("Ethical statement", "The authors have no conflicts of interest to disclose."),
+    ],
+)
+def test_other_headings_and_sentences_are_no_ethics_statement(header: str, answer: str) -> None:
+    mo = run(ds_paper(body=[answer], header=header))
+    assert mo.summary_table["ethics_approved"].tolist() == [False]
+
+
+# -- where the data came from --------------------------------------------------------
+
+
+_EXISTING = "This is a secondary analysis of existing data."
+_SAMPLE = "The analytic sample comprised 2,004 patients."
+
+
+def source_of(**k: Any) -> str:
+    return str(run(ds_paper(**k)).summary_table["data_source"].iloc[0])
+
+
+@pytest.mark.parametrize(
+    ("text", "source"),
+    [
+        # software, and the data the authors share themselves, are not the source (#991)
+        (
+            "The publicly available, locally-executable workflow supports routine use.",
+            "existing_unclear",
+        ),
+        ("The code of the whole pipeline is freely available.", "existing_unclear"),
+        (
+            "The data that support the findings of this manuscript are openly available in "
+            "Mendeley Data.",
+            "existing_unclear",
+        ),
+        # data that the authors used are, also beside software
+        ("We analysed a publicly available, de-identified dataset.", "open_resource"),
+        ("The data are publicly available from the CDC website.", "open_resource"),
+        (
+            "We used freely available software to analyse publicly available survey data.",
+            "open_resource",
+        ),
+    ],
+)
+def test_only_open_data_that_the_authors_used_make_an_open_resource(text: str, source: str) -> None:
+    assert source_of(abstract=[_EXISTING], body=[_SAMPLE, text]) == source
+
+
+def test_a_public_dataset_beside_the_authors_own_participants() -> None:
+    mo = run(
+        ds_paper(
+            abstract=["Publicly available sequencing datasets were reanalysed."],
+            body=[
+                "In total, 13 patients were included, all of whom gave written informed consent."
+            ],
+        )
     )
-    for source in (papers, pc.test_paper(SWEEP)):
-        expected = legacy.text_search(source, list(_ETHICS_WORDS))
-        got = _ethics_rows(run(source).table)
-        expected = expected.sort_values(["paper_id", "text_id"], kind="stable")
-        assert len(got) > 0
-        pd.testing.assert_frame_equal(got, expected.reset_index(drop=True), check_dtype=False)
+    assert mo.summary_table["data_source"].iloc[0] in ("own", "existing_unclear")
+    assert mo.traffic_light == "yellow"
+    # a well-known resource still decides: the consent is that of its participants
+    source = source_of(
+        abstract=["We analysed data from the UK Biobank."],
+        body=[
+            "Data were obtained from the UK Biobank resource.",
+            "All UK Biobank participants gave written informed consent.",
+        ],
+    )
+    assert source == "open_resource"
+
+
+def test_words_for_data_collection_count_only_for_people_and_vertebrates() -> None:
+    mice = ["The mice were housed in groups of four.", "The mice were euthanized."]
+    assert source_of(body=mice, header="Animals") == "own"
+    asked = ["Questionnaires were distributed to 300 employees."]
+    assert source_of(body=asked, header="Data collection") == "own"
+    assert source_of(abstract=["We report a rare case of a tumour in the jaw."]) == "own"
+
+    # proteins and flies, helpers, and the people thanked
+    protein = ["The protein was recruited to the membrane."]
+    assert source_of(body=protein, header="Methods") != "own"
+    flies = [
+        "Drosophila larvae were kept on food and adult flies were caught at 25 degrees."
+    ] * 12 + ["The animals were housed in vials."]
+    title = "Gut signals in Drosophila"
+    assert source_of(body=flies, header="Fly stocks", title=title) != "own"
+    coders = ["Three graduate students were recruited and trained in the coding of posts."]
+    assert source_of(body=coders, header="Coding") != "own"
+    thanks = ["We thank the participants, who were recruited online."]
+    assert source_of(body=thanks, header="Acknowledgements") != "own"
+
+
+def test_a_study_of_the_authors_own_beside_other_signs() -> None:
+    # a multisite study with a meta-analysis of its own results (#961)
+    source = source_of(
+        abstract=["A Bayesian meta-analysis of our sites showed no effect."],
+        body=[
+            "Participants were randomly assigned to a condition.",
+            "The mean age of participants was 21 years.",
+            "We conducted a survey among participants.",
+            *["Participants completed the task, F(1, 30) = 5.2, p = .03."] * 20,
+        ],
+        header="Results",
+    )
+    assert source == "own"
+    # a sentence that compares the authors' sample with that of another study
+    text = (
+        "As in Jones et al. (2010), subjects were recruited from Mechanical Turk, although our "
+        "sample was larger, p = .02."
+    )
+    assert source_of(body=[text], header="The Current Research") == "own"
+
+
+def test_the_article_type_a_publisher_declares_counts() -> None:
+    p = ds_paper(body=["Patients often ask their doctors about the disease."] * 3, header="Text")
+    p.info = p.info.assign(article_type="editorial")
+    mo = run(p)
+    assert mo.summary_table["data_source"].tolist() == ["none"]
+    assert "a commentary" in mo.summary_table["data_source_signs"].iloc[0]
+
+
+def test_an_article_in_another_language_is_not_judged() -> None:
+    text = [
+        "Se realizaron entrevistas semiestructuradas con doce profesores de la universidad.",
+        "Los participantes completaron un cuestionario sobre su experiencia docente.",
+    ]
+    title = "Impacto de la docencia en doce profesores"
+    mo = run(ds_paper(body=text * 6, header="Método", title=title))
+    assert mo.summary_table["data_source"].tolist() == ["other_language"]
+    assert mo.summary_table["needs_ethics"].isna().tolist() == [True]
+    assert mo.traffic_light == "na"
+    assert "not to be in English" in mo.summary_text
+    assert "does not appear to be in English" in mo.report
+
+
+def test_an_english_article_with_long_tables_is_english() -> None:
+    # U383: metacheck counts the rows of tables as sentences without English words
+    p = ds_paper(body=[_OWN, *["The task was easy for all of them, as in earlier work."] * 12])
+    rows = [[f"Measure number {i} in milliseconds", "12.5", "3.14", "20"] for i in range(40)]
+    p.table = pd.DataFrame(
+        {
+            "table_id": [1],
+            "html": [""],
+            "caption": ["Results"],
+            "contents": [[["Name", "M", "SD", "n"], *rows]],
+        }
+    )
+    assert run(p).summary_table["data_source"].tolist() == ["own"]
+
+
+# -- the statement an article declares ------------------------------------------------
+
+
+def test_the_declared_statement_wins_over_a_search_that_finds_nothing() -> None:
+    txt = [
+        "We recruited 120 participants through Prolific and paid each of them 2 pounds.",
+        "Participants gave informed consent and completed the questionnaire.",
+    ]
+    mo = run(pc.test_paper(txt))
+    assert mo.summary_table["ethics_approved"].tolist() == [False]
+    assert mo.summary_table["ethics_source"].isna().tolist() == [True]
+
+    declared = "The procedure was cleared by the faculty's review panel (no. 2021-17)."
+    p = pc.test_paper(txt)
+    p.info = p.info.assign(ethics_statement=declared)
+    mo = run(p)
+    assert mo.summary_table["ethics_approved"].tolist() == [True]
+    assert mo.summary_table["ethics_source"].tolist() == ["metadata"]
+    assert mo.summary_table["ethics_statements"].iloc[0] == [declared]
+    assert "review panel (no. 2021-17)" in mo.report
+
+    # found in the text, and found and declared
+    statement = "The study was approved by the ethics committee of Test University."
+    q = pc.test_paper([*txt, statement])
+    assert run(q).summary_table["ethics_source"].tolist() == ["text"]
+    q.info = q.info.assign(ethics_statement=statement)
+    assert run(q).summary_table["ethics_source"].tolist() == ["both"]
+
+
+@pytest.mark.parametrize(
+    "declared",
+    [
+        "The authors have nothing to report.",
+        "Written informed consent was obtained from the patient for the publication of this case "
+        "report.",
+    ],
+)
+def test_a_declared_statement_about_consent_or_nothing_is_no_statement(declared: str) -> None:
+    p = ds_paper(
+        body=["We recruited 40 participants, who gave informed consent."], header="Participants"
+    )
+    p.info = p.info.assign(ethics_statement=declared)
+    assert run(p).summary_table["ethics_approved"].tolist() == [False]
+
+
+def test_the_report_says_when_a_paper_only_names_rules_or_consent() -> None:
+    assert "mentions informed consent. That is not an approval" in run(own_paper()).report
+    mo = run(own_paper(["The study followed the Declaration of Helsinki."]))
+    assert mo.summary_table["ethics_kind"].tolist() == ["rules"]
+    assert mo.traffic_light == "green"
+    assert "but not that an ethics committee approved it" in mo.report
 
 
 # -- 0.4.4.37: .detect_no_participants() is gone, .data_source() decides ----------
@@ -736,88 +1059,3 @@ def test_a_statement_of_no_participants_does_not_hide_a_participants_part() -> N
         assert mo.summary_table["needs_ethics"].tolist() == [True], s
         approved = mo.summary_table["ethics_approved"].iloc[0]
         assert mo.traffic_light == ("green" if approved else "yellow"), s
-
-
-# -- fixed in pytacheck (U288): "Not applicable." under an ethics heading ----------------------
-
-
-@pytest.mark.parametrize(
-    "header",
-    [
-        "Ethics approval and consent to participate",
-        "ETHICS APPROVAL STATEMENT",
-        "Institutional Review Board Statement",
-        "Ethics and Consent",
-        "Ethics",
-    ],
-)
-@pytest.mark.parametrize("answer", ["Not applicable.", "N/A", "None."])
-def test_not_applicable_under_an_ethics_heading_is_a_statement(header: str, answer: str) -> None:
-    mo = run(ds_paper(body=[answer], header=header))
-    assert mo.summary_table["ethics_approved"].tolist() == [True]
-    assert mo.summary_table["ethics_source"].tolist() == ["text"]
-    assert mo.summary_table["ethics_statements"].iloc[0] == [f"{header}: {answer}"]
-
-
-@pytest.mark.parametrize(
-    ("header", "answer"),
-    [
-        ("Consent for publication", "Not applicable."),
-        ("Ethical considerations in artificial intelligence", "Not applicable."),
-        ("Funding", "None."),
-        ("Ethical statement", "None of the participants withdrew."),
-        ("Ethical statement", "The authors have no conflicts of interest to disclose."),
-    ],
-)
-def test_other_headings_and_sentences_are_no_ethics_statement(header: str, answer: str) -> None:
-    mo = run(ds_paper(body=[answer], header=header))
-    assert mo.summary_table["ethics_approved"].tolist() == [False]
-
-
-def test_not_applicable_is_not_added_to_a_statement_in_the_text() -> None:
-    statement = "This study was approved by the institutional review board."
-    mo = run(ds_paper(abstract=[statement], body=["Not applicable."], header="Ethics approval"))
-    assert mo.summary_table["ethics_statements"].iloc[0] == [statement]
-
-
-@pytest.mark.parametrize(
-    ("header", "answer"),
-    [
-        ("Ethics approval", "Not required by the journal."),
-        ("Ethics approval", "Not needed."),
-        ("Ethics approval", "Not necessary."),
-        ("IRB approval", "Not applicable."),
-        ("Ethics and consent", "n / a"),
-        ("Ethics Committee Approval", "Not applicable."),
-        ("Statement of Ethics", "Not applicable."),
-        ("Ethics approvals", "Not applicable."),
-        ("7. Ethics", "Not applicable."),
-        ("Ethics, Consent to Participate, and Consent to Publish declarations", "Not applicable."),
-    ],
-)
-def test_other_answers_and_headings_are_a_statement(header: str, answer: str) -> None:
-    mo = run(ds_paper(body=[answer], header=header))
-    assert mo.summary_table["ethics_statements"].iloc[0] == [f"{header}: {answer}"]
-
-
-def test_a_paper_gets_one_such_statement() -> None:
-    p = ds_paper(body=["Not applicable."], header="Ethics approval")
-    p.text = pd.concat([p.text, p.text], ignore_index=True)
-    p.text["text"] = ["Not applicable.", "None."]
-    p.text["text_id"] = [1, 2]
-    p.text["section_id"] = [1.0, 2.0]
-    p.section = pd.concat([p.section, p.section.iloc[[1]]], ignore_index=True)
-    p.section["section_id"] = [0.0, 1.0, 2.0]
-    assert run(p).summary_table["ethics_statements"].iloc[0] == ["Ethics approval: Not applicable."]
-
-
-def test_not_applicable_has_to_be_the_first_sentence_of_its_section() -> None:
-    # two parts read as one section: the answer is that of "Consent for publication"
-    p = ds_paper(
-        abstract=["We recruited 40 participants, who were paid 10 euros."],
-        body=["All participants gave consent.", "Consent for publication", "Not applicable."],
-        header="Ethics approval and consent to participate",
-    )
-    mo = run(p)
-    assert mo.traffic_light == "yellow"
-    assert mo.summary_table["ethics_approved"].tolist() == [False]

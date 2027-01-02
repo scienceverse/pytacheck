@@ -1,16 +1,16 @@
 {
-  "metacheck_commit": "d3f3679f5a4fe39863554d25dcdc412039426fcf",
-  "metacheck_version": "0.6.1.24",
+  "metacheck_commit": "96d834fdffbe419e6d3140c6dcbc957b8e16f06b",
+  "metacheck_version": "0.6.2.30",
   "paper": "to_err_is_human.json (pytacheck's demo paper)",
   "results": {
     "power": {
-      "traffic_light": "yellow",
-      "summary_text": "We detected 3 potential power analyses.",
-      "rows": 3
+      "traffic_light": "red",
+      "summary_text": "We found 2 power analyses. 1 was classified as post-hoc. For 1 we recommend additions.",
+      "rows": 2
     },
     "marginal": {
-      "traffic_light": "red",
-      "summary_text": "You described 2 effects with terms related to 'marginally significant'.",
+      "traffic_light": "yellow",
+      "summary_text": "We found 2 sentences with terms related to 'marginally significant' that should be checked.",
       "rows": 2
     },
     "stat_check": {

@@ -14,6 +14,7 @@ from metacheck.io.formats import read_xml_fulltext, xml_format
 from metacheck.io.jats import (
     _jats_back_type,
     _jats_bibl,
+    _jats_cals_tables,
     _jats_table_grid,
     _jats_table_tei,
     _statement_heading,
@@ -137,6 +138,21 @@ def test_jats_table_grid() -> None:
     assert _jats_table_tei(etree.fromstring("<table/>"), {}) == ""
 
 
+def test_funder_identifier_does_not_absorb_the_institution_name(tmp_path: Path) -> None:
+    f = write(
+        tmp_path,
+        "<article><front><article-meta><title-group>"
+        "<article-title>Test</article-title></title-group></article-meta></front>"
+        "<body><sec><title>Funding</title><p><funding-source><institution-wrap>"
+        '<institution-id institution-id-type="ror">https://ror.org/00abc1234</institution-id>'
+        "<institution>Example Research Institute</institution>"
+        "</institution-wrap></funding-source></p></sec></body></article>",
+    )
+    paper = mc.read(f)
+    assert "https://ror.org/00abc1234 Example Research Institute" in col(paper.text, "text")
+    assert mc.module_run(paper, "all_urls").table["url"].tolist() == ["https://ror.org/00abc1234"]
+
+
 def test_structured_reference_text(tmp_path: Path) -> None:
     f = write(
         tmp_path,
@@ -258,7 +274,7 @@ def test_read_jats(jats: mc.Paper) -> None:
     assert one(p.table, "caption") == "Table 1 Participants a One value was missing."
     assert len(p.figure) == 1
     assert one(p.figure, "caption") == "Figure 1 Mean scores. Error bars show 95% CIs."
-    assert len(p.footnote) == 1
+    assert col(p.footnote, "type") == ["corresp", None]
     assert not any("reviewer" in t for t in texts)
 
     assert {"t", "p"} <= set(p.eq["lhs"])
@@ -367,8 +383,99 @@ def test_footnotes_of_type_other(tmp_path: Path) -> None:
     assert any("A numbered remark." in t for t in texts)
     assert any("This article is a direct submission." in t for t in texts)
     assert "1" not in col(p.section, "header")
-    assert not any("0000-0002-1825-0097" in t for t in texts)
-    assert not any("now in Leiden" in t for t in texts)
+    # nothing is left out: the authors' ORCIDs and a note about an author
+    assert col(sec_of("0000-0002-1825-0097"), "header") == ["ORCID iD"]
+    types = dict(zip(_notes(p), col(p.footnote, "type"), strict=True))
+    assert types["Anna Smith is now in Leiden."] == "other"
+
+
+def _notes(p: mc.Paper) -> list[object]:
+    """The text of every footnote."""
+    text = dict(zip(p.text["text_id"], p.text["text"], strict=True))
+    return [text[i] for i in p.footnote["text_id"]]
+
+
+def test_every_author_note_is_kept_with_its_type(tmp_path: Path) -> None:
+    """#972"""
+    url = "https://doi.org/10.6084/m9.figshare.c.4764620"
+    f = write(
+        tmp_path,
+        '<article xmlns:xlink="http://www.w3.org/1999/xlink"><front><article-meta>'
+        "<title-group><article-title>Author notes</article-title></title-group>"
+        '<contrib-group><contrib contrib-type="author"><name><surname>Smith</surname>'
+        "<given-names>Anna</given-names></name>"
+        "<bio><title>Anna Smith</title><p>She studies frogs.</p></bio></contrib>"
+        "<aff><institution>Test University</institution><corresp>inside@example.org</corresp></aff>"
+        "</contrib-group><author-notes>"
+        '<corresp id="cor1"><label>*</label>Write to <email>smith@example.org</email></corresp>'
+        '<fn fn-type="other"><p>Electronic supplementary material is available online at '
+        f'<uri xlink:href="{url}">{url}</uri>.</p></fn>'
+        '<fn fn-type="equal"><p>Both contributed equally.</p></fn>'
+        '<fn fn-type="present-address"><p>Present address: Leiden.</p></fn>'
+        '<fn fn-type="current-aff"><title>Now at</title><p>Utrecht.</p></fn>'
+        '<fn fn-type="deceased"><p>Died in 2025.</p></fn>'
+        '<fn fn-type="corresp"><p>Write to Smith.</p></fn>'
+        '<fn fn-type="edited-by"><p>Edited by: Eve Handler</p></fn>'
+        '<fn custom-type="reviewer"><p>Reviewed by: Rob Judge</p></fn>'
+        "<fn><p>A note without a type.</p></fn>"
+        '<fn fn-type="conflict"><p>No conflicts exist.</p></fn>'
+        "</author-notes></article-meta></front>"
+        "<body><sec><title>Intro</title><p>The text.</p></sec></body>"
+        # a biography at the end of the article, and one with only a photograph
+        "<back><bio><p>Bob Jones is a professor.</p></bio>"
+        '<bio><graphic xlink:href="photo.jpg"/></bio></back>'
+        # the notes of a peer review are not the article's
+        '<sub-article><front-stub><author-notes><fn fn-type="other"><p>Not this one.</p></fn>'
+        "</author-notes></front-stub></sub-article></article>",
+    )
+    p = mc.read(f)
+    assert paper_validate(p)
+    notes = dict(zip(_notes(p), col(p.footnote, "type"), strict=True))
+    assert list(notes.items()) == [
+        ("Anna Smith: She studies frogs.", "bio"),
+        ("Write to smith@example.org", "corresp"),
+        (f"Electronic supplementary material is available online at {url}.", "other"),
+        ("Both contributed equally.", "equal"),
+        ("Present address: Leiden.", "present-address"),
+        ("Now at: Utrecht.", "current-aff"),
+        ("Died in 2025.", "deceased"),
+        ("Write to Smith.", "corresp"),
+        ("Edited by: Eve Handler", "edited-by"),
+        ("Reviewed by: Rob Judge", "reviewer"),
+        ("A note without a type.", None),
+        ("Bob Jones is a professor.", "bio"),
+    ]
+    assert one(p.footnote, "label", 1) == "*"
+    # each note is in the text once
+    texts = col(p.text, "text")
+    assert [texts.count(note) for note in notes] == [1] * len(notes)
+
+    assert any("figshare.c.4764620" in h for h in mc.figshare_links(p)["href"])
+    # the editor and the reviewer are still contributors, the conflict a statement
+    assert col(p.contributor, "literal") == ["Eve Handler", "Rob Judge"]
+    assert "No conflicts exist" in one(p.info, "coi_statement")
+
+    # the type is metacheck's own: in its paper object, not in a bibr export
+    own = mc.read(mc.paper_write(p, "own", tmp_path, schema_version=None))
+    assert col(own.footnote, "type") == list(notes.values())
+    for version in ("12.0", "13.0"):
+        out = mc.paper_write(p, f"v{version}", tmp_path, schema_version=version)
+        exported = json.loads(Path(out).read_text(encoding="utf-8"))["footnote"]
+        assert len(exported) == 12
+        assert "type" not in exported[0]
+
+
+def test_note_with_line_breaks_between_its_parts(tmp_path: Path) -> None:
+    """The space between two elements of a note is kept (metacheck joins "Edited by:" to the name)."""
+    f = write(
+        tmp_path,
+        '<article xmlns:xlink="http://www.w3.org/1999/xlink"><front><article-meta>'
+        "<title-group><article-title>A</article-title></title-group><author-notes>"
+        '<fn fn-type="edited-by"><p>\n<bold>Edited by:</bold>\n<italic>Eve Handler</italic></p></fn>'
+        "</author-notes></article-meta></front>"
+        "<body><sec><title>Intro</title><p>The text.</p></sec></body></article>",
+    )
+    assert _notes(mc.read(f)) == ["Edited by: Eve Handler"]
 
 
 def test_links_in_table_cells(tmp_path: Path) -> None:
@@ -518,8 +625,58 @@ def test_read_elsevier(elsevier: mc.Paper) -> None:
 
     assert list(one(p.table, "contents")[0]) == ["Group", "Score / M", "Score / SD"]
     assert one(p.table, "caption").endswith("Scores range from 1 to 5.")
-    assert len(p.footnote) == 1
+    # the notes in the header, then the footnote of the text
+    assert col(p.footnote, "type") == ["corresp", "edited-by", None]
+    assert "Corresponding author." in col(p.text, "text")
     assert p.extraction["producer"]["name"] == "elsevier"
+
+
+def _with(x: str, before: str, new: str) -> str:
+    """*x* with *new* written before the first *before*."""
+    assert before in x
+    return x.replace(before, new + before, 1)
+
+
+def test_elsevier_keeps_every_author_note(tmp_path: Path) -> None:
+    """#972: the notes Elsevier's article DTD allows in the header and at the end."""
+    x = fmt("elsevier_cases.xml").read_text(encoding="utf-8")
+    x = _with(
+        x,
+        "</ce:author-group>",
+        '<ce:footnote id="fnA"><ce:label>1</ce:label><ce:note-para>These authors contributed '
+        "equally.</ce:note-para></ce:footnote>",
+    )
+    x = x.replace(
+        "<ja:head>",
+        "<ja:head><ce:article-footnote><ce:label>\u2606</ce:label><ce:note-para>The data are at "
+        '<ce:inter-ref xlink:href="https://osf.io/epf3x/">https://osf.io/epf3x/</ce:inter-ref>.'
+        "</ce:note-para></ce:article-footnote>",
+        1,
+    )
+    x = _with(
+        x,
+        "</ja:tail>",
+        '<ce:biography><ce:link locator="fx1"/><ce:simple-para>Dana Lee is a professor.'
+        "</ce:simple-para></ce:biography>",
+    )
+    p = mc.read(write(tmp_path, x))
+    notes = _notes(p)
+    assert {
+        "These authors contributed equally.",
+        "The data are at https://osf.io/epf3x/.",
+        "Dana Lee is a professor.",
+    } <= set(notes)
+    assert col(p.footnote, "type")[notes.index("Dana Lee is a professor.")] == "bio"
+    assert len(set(notes)) == len(notes)
+    assert any("osf.io/epf3x" in h for h in mc.osf_links(p)["href"])
+
+    # a short article (an editorial) has another header element
+    for part in ("head", "tail"):
+        x = x.replace(f"<ja:{part}>", f"<ja:simple-{part}>")
+        x = x.replace(f"</ja:{part}>", f"</ja:simple-{part}>")
+    p2 = mc.read(write(tmp_path, x))
+    assert col(p2.author, "family") == col(p.author, "family")
+    assert col(p2.footnote, "type") == col(p.footnote, "type")
 
 
 def test_elsevier_without_text(tmp_path: Path) -> None:
@@ -570,7 +727,14 @@ def test_read_wiley(wiley: mc.Paper) -> None:
         "references",
     } <= types
     texts = col(p.text, "text")
-    assert not any("contributed equally" in t for t in texts)
+    # "contributed equally" is a note about the authors, not a statement
+    notes = _notes(p)
+    equal = [t for t in texts if "contributed equally" in t]
+    assert len(equal) == 1
+    # the notes in the header, then the footnote of the text
+    assert col(p.footnote, "type") == ["corresp", "handling-editor", "equal", None]
+    assert notes[2] == equal[0]
+    assert notes[:2] == ["Ada Byron; Email: ada.byron@example.org", "Handling Editor: Cleo Handler"]
 
     assert col(p.author, "family") == ["Byron", "van der Berg"]
     assert one(p.author, "email") == "ada.byron@example.org"
@@ -598,7 +762,6 @@ def test_read_wiley(wiley: mc.Paper) -> None:
     assert col(bib, "contents") == ["Smith, 2020", "Jones & Lee, 2019", "Byron, 2026"]
     assert "Earlier work tested this (Smith, 2020; Jones & Lee, 2019), as Figure 1 shows." in texts
     assert {"figure", "table"} <= set(x["xref_type"])
-    assert len(p.footnote) == 1
     assert {"https://github.com/example/test", "https://doi.org/10.5061/dryad.test"} <= set(
         p.url["href"]
     )
@@ -614,6 +777,17 @@ def test_read_wiley(wiley: mc.Paper) -> None:
     assert one(p.table, "caption") == "Table 1 Hiding time by treatment a Predator cue added."
     assert one(p.figure, "caption") == "Figure 1 Mean hiding time of R. dalmatina per treatment."
     assert p.extraction["producer"]["name"] == "wiley"
+
+
+def test_wiley_note_without_a_paragraph(tmp_path: Path) -> None:
+    """A note in the header whose words are in no paragraph."""
+    x = _with(
+        fmt("wiley_cases.xml").read_text(encoding="utf-8"),
+        '<note type="handlingEditor"',
+        '<note numbered="no"><b>Correction:</b> added on 2 July 2021.</note>',
+    )
+    texts = col(mc.read(write(tmp_path, x)).text, "text")
+    assert "Correction: added on 2 July 2021." in texts
 
 
 def test_wiley_bibr126(wiley: mc.Paper) -> None:
@@ -1005,3 +1179,147 @@ def test_jats_untitled_section_with_sec_type_does_not_crash_on_na(tmp_path: Path
     assert p.section["header"].isna().any()
     design = p.section[p.section["header"] == "Design"]
     assert col(design, "section_type") == ["method"]
+
+
+def test_elsevier_box_is_read_where_the_text_refers_to_it(
+    elsevier: mc.Paper, tmp_path: Path
+) -> None:
+    def box(box_id: str, label: str, title: str, body: str) -> str:
+        return (
+            f'<ce:textbox id="{box_id}"><ce:label>{label}</ce:label><ce:caption><ce:simple-para>'
+            f"{title}</ce:simple-para></ce:caption><ce:textbox-body><ce:sections>{body}"
+            "</ce:sections></ce:textbox-body></ce:textbox>"
+        )
+
+    x = fmt("elsevier_cases.xml").read_text(encoding="utf-8")
+    x = _with(x, "</ce:para>", '<ce:float-anchor refid="b1"/>')
+    x = _with(
+        x,
+        "</ce:floats>",
+        box(
+            "b1",
+            "Box 1",
+            "A box without sections",
+            "<ce:para>The first box, p = .012.</ce:para>",
+        )
+        + box(
+            "b2",
+            "Box 2",
+            "A box with sections",
+            "<ce:section><ce:section-title>Inside</ce:section-title>"
+            "<ce:para>The second box.</ce:para></ce:section>"
+            '<ce:para><ce:display><ce:figure id="figI"><ce:label>Fig. I</ce:label><ce:caption>'
+            "<ce:simple-para>A figure in a box.</ce:simple-para></ce:caption></ce:figure>"
+            "</ce:display></ce:para>",
+        ),
+    )
+    p = mc.read(write(tmp_path, x))
+    assert paper_validate(p)
+    texts = col(p.text, "text")
+    assert set(col(elsevier.text, "text")) <= set(texts)
+    assert sum("The first box, p = .012." in t for t in texts) == 1
+    headers = dict(zip(p.section["section_id"], p.section["header"], strict=True))
+    assert headers[p.text["section_id"].iloc[texts.index("The second box.")]] == "Inside"
+    assert any("A box with sections" in str(h) for h in headers.values())
+    # a figure in a box is a figure, and its caption stands once in the text
+    assert len(p.figure) == len(elsevier.figure) + 1
+    assert sum("A figure in a box." in t for t in texts) == 1
+
+
+def test_wiley_letter(wiley: mc.Paper, tmp_path: Path) -> None:
+    x = fmt("wiley_cases.xml").read_text(encoding="utf-8")
+    x = _with(x, "</body>", "</letter>")
+    head, body = x.split("<body", 1)
+    tag, rest = body.split(">", 1)
+    p = mc.read(write(tmp_path, f'{head}<body{tag}><letter xml:id="l1">{rest}'))
+    assert col(p.text, "text") == col(wiley.text, "text")
+    assert col(p.section, "header") == col(wiley.section, "header")
+
+
+def test_jats_cals_table(tmp_path: Path) -> None:
+    """A table in the OASIS (CALS) model, as Taylor & Francis writes it, is read with its cells."""
+    f = write(
+        tmp_path,
+        '<article xmlns:oasis="http://www.niso.org/standards/z39-96/ns/oasis-exchange/table" '
+        'xmlns:xlink="http://www.w3.org/1999/xlink" '
+        'xmlns:mml="http://www.w3.org/1998/Math/MathML">'
+        "<front><article-meta><title-group><article-title>Test</article-title></title-group>"
+        "</article-meta></front>"
+        '<body><sec><title>Results</title><p>See <xref ref-type="table" rid="t0001">Table 1</xref>.'
+        '</p><table-wrap id="t0001"><label>Table 1. </label><caption><p>Group means.</p></caption>'
+        '<oasis:table frame="topbot"><oasis:tgroup cols="3">'
+        '<oasis:colspec colnum="1" colname="col1"/><oasis:colspec colnum="2" colname="col2"/>'
+        '<oasis:colspec colnum="3" colname="col3"/>'
+        '<oasis:thead><oasis:row><oasis:entry colname="col1">Group</oasis:entry>'
+        '<oasis:entry namest="col2" nameend="col3">Score &amp; <italic>SD</italic></oasis:entry>'
+        "</oasis:row></oasis:thead>"
+        '<oasis:tbody><oasis:row><oasis:entry morerows="1" colname="col1">Athletes</oasis:entry>'
+        '<oasis:entry colname="col2">t(38) = 2.10</oasis:entry>'
+        '<oasis:entry colname="col3">p = .042</oasis:entry></oasis:row>'
+        '<oasis:row><oasis:entry colname="col2"><mml:math><mml:mi>x</mml:mi></mml:math>'
+        '</oasis:entry><oasis:entry colname="col3">'
+        '<ext-link xlink:href="https://osf.io/abcde">data</ext-link></oasis:entry></oasis:row>'
+        "</oasis:tbody></oasis:tgroup></oasis:table>"
+        "<table-wrap-foot><fn><p>Note. A note.</p></fn></table-wrap-foot></table-wrap></sec></body>"
+        "</article>",
+    )
+    p = mc.read(f)
+    assert len(p.table) == 1
+    assert [list(row) for row in one(p.table, "contents")] == [
+        ["Group", "Score & SD", "Score & SD"],
+        ["Athletes", "t(38) = 2.10", "p = .042"],
+        ["Athletes", "x", "data"],
+    ]
+    assert one(p.table, "header_rows") == 1
+    assert "https://osf.io/abcde" in col(p.url, "href")
+    assert len(mc.text_search(p, "p = .042")) == 1
+    # a file without such a table is not changed
+    xml = "<article><body><table-wrap><table><tr><td>a</td></tr></table></table-wrap></body></article>"
+    x = etree.fromstring(xml)
+    _jats_cals_tables(x)
+    assert etree.tostring(x, encoding="unicode") == xml
+
+
+def test_elsevier_formula_in_the_text_is_read_on_one_line(
+    elsevier: mc.Paper, tmp_path: Path
+) -> None:
+    """Elsevier prints MathML with its parts on lines of their own, without an element around it."""
+
+    def math(*parts: str) -> str:
+        lines = []
+        for part in parts:
+            el = "mn" if part[0].isdigit() else "mi" if part[0].isalpha() else "mo"
+            lines.append(f"  <mml:{el}>{part.replace('<', '&lt;')}</mml:{el}>\n")
+        return f'<mml:math altimg="si1.svg"><mml:mrow>\n{"".join(lines)}</mml:mrow></mml:math>'
+
+    t_test = math("t", "(", "202", ")", "=", "6", ".", "66")
+    x = _with(
+        fmt("elsevier_cases.xml").read_text(encoding="utf-8"),
+        "</ce:para>",
+        f" The groups differed, {t_test}, {math('p', '<', '.', '0001')}. The next sentence.",
+    )
+    p = mc.read(write(tmp_path, x))
+    assert paper_validate(p)
+    texts = col(p.text, "text")
+    assert "The groups differed, t(202) = 6.66, p < .0001." in texts
+    assert "The next sentence." in texts
+    found = mc.extract_p_values(p)["p_value"].tolist()
+    assert len(found) == len(mc.extract_p_values(elsevier)) + 1
+    assert 0.0001 in found
+
+
+def test_elsevier_math_element_with_running_text(tmp_path: Path) -> None:
+    """As in articles of about 2002 to 2004: straight in the text, and in a formula element."""
+    old = (
+        '<math altimg="si9.gif">F(2,84)=9.40,<ce:hsp sp="0.35"/>p&lt;.001<ce:hsp sp="0.35"/>'
+        "(d<inf>1</inf>=.18)</math>"
+    )
+    x = _with(
+        fmt("elsevier_cases.xml").read_text(encoding="utf-8"),
+        "</ce:para>",
+        f" The first effect, {old}, was large. The second effect, <ce:formula>{old}</ce:formula>, "
+        "was too.",
+    )
+    texts = col(mc.read(write(tmp_path, x)).text, "text")
+    assert "The first effect, F(2,84)=9.40, p<.001 (d1=.18), was large." in texts
+    assert "The second effect, F(2,84)=9.40, p<.001 (d1=.18), was too." in texts

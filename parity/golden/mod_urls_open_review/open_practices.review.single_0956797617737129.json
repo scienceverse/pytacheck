@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 9,
+        "nrow": 13,
         "names": [
           "text",
           "text_id",
@@ -50,6 +50,8 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
           "data",
           "code",
           "materials",
@@ -61,26 +63,34 @@
           {
             "t": "chr",
             "v": [
+              "Given that both indicators were associated with the same pattern of results, we report the learning rate results here and the update bias results in the Supple- mental Material available online (https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129).",
               "Detailed descriptions of our planned analyses as well as the full set of materials, including all additional measures, can be found at the Open Science Framework (osf.io/6b4ag).",
+              "Overall, 69.1% of participants showed an optimistic bias in their learning rates for themselves (i.e., the difference between learning from good news and learning from bad news was greater than zero), and 63.2% showed an optimistic bias for their friend; there was a strong correlation between both indices, r(68) = .58, p < .001 (see Fig (https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129). S3a in the Supplemental Material). Having found that participants indeed showed vicarious optimism for another person they care about, we next investigated the causal role of concern for others in vicarious optimism.",
               "For Study 2b, we preregistered the hypothesis, sampling procedures, and analysis plan (https://osf.io/a5bmw/).",
-              "We report the preregistered analyses in the https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129 which produced the same results as reported here.",
+              "We report the preregistered analyses in the Supplemental Material (https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129), which produced the same results as reported here.",
               "Because the predicted interaction between valence and identifiability was only at trend level, we conducted a preregistered replication study using a larger sample on the basis of the effect size found in Study 2a (osf.io/a5bmw/).",
               "As in Study 2b, we preregistered our hypothesis, methods, participant recruitment strategy, and analysis before running the studies and analyzing the data (osf.io/zmf4c).",
-              "In a pilot study, another set of participants (N = 40) rated both strangers (liked and disliked) on likability (likability, generosity, warmth, blameworthiness, morality, friendliness; see the https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129 for factor analyses confirming one general-likability dimension) as well as intelligence and health.",
+              "In a pilot study, another set of participants (N = 40) rated both strangers (liked and disliked) on likability (likability, generosity, warmth, blameworthiness, morality, friendliness; see the Supplemental Material (https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129) for factor analyses confirming one general-likability dimension) as well as intelligence and health.",
+              "The learning bias for the self condition and the learning bias for the stranger condition were not significantly correlated, r(76) = .10, p = .386 (see Fig (https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129). S3b in the Supplemental Material).",
+              "Individual differences in the magnitude of vicarious optimism for strangers were positively correlated with donations to charity, r(76) = .26, p = .02 (see Fig (https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129). S4b in the Supplemental Material). This relationship was robust to controlling for the magnitude of the optimistic learning bias for self, age, gender, education, and income, partial r(70) = .29, p = .012 (see the Supplemental Material for details).",
               "All data and materials have been made publicly available via the Open Science Framework and can be accessed at osf.io/6b4ag.",
-              "The design and analysis plans for Studies 2b and 3 were preregistered at the Open Science Framework (Study 2b: http://www.osf.io/a5bmw/register/565fb3678c5e4a66b5582f67 Study 3: osf.io/zmf4c/register/564d31db8c5e4a7c9694b2be).",
+              "The design and analysis plans for Studies 2b and 3 were preregistered at the Open Science Framework (Study 2b: http://www.osf.io/a5bmw/register/565fb3678c5e4a66b5582f67; Study 3: osf.io/zmf4c/register/564d31db8c5e4a7c9694b2be).",
               "Preregistered hypotheses and analysis plans, materials, methods, and results for this study can be found at the Open Science Framework (http://www.osf.io/n7sfm)."
             ]
           },
           {
             "t": "int",
             "v": [
+              27,
               30,
+              88,
               101,
               105,
               122,
               138,
               154,
+              182,
+              184,
               213,
               214,
               227
@@ -89,12 +99,16 @@
           {
             "t": "int",
             "v": [
+              7,
               8,
+              20,
               22,
               22,
               25,
               28,
               31,
+              37,
+              38,
               45,
               45,
               48
@@ -104,11 +118,15 @@
             "t": "int",
             "v": [
               2,
+              2,
+              5,
               6,
               6,
               7,
               9,
               9,
+              13,
+              13,
               17,
               17,
               20
@@ -125,16 +143,6 @@
               null,
               null,
               null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null,
-              null,
-              null,
-              null,
               null,
               null,
               null,
@@ -153,12 +161,38 @@
               null,
               null,
               null,
+              null,
+              null,
+              null,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0956797617737129",
+              "0956797617737129",
+              "0956797617737129",
+              "0956797617737129",
               "0956797617737129",
               "0956797617737129",
               "0956797617737129",
@@ -174,11 +208,15 @@
             "t": "chr",
             "v": [
               null,
+              null,
+              "Results",
               "Study 2: Vicarious Optimism Is Greater for Identifiable Strangers",
               "Study 2: Vicarious Optimism Is Greater for Identifiable Strangers",
               "Results",
               "Method",
               "Method",
+              "Results",
+              "Results",
               "Open Practices",
               "Open Practices",
               "Supplemental Material"
@@ -188,19 +226,63 @@
             "t": "chr",
             "v": [
               "intro",
+              "intro",
+              "results",
               "results",
               "results",
               "results",
               "method",
               "method",
+              "results",
+              "results",
               "data_availability",
               "data_availability",
               "appendix"
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
             "t": "lgl",
             "v": [
+              false,
+              false,
+              false,
+              false,
               false,
               false,
               false,
@@ -215,12 +297,16 @@
           {
             "t": "lgl",
             "v": [
+              false,
+              true,
+              false,
+              false,
               true,
               false,
               false,
-              false,
-              false,
               true,
+              false,
+              false,
               false,
               false,
               true
@@ -230,11 +316,15 @@
             "t": "lgl",
             "v": [
               true,
+              true,
+              true,
+              false,
+              true,
               false,
               false,
-              false,
-              false,
-              false,
+              true,
+              true,
+              true,
               true,
               false,
               true
@@ -244,10 +334,14 @@
             "t": "lgl",
             "v": [
               false,
+              false,
+              false,
               true,
               true,
               true,
               true,
+              false,
+              false,
               false,
               false,
               true,
@@ -257,6 +351,10 @@
           {
             "t": "lgl",
             "v": [
+              false,
+              false,
+              false,
+              false,
               false,
               false,
               false,
@@ -271,11 +369,15 @@
           {
             "t": "chr",
             "v": [
+              "supplement",
               "repository",
+              "supplement",
+              null,
+              "supplement",
               null,
               null,
-              null,
-              null,
+              "supplement",
+              "supplement",
               "supplement",
               "repository",
               null,
@@ -415,7 +517,8 @@
                 "t": "chr",
                 "v": [
                   "Detailed descriptions of our planned analyses as well as the full set of materials, including all additional measures, can be found at the Open Science Framework (osf.io/6b4ag).",
-                  "In a pilot study, another set of participants (N = 40) rated both strangers (liked and disliked) on likability (likability, generosity, warmth, blameworthiness, morality, friendliness; see the https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129 for factor analyses confirming one general-likability dimension) as well as intelligence and health.",
+                  "We report the preregistered analyses in the Supplemental Material (https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129), which produced the same results as reported here.",
+                  "In a pilot study, another set of participants (N = 40) rated both strangers (liked and disliked) on likability (likability, generosity, warmth, blameworthiness, morality, friendliness; see the Supplemental Material (https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129) for factor analyses confirming one general-likability dimension) as well as intelligence and health.",
                   "Preregistered hypotheses and analysis plans, materials, methods, and results for this study can be found at the Open Science Framework (http://www.osf.io/n7sfm)."
                 ]
               }
@@ -428,7 +531,13 @@
               {
                 "t": "chr",
                 "v": [
+                  "Given that both indicators were associated with the same pattern of results, we report the learning rate results here and the update bias results in the Supple- mental Material available online (https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129).",
                   "Detailed descriptions of our planned analyses as well as the full set of materials, including all additional measures, can be found at the Open Science Framework (osf.io/6b4ag).",
+                  "Overall, 69.1% of participants showed an optimistic bias in their learning rates for themselves (i.e., the difference between learning from good news and learning from bad news was greater than zero), and 63.2% showed an optimistic bias for their friend; there was a strong correlation between both indices, r(68) = .58, p < .001 (see Fig (https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129). S3a in the Supplemental Material). Having found that participants indeed showed vicarious optimism for another person they care about, we next investigated the causal role of concern for others in vicarious optimism.",
+                  "We report the preregistered analyses in the Supplemental Material (https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129), which produced the same results as reported here.",
+                  "In a pilot study, another set of participants (N = 40) rated both strangers (liked and disliked) on likability (likability, generosity, warmth, blameworthiness, morality, friendliness; see the Supplemental Material (https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129) for factor analyses confirming one general-likability dimension) as well as intelligence and health.",
+                  "The learning bias for the self condition and the learning bias for the stranger condition were not significantly correlated, r(76) = .10, p = .386 (see Fig (https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129). S3b in the Supplemental Material).",
+                  "Individual differences in the magnitude of vicarious optimism for strangers were positively correlated with donations to charity, r(76) = .26, p = .02 (see Fig (https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129). S4b in the Supplemental Material). This relationship was robust to controlling for the magnitude of the optimistic learning bias for self, age, gender, education, and income, partial r(70) = .29, p = .012 (see the Supplemental Material for details).",
                   "All data and materials have been made publicly available via the Open Science Framework and can be accessed at osf.io/6b4ag.",
                   "Preregistered hypotheses and analysis plans, materials, methods, and results for this study can be found at the Open Science Framework (http://www.osf.io/n7sfm)."
                 ]
@@ -443,10 +552,10 @@
                 "t": "chr",
                 "v": [
                   "For Study 2b, we preregistered the hypothesis, sampling procedures, and analysis plan (https://osf.io/a5bmw/).",
-                  "We report the preregistered analyses in the https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129 which produced the same results as reported here.",
+                  "We report the preregistered analyses in the Supplemental Material (https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129), which produced the same results as reported here.",
                   "Because the predicted interaction between valence and identifiability was only at trend level, we conducted a preregistered replication study using a larger sample on the basis of the effect size found in Study 2a (osf.io/a5bmw/).",
                   "As in Study 2b, we preregistered our hypothesis, methods, participant recruitment strategy, and analysis before running the studies and analyzing the data (osf.io/zmf4c).",
-                  "The design and analysis plans for Studies 2b and 3 were preregistered at the Open Science Framework (Study 2b: http://www.osf.io/a5bmw/register/565fb3678c5e4a66b5582f67 Study 3: osf.io/zmf4c/register/564d31db8c5e4a7c9694b2be).",
+                  "The design and analysis plans for Studies 2b and 3 were preregistered at the Open Science Framework (Study 2b: http://www.osf.io/a5bmw/register/565fb3678c5e4a66b5582f67; Study 3: osf.io/zmf4c/register/564d31db8c5e4a7c9694b2be).",
                   "Preregistered hypotheses and analysis plans, materials, methods, and results for this study can be found at the Open Science Framework (http://www.osf.io/n7sfm)."
                 ]
               }
@@ -461,7 +570,7 @@
           {
             "t": "chr",
             "v": [
-              "All data and materials have been made publicly available via the Open Science Framework and can be accessed at osf.io/6b4ag. The design and analysis plans for Studies 2b and 3 were preregistered at the Open Science Framework (Study 2b: http://www.osf.io/a5bmw/register/565fb3678c5e4a66b5582f67 Study 3: osf.io/zmf4c/register/564d31db8c5e4a7c9694b2be). The complete Open Practices Disclosure for this article can be found at http://journals.sagepub.com/doi/suppl/10.1177/0956797617737129. This article has received badges for Open Data, Open Materials, and Preregistration. More information about the Open Practices badges can be found at http://www.psychologicalscience.org/publications/badges."
+              "All data and materials have been made publicly available via the Open Science Framework and can be accessed at osf.io/6b4ag. The design and analysis plans for Studies 2b and 3 were preregistered at the Open Science Framework (Study 2b: http://www.osf.io/a5bmw/register/565fb3678c5e4a66b5582f67; Study 3: osf.io/zmf4c/register/564d31db8c5e4a7c9694b2be). The complete Open Practices Disclosure for this article can be found at http://journals.sagepub.com/doi/suppl/10.1177/0956797617737129. This article has received badges for Open Data, Open Materials, and Preregistration. More information about the Open Practices badges can be found at http://www.psychologicalscience.org/publications/badges."
             ]
           },
           {
@@ -591,6 +700,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

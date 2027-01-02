@@ -2436,47 +2436,79 @@ def _unlink(dest: str, name: str) -> None:
         os.unlink(f"{dest}/{name}")
 
 
+#: Why a member of a tar was not unpacked (R: ``.tar_unpack()`` and ``.tar_read_members()``).
+_TAR_OUTSIDE = "its path leads outside the folder"
+_TAR_LINK_OUTSIDE = "it is a link to a file outside the archive"
+_TAR_NO_FILE = "it is a link or not in the archive"
+_TAR_DAMAGED = "the archive is damaged or incomplete"
+_TAR_NOT_WRITTEN = "the file could not be written to disk"
+
+
 def _untar_all(
     tar_path: str,
     exdir: str,
     members: set[str] | None = None,
     rename: dict[str, str] | None = None,
-) -> None:
-    """``utils::untar(tar_path, exdir = exdir)`` as metacheck runs it (GNU ``tar -xf``).
+) -> dict[str, str]:
+    """Port of ``R/zip-peek.R::.tar_unpack()``: unpack *tar_path* into *exdir*.
 
-    Member by member, as GNU tar does: a member whose name has a ``..``
-    component is skipped ("Member name contains '..'"), a leading ``/`` is
-    removed, and a member that cannot be extracted does not stop the others.
-    Unlike GNU tar, links that point outside *exdir* are not extracted
-    (:mod:`tarfile`'s ``data`` filter): an archive from a repository must not
-    write outside the cache. With *members*, only those members. A file in *rename* is
-    written under the readable name it maps to (a stored name that is not valid UTF-8 cannot
-    be a file name on every system).
+    Member by member: a member whose name has a ``..`` component is skipped, a leading ``/`` is
+    removed, and a member that cannot be extracted does not stop the others. Symbolic links are not
+    made (the file they lead to is a member of its own), nor is anything that would be outside
+    *exdir* (:mod:`tarfile`'s ``data`` filter): an archive from a repository must not write, or give
+    a file from, outside the cache. With *members*, only those
+    members. A file in *rename* is written under the readable name it maps to (a stored name that is
+    not valid UTF-8 cannot be a file name on every system). No tar program is used, so no name is
+    taken as an option or a pattern and their number has no limit (#996).
+
+    Returns why each member that was not unpacked was not, by its stored name.
     """
+    import lzma
     import tarfile
 
+    reason = dict.fromkeys(members or (), _TAR_NO_FILE)
     os.makedirs(exdir, exist_ok=True)
+    damaged = (tarfile.TarError, EOFError, zlib.error, lzma.LZMAError)
     with tarfile.open(tar_path, "r:*") as tf:
-        for member in tf:
-            if ".." in member.name.split("/"):
-                continue
-            if members is not None and member.name not in members:
-                continue
-            try:
-                if rename and member.name in rename and member.isfile():
-                    to = os.path.join(exdir, rename[member.name].lstrip("/"))
-                    if ".." in rename[member.name].split("/"):
-                        continue
-                    src = tf.extractfile(member)
-                    if src is None:
-                        continue
-                    os.makedirs(os.path.dirname(to), exist_ok=True)
-                    with src, open(to, "wb") as out:
-                        shutil.copyfileobj(src, out)
+        try:
+            for member in tf:
+                name = member.name
+                if members is not None and name not in members:
                     continue
-                tf.extract(member, exdir, filter="data")
-            except Exception:  # noqa: S112 - GNU tar reports the member and goes on
-                continue
+                to = (rename or {}).get(name, name).lstrip("/")
+                if ".." in name.split("/") or ".." in to.split("/"):
+                    reason[name] = _TAR_OUTSIDE
+                    continue
+                try:
+                    if member.issym():
+                        tarfile.data_filter(member, exdir)  # does it lead outside?
+                        reason[name] = _TAR_NO_FILE
+                        continue
+                    if rename and name in rename and member.isfile():
+                        src = tf.extractfile(member)
+                        if src is None:
+                            continue
+                        path = os.path.join(exdir, to)
+                        os.makedirs(os.path.dirname(path), exist_ok=True)
+                        with src, open(path, "wb") as out:
+                            shutil.copyfileobj(src, out)
+                    elif rename and name in rename:
+                        continue  # a link is not made under another name
+                    else:
+                        tf.extract(member, exdir, filter="data")
+                    reason.pop(name, None)
+                except tarfile.FilterError:
+                    link = member.issym() or member.islnk()
+                    reason[name] = _TAR_LINK_OUTSIDE if link else _TAR_OUTSIDE
+                except damaged:
+                    reason[name] = _TAR_DAMAGED
+                except Exception:
+                    reason[name] = (
+                        _TAR_NO_FILE if member.issym() or member.islnk() else _TAR_NOT_WRITTEN
+                    )
+        except damaged:
+            reason.update({n: _TAR_DAMAGED for n, r in reason.items() if r == _TAR_NO_FILE})
+    return reason
 
 
 def _expand_tar(
@@ -2557,15 +2589,17 @@ def _expand_tar(
         missing = [n for n, f in zip(missing, fit, strict=True) if f]
     new_files = list(missing)
     failed: list[str] = []
+    failed_reason: list[str] = []
     if missing:
         part = f"{dest}.part"
         shutil.rmtree(part, ignore_errors=True)
+        reason: dict[str, str] = {}
         stored_of = dict(zip(names, stored, strict=True))
         try:
             # a name that is not valid UTF-8, or that not every system allows, is written under
             # the name it is given on disk (#752: the tar program wrote such a file under a name
             # of its own choice or not at all, and it was then not found, without a word)
-            _untar_all(
+            reason = _untar_all(
                 tar_path,
                 part,
                 members={stored_of[n] for n in missing},
@@ -2577,9 +2611,15 @@ def _expand_tar(
             shutil.rmtree(part, ignore_errors=True)
             raise
         os.makedirs(dest, exist_ok=True)
-        _move_extracted(part, dest, [disk_of[n] for n in missing])
+        # (a file that was written in part is not kept)
+        _move_extracted(part, dest, [disk_of[n] for n in missing if stored_of[n] not in reason])
         # a file that was still not written is named, as for a zip
-        failed = [n for n in missing if not os.path.isfile(f"{dest}/{disk_of[n]}")]
+        failed = [
+            n
+            for n in missing
+            if stored_of[n] in reason or not os.path.isfile(f"{dest}/{disk_of[n]}")
+        ]
+        failed_reason = [reason.get(stored_of[n], _TAR_NOT_WRITTEN) for n in failed]
         if failed:
             import pandas as pd
 
@@ -2587,7 +2627,7 @@ def _expand_tar(
 
             note = _unzip_failed_note(
                 pd.DataFrame(
-                    {"name": failed, "path": [None] * len(failed), "reason": _TAR_FAILED_REASON}
+                    {"name": failed, "path": [None] * len(failed), "reason": failed_reason}
                 ),
                 os.path.basename(tar_path),
             )
@@ -2636,13 +2676,9 @@ def _expand_tar(
         import pandas as pd
 
         out.attrs["unpack_failed"] = pd.DataFrame(
-            {"archive": [label] * len(failed), "file_name": failed, "reason": _TAR_FAILED_REASON}
+            {"archive": [label] * len(failed), "file_name": failed, "reason": failed_reason}
         )
     return out
-
-
-#: Why a member of a tar was not unpacked (R: ``.tar_failed_reason``).
-_TAR_FAILED_REASON = "the tar program did not write it"
 
 
 def _open_compressed(path: str, ext: str) -> Any:

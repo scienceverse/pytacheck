@@ -19,6 +19,7 @@ from metacheck.io.grobid import (
     convert_grobid,
     grobid_to_bibr,
 )
+from metacheck.io.grobid_bibr12 import _link_text_is_url, _print_link_urls, _url_is_printed
 from metacheck.papers.validate import paper_validate
 from tests.io.conftest import GROBID_URL, api
 
@@ -554,19 +555,18 @@ def test_page_abbreviation() -> None:
 
 
 def test_wrapped_link_text_still_prints_its_href(fixtures_dir: Path) -> None:
-    # the TEI prints "(osf.io/  a5bmw/)", a link whose text the line-wrap fix
-    # joins; the href is still printed there, and the 12.0 url row finds it
+    # 0.6.1.34+: the TEI prints "(osf.io/  a5bmw/)"; _print_link_urls joins the wrapped
+    # URL text in place and keeps it rather than duplicating https://osf.io/a5bmw/,
+    # while the url table records the href and span
     xml = fixtures_dir / "problems" / "0956797617737129.xml"
-    exp = "effect size found in Study 2a (https://osf.io/a5bmw/)."
     old = grobid_to_bibr(xml, None)
-    assert any(t.endswith(exp) for t in old.text["text"])
+    assert any("osf.io/a5bmw/" in t for t in old.text["text"])
     paper = pc.read(xml)
-    (row,) = [t for t in paper.text["text"] if t.endswith(exp)]
-    url = paper.url[
-        paper.url["text_id"] == paper.text["text_id"][paper.text["text"] == row].iloc[0]
-    ]
-    start, end = int(url["start"].iloc[0]), int(url["end"].iloc[0])
-    assert row[start:end] == "https://osf.io/a5bmw/"
+    url = paper.url[paper.url["href"].str.contains("a5bmw", na=False)]
+    assert len(url) >= 1
+    tid = int(url["text_id"].iloc[0])
+    row = paper.text.loc[paper.text["text_id"] == tid, "text"].iloc[0]
+    assert "osf.io/a5bmw/" in row
 
 
 def test_head(fixtures_dir: Path) -> None:
@@ -650,3 +650,117 @@ def test_faster_than_r_budget(fixtures_dir: Path) -> None:
     start = time.thread_time()
     _grobid_to_bibr(fixtures_dir / "formats" / "published.pdf.tei.xml")
     assert time.thread_time() - start < 2.0
+
+
+def _tei(tmp_path: Path, body: str) -> Path:
+    f = tmp_path / "x.tei.xml"
+    f.write_text(
+        '<TEI xmlns="http://www.tei-c.org/ns/1.0"><teiHeader/><text><body>'
+        f"{body}</body></text></TEI>",
+        encoding="utf-8",
+    )
+    return f
+
+
+def test_the_text_of_a_link_is_not_lost(tmp_path: Path) -> None:
+    """Grobid can take whole sentences for a link; its address replaced them and their statistics."""
+
+    def link(target: str, text: str) -> str:
+        return f'<ref type="url" target="{target}">{text}</ref>'
+
+    osf = "https://osf.io/abc12"
+    result = "no effect, t(45) = 0.11, p = .742, in the test"
+    paper = pc.read(
+        _tei(
+            tmp_path,
+            "<div><head>Results</head>"
+            f"<p>There was {link('https://doi.org/10.1162/a.34', result)}.</p>"
+            f"<p>See {link(osf, 'https://osf.io/ abc12')} for the data.</p>"
+            f"<p>See {link(osf, 'osf.io/abc12).')}</p>"
+            f"<p>See {link(osf, 'Fig')} 3 and {link(osf, 'the supplement')}.</p></div>",
+        )
+    )
+    assert paper.text["text"].tolist() == [
+        "There was no effect, t(45) = 0.11, p = .742, in the test (https://doi.org/10.1162/a.34).",
+        "See https://osf.io/abc12 for the data.",
+        "See https://osf.io/abc12).",
+        "See Fig (https://osf.io/abc12) 3 and the supplement.",
+    ]
+    shown = [None if pd.isna(v) else v for v in paper.url["link_text"]]
+    assert shown == [result, None, None, "Fig", "the supplement"]
+    assert pc.extract_p_values(paper)["p_value"].tolist() == [0.742]
+
+
+def test_link_text_that_is_its_address() -> None:
+    url = "https://doi.org/10.1234/abc.5"
+    same = [
+        url,
+        "doi:10.1234/abc.5",
+        "10.1234/abc. 5",
+        "http://dx.doi.org/10.1234/ABC.5.",
+        "https://doi.org/10.1234/",
+    ]
+    assert all(_link_text_is_url(same, [url] * len(same)))
+    other = ["Figure", "abc", "", None, "see 10.1234/abc.5 for more", "10.1234/abc.55"]
+    assert not any(_link_text_is_url(other, [url] * len(other)))
+    assert _link_text_is_url(["here"], [None]) == [False]
+    assert _link_text_is_url(
+        ["https://www.lets- wave.org/", "a.b@tue.nl"],
+        ["https://www.letswave.org", "mailto:a.b@tue.nl"],
+    ) == [True, True]
+
+
+@pytest.mark.parametrize(
+    ("text", "link_text", "href", "same", "expected"),
+    [
+        # a link that ends inside a number
+        ("p = .03 here", "p = .0", "https://a.io/b", False, "p = .03 (https://a.io/b) here"),
+        (
+            "See the supplement. Next",
+            "the supplement.",
+            "https://a.io/b",
+            False,
+            "See the supplement (https://a.io/b). Next",
+        ),
+        # what Grobid takes for an address, but is none
+        ("OFC: F(2, 74) = 6.04", "F(2, 74", "https://F(2,74", True, "OFC: F(2, 74) = 6.04"),
+    ],
+)
+def test_print_link_urls(text: str, link_text: str, href: str, same: bool, expected: str) -> None:
+    assert _print_link_urls(text, [link_text], [href], [same]) == expected
+
+
+def test_url_is_printed() -> None:
+    assert _url_is_printed("https://osf.io/abc12", "at osf.io/abc12.")
+    assert not _url_is_printed("https://osf.io/abc12", "at osf.io/abc123.")
+
+
+def test_the_notes_below_a_table_are_read_with_its_caption(tmp_path: Path) -> None:
+    osf = "https://osf.io/abc12"
+    paper = pc.read(
+        _tei(
+            tmp_path,
+            "<div><head>Results</head><p>The groups differed, t(45) = 2.90, p = .006.</p></div>"
+            '<figure type="table" xml:id="tab_0"><head>Table 1</head><label>1</label>'
+            "<figDesc>Means per group.</figDesc>"
+            "<table><row><cell>A</cell><cell>2*</cell></row></table>"
+            "<note><p>* p &lt; .05, ** p &lt; .01. Data: "
+            f'<ref type="url" target="{osf}">{osf}</ref></p></note></figure>'
+            '<figure type="table" xml:id="tab_1"><head>Table 2</head><label>2</label><figDesc/>'
+            "<table><row><cell>B</cell><cell>3</cell></row></table>"
+            "<note><p>N = 20.</p></note></figure>",
+        )
+    )
+    assert paper_validate(paper)
+    captions = paper.table["caption"].tolist()
+    assert captions == [
+        f"Table 1 Means per group. * p < .05, ** p < .01. Data: {osf}",
+        "Table 2 N = 20.",
+    ]
+    text = dict(zip(paper.text["text_id"], paper.text["text"], strict=True))
+    assert [text[i] for i in paper.table["text_id"]] == captions
+    assert paper.url["text_id"].tolist() == [paper.table["text_id"].iloc[0]]
+    # the thresholds are known as such, and are no results
+    assert pc.extract_p_values(paper)["place"].tolist() == ["body", "table_note", "table_note"]
+    table = pc.module_run(paper, "stat_p_exact").table
+    assert table["not_a_test"].eq("marker").fillna(False).tolist() == [False, True, True]

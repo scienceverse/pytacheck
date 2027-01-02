@@ -15,6 +15,7 @@ from metacheck.prereg.readers import (
     _prereg_fields_row,
     _prereg_get_html,
     _prereg_html_value,
+    _prereg_no_record,
     _prereg_read,
     _prereg_registry_fields,
     _prereg_timing,
@@ -57,7 +58,13 @@ def _aea_fetch(id: str) -> Any:
     if isinstance(doc, str):
         return doc
     if not doc.xpath("//div[@class='field-label'][normalize-space()='RCT ID']"):
-        return "not found on the AEA RCT Registry"
+        # a number it does not have leads to the home page, with or without the words "Trial not
+        # found." (checked 2026-12-28)
+        return _prereg_no_record(
+            doc,
+            "the AEA RCT Registry",
+            r"Trial not found|currently lists\s+[0-9,]+\s+studies",
+        )
     return doc
 
 

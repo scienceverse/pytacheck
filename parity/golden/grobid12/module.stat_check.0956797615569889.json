@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 19,
+        "nrow": 30,
         "names": [
           "test_type",
           "df1",
@@ -63,6 +63,8 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
           "one_sided_fit",
           "bound_or_variance_fit"
         ],
@@ -88,7 +90,18 @@
               "F",
               "F",
               "F",
-              "F"
+              "F",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t",
+              "t"
             ]
           },
           {
@@ -112,7 +125,18 @@
               1,
               1,
               1,
-              1
+              1,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -136,12 +160,34 @@
               6,
               6,
               16,
-              30
+              30,
+              34,
+              34,
+              34,
+              29.073,
+              34,
+              34,
+              22.212,
+              34,
+              33,
+              34,
+              34
             ]
           },
           {
             "t": "chr",
             "v": [
+              "=",
+              "=",
+              "=",
+              "=",
+              "=",
+              "=",
+              "=",
+              "=",
+              "=",
+              "=",
+              "=",
               "=",
               "=",
               "=",
@@ -184,7 +230,18 @@
               11.631,
               27.222,
               4.032,
-              3.869
+              3.869,
+              -0.57,
+              10.84,
+              6.48,
+              5.12,
+              4.11,
+              7.6,
+              5.2,
+              5.04,
+              3.81,
+              -5.79,
+              -1.31
             ]
           },
           {
@@ -208,6 +265,17 @@
               "=",
               "=",
               "=",
+              "=",
+              "=",
+              "<",
+              "<",
+              "<",
+              "<",
+              "<",
+              "<",
+              "<",
+              "=",
+              "<",
               "="
             ]
           },
@@ -232,7 +300,18 @@
               0.014,
               0.002,
               0.062,
-              0.058
+              0.058,
+              0.57,
+              0.001,
+              0.001,
+              0.001,
+              0.001,
+              0.001,
+              0.001,
+              0.001,
+              0.001,
+              0.001,
+              0.2
             ]
           },
           {
@@ -256,7 +335,18 @@
               0.0143111543442515,
               0.00198103260250329,
               0.0618372012724327,
-              0.0584947254118672
+              0.0584947254118672,
+              0.572425232462882,
+              1.4210834975836e-12,
+              2.06422419820276e-07,
+              1.80491760113873e-05,
+              0.000235984487644652,
+              7.88328941342582e-09,
+              3.15774539026125e-05,
+              1.5244725534047e-05,
+              0.000575017674093944,
+              1.61393902588666e-06,
+              0.198978046959867
             ]
           },
           {
@@ -280,12 +370,34 @@
               "F(1, 6) = 11.631, p = .014",
               "F(1, 6) = 27.222, p = .002",
               "F(1, 16) = 4.032, p = .062",
-              "F(1, 30) = 3.869, p = .058"
+              "F(1, 30) = 3.869, p = .058",
+              "t(34) = -0.57, p = .57",
+              "t(34) = 10.84, p < .001",
+              "t(34) = 6.48, p < .001",
+              "t(29.073) = 5.12, p < .001",
+              "t(34) = 4.11, p < .001",
+              "t(34) = 7.60, p < .001",
+              "t(22.212) = 5.20, p < .001",
+              "t(34) = 5.04, p < .001",
+              "t(33) = 3.81, p = .001",
+              "t(34) = -5.79, p < .001",
+              "t(34) = -1.31, p = .20"
             ]
           },
           {
             "t": "lgl",
             "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
               false,
               false,
               false,
@@ -328,12 +440,34 @@
               false,
               false,
               false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
               false
             ]
           },
           {
             "t": "lgl",
             "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
               false,
               false,
               false,
@@ -376,6 +510,17 @@
               1,
               1,
               1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
               1
             ]
           },
@@ -400,7 +545,18 @@
               "They also showed highly significant suppression-induced forgetting on the details measure-low group: M = 1.35, F(1, 6) = 11.631, p = .014, ηp² = .660; high group: M = 1.03, F(1, 6) = 27.222, p = .002, ηp² = .819.",
               "They also showed highly significant suppression-induced forgetting on the details measure-low group: M = 1.35, F(1, 6) = 11.631, p = .014, ηp² = .660; high group: M = 1.03, F(1, 6) = 27.222, p = .002, ηp² = .819.",
               "When we more closely matched depression symptoms by comparing the low-BDI-II PTSD group with the high-BDI-II control group, we observed a marginally significant group-by-condition interaction for the details measure, F(1, 16) = 4.032, p = .062, ηp² = .201.",
-              "In that analysis, the group difference in suppression-induced forgetting only approached significance, F(1, 30) = 3.869, p = .058, ηp² = .114. Foa, 1995)."
+              "In that analysis, the group difference in suppression-induced forgetting only approached significance, F(1, 30) = 3.869, p = .058, ηp² = .114. Foa, 1995).",
+              "Age (mean in years), 34.2 (13.4), 36.8 (14.2), t(34) = -0.57, p = .57, d = -0.19, 95% CI = [-11.94, 6.72]",
+              "PDS (mean score), 29.4 (7.4), 5.9 (5.4), t(34) = 10.84, p < .001, d = 3.63, 95% CI = [19.09, 27.91]",
+              "IES-R (mean score), 44.2 (17.2), 11.0 (13.4), t(34) = 6.48, p < .001, d = 2.15, 95% CI = [22.80, 43.64]",
+              "Intrusion, 15.6 (7.9), 4.2 (5.1), t(29.073) = 5.12, p < .001, d = 1.71, 95% CI = [6.81, 15.86]",
+              "Avoidance, 15.7 (7.7), 5.2 (7.5), t(34) = 4.11, p < .001, d = 1.38, 95% CI = [5.28, 15.61]",
+              "Hyperarousal, 13.0 (5.4), 1.6 (3.4), t(34) = 7.60, p < .001, d = 2.53, 95% CI = [8.38, 14.51]",
+              "BDI-II (mean score), 25.4 (13.8), 7.2 (5.5), t(22.212) = 5.20, p < .001, d = 1.73, 95% CI = [10.93, 25.41]",
+              "STAI-T (mean score), 54.1 (9.0), 39.3 (8.3), t(34) = 5.04, p < .001, d = 1.71, 95% CI = [7.43, 17.46]",
+              "STAI-S (mean score), 40.1 (7.4), 31.2 (6.4), t(33) = 3.81, p = .001, d = 1.29, 95% CI = [4.15, 13.64]",
+              "TCAQ (mean score), 55.7 (14.7), 83.9 (14.6), t(34) = -5.79, p < .001, d = -1.92, 95% CI = [-38.14, -18.31]",
+              "NART (mean score), 31.3 (7.5), 34.2 (6.0), t(34) = -1.31, p = .20, d = -0.43, 95% CI = [-7.53, 1.64]"
             ]
           },
           {
@@ -424,7 +580,18 @@
               146,
               146,
               148,
-              152
+              152,
+              1000010001,
+              1000010003,
+              1000010004,
+              1000010005,
+              1000010006,
+              1000010007,
+              1000010008,
+              1000010009,
+              1000010010,
+              1000010011,
+              1000010012
             ]
           },
           {
@@ -448,7 +615,18 @@
               34,
               34,
               35,
-              36
+              36,
+              1000010001,
+              1000010003,
+              1000010004,
+              1000010005,
+              1000010006,
+              1000010007,
+              1000010008,
+              1000010009,
+              1000010010,
+              1000010011,
+              1000010012
             ]
           },
           {
@@ -472,7 +650,18 @@
               20,
               20,
               20,
-              21
+              21,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -496,19 +685,6 @@
               null,
               null,
               null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
               null,
               null,
               null,
@@ -544,12 +720,69 @@
               null,
               null,
               null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0956797615569889",
+              "0956797615569889",
+              "0956797615569889",
+              "0956797615569889",
+              "0956797615569889",
+              "0956797615569889",
+              "0956797615569889",
+              "0956797615569889",
+              "0956797615569889",
+              "0956797615569889",
+              "0956797615569889",
               "0956797615569889",
               "0956797615569889",
               "0956797615569889",
@@ -592,7 +825,18 @@
               "The effects of depressive symptoms",
               "The effects of depressive symptoms",
               "The effects of depressive symptoms",
-              "Conditionalized final-test data"
+              "Conditionalized final-test data",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -616,12 +860,104 @@
               "results",
               "results",
               "results",
-              "results"
+              "results",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "table_cell",
+              "table_cell",
+              "table_cell",
+              "table_cell",
+              "table_cell",
+              "table_cell",
+              "table_cell",
+              "table_cell",
+              "table_cell",
+              "table_cell",
+              "table_cell"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
             ]
           },
           {
             "t": "lgl",
             "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
               false,
               false,
               false,
@@ -646,6 +982,17 @@
           {
             "t": "lgl",
             "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
               false,
               false,
               false,
@@ -706,7 +1053,7 @@
           {
             "t": "int",
             "v": [
-              19
+              30
             ]
           },
           {
@@ -737,6 +1084,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

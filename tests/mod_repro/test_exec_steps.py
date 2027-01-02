@@ -70,7 +70,10 @@ class Runner:
         files = [str(f) for f in run_tbl["file_name"]] if len(run_tbl) else []
         paths = dict(zip(files, run_tbl["script_path"], strict=True)) if files else {}
         dirs = dict(zip(files, run_tbl["run_dir"], strict=True)) if files else {}
-        texts = {f: Path(p).read_text(encoding="utf-8") for f, p in paths.items()}
+        # (a script is not written when too little time is left to run it)
+        texts = {
+            f: "" if pd.isna(p) else Path(p).read_text(encoding="utf-8") for f, p in paths.items()
+        }
         call = Call(files, list(order), dict(kw), texts, dirs)
         n = len(self.calls)
         self.calls.append(call)
@@ -1153,7 +1156,11 @@ def test_rs_recorded_outcomes_give_rs_report(
     from parity.compare import Options, compare
 
     (case,) = [c for c in load_cases("mod_repro") if c.id == f"reproducibility_check.{name}"]
-    golden = orjson.loads(case.golden_path.read_bytes())
+    # D191: a run that failed was tried, not done
+    text = case.golden_path.read_text("utf-8").replace(
+        "**actually ran it**", "**also tried to run it**"
+    )
+    golden = orjson.loads(text)
     if not golden["ok"]:
         pytest.skip(f"R's golden is an error: {golden['error']}")
     rows = _golden_rows(golden)

@@ -13,7 +13,7 @@ import pandas as pd
 import pytest
 
 from metacheck._r import r_round
-from metacheck.stats.core import stats
+from metacheck.stats.core import _statcheck_text, stats
 from metacheck.stats.statcheck import (
     compute_p,
     decision_error_test,
@@ -23,6 +23,43 @@ from metacheck.stats.statcheck import (
 )
 
 BIG = "1" + "0" * 310  # parses as Inf
+
+
+def test_stats_keeps_a_separated_t_sign_and_the_printed_match() -> None:
+    parts = [
+        "t(35)=− 4.36, p = 1.09e−4",
+        "t(20) = - 2.00, p = .059",
+        "t(20) = −2.00, p = .059",
+    ]
+    tab = stats("; ".join(parts))
+    assert tab["raw"].tolist() == parts
+    assert tab["test_value"].tolist() == [-4.36, -2.0, -2.0]
+    assert tab["error"].tolist() == [False, False, False]
+    for s in ["p = − 0.01", "F(1, 20) = - 2", "t(20) = 2 - 3", "t(20) = −\n2"]:
+        assert _statcheck_text(s)[0] == s
+
+
+def test_stats_checks_scientific_p_values_at_printed_precision() -> None:
+    parts = [
+        "t(35) = 4.36, p = 1.09e−4",
+        "t(35) = 4.36, p = 1.09 × 10−4",
+        "t(35) = 4.36, p = 1.32e-5",
+        "t(35) = 4⋅36, p < 0⋅001",
+    ]
+    sentence = "; ".join(parts)
+    tab = stats(sentence, OneTailedTxt=True)
+    assert tab["raw"].tolist() == parts
+    assert tab["text"].tolist() == [sentence] * 4
+    assert tab["reported_p"].tolist() == [1.09e-4, 1.09e-4, 1.32e-5, 0.001]
+    assert tab["error"].tolist() == [False, False, True, False]
+    assert _statcheck_text("p = 1.20e−4")[0] == "p = 0.000120"
+    for s, want in [
+        ("p = 2e−9999999", "p = 2e-9999999"),
+        ("p = 2e−999", "p = 2e-999"),
+        ("p = 1e0", "p = 1e0"),
+        ("t = 2.4e−4", "t = 2.4e-4"),
+    ]:
+        assert _statcheck_text(s)[0] == want
 
 
 def sc(texts, **kwargs):

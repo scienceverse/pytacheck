@@ -1,5 +1,17 @@
 {
-"reg_check.echo.env_base_url": {"r": "9a55dc24174cc21a", "py": "acae555ac3b67138", "diff": ["report[]", "summary_table", "summary_table.regcheck_deviations[]", "summary_text[]", "table", "traffic_light[]"]},
-"reg_check.echo.groq_dimensions": {"r": "9e54a179aaaf502c", "py": "acae555ac3b67138", "diff": ["report[]", "summary_table", "summary_table.regcheck_deviations[]", "summary_text[]", "table", "traffic_light[]"]},
-"reg_check.groq_no_token": {"r": "f00fae04113320ef", "py": "acae555ac3b67138", "diff": ["na_replace", "report[]", "summary_table.regcheck_deviations[]", "summary_text[]", "traffic_light[]"]}
+"reg_check.chained.both": {"r": "06c2acd9d0223ea4", "py": "60b0a0b51618960f", "diff": ["summary_table"]},
+"reg_check.chained.demo": {"r": "8b4d0415bec57613", "py": "ae5746078ff4bc72", "diff": ["summary_table"]},
+"reg_check.chained.duplicates": {"r": "131fe27cbe6eab77", "py": "1473d65909e76106", "diff": ["summary_table"]},
+"reg_check.chained.na_paper_id": {"r": "695fe8a80014753f", "py": "217293853e395be4", "diff": ["summary_table"]},
+"reg_check.chained.no_links": {"r": "e86006a9215fbc11", "py": "4468daff4bff8b4f", "diff": ["report[]", "summary_table", "summary_text[]"]},
+"reg_check.connfail": {"r": "a851fdd09cae8e33", "py": "9c8353192e6998f6", "diff": ["summary_table"]},
+"reg_check.echo.env_base_url": {"r": "42f2e8d8a43b4207", "py": "acae555ac3b67138", "diff": ["na_replace", "report[]", "summary_table", "summary_table.regcheck_deviations[]", "summary_text[]", "table", "traffic_light[]"]},
+"reg_check.echo.openai_dimensions": {"r": "17955929763ab467", "py": "acae555ac3b67138", "diff": ["na_replace", "report[]", "summary_table", "summary_table.regcheck_deviations[]", "summary_text[]", "table", "traffic_light[]"]},
+"reg_check.module.empty_paperlist": {"r": "84b93e16c577c8ff", "py": "e4a0e95e81ed050d", "diff": ["report[]", "summary_text[]"]},
+"reg_check.module.no_links": {"r": "1b2742822a6a1eab", "py": "3879991af92c9e95", "diff": ["report[]", "summary_text[]"]},
+"reg_check.module.no_links_paperlist": {"r": "e51bcb8be80b31ff", "py": "e7ebd0c44f73f780", "diff": ["report[]", "summary_text[]"]},
+"reg_check.openai_no_token": {"r": "1529ed17ba31bb62", "py": "acae555ac3b67138", "diff": ["na_replace", "report[]", "summary_table.regcheck_deviations[]", "summary_text[]", "traffic_light[]"]},
+"reg_check.partial_fail": {"r": "b0bcd65b6e228e25", "py": "e75b92f5ae4d4856", "diff": ["summary_table"]},
+"reg_check.report.no_links": {"r": "0be04eecc0574191", "py": "5554d21b02108af9", "diff": ["[]"]},
+"reg_check.unauthorized": {"r": "fe5f6a171c2091a8", "py": "89f1d0180c5017c1", "diff": ["summary_table"]}
 }

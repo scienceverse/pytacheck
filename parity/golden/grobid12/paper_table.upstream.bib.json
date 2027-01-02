@@ -923,6 +923,7 @@
           181,
           182,
           183,
+          70,
           71,
           72,
           73,
@@ -954,7 +955,6 @@
           99,
           100,
           101,
-          102,
           508,
           509,
           510,
@@ -1488,6 +1488,7 @@
           343,
           344,
           345,
+          72,
           73,
           74,
           75,
@@ -1519,7 +1520,6 @@
           101,
           102,
           103,
-          104,
           135,
           136,
           137,
@@ -3519,7 +3519,7 @@
           "Emotional Expression: Advances in Basic Emotion Theory",
           "<b>lmerTest<\/b> Package: Tests in Linear Mixed Effects Models",
           "Envy takes you further: The influence of benign envy on risk taking",
-          "Performing high‐powered studies efficiently with sequential analyses",
+          "Performing high-powered studies efficiently with sequential analyses",
           "The tango of two deadly sins: The social-functional relation of envy and pride.",
           "The Evil Queen's Dilemma: Linking Narcissistic Admiration and Rivalry to Benign and Malicious Envy",
           "Accuracy and bias in the social perception of envy.",
@@ -3655,7 +3655,7 @@
           "Emotional Expression: Advances in Basic Emotion Theory",
           "<b>lmerTest<\/b> Package: Tests in Linear Mixed Effects Models",
           "Envy takes you further: The influence of benign envy on risk taking",
-          "Performing high‐powered studies efficiently with sequential analyses",
+          "Performing high-powered studies efficiently with sequential analyses",
           "The Evil Queen's Dilemma: Linking Narcissistic Admiration and Rivalry to Benign and Malicious Envy",
           "Accuracy and bias in the social perception of envy.",
           "Reading emotions, reading people: Emotion perception and inferences drawn from perceived emotions",
@@ -22243,6 +22243,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

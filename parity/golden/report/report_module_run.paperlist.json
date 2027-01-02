@@ -56,7 +56,9 @@
               "kind",
               "paper_id",
               "header",
-              "section_type"
+              "section_type",
+              "place",
+              "table_id"
             ],
             "v": [
               {
@@ -298,6 +300,54 @@
                   "method",
                   "method"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body"
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -306,7 +356,7 @@
             "v": [
               "This module searched every sentence for the pattern and listed the sentences where it was found. Check each of them: a mention is not necessarily a problem, but it is worth a second look before you submit the manuscript, because reviewers will often ask about it.",
               "\n```{=html}\n<div class=\"datatables\" data-page-length=\"3\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"3\" selected>3<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:80%\"/><col style=\"width:20%\"/><\/colgroup><thead><tr><th>text<\/th><th>header<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>There was also a significant interaction between complexity level and video type, F(2, 38) = 36.79, p &lt; .001, ηp² = .67, with hit rates for mouth actions being more dramatically reduced by increasing complexity than those for hand actions.<\/td><td>Results<\/td><\/tr><tr class=\"even\"><td>More important, there was a significant interaction between TMS site and video type, F(1, 19) = 6.98, p = .016, ηp² = .27.<\/td><td>Results<\/td><\/tr><tr class=\"odd\"><td>No other main effects or interactions reached significance.<\/td><td>Results<\/td><\/tr><tr class=\"even\"><td>For response time (RT), a 3 (complexity level) × 2 (TMS site) × 2 (video type) ANOVA revealed a main effect of complexity level, F(2, 38) = 20.82, p &lt; .001, ηp² = .52, and a significant interaction between complexity level and video type, F(2, 38) = 51.86, p &lt; .001, ηp² = .73.<\/td><td>Results<\/td><\/tr><tr class=\"odd\"><td>No other main effects or interactions reached significance.<\/td><td>Results<\/td><\/tr><tr class=\"even\"><td>There was a main effect of judgment on fixation duration, F(1, 26) = 8.246, p = .008, ηp² = .241 (basic: M = 381 ms; subordinate: M = 300 ms), a trend for stimuli type, F(3, 78) = 2.242, p = .09, ηp² = .079 (Ms = 329, 354, 341, and 335 ms for classrooms, pools, restaurants, and roads, respectively),…<\/td><td>Eye movement strategies<\/td><\/tr><tr class=\"odd\"><td>This interaction occurred because participants in the basic condition had numerically longer fixations when categorizing pool scenes (M = 383 ms) compared with participants in the subordinate condition (M = 325 ms), t(26) = 1.598, p = .122; fixation durations for all other scenes were significant, t…<\/td><td>Eye movement strategies<\/td><\/tr><tr class=\"even\"><td>In both the basic and subordinate conditions, each scene contained significantly fixated objects (ps &lt; .05), which indicates that participants always accrued specific object information to complement the LSF gist.<\/td><td>Diagnostic objects<\/td><\/tr><tr class=\"odd\"><td>To verify that these significant objects were diagnostic, we asked 36 new participants to categorize scenes at either the basic or subordinate level using the same paradigm as in the gaze-contingent experiment, except that scenes were now masked after 150 ms, and eye movements were not recorded.<\/td><td>Validation of diagnostic objects<\/td><\/tr><tr class=\"even\"><td>There was also a trend for an interaction, F(1, 34) = 3.456, p = .072, ηp² = .092 (Fig. 6), which was due to a significant change in subordinate categorization accuracy when basic or subordinate diagnostic objects were visible (Ms = .65 and .76, respectively), t(17) = 4.134, p = .001, but no signifi…<\/td><td>Validation of diagnostic objects<\/td><\/tr><tr class=\"odd\"><td>There was a main effect of stimuli type, F(2.084, 54.188) = 7.080, p = .002, ηp² = .214 (Ms = 1,269, 1,128, 1,273, and 998 ms for classrooms, pools, restaurants, and roads, respectively) as well as a trend for an interaction, F(3, 78) = 2.596, p = .058, ηp² = .091, which was due to restaurants takin…<\/td><td>Behavior verification<\/td><\/tr><tr class=\"even\"><td>Similar numerical patterns were obtained for classrooms (basic: M = 1,204 ms; subordinate: M = 1,333 ms), pools (basic: M = 989 ms; subordinate: M = 1,266 ms), and roads (basic: M = 979 ms; subordinate: M = 1,016 ms), but they were not significant (ts &lt; 1.629, ps > .115).<\/td><td>Behavior verification<\/td><\/tr><tr class=\"odd\"><td>There was also a main effect of stimuli type, F(1.909, 49.641) = 8.239, p = .001, ηp² = .241 (Ms = 3.96, 3.21, 3.85, and 2.89 for classrooms, pools, restaurants, and roads, respectively), and a trend for an interaction, F(3, 78) = 2.637, p = .055, ηp² = .092, which was due to significantly more fixa…<\/td><td>Behavior verification<\/td><\/tr><tr class=\"even\"><td>In contrast, there was a similar numerical pattern but no significant difference for classrooms (basic: M = 3.57; subordinate: M = 4.34) and roads (basic: M = 2.69; subordinate: M = 3.09), ts &lt; 1.415, ps > .169.<\/td><td>Behavior verification<\/td><\/tr><tr class=\"odd\"><td>In contrast, there were similar, but not significant, numerical patterns for classrooms (basic: M = 3.81°; subordinate: M = 4.31°) and pools (basic: M = 3.04°; subordinate: M = 3.63°), ts &lt; 1.560, ps > .131, whereas for roads, there were longer saccades in the basic condition (M = 3.61°) than in the…<\/td><td>Behavior verification<\/td><\/tr><tr class=\"even\"><td>Blue regions indicate objects significantly fixated in the basic condition, red regions indicate objects significantly fixated in the subordinate condition, and purple areas indicate objects significantly fixated in both conditions.<\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>The paper shows examples of (1) open and closed OSF links; (2a) citation of retracted papers, (2b) citations without a doi, (2c) citations with Pubpeer comments, (2d) citations in the FLoRA replication database, and (2e) missing/mismatched/incorrect citations and references; (3a) R files with code o…<\/td><td>Abstract<\/td><\/tr><tr class=\"even\"><td>On average researchers in the experimental condition found the app marginally significantly more useful (M = 5.06) than researchers in the control condition found the checklist (M = 4.5), t(97.2) = -1.96, p = 0.152.<\/td><td>Procedure<\/td><\/tr><tr class=\"odd\"><td>There was no effect of experience on the reduction in errors when using the tool (p > .05), as the correlation was non-significant (Figure 2).<\/td><td>Procedure<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
-              "::: {.callout-tip title=\"Full table\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">n<\/th><th>label<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">19<\/td><td>matches<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n",
+              "::: {.callout-tip title=\"Full table\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"n\">n<\/th><th>label<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"n\">19<\/td><td>matches<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n",
               "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nGuidance paragraph one.\n\nGuidance *two*.\n\n:::\n"
             ]
           },
@@ -343,7 +393,7 @@
                 "t": "dbl",
                 "v": [
                   0,
-                  0,
+                  6,
                   2
                 ]
               },
@@ -405,7 +455,7 @@
           },
           {
             "t": "df",
-            "nrow": 2,
+            "nrow": 8,
             "names": [
               "text",
               "text_id",
@@ -416,12 +466,21 @@
               "kind",
               "paper_id",
               "header",
-              "section_type"
+              "section_type",
+              "place",
+              "table_id",
+              "flag"
             ],
             "v": [
               {
                 "t": "chr",
                 "v": [
+                  "There was a main effect of judgment on fixation duration, F(1, 26) = 8.246, p = .008, ηp² = .241 (basic: M = 381 ms; subordinate: M = 300 ms), a trend for stimuli type, F(3, 78) = 2.242, p = .09, ηp² = .079 (Ms = 329, 354, 341, and 335 ms for classrooms, pools, restaurants, and roads, respectively), as well as a significant interaction, F(3, 78) = 3.207, p = .028, ηp² = .110.",
+                  "There was also a trend for an interaction, F(1, 34) = 3.456, p = .072, ηp² = .092 (Fig. 6), which was due to a significant change in subordinate categorization accuracy when basic or subordinate diagnostic objects were visible (Ms = .65 and .76, respectively), t(17) = 4.134, p = .001, but no significant difference during basic categorization (basic diagnostic objects: M = .77 and subordinate diagnostic objects: M = .81), t(17) = 1.506, p = .151.",
+                  "During these normal viewing conditions, there was a strong trend of judgment on RT, F(1, 26) = 3.568, p = .070, ηp² = .121, with basic categorization needing less time (1,062 ms) than subordinate categorization (1,272 ms).",
+                  "There was a main effect of stimuli type, F(2.084, 54.188) = 7.080, p = .002, ηp² = .214 (Ms = 1,269, 1,128, 1,273, and 998 ms for classrooms, pools, restaurants, and roads, respectively) as well as a trend for an interaction, F(3, 78) = 2.596, p = .058, ηp² = .091, which was due to restaurants taking significantly longer to categorize at the subordinate level (M = 1,471 ms) than at the basic level (M = 1,075 ms), t(26) = 3.00, p = .006.",
+                  "There was also a main effect of stimuli type, F(1.909, 49.641) = 8.239, p = .001, ηp² = .241 (Ms = 3.96, 3.21, 3.85, and 2.89 for classrooms, pools, restaurants, and roads, respectively), and a trend for an interaction, F(3, 78) = 2.637, p = .055, ηp² = .092, which was due to significantly more fixations during subordinate than during basic decisions for pools (basic: M = 2.52; subordinate: M = 3.91), t(26) = 1.901, p = .068, and for restaurants (basic: M = 3.01; subordinate: M = 4.69), t(26) = 3.363, p = .002.",
+                  "No main effect of saccade amplitude on judgment appeared, F(1, 26) = 1.122, p = .299, ηp² = .041, but there was an effect of stimuli type, F(3, 78) = 20.836, p < .001, ηp² = .445 (Ms = 4.06°, 3.33°, 4.31°, and 3.44° for classrooms, pools, restaurants, and roads, respectively), and an interaction, F(3, 78) = 4.869, p = .004, ηp² = .158, with restaurants having a trend for longer saccades during subordinate categorizations (M = 4.62°) than during basic categorizations (M = 3.99°), t(26) = 1.735, p = .094.",
                   "The paper shows examples of (1) open and closed OSF links; (2a) citation of retracted papers, (2b) citations without a doi, (2c) citations with Pubpeer comments, (2d) citations in the FLoRA replication database, and (2e) missing/mismatched/incorrect citations and references; (3a) R files with code on GitHub that do not load libraries in one location, (3b) load files that are not shared in the repository, (3c) lack comments, and (3d) have absolute file paths; (4) imprecise reporting of non-significant p-values; (5) tests with and without effect sizes; (6) use of \"marginally significant\" to describe non-significant findings; (7) a power analysis reporting some of the essential attributes; and (8) retrieving information from preregistrations.",
                   "On average researchers in the experimental condition found the app marginally significantly more useful (M = 5.06) than researchers in the control condition found the checklist (M = 4.5), t(97.2) = -1.96, p = 0.152."
                 ]
@@ -429,6 +488,12 @@
               {
                 "t": "int",
                 "v": [
+                  74,
+                  100,
+                  104,
+                  105,
+                  108,
+                  115,
                   3,
                   16
                 ]
@@ -437,12 +502,24 @@
                 "t": "int",
                 "v": [
                   1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
                   5
                 ]
               },
               {
                 "t": "int",
                 "v": [
+                  10,
+                  13,
+                  14,
+                  14,
+                  14,
+                  14,
                   1,
                   4
                 ]
@@ -451,12 +528,11 @@
                 "t": "int",
                 "v": [
                   null,
-                  null
-                ]
-              },
-              {
-                "t": "chr",
-                "v": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
                   null,
                   null
                 ]
@@ -465,12 +541,37 @@
                 "t": "chr",
                 "v": [
                   null,
+                  "There was also a trend for an interaction, F(1, 34) = 3.456, p = .072, ηp² = .092 (Fig. <ref type=\"figure\" target=\"#fig_5\">6<\/ref>), which was due to a significant change in subordinate categorization accuracy when basic or subordinate diagnostic objects were visible (Ms = .65 and .76, respectively), t(17) = 4.134, p = .001, but no significant difference during basic categorization (basic diagnostic objects: M = .77 and subordinate diagnostic objects: M = .81), t(17) = 1.506, p = .151.",
+                  null,
+                  null,
+                  null,
+                  "No main effect of saccade amplitude on judgment appeared, F(1, 26) = 1.122, p = .299, ηp² = .041, but there was an effect of stimuli type, F(3, 78) = 20.836, p &lt; .001, ηp² = .445 (Ms = 4.06°, 3.33°, 4.31°, and 3.44° for classrooms, pools, restaurants, and roads, respectively), and an interaction, F(3, 78) = 4.869, p = .004, ηp² = .158, with restaurants having a trend for longer saccades during subordinate categorizations (M = 4.62°) than during basic categorizations (M = 3.99°), t(26) = 1.735, p = .094.",
+                  null,
                   null
                 ]
               },
               {
                 "t": "chr",
                 "v": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "0956797614522816",
+                  "0956797614522816",
+                  "0956797614522816",
+                  "0956797614522816",
+                  "0956797614522816",
+                  "0956797614522816",
                   "to_err_is_human",
                   "to_err_is_human"
                 ]
@@ -478,6 +579,12 @@
               {
                 "t": "chr",
                 "v": [
+                  "Eye movement strategies",
+                  "Validation of diagnostic objects",
+                  "Behavior verification",
+                  "Behavior verification",
+                  "Behavior verification",
+                  "Behavior verification",
                   "Abstract",
                   "Procedure"
                 ]
@@ -485,8 +592,53 @@
               {
                 "t": "chr",
                 "v": [
+                  "results",
+                  "results",
+                  "results",
+                  "results",
+                  "results",
+                  "results",
                   "abstract",
                   "method"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body",
+                  "body"
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "red",
+                  "red",
+                  "red",
+                  "red",
+                  "red",
+                  "red",
+                  "yellow",
+                  "yellow"
                 ]
               }
             ]
@@ -494,8 +646,10 @@
           {
             "t": "chr",
             "v": [
-              "You described effects with terms related to 'marginally significant'. If *p* values above 0.05 are interpreted as an effect, you inflate the alpha level, and increase the Type 1 error rate. If a *p* value is higher than the prespecified alpha level, it should be interpreted as a non-significant result.",
-              "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Text<\/th><th>Section Header<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>The paper shows examples of (1) open and closed OSF links; (2a) citation of retracted papers, (2b) citations without a doi, (2c) citations with Pubpeer comments, (2d) citations in the FLoRA replication database, and (2e) missing/mismatched/incorrect citations and references; (3a) R files with code o…<\/td><td>Abstract<\/td><\/tr><tr class=\"even\"><td>On average researchers in the experimental condition found the app marginally significantly more useful (M = 5.06) than researchers in the control condition found the checklist (M = 4.5), t(97.2) = -1.96, p = 0.152.<\/td><td>Procedure<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
+              "You described effects with a *p* value from .05 to .10 with terms related to 'marginally significant'. If *p* values above 0.05 are interpreted as an effect, you inflate the alpha level, and increase the Type 1 error rate. If a *p* value is higher than the prespecified alpha level, it should be interpreted as a non-significant result. This check can be wrong: a sentence can also be about how such results are reported, or about the results of another paper. In our validation, 98% of such sentences did describe a result as marginally significant (7,661 of 7,797).",
+              "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Text<\/th><th>Section Header<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>There was a main effect of judgment on fixation duration, F(1, 26) = 8.246, p = .008, ηp² = .241 (basic: M = 381 ms; subordinate: M = 300 ms), a trend for stimuli type, F(3, 78) = 2.242, p = .09, ηp² = .079 (Ms = 329, 354, 341, and 335 ms for classrooms, pools, restaurants, and roads, respectively), as well as a significant interaction, F(3, 78) = 3.207, p = .028, ηp² = .110.<\/td><td>Eye movement strategies<\/td><\/tr><tr class=\"even\"><td>There was also a trend for an interaction, F(1, 34) = 3.456, p = .072, ηp² = .092 (Fig. 6), which was due to a significant change in subordinate categorization accuracy when basic or subordinate diagnostic objects were visible (Ms = .65 and .76, respectively), t(17) = 4.134, p = .001, but no significant difference during basic categorization (basic diagnostic objects: M = .77 and subordinate diagnostic objects: M = .81), t(17) = 1.506, p = .151.<\/td><td>Validation of diagnostic objects<\/td><\/tr><tr class=\"odd\"><td>During these normal viewing conditions, there was a strong trend of judgment on RT, F(1, 26) = 3.568, p = .070, ηp² = .121, with basic categorization needing less time (1,062 ms) than subordinate categorization (1,272 ms).<\/td><td>Behavior verification<\/td><\/tr><tr class=\"even\"><td>There was a main effect of stimuli type, F(2.084, 54.188) = 7.080, p = .002, ηp² = .214 (Ms = 1,269, 1,128, 1,273, and 998 ms for classrooms, pools, restaurants, and roads, respectively) as well as a trend for an interaction, F(3, 78) = 2.596, p = .058, ηp² = .091, which was due to restaurants taking significantly longer to categorize at the subordinate level (M = 1,471 ms) than at the basic level (M = 1,075 ms), t(26) = 3.00, p = .006.<\/td><td>Behavior verification<\/td><\/tr><tr class=\"odd\"><td>There was also a main effect of stimuli type, F(1.909, 49.641) = 8.239, p = .001, ηp² = .241 (Ms = 3.96, 3.21, 3.85, and 2.89 for classrooms, pools, restaurants, and roads, respectively), and a trend for an interaction, F(3, 78) = 2.637, p = .055, ηp² = .092, which was due to significantly more fixations during subordinate than during basic decisions for pools (basic: M = 2.52; subordinate: M = 3.91), t(26) = 1.901, p = .068, and for restaurants (basic: M = 3.01; subordinate: M = 4.69), t(26) = 3.363, p = .002.<\/td><td>Behavior verification<\/td><\/tr><tr class=\"even\"><td>No main effect of saccade amplitude on judgment appeared, F(1, 26) = 1.122, p = .299, ηp² = .041, but there was an effect of stimuli type, F(3, 78) = 20.836, p &lt; .001, ηp² = .445 (Ms = 4.06°, 3.33°, 4.31°, and 3.44° for classrooms, pools, restaurants, and roads, respectively), and an interaction, F(3, 78) = 4.869, p = .004, ηp² = .158, with restaurants having a trend for longer saccades during subordinate categorizations (M = 4.62°) than during basic categorizations (M = 3.99°), t(26) = 1.735, p = .094.<\/td><td>Behavior verification<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+              "These sentences use terms related to 'marginally significant', but do not give a *p* value from .05 to .10. Please check them. This check can be wrong: a sentence can also be about how such results are reported, or about the results of another paper. In our validation, 88% of such sentences did describe a result as marginally significant (1,731 of 1,972).",
+              "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Text<\/th><th>Section Header<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>The paper shows examples of (1) open and closed OSF links; (2a) citation of retracted papers, (2b) citations without a doi, (2c) citations with Pubpeer comments, (2d) citations in the FLoRA replication database, and (2e) missing/mismatched/incorrect citations and references; (3a) R files with code on GitHub that do not load libraries in one location, (3b) load files that are not shared in the repository, (3c) lack comments, and (3d) have absolute file paths; (4) imprecise reporting of non-significant p-values; (5) tests with and without effect sizes; (6) use of \"marginally significant\" to describe non-significant findings; (7) a power analysis reporting some of the essential attributes; and (8) retrieving information from preregistrations.<\/td><td>Abstract<\/td><\/tr><tr class=\"even\"><td>On average researchers in the experimental condition found the app marginally significantly more useful (M = 5.06) than researchers in the control condition found the checklist (M = 4.5), t(97.2) = -1.96, p = 0.152.<\/td><td>Procedure<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
               "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nFor metascientific articles demonstrating the rate at which non-significant p-values are interpreted as marginally significant, see:\n\nOlsson-Collentine A, van Assen MALM, Hartgerink CHJ (2019). &ldquo;The Prevalence of Marginally Significant Results in Psychology Over Time.&rdquo; <em>Psychological Science<\/em>, <b>30<\/b>, 576&ndash;586. <a href=\"https://doi.org/10.1177/0956797619830326\">doi:10.1177/0956797619830326<\/a>.\n\nFor the list of terms used to identifify marginally significant results, see this [blog post by Matthew Hankins](https://web.archive.org/web/20251001114321/https://mchankins.wordpress.com/2013/04/21/still-not-significant-2/).\n\n:::\n"
             ]
           },
@@ -508,7 +662,7 @@
           {
             "t": "chr",
             "v": [
-              "You described 2 effects with terms related to 'marginally significant'."
+              "You described 8 effects with terms related to 'marginally significant'."
             ]
           },
           {
@@ -527,6 +681,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

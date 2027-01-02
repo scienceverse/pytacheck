@@ -42,8 +42,8 @@ def _repo_link_exists(url: str, repo_type: str) -> bool | None:
     """
     from metacheck.archives.dryad import _dryad_doi
     from metacheck.archives.figshare import _figshare_id, _figshare_project_id
-    from metacheck.archives.github import _github_account_name, _github_repo_name, github_repo
-    from metacheck.archives.gitlab import _gitlab_repo_path, gitlab_repo
+    from metacheck.archives.github import _github_account_name, _github_repo_name
+    from metacheck.archives.gitlab import _gitlab_repo_path
     from metacheck.archives.zenodo import _zenodo_id
     from metacheck.db.doi import doi_resolves
 
@@ -54,11 +54,11 @@ def _repo_link_exists(url: str, repo_type: str) -> bool | None:
         if repo_type == "github":
             if _github_account_name(url) is not None or _github_repo_name(url) is None:
                 return False
-            return github_repo(url) is not None
+            return _repo_page_exists(f"https://github.com/{_github_repo_name(url)}")
         if repo_type == "gitlab":
             if _gitlab_repo_path(url) is None:
                 return False
-            return gitlab_repo(url) is not None
+            return _repo_page_exists(f"https://gitlab.com/{_gitlab_repo_path(url)}")
         if repo_type == "dryad":
             d = _dryad_doi(url)
             return False if d is None else _as_flag(doi_resolves(d))
@@ -76,6 +76,22 @@ def _repo_link_exists(url: str, repo_type: str) -> bool | None:
         return _as_flag(doi_resolves(doi)) if doi else None
     except Exception:
         return None
+
+
+def _repo_page_exists(url: str) -> bool | None:
+    """Port of ``.repo_page_exists()``: whether the page of a GitHub or GitLab repository exists.
+
+    ``True`` (200), ``False`` (404), ``None`` otherwise. ``github_repo()`` and ``gitlab_repo()``
+    give ``None`` for every other answer, so with GitHub out of order a link was taken as one that
+    does not exist and could be replaced by another form of it (metacheck #974).
+    """
+    from metacheck.archives.github import _perform
+
+    try:
+        status = _perform("HEAD", url).status_code
+    except Exception:
+        return None
+    return True if status == 200 else False if status == 404 else None
 
 
 def _as_flag(x: Any) -> bool | None:
@@ -250,6 +266,7 @@ def _paper_of(paper: Any, pid: Any) -> Any:
 
 
 _SAME_PREFIX = re.compile(r"^(?:https?://)?(?:www\.|dx\.)?(?:doi\.org/)?", re.IGNORECASE)
+_ZENODO_RECORD = re.compile(r"^zenodo\.org/records?/([0-9]+)/?(?:$|[?#]).*$", re.I | re.DOTALL)
 _OSF_PROJECT = re.compile(
     r"^(?:10\.17605/)?(osf\.io/[a-z0-9]{5})(?:$|[/?#]).*$", re.IGNORECASE | re.DOTALL
 )
@@ -263,7 +280,10 @@ def _repo_link_same_key(urls: Sequence[Any]) -> list[str]:
     address however it is written: its DOI ("10.17605/OSF.IO/W4Q6J"), its page
     ("osf.io/bt2xy/overview"), with a view-only key ("osf.io/qhwds/?view_only=..."), or a file in
     it ("osf.io/pcjnb/files/qkx9f"), and its five-character identifier does not depend on case.
-    Each such pair was two repositories (metacheck #648, K8c: 23 of 132 preprints).
+    Each such pair was two repositories (metacheck #648, K8c: 23 of 132 preprints). A Zenodo record
+    likewise with or without the token of a draft shared for review
+    ("zenodo.org/records/25298245?preview=1&token=..."): the paper's text gave the address without
+    it too (44nea_v1).
     """
     out: list[str] = []
     for url in urls:
@@ -273,7 +293,8 @@ def _repo_link_same_key(urls: Sequence[Any]) -> list[str]:
         b = host.lower() + b[len(host) :]
         b = b.lower() if re.match(r"10\.\d{4,9}/", b) else b
         m = _OSF_PROJECT.match(b)
-        out.append(m.group(1).lower() if m else b)
+        b = m.group(1).lower() if m else b
+        out.append(_ZENODO_RECORD.sub(r"zenodo.org/records/\1", b))
     return out
 
 
@@ -360,15 +381,15 @@ def _repo_links_tidy(repos: pd.DataFrame, paper: Any) -> pd.DataFrame:
     pids_now = repos["paper_id"].tolist()
     types_now = repos["repo_type"].tolist()
 
-    # the form with a view-only key first, as only it opens a private project; then the project's
-    # own address before a file in it
+    # the form with a view-only key or a draft's token first, as only it opens a private project
+    # or a draft; then the project's own address before a file in it
     def _has(i: int, pattern: str) -> bool:
         return isinstance(urls_now[i], str) and re.search(pattern, urls_now[i], re.I) is not None
 
     order = sorted(
         range(len(repos)),
         key=lambda i: (
-            not _has(i, r"view_only="),
+            not _has(i, r"view_only=|[?&]token="),
             _has(i, r"/files/"),
             not _has(i, r"^https?://"),
             i,

@@ -23,7 +23,7 @@
 "mod_ref_pubpeer_summary/ref_pubpeer.paperlist": &u118_dup
   kind: r_bug_fixed
   ref: U118
-  reason: a DOI cited several times joins its PubPeer row once per reference (metacheck joins k x k rows), so comments and "You cited N references" count each work once per paper (5, not 12)
+  reason: a DOI cited several times joins its PubPeer row once per reference (metacheck joins k x k rows), so comments and "You cited N references" count each work once per paper (5, not 12) (also D184)
 "mod_ref_pubpeer_summary/ref_pubpeer.paperlist.report_table": *u118_dup
 "mod_ref_pubpeer_summary/ref_summary.paperlist.chain_all": &u278_sparse_bib
   kind: r_bug_fixed
@@ -47,7 +47,7 @@
 "mod_prereg/prereg_check.synthetic.prsp": &u111_prsp
   kind: r_bug_fixed
   ref: U111
-  reason: prsp() names uploaded files instead of deparsing them (list(html = ...), c("idf", "idg")); the exact response-key reading is metacheck's now (U111, 0.4.x)
+  reason: prsp() names uploaded files instead of deparsing them (list(html = ...), c("idf", "idg")); the exact response-key reading is metacheck's now (U111, 0.4.x) (also D193)
 "mod_prereg_review/prereg_check.tables.synthetic": *u111_prsp
 
 # prose typos, output columns and TEI text (U83, U115, U16) ------------------
@@ -56,22 +56,20 @@
 # in prose.yaml). Cases of the io lane's generated files (bibr12, grobid12) that
 # run these modules are listed here because the module change, not the
 # conversion, makes them differ.
-"mod_power/power.psychsci": &u28_power
-  kind: r_bug_fixed
-  ref: U28
-  reason: "only the sentence text read from the TEI differs: the link words Grobid drew a URL around are kept with the href ('in the Supplemental Material, https://journals.sagepub.com/...'; metacheck prints only the href)"
+# U28 (mod_power/power.psychsci) and U292 (bibr12/module.stat_check.{preprint,mixed})
+# fixed upstream in metacheck 0.6.1.35.
 
 # reg_check: a light for a check that could not run (U30) and remote LLM guard (U279) ----
 # When every RegCheck comparison fails, reg_check's light is "fail" (what report()
 # gives a module that fails); metacheck returns "error", which is not a traffic light.
-"mod_reg/reg_check.echo.groq_dimensions": &u279_regcheck_remote_llm
+"mod_reg/reg_check.echo.openai_dimensions": &u279_regcheck_remote_llm
   kind: r_bug_fixed
   ref: U279
-  reason: metacheck's reg_check() submits manuscript text to remote/hosted RegCheck services (groq, deepseek, openai, or non-loopback REGCHECK_BASE_URL) even when llm_use() is FALSE; pytacheck requires llm_use(TRUE) or llm=TRUE for remote endpoints while keeping local loopback ollama runs working
+  reason: metacheck's reg_check() submits manuscript text to remote/hosted RegCheck services (openai, claude, deepseek, qwen, or non-loopback REGCHECK_BASE_URL) even when llm_use() is FALSE; pytacheck requires llm_use(TRUE) or llm=TRUE for remote endpoints while keeping local loopback ollama runs working (also D193)
 "mod_reg/reg_check.echo.env_base_url": *u279_regcheck_remote_llm
-"mod_reg/reg_check.groq_no_token": *u279_regcheck_remote_llm
+"mod_reg/reg_check.openai_no_token": *u279_regcheck_remote_llm
 "mod_reg_review/reg_check.review.echo.partial_client": *u279_regcheck_remote_llm
-"mod_reg_review/reg_check.review.http.401_groq": *u279_regcheck_remote_llm
+"mod_reg_review/reg_check.review.http.401_openai": *u279_regcheck_remote_llm
 # r_text turns R's light into "fail" (no other value of these goldens is "error"),
 # so the rest of each result stays compared with R.
 
@@ -90,10 +88,3 @@
   kind: r_bug_fixed
   ref: U281
   reason: "the decimal point read as ':' is put back in debruine-sex ('mean age = 19:2 years, s:d: = 1:6' -> 'mean age = 19.2 years, s:d: = 1.6'), so the participant statements reported by ethics_check differ in text"
-
-# stats() reads a minus with a space after it (U292) -----------------------------------------
-"bibr12/module.stat_check.preprint": &u292_spaced_minus
-  kind: r_bug_fixed
-  ref: U292
-  reason: "two more t-tests in preprint.json, printed with a space after the minus ('t(97) = - 3.37', 't(491) = - 2.79'); statcheck reads the number only when the minus stands against it"
-"bibr12/module.stat_check.mixed": *u292_spaced_minus

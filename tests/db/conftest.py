@@ -18,13 +18,7 @@ def _isolated_data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     data = tmp_path / "data"
     monkeypatch.setenv("PYTACHECK_DATA_DIR", str(data))
     for name in _REGCHECK_VARS:
-        # `regcheck_start_local()` sets REGCHECK_API_TOKEN itself (R's
-        # Sys.setenv()). delenv() of an unset variable records nothing to undo,
-        # so the token would outlive the test (and make a later hosted-client
-        # call reach the network instead of asking for a token); setenv() first
-        # records the variable, and the teardown then removes it again.
-        monkeypatch.setenv(name, "")
-        monkeypatch.delenv(name)
+        monkeypatch.delenv(name, raising=False)
     return data
 
 

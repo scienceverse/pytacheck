@@ -46,7 +46,9 @@
           "text",
           "total_comments",
           "url",
-          "users"
+          "users",
+          "last_comment",
+          "notices"
         ],
         "v": [
           {
@@ -104,6 +106,22 @@
               "",
               "Empty Url"
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
           }
         ]
       },
@@ -111,7 +129,7 @@
         "t": "chr",
         "v": [
           "We checked 5 references with DOIs. You cited 3 references with comments in PubPeer.\n\nPubpeer is a platform for post-publication peer review. We have filtered out Pubpeer comments by 'Statcheck'. You can check out the comments by visiting the URLs below:",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Reference<\/th><th class=\"dt-right\">Comments<\/th><th>Commenters<\/th><th>PubPeer Link<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Reference 0. https://doi.org/10.9999/pp.emptyusers<\/td><td class=\"dt-right\">2<\/td><td><\/td><td><a href='https://pubpeer.com/publications/PP.EMPTYUSERS' target='_blank'>link<\/a><\/td><\/tr><tr class=\"even\"><td>Reference 2. https://doi.org/10.9999/pp.statlist<\/td><td class=\"dt-right\">3<\/td><td><\/td><td><a href='https://pubpeer.com/publications/PP.STATLIST' target='_blank'>link<\/a><\/td><\/tr><tr class=\"odd\"><td>Reference 3. https://doi.org/10.9999/pp.emptyurl<\/td><td class=\"dt-right\">1<\/td><td>Empty Url<\/td><td><a href='' target='_blank'>link<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Reference<\/th><th class=\"n\">Comments<\/th><th>Commenters<\/th><th>Last Comment<\/th><th>PubPeer Link<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Reference 0. https://doi.org/10.9999/pp.emptyusers<\/td><td class=\"n\">2<\/td><td><\/td><td><\/td><td><a href='https://pubpeer.com/publications/PP.EMPTYUSERS' target='_blank'>link<\/a><\/td><\/tr><tr class=\"even\"><td>Reference 2. https://doi.org/10.9999/pp.statlist<\/td><td class=\"n\">3<\/td><td><\/td><td><\/td><td><a href='https://pubpeer.com/publications/PP.STATLIST' target='_blank'>link<\/a><\/td><\/tr><tr class=\"odd\"><td>Reference 3. https://doi.org/10.9999/pp.emptyurl<\/td><td class=\"n\">1<\/td><td>Empty Url<\/td><td><\/td><td><a href='' target='_blank'>link<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -162,6 +180,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

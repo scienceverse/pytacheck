@@ -123,22 +123,31 @@ def _paper_rows(paper: Paper) -> pd.DataFrame:
 
 def _problems(table: pd.DataFrame) -> list[str]:
     """What the paper's author information lacks, one sentence each."""
+    from metacheck._r.base import plural
+
     out: list[str] = []
-    n = len(table)
     people = table["person"].fillna(True).astype(bool)
+    n_people = int(people.sum())
     no_orcid = table.loc[people & table["orcid"].isna(), "name"].tolist()
     bad = table.loc[table["orcid_valid"].eq(False).fillna(False), "name"].tolist()
-    no_aff = table.loc[(table["affiliations"] == 0).fillna(False), "name"].tolist()
+    no_aff = table.loc[people & (table["affiliations"] == 0).fillna(False), "name"].tolist()
     if bad:
-        out.append(f"The ORCID of {', '.join(bad)} has an invalid check digit.")
+        out.append(
+            f"The ORCID{plural(len(bad))} of {', '.join(bad)} "
+            f"{plural(len(bad), 'has', 'have')} an invalid check digit."
+        )
     if no_orcid:
         out.append(
-            f"{len(no_orcid)} of {int(people.sum())} authors have no ORCID: {', '.join(no_orcid)}."
+            f"No ORCID was found in the paper for {len(no_orcid)} of {n_people} "
+            f"authors: {', '.join(no_orcid)}."
         )
     if no_aff:
-        out.append(f"{len(no_aff)} of {n} authors have no affiliation: {', '.join(no_aff)}.")
+        out.append(
+            f"No affiliation was found in the paper for {len(no_aff)} of {n_people} "
+            f"authors: {', '.join(no_aff)}."
+        )
     if not table["corresponding"].any():
-        out.append("No corresponding author is marked.")
+        out.append("No corresponding author was found in the paper.")
     return out
 
 
@@ -219,7 +228,11 @@ def author_check(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa
     if len(papers) > 1:
         tl = "info" if len(table) else "na"
         flagged = sum(bool(len(groups[i])) and bool(_problems(groups[i])) for i in ids)
-        summary_text = f"{flagged} of {len(ids)} papers lack some author information."
+        n_with = int((summary_table["authors"] > 0).sum())
+        summary_text = (
+            f"Authors were found in {n_with} of {len(ids)} papers. For {flagged} of these, "
+            "some author information was not found or is not valid."
+        )
     elif not len(table):
         if len(papers) == 1 and field_unreliable(papers[0], "author"):
             st = field_state(papers[0], "author")
@@ -242,16 +255,26 @@ def author_check(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa
             else:
                 tl = "yellow"
                 summary_text = " ".join(problems)
-                report = summary_text + (
-                    " ORCIDs and affiliations (ideally with a ROR identifier) let readers and "
-                    "indexing services tell authors apart and credit their work."
-                )
+                report = summary_text
+                if any("ORCID" in p or "affiliation" in p for p in problems):
+                    report += (
+                        " ORCIDs and affiliations (ideally with a ROR identifier) let readers and "
+                        "indexing services tell authors apart and credit their work."
+                    )
+                if not table["corresponding"].any():
+                    report += " Naming a corresponding author tells readers whom to contact."
         else:
             tl = "green"
-            summary_text = (
-                f"All {len(table)} authors have an ORCID and an affiliation, and a "
-                "corresponding author is marked."
-            )
+            if table["affiliations"].isna().any():
+                summary_text = (
+                    "Every person named as an author has an ORCID, and a corresponding author "
+                    "is marked. It could not be read which author has which affiliation."
+                )
+            else:
+                summary_text = (
+                    "Every person named as an author has an ORCID and an affiliation, and a "
+                    "corresponding author is marked."
+                )
             report = summary_text
 
     return {

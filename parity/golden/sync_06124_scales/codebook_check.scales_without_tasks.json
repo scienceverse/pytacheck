@@ -1035,7 +1035,7 @@
           "No codebook or README documentation was found, so no data columns could be matched to variable definitions.",
           "#### Scales",
           "We detected 2 column groups (judged from their names, answers, labels and the authors' scripts) that look like scales; 2 were matched to a named instrument from the paper text or dictionary. Groups we could not name are listed too — they are real scale-like column families whose instrument the manuscript did not identify. Identified scales are exported in the OpenScales OSD structure.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Abbrev<\/th><th class=\"dt-right\">Columns<\/th><th>Max item<\/th><th>Scale<\/th><th>Confidence<\/th><th>Source<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>questionnaire.csv<\/td><td>PSS<\/td><td class=\"dt-right\">7<\/td><td>7<\/td><td>Perceived Stress Scale<\/td><td>high<\/td><td>matched<\/td><\/tr><tr class=\"even\"><td>questionnaire.csv<\/td><td>STAI<\/td><td class=\"dt-right\">7<\/td><td>7<\/td><td>State-Trait Anxiety Inventory<\/td><td>high<\/td><td>matched<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Abbrev<\/th><th class=\"n\">Columns<\/th><th>Max item<\/th><th>Scale<\/th><th>Confidence<\/th><th>Source<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>questionnaire.csv<\/td><td>PSS<\/td><td class=\"n\">7<\/td><td>7<\/td><td>Perceived Stress Scale<\/td><td>high<\/td><td>matched<\/td><\/tr><tr class=\"even\"><td>questionnaire.csv<\/td><td>STAI<\/td><td class=\"n\">7<\/td><td>7<\/td><td>State-Trait Anxiety Inventory<\/td><td>high<\/td><td>matched<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Tasks",
           "6 data files contain columns that look like a behavioural task (reaction times, accuracy, or a block of correct/incorrect items). None could be named to a known task.",
           "**2 tasks named in the manuscript have no matching data.** The trial-level data may not be shared, may live in a file we could not read, or may use column names we did not recognise. Sharing trial-level data (one row per trial, with condition, response time and accuracy) would let the task be verified:",
@@ -2688,7 +2688,7 @@
         "v": [
           "#### Scales",
           "We detected 2 column groups (judged from their names, answers, labels and the authors' scripts) that look like scales; 2 were matched to a named instrument from the paper text or dictionary. Groups we could not name are listed too — they are real scale-like column families whose instrument the manuscript did not identify. Identified scales are exported in the OpenScales OSD structure.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Abbrev<\/th><th class=\"dt-right\">Columns<\/th><th>Max item<\/th><th>Scale<\/th><th>Confidence<\/th><th>Source<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>questionnaire.csv<\/td><td>PSS<\/td><td class=\"dt-right\">7<\/td><td>7<\/td><td>Perceived Stress Scale<\/td><td>high<\/td><td>matched<\/td><\/tr><tr class=\"even\"><td>questionnaire.csv<\/td><td>STAI<\/td><td class=\"dt-right\">7<\/td><td>7<\/td><td>State-Trait Anxiety Inventory<\/td><td>high<\/td><td>matched<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Abbrev<\/th><th class=\"n\">Columns<\/th><th>Max item<\/th><th>Scale<\/th><th>Confidence<\/th><th>Source<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>questionnaire.csv<\/td><td>PSS<\/td><td class=\"n\">7<\/td><td>7<\/td><td>Perceived Stress Scale<\/td><td>high<\/td><td>matched<\/td><\/tr><tr class=\"even\"><td>questionnaire.csv<\/td><td>STAI<\/td><td class=\"n\">7<\/td><td>7<\/td><td>State-Trait Anxiety Inventory<\/td><td>high<\/td><td>matched<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -2926,6 +2926,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

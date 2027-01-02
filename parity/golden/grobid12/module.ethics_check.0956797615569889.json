@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 14,
+        "nrow": 16,
         "names": [
           "text",
           "text_id",
@@ -50,6 +50,9 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
+          "ethics_kind",
           "ethics",
           "sign",
           "live_data"
@@ -64,6 +67,7 @@
               "All participants provided written informed consent.",
               "Next, in the main phase of the experiment, the cue objects were presented, and participants were asked to either recall or suppress their memories for the associated scenes.",
               "At the final test, participants were shown the cue objects and asked to provide brief descriptions of the associated scenes.",
+              "At the end of the experiment, participants filled out the following questionnaires.",
               "On each test trial, participants were shown a cue object and indicated, by pressing the \"yes\" or \"no\" button, whether they could recall the scene with which it had been paired.",
               "During the think/ no-think (TNT) phase, participants were instructed to directly suppress memories associated with cue objects presented inside a red frame and to recall memories associated with cue objects presented inside a green frame.",
               "Finally, in the test phase, participants were asked to remember and verbally describe all the scenes that they had previously recalled (recall items) or suppressed (suppress items), as well as all the scenes that they had initially learned but had not seen during the TNT phase (baseline items).",
@@ -71,6 +75,7 @@
               "Participants were asked to suppress the associated scene when an object was surrounded by a red frame (no-think trial) and to recall the associated scene when an object was surrounded by a green frame (think trial).",
               "For recall trials, participants were instructed to recall the scene in as much detail as possible.",
               "Following practice, participants were presented with 32 critical experimental cue objects: 16 in the recall condition and 16 in the suppress condition.",
+              "On each trial, participants were given 15 s to verbally describe the associated scene in as much detail as possible, so that it could be uniquely identified.",
               "Fig.2. Schematic representation of the experimental procedure. In the study phase, participants encoded cue-target pairs. During the think/ no-think (TNT) phase, participants were instructed to directly suppress memories associated with cue objects presented inside a red frame and to recall memories associated with cue objects presented inside a green frame. Finally, in the test phase, participants were asked to remember and verbally describe all the scenes that they had previously recalled (recall items) or suppressed (suppress items), as well as all the scenes that they had initially learned but had not seen during the TNT phase (baseline items)."
             ]
           },
@@ -83,6 +88,7 @@
               40,
               42,
               43,
+              53,
               64,
               72,
               73,
@@ -90,6 +96,7 @@
               77,
               80,
               82,
+              88,
               276
             ]
           },
@@ -102,6 +109,7 @@
               10,
               11,
               11,
+              14,
               16,
               17,
               17,
@@ -109,6 +117,7 @@
               18,
               18,
               18,
+              19,
               105
             ]
           },
@@ -121,6 +130,7 @@
               4,
               5,
               5,
+              5,
               7,
               8,
               8,
@@ -128,6 +138,7 @@
               8,
               8,
               8,
+              9,
               null
             ]
           },
@@ -147,23 +158,6 @@
               null,
               null,
               null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
               null,
               null,
               null
@@ -185,12 +179,37 @@
               null,
               null,
               null,
+              null,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0956797615569889",
+              "0956797615569889",
               "0956797615569889",
               "0956797615569889",
               "0956797615569889",
@@ -216,6 +235,7 @@
               "Participants",
               "Materials",
               "Materials",
+              "Materials",
               "Study phase.",
               "Study Phase TNT Phase Final Test Phase",
               "Study Phase TNT Phase Final Test Phase",
@@ -223,6 +243,7 @@
               "Study Phase TNT Phase Final Test Phase",
               "Study Phase TNT Phase Final Test Phase",
               "Study Phase TNT Phase Final Test Phase",
+              "Final test phase.",
               null
             ]
           },
@@ -242,6 +263,71 @@
               "method",
               "method",
               "method",
+              "method",
+              "method",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "figure_caption"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "approval",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null
             ]
           },
@@ -261,6 +347,8 @@
               null,
               null,
               null,
+              null,
+              null,
               null
             ]
           },
@@ -280,6 +368,8 @@
               "own",
               "own",
               "own",
+              "own",
+              "own",
               "own"
             ]
           },
@@ -287,6 +377,8 @@
             "t": "lgl",
             "v": [
               null,
+              true,
+              true,
               true,
               true,
               true,
@@ -328,12 +420,14 @@
         "names": [
           "paper_id",
           "ethics_approved",
+          "ethics_kind",
           "ethics_statements",
           "data_source",
           "needs_ethics",
           "data_source_signs",
           "data_source_statements",
-          "ethics_source"
+          "ethics_source",
+          "ethics_flag"
         ],
         "v": [
           {
@@ -346,6 +440,12 @@
             "t": "lgl",
             "v": [
               true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "approval"
             ]
           },
           {
@@ -375,7 +475,7 @@
           {
             "t": "chr",
             "v": [
-              "consent; recruitment; a sample description; what participants did; a Participants or Procedure heading"
+              "consent; recruitment; a sample description; what participants did; a questionnaire or survey; a Participants or Procedure heading"
             ]
           },
           {
@@ -390,6 +490,7 @@
                   "All participants provided written informed consent.",
                   "Next, in the main phase of the experiment, the cue objects were presented, and participants were asked to either recall or suppress their memories for the associated scenes.",
                   "At the final test, participants were shown the cue objects and asked to provide brief descriptions of the associated scenes.",
+                  "At the end of the experiment, participants filled out the following questionnaires.",
                   "On each test trial, participants were shown a cue object and indicated, by pressing the \"yes\" or \"no\" button, whether they could recall the scene with which it had been paired.",
                   "During the think/ no-think (TNT) phase, participants were instructed to directly suppress memories associated with cue objects presented inside a red frame and to recall memories associated with cue objects presented inside a green frame.",
                   "Finally, in the test phase, participants were asked to remember and verbally describe all the scenes that they had previously recalled (recall items) or suppressed (suppress items), as well as all the scenes that they had initially learned but had not seen during the TNT phase (baseline items).",
@@ -397,6 +498,7 @@
                   "Participants were asked to suppress the associated scene when an object was surrounded by a red frame (no-think trial) and to recall the associated scene when an object was surrounded by a green frame (think trial).",
                   "For recall trials, participants were instructed to recall the scene in as much detail as possible.",
                   "Following practice, participants were presented with 32 critical experimental cue objects: 16 in the recall condition and 16 in the suppress condition.",
+                  "On each trial, participants were given 15 s to verbally describe the associated scene in as much detail as possible, so that it could be uniquely identified.",
                   "Fig.2. Schematic representation of the experimental procedure. In the study phase, participants encoded cue-target pairs. During the think/ no-think (TNT) phase, participants were instructed to directly suppress memories associated with cue objects presented inside a red frame and to recall memories associated with cue objects presented inside a green frame. Finally, in the test phase, participants were asked to remember and verbally describe all the scenes that they had previously recalled (recall items) or suppressed (suppress items), as well as all the scenes that they had initially learned but had not seen during the TNT phase (baseline items)."
                 ]
               }
@@ -406,6 +508,12 @@
             "t": "chr",
             "v": [
               "text"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
             ]
           }
         ]
@@ -432,6 +540,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

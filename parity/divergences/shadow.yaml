@@ -1,0 +1,1449 @@
+# Cases that differ from metacheck 0.6.2.30 because pytacheck keeps the fixes of metacheck's branch
+# shadow/audit-2-metacheck, which `dev` does not have (docs/UPSTREAM_ISSUES.md, D182 to D197).
+# Format: see parity/cases.py load_divergences().
+
+# D131: typo_link
+"report/report_qmd.demo.all_sections": &typo_link
+  kind: deliberate
+  ref: D131
+  reason: "a module that is not one of metacheck's own has no link to a chapter of the manual; also 'identify' is spelled right (U387)"
+  r_text: [["identifify", "identify"], ["<details><summary>[^<]*</summary>\\n\\n(?:::: \\{\\.fold\\}\\n\\n)?Read more in the \\[metacheck manual\\]\\(https://www\\.scienceverse\\.org/metacheck_book/chapters/mod-tests/[^)]*\\)\\.\\n\\n(?::::\\n\\n)?</details>\\n\\n?", "", "regex"], ["Read more in the \\[metacheck manual\\]\\(https://www\\.scienceverse\\.org/metacheck_book/chapters/mod-tests/[^)]*\\)\\.\\n\\n", "", "regex"]]
+# D183: ethics
+"grobid12/module.ethics_check.preprint": &ethics
+  kind: deliberate
+  ref: D183
+  reason: "the section headed as the ethics declaration counts as the statement, 'Not applicable' below it is an answer, and university initials before IRB are read"
+"grobid12/module.ethics_check.published": *ethics
+"mod_ethics/ethics_check.empty_paper": *ethics
+"mod_ethics/ethics_check.green_list": *ethics
+"mod_ethics/ethics_check.no_text": *ethics
+"mod_ethics/ethics_check.source.no_text": *ethics
+"mod_ethics_review/ethics_check.fixture_corpus": *ethics
+# D184: ref_accuracy
+"bibr12/module.ref_accuracy.list": &ref_accuracy
+  kind: deliberate
+  ref: D184
+  reason: "a preprint is not flagged for the year of its later version, and the texts say what was compared"
+"bibr12/module.ref_accuracy.mixed": *ref_accuracy
+"bibr12/module.ref_accuracy.nodoi": *ref_accuracy
+"bibr12/module.ref_accuracy.nodoi.older": *ref_accuracy
+"bibr12/module.ref_accuracy.nodoi.suggest_score": *ref_accuracy
+"bibr12/module.ref_accuracy.preprint": *ref_accuracy
+"grobid12/module.ref_accuracy.0956797615569889": *ref_accuracy
+"grobid12/module.ref_accuracy.published": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.authors.diacritics_fail": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.authors.empty_cited": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.authors.max_authors_default": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.authors.mismatch": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.authors.string_record": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.chained": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.demo": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.doi.mismatch": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.duplicate_match": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.everything_wrong": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.green": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.green.na_doi": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.green.no_report": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.journal.abbreviations": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.journal.mismatch": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.journal.order": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.journal.tokens": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.missing_values": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.paperlist": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.psychsci": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.report_tables.suggest_60": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.report_tables.suggest_default": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.suggest.default": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.suggest.score_60": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.title.and_author_strict": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.title.mismatch": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.title.noise": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.title.similarity_strict": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.year.default": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.year.tolerance_0": *ref_accuracy
+"mod_ref_accuracy/ref_accuracy.year.tolerance_5": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.authors.character_column": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.authors.cited_missing": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.authors.metacharacters": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.bib_match.double_key": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.bib_match.extra_rows": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.bibr_golden": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.doi.record_missing": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.doi.url": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.error.no_score": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.journal.whitespace": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.max_authors_0": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.max_authors_fractional": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.max_authors_fractional_small": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.max_authors_inf": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.max_authors_negative": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.min_mismatches_0": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.paperlist.unsorted": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.problems_203020": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.report.line_breaks": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.report_tables.single_reference_no_doi": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.report_tables.suggest.boundary": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.report_tables.suggest.zero": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.single_reference": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.single_reference_no_doi": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.suggest.boundary": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.suggest.zero": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.title.empty_after_normalising": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.title_similarity_1": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.xml_fixtures": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.year.character": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.year.character_ws": *ref_accuracy
+"mod_ref_accuracy_review/ref_accuracy.year_tolerance_negative": *ref_accuracy
+"sync_0612/ref_accuracy.offline.demo": *ref_accuracy
+# D184: ref_consistency
+"bibr12/module.ref_consistency.full": &ref_consistency
+  kind: deliberate
+  ref: D184
+  reason: "a reference is looked for by authors and year, or by number, also in tables and footnotes, before it is reported as not cited; n_matched and n_unread, and what could not be read, are given"
+"bibr12_review/module.ref_consistency.edge_types": *ref_consistency
+"grobid12/module.ref_consistency.0956797615569889": *ref_consistency
+"grobid12/module.ref_consistency.debruine": *ref_consistency
+"grobid12/module.ref_consistency.demo": *ref_consistency
+"grobid12/module.ref_consistency.preprint": *ref_consistency
+"grobid12/module.ref_consistency.published": *ref_consistency
+"grobid12_review/module.ref_consistency.review": *ref_consistency
+"mod_ref_accuracy/ref_consistency.chained": *ref_consistency
+"mod_ref_accuracy/ref_consistency.demo": *ref_consistency
+"mod_ref_accuracy/ref_consistency.green": *ref_consistency
+"mod_ref_accuracy/ref_consistency.missing": *ref_consistency
+"mod_ref_accuracy/ref_consistency.no_xref": *ref_consistency
+"mod_ref_accuracy/ref_consistency.paperlist": *ref_consistency
+"mod_ref_accuracy/ref_consistency.psychsci": *ref_consistency
+"mod_ref_accuracy/ref_consistency.report_tables.demo": *ref_consistency
+"mod_ref_accuracy/ref_consistency.report_tables.missing": *ref_consistency
+"mod_ref_accuracy/ref_consistency.test_paper": *ref_consistency
+"mod_ref_accuracy/ref_consistency.unknown_id": *ref_consistency
+"mod_ref_accuracy/ref_consistency.unread_bib": *ref_consistency
+"mod_ref_accuracy_review/ref_consistency.bibr_golden": *ref_consistency
+"mod_ref_accuracy_review/ref_consistency.contents_na": *ref_consistency
+"mod_ref_accuracy_review/ref_consistency.double_key": *ref_consistency
+"mod_ref_accuracy_review/ref_consistency.duplicate_match": *ref_consistency
+"mod_ref_accuracy_review/ref_consistency.na_with_xrefs": *ref_consistency
+"mod_ref_accuracy_review/ref_consistency.paperlist.all_empty_bib": *ref_consistency
+"mod_ref_accuracy_review/ref_consistency.paperlist.no_bib_match": *ref_consistency
+"mod_ref_accuracy_review/ref_consistency.paperlist.unsorted": *ref_consistency
+"mod_ref_accuracy_review/ref_consistency.problems_203020": *ref_consistency
+"mod_ref_accuracy_review/ref_consistency.report_tables.contents_na": *ref_consistency
+"mod_ref_accuracy_review/ref_consistency.report_tables.double_key": *ref_consistency
+"mod_ref_accuracy_review/ref_consistency.report_tables.na_with_xrefs": *ref_consistency
+"mod_ref_accuracy_review/ref_consistency.report_tables.paperlist.unsorted": *ref_consistency
+"mod_ref_accuracy_review/ref_consistency.report_tables.single_reference": *ref_consistency
+"mod_ref_accuracy_review/ref_consistency.report_tables.text_missing": *ref_consistency
+"mod_ref_accuracy_review/ref_consistency.single_reference": *ref_consistency
+"mod_ref_accuracy_review/ref_consistency.text_missing": *ref_consistency
+"mod_ref_accuracy_review/ref_consistency.xml_fixtures": *ref_consistency
+"mod_ref_accuracy_review/ref_consistency.xref_type_na": *ref_consistency
+"mod_ref_db_review/ref_consistency.without_text": *ref_consistency
+"mod_ref_db_review/ref_consistency.without_text.report_table": *ref_consistency
+"sync_06124_refs/ref_consistency.no_reference_list": *ref_consistency
+"sync_06124_refs/ref_consistency.none_linked.grobid": *ref_consistency
+"sync_06124_refs/ref_consistency.none_linked.grobid.report_tables": *ref_consistency
+"sync_06124_refs/ref_consistency.none_linked.psychsci": *ref_consistency
+"sync_06124_refs/ref_consistency.partly_known": *ref_consistency
+"sync_06124_refs/ref_consistency.partly_known.report_tables": *ref_consistency
+"sync_06124_refs/ref_consistency.publisher_xml_full_12_6": *ref_consistency
+"sync_06124_refs/ref_consistency.publisher_xml_full_12_6.report_tables": *ref_consistency
+"sync_06124_refs/ref_consistency.reader_contract": *ref_consistency
+"sync_06124_refs/ref_consistency.reader_contract.report_tables": *ref_consistency
+"sync_06124_refs/ref_consistency.v13_full": *ref_consistency
+# D184: ref_miscitation
+"bibr12/module.ref_miscitation.PMC4383902": &ref_miscitation
+  kind: deliberate
+  ref: D184
+  reason: "papers are counted, not citations, and the texts say what was counted"
+"bibr12/module.ref_miscitation.full": *ref_miscitation
+"bibr12/module.ref_miscitation.full.db": *ref_miscitation
+"bibr12/module.ref_miscitation.list": *ref_miscitation
+"bibr12/module.ref_miscitation.mixed": *ref_miscitation
+"bibr12/module.ref_miscitation.mixed.db": *ref_miscitation
+"bibr12/module.ref_miscitation.preprint": *ref_miscitation
+"bibr12/module.ref_miscitation.preprint.db": *ref_miscitation
+"bibr12_review/module.ref_miscitation.edge_types": *ref_miscitation
+"grobid12/module.ref_miscitation.0956797615569889": *ref_miscitation
+"grobid12/module.ref_miscitation.debruine": *ref_miscitation
+"grobid12/module.ref_miscitation.demo": *ref_miscitation
+"grobid12/module.ref_miscitation.preprint": *ref_miscitation
+"grobid12/module.ref_miscitation.published": *ref_miscitation
+"grobid12_review/module.ref_miscitation.review": *ref_miscitation
+"mod_ref_db/ref_miscitation.chained": *ref_miscitation
+"mod_ref_db/ref_miscitation.demo": *ref_miscitation
+"mod_ref_db/ref_miscitation.demo_no_refs": *ref_miscitation
+"mod_ref_db/ref_miscitation.duplicate_doi": *ref_miscitation
+"mod_ref_db/ref_miscitation.five_instances": *ref_miscitation
+"mod_ref_db/ref_miscitation.na_doi_db": *ref_miscitation
+"mod_ref_db/ref_miscitation.paperlist": *ref_miscitation
+"mod_ref_db/ref_miscitation.psychsci": *ref_miscitation
+"mod_ref_db/ref_miscitation.test_paper": *ref_miscitation
+"mod_ref_db_review/ref_miscitation.bibr10_fixture": *ref_miscitation
+"mod_ref_db_review/ref_miscitation.bundled_db_paperlist": *ref_miscitation
+"mod_ref_db_review/ref_miscitation.cermine_no_doi": *ref_miscitation
+"mod_ref_db_review/ref_miscitation.dup_db": *ref_miscitation
+"mod_ref_db_review/ref_miscitation.empty_db": *ref_miscitation
+"mod_ref_db_review/ref_miscitation.empty_untyped_db": *ref_miscitation
+"mod_ref_db_review/ref_miscitation.extra_cols": *ref_miscitation
+"mod_ref_db_review/ref_miscitation.factor_db": *ref_miscitation
+"mod_ref_db_review/ref_miscitation.logical_na_db": *ref_miscitation
+"mod_ref_db_review/ref_miscitation.na_doi_many": *ref_miscitation
+"mod_ref_db_review/ref_miscitation.nan_db": *ref_miscitation
+"mod_ref_db_review/ref_miscitation.no_match": *ref_miscitation
+"mod_ref_db_review/ref_miscitation.numeric_db": *ref_miscitation
+"mod_ref_db_review/ref_miscitation.without_text": *ref_miscitation
+"sync_06124_refs/ref_miscitation.reader_contract": *ref_miscitation
+# D184: ref_other
+"db/add_bib_match.replay.psychsci": &ref_other
+  kind: deliberate
+  ref: D184
+  reason: "a reference keeps an earlier match when its lookup fails; every error but HTTP 404 is a failed lookup; the texts say what was counted"
+"sync_0612/report.ref_checked_text": *ref_other
+# D184: ref_pubpeer
+"mod_ref_pubpeer_summary/ref_pubpeer.demo": &ref_pubpeer
+  kind: deliberate
+  ref: D184
+  reason: "the texts say what was counted and that comments by 'Statcheck' are not"
+"mod_ref_pubpeer_summary/ref_pubpeer.demo_no_match": *ref_pubpeer
+"mod_ref_pubpeer_summary/ref_pubpeer.invalid_doi": *ref_pubpeer
+"mod_ref_pubpeer_summary/ref_pubpeer.mixed": *ref_pubpeer
+"mod_ref_pubpeer_summary/ref_pubpeer.no_comments": *ref_pubpeer
+"mod_ref_pubpeer_summary/ref_pubpeer.psychsci": *ref_pubpeer
+"mod_ref_pubpeer_summary/ref_pubpeer.psychsci.paper1": *ref_pubpeer
+"mod_ref_pubpeer_summary/ref_pubpeer.psychsci.paper2_no_hits": *ref_pubpeer
+"mod_ref_pubpeer_summary/ref_pubpeer.request_failed": *ref_pubpeer
+"mod_ref_pubpeer_summary/ref_pubpeer.single": *ref_pubpeer
+"mod_ref_pubpeer_summary/ref_pubpeer.statcheck_only": *ref_pubpeer
+"mod_ref_pubpeer_summary/ref_pubpeer.to_err_is_human": *ref_pubpeer
+"mod_ref_pubpeer_summary_review/ref_pubpeer.bibr12.pmc": *ref_pubpeer
+"mod_ref_pubpeer_summary_review/ref_pubpeer.bibr12.preprint": *ref_pubpeer
+"mod_ref_pubpeer_summary_review/ref_pubpeer.case_list": *ref_pubpeer
+"mod_ref_pubpeer_summary_review/ref_pubpeer.list_empty": *ref_pubpeer
+"mod_ref_pubpeer_summary_review/ref_pubpeer.nourl_only": *ref_pubpeer
+"mod_ref_pubpeer_summary_review/ref_pubpeer.nourl_some": *ref_pubpeer
+"mod_ref_pubpeer_summary_review/ref_pubpeer.odd": *ref_pubpeer
+"mod_ref_pubpeer_summary_review/ref_pubpeer.sici": *ref_pubpeer
+"mod_ref_pubpeer_summary_review/ref_pubpeer.twice": *ref_pubpeer
+"mod_ref_pubpeer_summary_review/ref_pubpeer.without_text": *ref_pubpeer
+# D184: ref_replication
+"bibr12/module.ref_replication.PMC4383902": &ref_replication
+  kind: deliberate
+  ref: D184
+  reason: "a replication that is cited gives no reminder, and the texts say what was counted"
+"bibr12/module.ref_replication.full": *ref_replication
+"grobid12/module.ref_replication.0956797615569889": *ref_replication
+"grobid12/module.ref_replication.debruine": *ref_replication
+"grobid12/module.ref_replication.demo": *ref_replication
+"grobid12/module.ref_replication.published": *ref_replication
+"grobid12_review/module.ref_replication.review": *ref_replication
+"mod_ref_db/ref_replication.chained": *ref_replication
+"mod_ref_db/ref_replication.demo": *ref_replication
+"mod_ref_db/ref_replication.demo.show_outcomes": *ref_replication
+"mod_ref_db/ref_replication.nohit": *ref_replication
+"mod_ref_db/ref_replication.psychsci_nohits": *ref_replication
+"mod_ref_db_review/ref_replication.bibr10_fixture": *ref_replication
+"mod_ref_db_review/ref_replication.single": *ref_replication
+"sync_05239/ref_replication.published_date_filter": *ref_replication
+"sync_06124_refs/ref_replication.by_title.half_a_title": *ref_replication
+"sync_06124_refs/ref_replication.by_title.no_author": *ref_replication
+"sync_06124_refs/ref_replication.by_title.other_author": *ref_replication
+"sync_06124_refs/ref_replication.by_title.other_paper": *ref_replication
+"sync_06124_refs/ref_replication.none_linked.grobid": *ref_replication
+"sync_06124_refs/ref_replication.none_linked.psychsci": *ref_replication
+"sync_06124_refs/ref_replication.publisher_xml_full_12_6": *ref_replication
+"sync_06124_refs/ref_replication.reader_contract": *ref_replication
+"sync_06124_refs/ref_replication.two_matches": *ref_replication
+"sync_06124_refs/ref_replication.v13_full": *ref_replication
+# D184: ref_retraction
+"bibr12/module.ref_retraction.full": &ref_retraction
+  kind: deliberate
+  ref: D184
+  reason: "an article counts once, and the texts say what was counted"
+"bibr12/module.ref_retraction.mixed": *ref_retraction
+"grobid12/module.ref_retraction.demo": *ref_retraction
+"mod_ref_db/ref_retraction.chained": *ref_retraction
+"mod_ref_db/ref_retraction.demo": *ref_retraction
+"mod_ref_db/ref_retraction.multi": *ref_retraction
+"mod_ref_db/ref_retraction.nohit": *ref_retraction
+"mod_ref_db/ref_retraction.paperlist": *ref_retraction
+"mod_ref_db/ref_retraction.psychsci": *ref_retraction
+"mod_ref_db_review/ref_retraction.bibr10_fixture": *ref_retraction
+"mod_ref_db_review/ref_retraction.doi_case": *ref_retraction
+"mod_ref_db_review/ref_retraction.exact_doi_match": *ref_retraction
+"mod_ref_db_review/ref_retraction.paperlist_bib_match": *ref_retraction
+"mod_ref_db_review/ref_retraction.rw_sample": *ref_retraction
+"mod_ref_db_review/ref_retraction.single": *ref_retraction
+"mod_ref_db_review/ref_retraction.without_text": *ref_retraction
+"sync_05239/ref_retraction.notice_after_paper": *ref_retraction
+"sync_05239/ref_retraction.notice_before_paper": *ref_retraction
+"sync_06124_refs/ref_retraction.matched_doi": *ref_retraction
+"sync_06124_refs/ref_retraction.no_hit.two_dois": *ref_retraction
+"sync_06124_refs/ref_retraction.no_hit.two_matches": *ref_retraction
+"sync_06124_refs/ref_retraction.publisher_xml_full_12_6": *ref_retraction
+"sync_06124_refs/ref_retraction.v13_full": *ref_retraction
+# D184: ref_summary
+"bibr12/module.ref_summary.PMC4383902": &ref_summary
+  kind: deliberate
+  ref: D184
+  reason: "the table says 'not read' or 'not looked up' instead of an empty cell; its columns are named Reference and RW Type"
+"bibr12/module.ref_summary.full": *ref_summary
+"bibr12/module.ref_summary.list": *ref_summary
+"bibr12/module.ref_summary.mixed": *ref_summary
+"bibr12/module.ref_summary.preprint": *ref_summary
+"grobid12/module.ref_summary.0956797615569889": *ref_summary
+"grobid12/module.ref_summary.debruine": *ref_summary
+"grobid12/module.ref_summary.demo": *ref_summary
+"grobid12/module.ref_summary.preprint": *ref_summary
+"grobid12/module.ref_summary.published": *ref_summary
+"grobid12_review/module.ref_summary.review": *ref_summary
+"mod_ref_db_review/ref_summary.without_text": *ref_summary
+"mod_ref_db_review/ref_summary.without_text.report_table": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.accuracy.all_false": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.accuracy.all_na": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.accuracy.no_match_na": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.accuracy.no_no_match_col": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.accuracy.several": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.demo": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.demo.chain_accuracy": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.demo.chain_all": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.demo.chain_all.report_table": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.demo.chain_all_reversed": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.demo.chain_pubpeer": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.demo.chain_replication": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.demo.chain_retraction": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.demo.report_table": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.demo_no_match.chain_all": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.extra_args": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.no_dois": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.no_dois.chain_all": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.paperlist": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.psychsci": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.psychsci.chain_accuracy": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.psychsci.chain_all": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.pubpeer.no_url_col": *ref_summary
+"mod_ref_pubpeer_summary/ref_summary.statcheck.chain_pubpeer": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.acc_chr": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.acc_dup": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.acc_dup.report_table": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.acc_dup_name_author_mismatch": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.acc_extra": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.acc_mixed": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.acc_na_chr": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.acc_no_mismatch": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.acc_num": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.bibr12.full": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.bibr12.pmc.chain_all": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.bibr12.preprint": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.bibr12.preprint.chain_pubpeer": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.case_list.chain_pubpeer": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.nourl_some.chain_pubpeer": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.odd.chain_pubpeer": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.odd.chain_pubpeer.report_table": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.pp_url_na": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.rep_no_type": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.ret_bib_id_dbl": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.ret_bib_id_lgl": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.ret_bib_id_na_lgl": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.ret_collide": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.ret_collide.report_table": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.ret_dup_name_bib_id": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.ret_dup_name_retractionwatch": *ref_summary
+"mod_ref_pubpeer_summary_review/ref_summary.ret_keys": *ref_summary
+"sync_06124_refs/ref_summary.none_linked.demo.report_tables": *ref_summary
+"sync_06124_refs/ref_summary.publisher_xml_full_12_6": *ref_summary
+"sync_06124_refs/ref_summary.reader_contract": *ref_summary
+"sync_06124_refs/ref_summary.reader_contract.report_tables": *ref_summary
+"sync_06124_refs/ref_summary.two_matches": *ref_summary
+"sync_06124_refs/ref_summary.v13_full": *ref_summary
+# D185: marginal
+"bibr12/module.marginal.mixed": &marginal
+  kind: deliberate
+  ref: D185
+  reason: "text in a footnote has the place 'footnote', 'identify' is spelled right (U387), and the module returns its summary table"
+"bibr12/module.marginal.preprint": *marginal
+"grobid12/module.marginal.0956797615569889": *marginal
+"grobid12/module.marginal.demo": *marginal
+"grobid12/module.marginal.preprint": *marginal
+"grobid12/module.marginal.published": *marginal
+"mod_marginal/marginal.closeness": *marginal
+"mod_marginal/marginal.demo": *marginal
+"mod_marginal/marginal.duplicate_ids": *marginal
+"mod_marginal/marginal.psychsci": *marginal
+"mod_marginal/marginal.synthetic": *marginal
+"mod_psychds_review/psychds_check.review.exactly_five.via_marginal": *marginal
+# D185: pvalues
+"bibr12/module.stat_p_exact.mixed": &pvalues
+  kind: deliberate
+  ref: D185
+  reason: "more p-values are read (lists, headings such as 'p- value', words), levels and selection rules are left out, footnotes have the place 'footnote', and the texts are those of the shadow branch"
+"bibr12/module.stat_p_exact.preprint": *pvalues
+"bibr12/module.stat_p_nonsig.mixed": *pvalues
+"bibr12/module.stat_p_nonsig.preprint": *pvalues
+"grobid12/module.all_p_values.0956797615569889": *pvalues
+"grobid12/module.all_p_values.preprint": *pvalues
+"grobid12/module.all_p_values.published": *pvalues
+"grobid12/module.stat_p_exact.0956797615569889": *pvalues
+"grobid12/module.stat_p_exact.demo": *pvalues
+"grobid12/module.stat_p_exact.preprint": *pvalues
+"grobid12/module.stat_p_exact.published": *pvalues
+"grobid12/module.stat_p_nonsig.0956797615569889": *pvalues
+"grobid12/module.stat_p_nonsig.demo": *pvalues
+"grobid12/module.stat_p_nonsig.preprint": *pvalues
+"grobid12/module.stat_p_nonsig.published": *pvalues
+"mod_p_values/stat_p_exact.both": *pvalues
+"mod_p_values/stat_p_exact.demo": *pvalues
+"mod_p_values/stat_p_exact.duplicate_ids": *pvalues
+"mod_p_values/stat_p_exact.duplicates": *pvalues
+"mod_p_values/stat_p_exact.eta_squared_p": *pvalues
+"mod_p_values/stat_p_exact.green_several": *pvalues
+"mod_p_values/stat_p_exact.imprecise": *pvalues
+"mod_p_values/stat_p_exact.imprecise_single": *pvalues
+"mod_p_values/stat_p_exact.nightly.duplicates": *pvalues
+"mod_p_values/stat_p_exact.nightly.duplicates.paperlist": *pvalues
+"mod_p_values/stat_p_exact.nightly.impossible": *pvalues
+"mod_p_values/stat_p_exact.not_a_test.marker_after_p": *pvalues
+"mod_p_values/stat_p_exact.not_a_test.markers": *pvalues
+"mod_p_values/stat_p_exact.not_a_test.result_next_to_note": *pvalues
+"mod_p_values/stat_p_exact.not_a_test.results": *pvalues
+"mod_p_values/stat_p_exact.not_a_test.sentence_04": *pvalues
+"mod_p_values/stat_p_exact.not_a_test.sentence_13": *pvalues
+"mod_p_values/stat_p_exact.not_a_test.sentence_14": *pvalues
+"mod_p_values/stat_p_exact.not_a_test.sentence_15": *pvalues
+"mod_p_values/stat_p_exact.not_a_test.sentence_16": *pvalues
+"mod_p_values/stat_p_exact.not_a_test.sentence_17": *pvalues
+"mod_p_values/stat_p_exact.not_a_test.sentence_18": *pvalues
+"mod_p_values/stat_p_exact.not_a_test.sentence_19": *pvalues
+"mod_p_values/stat_p_exact.not_a_test.sentence_20": *pvalues
+"mod_p_values/stat_p_exact.not_a_test.sentence_21": *pvalues
+"mod_p_values/stat_p_exact.not_a_test.sentence_22": *pvalues
+"mod_p_values/stat_p_exact.not_a_test.sentence_23": *pvalues
+"mod_p_values/stat_p_exact.not_a_test.star_note_hides_only_its_p": *pvalues
+"mod_p_values/stat_p_exact.paperlist": *pvalues
+"mod_p_values/stat_p_exact.psychsci": *pvalues
+"mod_p_values/stat_p_exact.stars": *pvalues
+"mod_p_values/stat_p_exact.zero": *pvalues
+"mod_p_values/stat_p_exact.zero_single": *pvalues
+"mod_p_values/stat_p_nonsig.demo": *pvalues
+"mod_p_values/stat_p_nonsig.duplicate_ids": *pvalues
+"mod_p_values/stat_p_nonsig.eta_squared_p": *pvalues
+"mod_p_values/stat_p_nonsig.paperlist": *pvalues
+"mod_p_values/stat_p_nonsig.psychsci": *pvalues
+"mod_p_values/stat_p_nonsig.several": *pvalues
+"mod_p_values/stat_p_nonsig.single": *pvalues
+"mod_p_values_review/all_p_values.review.736_jats": *pvalues
+"mod_p_values_review/module_report.stat_p_exact.both": *pvalues
+"mod_p_values_review/module_report.stat_p_exact.imprecise": *pvalues
+"mod_p_values_review/module_report.stat_p_exact.zero": *pvalues
+"mod_p_values_review/module_report.stat_p_nonsig.green": *pvalues
+"mod_p_values_review/module_report.stat_p_nonsig.paperlist": *pvalues
+"mod_p_values_review/module_report.stat_p_nonsig.yellow": *pvalues
+"mod_p_values_review/stat_p_exact.comparators": *pvalues
+"mod_p_values_review/stat_p_exact.na_text": *pvalues
+"mod_p_values_review/stat_p_exact.na_text_id": *pvalues
+"mod_p_values_review/stat_p_exact.paperlist_empty_text": *pvalues
+"mod_p_values_review/stat_p_exact.paperlist_ids": *pvalues
+"mod_p_values_review/stat_p_exact.paperlist_imprecise_only": *pvalues
+"mod_p_values_review/stat_p_exact.paperlist_zero_only": *pvalues
+"mod_p_values_review/stat_p_exact.real_single": *pvalues
+"mod_p_values_review/stat_p_exact.review.736_jats": *pvalues
+"mod_p_values_review/stat_p_exact.review.m11_sentence": *pvalues
+"mod_p_values_review/stat_p_exact.star_variants": *pvalues
+"mod_p_values_review/stat_p_exact.unicode_star": *pvalues
+"mod_p_values_review/stat_p_nonsig.comparators": *pvalues
+"mod_p_values_review/stat_p_nonsig.many_rows": *pvalues
+"mod_p_values_review/stat_p_nonsig.na_text": *pvalues
+"mod_p_values_review/stat_p_nonsig.na_text_id": *pvalues
+"mod_p_values_review/stat_p_nonsig.paperlist_ids": *pvalues
+"mod_p_values_review/stat_p_nonsig.paperlist_single": *pvalues
+"mod_p_values_review/stat_p_nonsig.review.736_jats": *pvalues
+"mod_p_values_review/stat_p_nonsig.review.m11_sentence": *pvalues
+"mod_p_values_review/stat_p_nonsig.unicode_ws": *pvalues
+"report_review/module_report.stat_p_exact.headers": *pvalues
+"sync_06124_reading/all_p_values.imprecise": *pvalues
+"sync_06124_reading/all_p_values.joined": *pvalues
+"sync_06124_reading/all_p_values.list": *pvalues
+"sync_06124_reading/all_p_values.missing_tr": *pvalues
+"sync_06124_reading/all_p_values.p_title": *pvalues
+"sync_06124_reading/all_p_values.printed": *pvalues
+"sync_06124_reading/all_p_values.reader_contract": *pvalues
+"sync_06124_reading/all_p_values.significant": *pvalues
+"sync_06124_reading/extract_p_values.count_too_large": *pvalues
+"sync_06124_reading/extract_p_values.imprecise": *pvalues
+"sync_06124_reading/extract_p_values.joined_12_10": *pvalues
+"sync_06124_reading/extract_p_values.joined_12_7": *pvalues
+"sync_06124_reading/extract_p_values.joined_13": *pvalues
+"sync_06124_reading/extract_p_values.list": *pvalues
+"sync_06124_reading/extract_p_values.list_reversed": *pvalues
+"sync_06124_reading/extract_p_values.missing_tr": *pvalues
+"sync_06124_reading/extract_p_values.no_count": *pvalues
+"sync_06124_reading/extract_p_values.no_version": *pvalues
+"sync_06124_reading/extract_p_values.p_title": *pvalues
+"sync_06124_reading/extract_p_values.p_title_printed": *pvalues
+"sync_06124_reading/extract_p_values.printed_12_0": *pvalues
+"sync_06124_reading/extract_p_values.printed_12_6": *pvalues
+"sync_06124_reading/extract_p_values.ragged_header": *pvalues
+"sync_06124_reading/extract_p_values.reader_contract": *pvalues
+"sync_06124_reading/extract_p_values.significant": *pvalues
+"sync_06124_reading/stat_p_exact.imprecise": *pvalues
+"sync_06124_reading/stat_p_exact.joined": *pvalues
+"sync_06124_reading/stat_p_exact.later_signs": *pvalues
+"sync_06124_reading/stat_p_exact.list": *pvalues
+"sync_06124_reading/stat_p_exact.missing_tr": *pvalues
+"sync_06124_reading/stat_p_exact.p_title": *pvalues
+"sync_06124_reading/stat_p_exact.printed": *pvalues
+"sync_06124_reading/stat_p_exact.quarter_signs": *pvalues
+"sync_06124_reading/stat_p_exact.reader_contract": *pvalues
+"sync_06124_reading/stat_p_exact.significant": *pvalues
+"sync_06124_reading/stat_p_nonsig.imprecise": *pvalues
+"sync_06124_reading/stat_p_nonsig.joined": *pvalues
+"sync_06124_reading/stat_p_nonsig.later_signs": *pvalues
+"sync_06124_reading/stat_p_nonsig.list": *pvalues
+"sync_06124_reading/stat_p_nonsig.missing_tr": *pvalues
+"sync_06124_reading/stat_p_nonsig.p_title": *pvalues
+"sync_06124_reading/stat_p_nonsig.printed": *pvalues
+"sync_06124_reading/stat_p_nonsig.quarter_signs": *pvalues
+"sync_06124_reading/stat_p_nonsig.reader_contract": *pvalues
+"sync_06124_reading/stat_p_nonsig.reference_headings": *pvalues
+"text_extract/extract_p_values.test_paper.tricky": *pvalues
+"text_extract_review/extract_p_values.review.736_jats": *pvalues
+# D185: stat_check
+"bibr12/module.stat_check.mixed": &stat_check
+  kind: deliberate
+  ref: D185
+  reason: "corrected_fit and note say where a correction explains the p-value, more forms of a test are read, and the texts are those of the shadow branch"
+"bibr12/module.stat_check.preprint": *stat_check
+"bibr12_review/module.stat_check.edge_types": *stat_check
+"grobid12/module.stat_check.0956797615569889": *stat_check
+"grobid12/module.stat_check.demo": *stat_check
+"grobid12/module.stat_check.preprint": *stat_check
+"grobid12/module.stat_check.published": *stat_check
+"stats/stat_check.bound_and_variance": *stat_check
+"stats/stat_check.demo": *stat_check
+"stats/stat_check.directional": *stat_check
+"stats/stat_check.equivalence": *stat_check
+"stats/stat_check.green": *stat_check
+"stats/stat_check.nightly.one_sided": *stat_check
+"stats/stat_check.nightly.one_sided_other_sentence": *stat_check
+"stats/stat_check.nightly.two_sided_text": *stat_check
+"stats/stat_check.no_validated": *stat_check
+"stats/stat_check.one_sided_paper": *stat_check
+"stats/stat_check.psychsci": *stat_check
+"stats/stat_check.psychsci_demo": *stat_check
+"stats/stat_check.red": *stat_check
+"stats/stat_check.two_sided_paper": *stat_check
+# D185: stat_effect_size
+"bibr12/module.stat_effect_size.full": &stat_effect_size
+  kind: deliberate
+  ref: D185
+  reason: "an effect size belongs to the test it stands next to, d_rm is d_z * sqrt(2 * (1 - r)) (U386), and the texts are those of the shadow branch"
+"grobid12/module.stat_effect_size.0956797615569889": *stat_effect_size
+"grobid12/module.stat_effect_size.demo": *stat_effect_size
+"grobid12/module.stat_effect_size.preprint": *stat_effect_size
+"grobid12/module.stat_effect_size.published": *stat_effect_size
+"mod_effect_size/stat_effect_size.d_branches": *stat_effect_size
+"mod_effect_size/stat_effect_size.demo": *stat_effect_size
+"mod_effect_size/stat_effect_size.duplicate_ids": *stat_effect_size
+"mod_effect_size/stat_effect_size.f_branches": *stat_effect_size
+"mod_effect_size/stat_effect_size.f_zero_df": *stat_effect_size
+"mod_effect_size/stat_effect_size.f_zero_df_no_es": *stat_effect_size
+"mod_effect_size/stat_effect_size.green": *stat_effect_size
+"mod_effect_size/stat_effect_size.green.plural": *stat_effect_size
+"mod_effect_size/stat_effect_size.green_paper": *stat_effect_size
+"mod_effect_size/stat_effect_size.hedges_g": *stat_effect_size
+"mod_effect_size/stat_effect_size.hedges_g_variants": *stat_effect_size
+"mod_effect_size/stat_effect_size.hedges_variants": *stat_effect_size
+"mod_effect_size/stat_effect_size.hedges_words_counter": *stat_effect_size
+"mod_effect_size/stat_effect_size.na.no_test_eq": *stat_effect_size
+"mod_effect_size/stat_effect_size.paperlist": *stat_effect_size
+"mod_effect_size/stat_effect_size.preprint_tei": *stat_effect_size
+"mod_effect_size/stat_effect_size.psychsci": *stat_effect_size
+"mod_effect_size/stat_effect_size.published_tei": *stat_effect_size
+"mod_effect_size/stat_effect_size.red.missing": *stat_effect_size
+"mod_effect_size/stat_effect_size.red.missing_and_nomatch": *stat_effect_size
+"mod_effect_size/stat_effect_size.red.missing_one": *stat_effect_size
+"mod_effect_size/stat_effect_size.red.nomatch": *stat_effect_size
+"mod_effect_size/stat_effect_size.red.nomatch_single": *stat_effect_size
+"mod_effect_size/stat_effect_size.xml_unsorted": *stat_effect_size
+"mod_effect_size/stat_effect_size.yellow": *stat_effect_size
+"mod_effect_size_review/stat_effect_size.review.748_forms": *stat_effect_size
+"mod_effect_size_review/stat_effect_size.review.as_character_near_ties": *stat_effect_size
+"mod_effect_size_review/stat_effect_size.review.d_variants": *stat_effect_size
+"mod_effect_size_review/stat_effect_size.review.debruine_sex": *stat_effect_size
+"mod_effect_size_review/stat_effect_size.review.df_huge": *stat_effect_size
+"mod_effect_size_review/stat_effect_size.review.f_nomatch_t_missing": *stat_effect_size
+"mod_effect_size_review/stat_effect_size.review.f_only_green": *stat_effect_size
+"mod_effect_size_review/stat_effect_size.review.f_variants": *stat_effect_size
+"mod_effect_size_review/stat_effect_size.review.inf_values": *stat_effect_size
+"mod_effect_size_review/stat_effect_size.review.large_df_format": *stat_effect_size
+"mod_effect_size_review/stat_effect_size.review.missing_paper_tie_order": *stat_effect_size
+"mod_effect_size_review/stat_effect_size.review.more_papers": *stat_effect_size
+"mod_effect_size_review/stat_effect_size.review.near_integer_df": *stat_effect_size
+"mod_effect_size_review/stat_effect_size.review.no_digits": *stat_effect_size
+"mod_effect_size_review/stat_effect_size.review.no_digits_paperlist": *stat_effect_size
+"mod_effect_size_review/stat_effect_size.review.plural_counts": *stat_effect_size
+"mod_effect_size_review/stat_effect_size.review.strtod_long_double": *stat_effect_size
+"mod_effect_size_review/stat_effect_size.review.t_only_green_indet": *stat_effect_size
+"mod_effect_size_review/stat_effect_size.review.text_table": *stat_effect_size
+"mod_effect_size_review/stat_effect_size.review.text_table_matches": *stat_effect_size
+"mod_effect_size_review/stat_effect_size.review.tokens": *stat_effect_size
+# D185: stats
+"stats/stats.paperlist": &stats
+  kind: deliberate
+  ref: D185
+  reason: "more forms of a test are read (scientific notation, chi-squared with its sign, a minus apart from its number) and the texts are those of the shadow branch"
+"stats/stats.psychsci": *stats
+# D186: readers
+"grobid12/.grobid_to_bibr.0956797615569889": &readers
+  kind: deliberate
+  ref: D186
+  reason: "self-closing references of Grobid are empty (R takes in the text up to the next one, so later text_ids are one lower), the corresponding author is read from its role, eq rows have their degrees of freedom, and spaces between joined elements are kept"
+"grobid12/.grobid_to_bibr.apis.hf.1181af": *readers
+"grobid12/.grobid_to_bibr.apis.hf.d67d70": *readers
+"grobid12/.grobid_to_bibr.apis.tue.1181af": *readers
+"grobid12/.grobid_to_bibr.apis.tue.d67d70": *readers
+"grobid12/.grobid_to_bibr.debruine-child": *readers
+"grobid12/.grobid_to_bibr.debruine-fret": *readers
+"grobid12/.grobid_to_bibr.edges": *readers
+"grobid12/.grobid_to_bibr.io.ref_token_literal": *readers
+"grobid12/.grobid_to_bibr.preprint": *readers
+"grobid12/.grobid_to_bibr.published": *readers
+"grobid12/legacy_roundtrip.apa": *readers
+"grobid12/paper_table.upstream.author": *readers
+"grobid12/paper_table.upstream.bib": *readers
+"grobid12/paper_table.upstream.figure": *readers
+"grobid12/paper_table.upstream.footnote": *readers
+"grobid12/paper_table.upstream.url": *readers
+"grobid12/read.v12.published": *readers
+"grobid12/write_read.apa": *readers
+"grobid12/write_read.edges": *readers
+"grobid12/write_read.preprint": *readers
+"grobid12/write_read.published": *readers
+"io/.grobid_to_bibr.debruine.debruine-child": *readers
+"io/.grobid_to_bibr.debruine.debruine-fret": *readers
+"io/.grobid_to_bibr.formats.preprint.pdf.tei": *readers
+"io/.grobid_to_bibr.formats.published.pdf.tei": *readers
+"io/.grobid_to_bibr.grobid.pfd-1181af": *readers
+"io/.grobid_to_bibr.grobid.pfd-d67d70": *readers
+"io/.grobid_to_bibr.grobidorg.pfd-1181af": *readers
+"io/.grobid_to_bibr.grobidorg.pfd-d67d70": *readers
+"io/.grobid_to_bibr.problems.0956797615569889": *readers
+"io/convert.xml.null_save": *readers
+"io/convert_grobid.hf.debruine": *readers
+"io/read.xml_and_json": *readers
+"io_review/.grobid_to_bibr.ref_token_literal": *readers
+"readers/read.apa": *readers
+# D187: all_urls
+"bibr12/module.all_urls.PMC4383902": &all_urls
+  kind: deliberate
+  ref: D187
+  reason: "links that are file names, units, e-mail addresses, version numbers or the paper's own DOI are not listed, links of bibr and of the publisher are, and the summary says how many were found"
+"bibr12/module.all_urls.full": *all_urls
+"bibr12/module.all_urls.mixed": *all_urls
+"bibr12/module.all_urls.preprint": *all_urls
+"bibr12_review/module.all_urls.edge_types": *all_urls
+"grobid12/module.all_urls.0956797615569889": *all_urls
+"grobid12/module.all_urls.debruine": *all_urls
+"grobid12/module.all_urls.demo": *all_urls
+"grobid12/module.all_urls.preprint": *all_urls
+"grobid12/module.all_urls.published": *all_urls
+"mod_urls_open/all_urls.debruine": *all_urls
+"mod_urls_open/all_urls.demo": *all_urls
+"mod_urls_open/all_urls.empty_paper": *all_urls
+"mod_urls_open/all_urls.none": *all_urls
+"mod_urls_open/all_urls.paperlist": *all_urls
+"mod_urls_open/all_urls.problem_203020": *all_urls
+"mod_urls_open/all_urls.psychsci": *all_urls
+"mod_urls_open_review/all_urls.review.chain_after_open_practices": *all_urls
+"mod_urls_open_review/all_urls.review.chain_after_open_practices_none": *all_urls
+"mod_urls_open_review/all_urls.review.chain_after_open_practices_twice": *all_urls
+"mod_urls_open_review/all_urls.review.chain_single_after_open_practices": *all_urls
+"mod_urls_open_review/all_urls.review.chain_twice": *all_urls
+"mod_urls_open_review/all_urls.review.demo_copy": *all_urls
+"mod_urls_open_review/all_urls.review.dup_sections": *all_urls
+"mod_urls_open_review/all_urls.review.empty_list": *all_urls
+"mod_urls_open_review/all_urls.review.formats": *all_urls
+"mod_urls_open_review/all_urls.review.list_order": *all_urls
+"mod_urls_open_review/all_urls.review.list_with_empty": *all_urls
+"mod_urls_open_review/all_urls.review.na_text": *all_urls
+"mod_urls_open_review/all_urls.review.sections": *all_urls
+# D188: place
+"bibr12/text_search.PMC4383902.footnote": &place
+  kind: deliberate
+  ref: D188
+  reason: "a sentence of a footnote has the place 'footnote' (R: 'body')"
+"text/text_search.demo.default": *place
+"text/text_search.demo.exclude": *place
+"text/text_search.demo.multi.exclude": *place
+"text/text_search.psy.default": *place
+"text/text_search.psy.exclude": *place
+"text/text_search.psy.multi.exclude": *place
+# D189: author
+"mod_bibr_extras/author_check.demo": &author
+  kind: deliberate
+  ref: D189
+  reason: "the corresponding author of a paper read by Grobid is found"
+"mod_bibr_extras/author_check.psychsci": *author
+# D189: coi
+"bibr12/module.coi_check.mixed": &coi
+  kind: deliberate
+  ref: D189
+  reason: "the summary says in how many papers a statement was found, and sentences that only point to disclosures are no statement"
+"bibr12/module.coi_check.overinclusive.mixed": *coi
+"mod_coi/coi_check.author_disclosure": *coi
+"mod_coi/coi_check.fuzz_paperlist": *coi
+"mod_coi/coi_check.paperlist": *coi
+"mod_coi/coi_check.problems": *coi
+"mod_coi/coi_check.psychsci": *coi
+"mod_coi/coi_check_oi.fuzz_paperlist": *coi
+"mod_coi/coi_check_oi.paperlist": *coi
+"mod_coi/coi_check_oi.problems": *coi
+"mod_coi/coi_check_oi.psychsci": *coi
+"mod_coi_review/coi_check.fixture_sections": *coi
+"mod_coi_review/coi_check.paperlist_empty_middle": *coi
+"mod_coi_review/coi_check.paperlist_one_errors": *coi
+"mod_coi_review/coi_check_oi.fixture_sections": *coi
+"mod_coi_review/coi_check_oi.paperlist_empty_middle": *coi
+"mod_coi_review/coi_check_oi.paperlist_one_errors": *coi
+# D189: funding
+"bibr12/module.funding_check.PMC4383902": &funding
+  kind: deliberate
+  ref: D189
+  reason: "the texts say 'text about funding' and in how many papers it was found; sentences that are not about funding are left out"
+"bibr12/module.funding_check.full": *funding
+"bibr12/module.funding_check.mixed": *funding
+"bibr12/module.funding_check.overinclusive.PMC4383902": *funding
+"bibr12/module.funding_check.overinclusive.full": *funding
+"bibr12/module.funding_check.overinclusive.mixed": *funding
+"bibr12/module.funding_check.overinclusive.preprint": *funding
+"bibr12/module.funding_check.preprint": *funding
+"grobid12/module.funding_check.0956797615569889": *funding
+"grobid12/module.funding_check.debruine": *funding
+"grobid12/module.funding_check.overinclusive.0956797615569889": *funding
+"grobid12/module.funding_check.overinclusive.debruine": *funding
+"grobid12/module.funding_check.overinclusive.preprint": *funding
+"grobid12/module.funding_check.overinclusive.published": *funding
+"grobid12/module.funding_check.preprint": *funding
+"grobid12/module.funding_check.published": *funding
+"mod_funding/funding_check.ack_fallback": *funding
+"mod_funding/funding_check.battery": *funding
+"mod_funding/funding_check.bibr12_full": *funding
+"mod_funding/funding_check.bibr_statement_list": *funding
+"mod_funding/funding_check.bibr_statement_only": *funding
+"mod_funding/funding_check.error": *funding
+"mod_funding/funding_check.found": *funding
+"mod_funding/funding_check.jats_cases": *funding
+"mod_funding/funding_check.more_fixtures": *funding
+"mod_funding/funding_check.na_index": *funding
+"mod_funding/funding_check.no_funding_1": *funding
+"mod_funding/funding_check.no_funding_10": *funding
+"mod_funding/funding_check.no_funding_2": *funding
+"mod_funding/funding_check.no_funding_3": *funding
+"mod_funding/funding_check.no_funding_4": *funding
+"mod_funding/funding_check.no_funding_5": *funding
+"mod_funding/funding_check.no_funding_6": *funding
+"mod_funding/funding_check.no_funding_7": *funding
+"mod_funding/funding_check.no_funding_8": *funding
+"mod_funding/funding_check.notice_funded": *funding
+"mod_funding/funding_check.notice_list_funded": *funding
+"mod_funding/funding_check.notice_list_mixed": *funding
+"mod_funding/funding_check.paperlist": *funding
+"mod_funding/funding_check.paperlist_mixed": *funding
+"mod_funding/funding_check.psychsci": *funding
+"mod_funding/funding_check.single_json": *funding
+"mod_funding/funding_check.stroop_effect": *funding
+"mod_funding/funding_check.wiley_cases": *funding
+"mod_funding/funding_check.xml_fixtures": *funding
+"mod_funding/funding_check_oi.ack_fallback": *funding
+"mod_funding/funding_check_oi.battery": *funding
+"mod_funding/funding_check_oi.bibr12_full": *funding
+"mod_funding/funding_check_oi.bibr_statement_list": *funding
+"mod_funding/funding_check_oi.bibr_statement_only": *funding
+"mod_funding/funding_check_oi.found": *funding
+"mod_funding/funding_check_oi.jats_cases": *funding
+"mod_funding/funding_check_oi.more_fixtures": *funding
+"mod_funding/funding_check_oi.notice_funded": *funding
+"mod_funding/funding_check_oi.notice_list_funded": *funding
+"mod_funding/funding_check_oi.notice_list_mixed": *funding
+"mod_funding/funding_check_oi.paperlist": *funding
+"mod_funding/funding_check_oi.paperlist_mixed": *funding
+"mod_funding/funding_check_oi.psychsci": *funding
+"mod_funding/funding_check_oi.sectioned_funding": *funding
+"mod_funding/funding_check_oi.sectioned_na": *funding
+"mod_funding/funding_check_oi.sectioned_none": *funding
+"mod_funding/funding_check_oi.single_json": *funding
+"mod_funding/funding_check_oi.thank_support": *funding
+"mod_funding/funding_check_oi.wiley_cases": *funding
+"mod_funding/funding_check_oi.xml_fixtures": *funding
+"mod_funding/helpers.create_synonyms": *funding
+"mod_funding/helpers.patterns": *funding
+"mod_funding_review/funding_check.blanks": *funding
+"mod_funding_review/funding_check.duplicate_ids": *funding
+"mod_funding_review/funding_check.order": *funding
+"mod_funding_review/funding_check.sectioned_acknowledgement": *funding
+"mod_funding_review/funding_check.sectioned_annex": *funding
+"mod_funding_review/funding_check.sectioned_funding_na": *funding
+"mod_funding_review/funding_check.sectioned_paperlist": *funding
+"mod_funding_review/funding_check.sectioned_references": *funding
+"mod_funding_review/funding_check_oi.blanks": *funding
+"mod_funding_review/funding_check_oi.duplicate_ids": *funding
+"mod_funding_review/funding_check_oi.order": *funding
+"mod_funding_review/funding_check_oi.sectioned_acknowledgement": *funding
+"mod_funding_review/funding_check_oi.sectioned_annex": *funding
+"mod_funding_review/funding_check_oi.sectioned_funding_na": *funding
+"mod_funding_review/funding_check_oi.sectioned_paperlist": *funding
+"mod_funding_review/funding_check_oi.sectioned_references": *funding
+"mod_funding_review/funding_check_oi.unicode_grant_kelvin": *funding
+"mod_funding_review/funding_check_oi.unicode_grant_long_s": *funding
+"sync_05239/funding_check.common_7_fellowship": *funding
+"sync_05239/funding_check.credit_with_real_funding": *funding
+"sync_05239/funding_check.overinclusive_support_not_funding": *funding
+"sync_05239/funding_check.section_heading_none": *funding
+# D189: license
+"mod_bibr_extras/license_check.all_rights_reserved": &license
+  kind: deliberate
+  ref: D189
+  reason: "only a licence of the article itself counts, and the texts say what this check knows"
+"mod_bibr_extras/license_check.cc_by_nc_text": *license
+"mod_bibr_extras/license_check.cc_by_text": *license
+"mod_bibr_extras/license_check.demo": *license
+"mod_bibr_extras/license_check.none": *license
+"mod_bibr_extras/license_check.psychsci": *license
+# D189: open_practices
+"bibr12/module.open_practices.full": &open_practices
+  kind: deliberate
+  ref: D189
+  reason: "a repository that is promised or denied does not count, footnotes have the place 'footnote', and text_id follows the reading of self-closing references (D186)"
+"bibr12/module.open_practices.mixed": *open_practices
+"bibr12/module.open_practices.preprint": *open_practices
+"grobid12/module.open_practices.preprint": *open_practices
+"grobid12/module.open_practices.published": *open_practices
+"mod_urls_open/open_practices.paperlist_mixed": *open_practices
+"mod_urls_open/open_practices.psychsci": *open_practices
+"mod_urls_open_review/open_practices.review.single_apa": *open_practices
+"mod_urls_open_review/open_practices.review.single_preprint_pdf_tei": *open_practices
+"mod_urls_open_review/open_practices.review.single_published_pdf_tei": *open_practices
+# D189: peer
+"mod_peer_review/peer_review.lookup.paperlist": &peer
+  kind: deliberate
+  ref: D189
+  reason: "the texts say when Crossref could not be asked"
+# U388: archive
+"repo_download_review/expand.hostile.tar.gz":
+  kind: r_bug_fixed
+  ref: U388
+  reason: "the file whose name holds a backslash (sub\\win.csv) is unpacked; metacheck looks for the name with two backslashes, as GNU tar lists it, and does not find it"
+# D190: repo
+"mod_repo_check/repo_check.all_platforms.report": &repo
+  kind: deliberate
+  ref: D190
+  reason: "the reason of a service that did not answer is given, and the texts are those of the shadow branch"
+"mod_repo_check/repo_check.report.messy": *repo
+"mod_repo_check/repo_check.report.osf_github": *repo
+"mod_repo_check/repo_check.report.osf_view_only": *repo
+"mod_repo_check/repo_check.researchbox.report_not_public": *repo
+"mod_repo_check/repo_check.researchbox.report_private": *repo
+"mod_repo_check_review/repo_check.local.edat_many.report": *repo
+"mod_repo_check_review/repo_check.local.edat_one": *repo
+"mod_repo_check_review/repo_check.local.suggest_only.report": *repo
+"mod_repo_check_review/repo_check.local.two_folders.report": *repo
+"mod_repo_check_review/repo_check.local.unknown_many.report": *repo
+"mod_repo_check_review/repo_check.osf.reg.closed_parent_linked.report": *repo
+"mod_repo_check_review/repo_check.zenodo.no_peek.report": *repo
+"mod_repo_check_review/repo_check.zenodo.peek_rich.report": *repo
+# D191: code
+"mod_code/code_check.all_failed": &code
+  kind: deliberate
+  ref: D191
+  reason: "only lines that load a package are library lines, fewer files are named as missing, and the texts are those of the shadow branch"
+"mod_code/code_check.code_files": *code
+"mod_code/code_check.code_files_no_download": *code
+"mod_code/code_check.demo_code": *code
+"mod_code/code_check.docstring": *code
+"mod_code/code_check.docstring1": *code
+"mod_code/code_check.download": *code
+"mod_code/code_check.download_budget": *code
+"mod_code/code_check.download_no_download": *code
+"mod_code/code_check.duplicates": *code
+"mod_code/code_check.empty_files": *code
+"mod_code/code_check.expand": *code
+"mod_code/code_check.green": *code
+"mod_code/code_check.groundhog": *code
+"mod_code/code_check.jasp_only": *code
+"mod_code/code_check.library_only": *code
+"mod_code/code_check.mixed": *code
+"mod_code/code_check.na_repo": *code
+"mod_code/code_check.no_file_url": *code
+"mod_code/code_check.no_location": *code
+"mod_code/code_check.not_checked": *code
+"mod_code/code_check.not_checked_max_code_size": *code
+"mod_code/code_check.paperlist": *code
+"mod_code/code_check.paperlist_pins": *code
+"mod_code/code_check.parse_errors": *code
+"mod_code/code_check.psychsci": *code
+"mod_code/code_check.qmd": *code
+"mod_code/code_check.session": *code
+"mod_code/code_check.some_failed": *code
+"mod_code/code_check.structure": *code
+"mod_code/code_check.urls": *code
+"mod_code/code_check.windows": *code
+"mod_code/code_check.writes": *code
+"mod_code/report_tables.code_files": *code
+"mod_code/report_tables.green": *code
+"mod_code/report_tables.mixed": *code
+"mod_code/report_tables.paperlist": *code
+"mod_code/report_tables.parse_errors": *code
+"mod_code/report_tables.psychsci": *code
+"mod_code/report_tables.urls": *code
+"mod_code_review/code_check.archive": *code
+"mod_code_review/code_check.blank_only": *code
+"mod_code_review/code_check.dashes": *code
+"mod_code_review/code_check.dupname": *code
+"mod_code_review/code_check.dupname_rev": *code
+"mod_code_review/code_check.edge": *code
+"mod_code_review/code_check.emptyloc": *code
+"mod_code_review/code_check.gaps": *code
+"mod_code_review/code_check.i18n": *code
+"mod_code_review/code_check.locs": *code
+"mod_code_review/code_check.locs_no_download": *code
+"mod_code_review/code_check.mixed_repo": *code
+"mod_code_review/code_check.na_pid": *code
+"mod_code_review/code_check.na_pid_pin": *code
+"mod_code_review/code_check.na_pid_pin_rev": *code
+"mod_code_review/code_check.nochunk_only": *code
+"mod_code_review/code_check.nopin": *code
+"mod_code_review/code_check.paperlist_jasp": *code
+"mod_code_review/code_check.pins": *code
+"mod_code_review/code_check.pins_empty": *code
+"mod_code_review/code_check.pins_one": *code
+"mod_code_review/code_check.pkgs": *code
+"mod_code_review/code_check.refs": *code
+"mod_code_review/local_path.clean_pinned": *code
+"mod_code_review/local_path.code_files": *code
+"mod_code_review/local_path.empty_py": *code
+"mod_code_review/local_path.fetched_names": *code
+"mod_code_review/local_path.mixed_local_only": *code
+"mod_code_review/local_path.others_code": *code
+"mod_code_review/local_path.parse_error_pinned": *code
+"mod_code_review/local_path.parse_errors": *code
+"mod_code_review/local_path.pins": *code
+"mod_code_review/local_path.stata_only": *code
+"mod_code_review/report_tables.edge": *code
+"mod_code_review/report_tables.gaps": *code
+"mod_code_review/report_tables.na_pid": *code
+"mod_code_review/report_tables.paperlist_jasp": *code
+"mod_code_review/report_tables.pkgs": *code
+"sync_06124_code/code_check.installed": *code
+"sync_06124_code/code_check.nonchar": *code
+"sync_06124_code/code_check.nonchar_notebook": *code
+# D191: code_lines
+"codecheck/code_library_lines.my_langs_analysis_do": &code_lines
+  kind: deliberate
+  ref: D191
+  reason: "in Stata, SPSS and SAS only lines that install or load a package count (R also takes 'do', 'run', 'cd', 'SET' and 'INSERT')"
+"codecheck/code_library_lines.sample.SPSS": *code_lines
+"codecheck/code_library_lines.sample.Stata": *code_lines
+"codecheck/code_library_lines.study_1_script_do": *code_lines
+# D191: repro
+"mod_repro/module.missing_input": &repro
+  kind: deliberate
+  ref: D191
+  reason: "identical scripts of two studies are both run, and the texts are those of the shadow branch"
+"mod_repro/reproducibility_check.ambiguous_path": *repro
+"mod_repro/reproducibility_check.exec_groups_py": *repro
+"mod_repro/reproducibility_check.fuzzy_source": *repro
+"mod_repro/reproducibility_check.missing_input": *repro
+"mod_repro/reproducibility_check.missing_mixed": *repro
+"mod_repro/reproducibility_check.project": *repro
+"mod_repro/reproducibility_check.project_exec": *repro
+"mod_repro/reproducibility_check.exec_ok": *repro
+"mod_repro/reproducibility_check.exec_errors": *repro
+"mod_repro/reproducibility_check.exec_setwd": *repro
+"mod_repro/reproducibility_check.exec_undefined": *repro
+"mod_repro/reproducibility_check.exec_library": *repro
+"mod_repro/reproducibility_check.exec_mixed": *repro
+"mod_repro/reproducibility_check.exec_font": *repro
+"mod_repro/reproducibility_check.exec_model_object": *repro
+"mod_repro/reproducibility_check.exec_timeout_10s": *repro
+"mod_repro/reproducibility_check.exec_install": *repro
+"mod_repro/reproducibility_check.exec_docker": *repro
+"mod_repro/reproducibility_check.exec_chatty": *repro
+"mod_repro/reproducibility_check.exec_jasp": *repro
+"mod_repro/reproducibility_check.exec_lib_repair": *repro
+"mod_repro/reproducibility_check.exec_groups": *repro
+"mod_repro/reproducibility_check.exec_total_timeout": *repro
+"mod_repro/reproducibility_check.exec_ok_no_keep": *repro
+"mod_repro_review/review.exec_rv_latin1": *repro
+"mod_repro_review/review.exec_rv_definers": *repro
+"mod_repro_review/review.exec_rv_both": *repro
+"mod_repro_review/review.exec_rv_base_pkgs": *repro
+# D191, D192: repro after psychds_check
+"mod_repro_review/review.chain": &repro_chain
+  kind: deliberate
+  ref: D191
+  reason: "the texts are those of the shadow branch; psychds_check does not count descriptions of variables as missing when codebook_check did not look for them (D192)"
+"mod_repro_review/review.chain_exec": *repro_chain
+"mod_repro_review/review.chain_proc": *repro_chain
+# D192: codebook
+"mod_codebook/codebook_check.conflict": &codebook
+  kind: deliberate
+  ref: D192
+  reason: "columns added by survey software count neither as documented nor as undocumented, and the summary does not say that a model reviewed cases when it gave no answer"
+"mod_codebook/codebook_check.demo": *codebook
+"mod_codebook/codebook_check.downgrade": *codebook
+"mod_codebook/codebook_check.green": *codebook
+"mod_codebook/codebook_check.haven": *codebook
+"mod_codebook/codebook_check.jasp_omv": *codebook
+"mod_codebook/codebook_check.llm.bibr12": *codebook
+"mod_codebook/codebook_check.llm.demo": *codebook
+"mod_codebook/codebook_check.llm.errors": *codebook
+"mod_codebook/codebook_check.llm.gate": *codebook
+"mod_codebook/codebook_check.llm.match": *codebook
+"mod_codebook/codebook_check.llm.merge": *codebook
+"mod_codebook/codebook_check.llm.merge_no": *codebook
+"mod_codebook/codebook_check.llm.panas": *codebook
+"mod_codebook/codebook_check.llm.paperlist": *codebook
+"mod_codebook/codebook_check.llm.parse": *codebook
+"mod_codebook/codebook_check.llm.parse_long": *codebook
+"mod_codebook/codebook_check.llm.scales": *codebook
+"mod_codebook/codebook_check.llm.selfgen": *codebook
+"mod_codebook/codebook_check.llm.task": *codebook
+"mod_codebook/codebook_check.llm.zero_calls": *codebook
+"mod_codebook/codebook_check.merge": *codebook
+"mod_codebook/codebook_check.misalign": *codebook
+"mod_codebook/codebook_check.missing_codes": *codebook
+"mod_codebook/codebook_check.multifile": *codebook
+"mod_codebook/codebook_check.no_previews": *codebook
+"mod_codebook/codebook_check.norange": *codebook
+"mod_codebook/codebook_check.panas_high": *codebook
+"mod_codebook/codebook_check.paperlist": *codebook
+"mod_codebook/codebook_check.paperlist_scales": *codebook
+"mod_codebook/codebook_check.partial": *codebook
+"mod_codebook/codebook_check.pl_a": *codebook
+"mod_codebook/codebook_check.pl_b": *codebook
+"mod_codebook/codebook_check.psychsci": *codebook
+"mod_codebook/codebook_check.qualtrics": *codebook
+"mod_codebook/codebook_check.range": *codebook
+"mod_codebook/codebook_check.readme_text": *codebook
+"mod_codebook/codebook_check.scope": *codebook
+"mod_codebook/codebook_check.tables.jasp_omv": *codebook
+"mod_codebook/codebook_check.tables.qualtrics": *codebook
+"mod_codebook/codebook_check.taskonly": *codebook
+"mod_codebook/codebook_check.unused": *codebook
+"mod_codebook/codebook_label_machinery.basic": *codebook
+"mod_codebook_review/codebook_check.llm.loop.max_calls_1": *codebook
+"mod_codebook_review/codebook_check.llm.loop.max_calls_2": *codebook
+"mod_codebook_review/codebook_check.llm.pl_scales": *codebook
+"mod_codebook_review/codebook_check.llm.pl_scales.max_calls_1": *codebook
+"mod_codebook_review/codebook_check.llm.pl_scales.max_calls_2": *codebook
+"mod_codebook_review/codebook_check.llm.readme_text.rv_parse_ctx": *codebook
+"mod_codebook_review/codebook_check.llm.readme_text.rv_parse_noctx": *codebook
+"mod_codebook_review/codebook_check.llm.rv_dupscale": *codebook
+"mod_codebook_review/codebook_check.llm.rv_maxitem": *codebook
+"mod_codebook_review/codebook_check.llm_odd.bibr12": *codebook
+"mod_codebook_review/codebook_check.llm_odd.conflict": *codebook
+"mod_codebook_review/codebook_check.llm_odd.demo": *codebook
+"mod_codebook_review/codebook_check.llm_odd.fuzzy": *codebook
+"mod_codebook_review/codebook_check.llm_odd.panas_high": *codebook
+"mod_codebook_review/codebook_check.llm_odd.psychsci": *codebook
+"mod_codebook_review/codebook_check.llm_odd.readme_text": *codebook
+"mod_codebook_review/codebook_check.llm_odd.rv_dupscale": *codebook
+"mod_codebook_review/codebook_check.llm_odd.rv_maxitem": *codebook
+"mod_codebook_review/codebook_check.llm_odd.scales_mixed": *codebook
+"mod_codebook_review/codebook_check.llm_odd_na.conflict": *codebook
+"mod_codebook_review/codebook_check.llm_odd_na.fuzzy": *codebook
+"mod_codebook_review/codebook_check.llm_odd_na.panas_high": *codebook
+"mod_codebook_review/codebook_check.llm_odd_na.readme_text": *codebook
+"mod_codebook_review/codebook_check.llm_odd_na.rv_dupscale": *codebook
+"mod_codebook_review/codebook_check.llm_odd_na.rv_maxitem": *codebook
+"mod_codebook_review/codebook_check.llm_odd_na.scales_mixed": *codebook
+"mod_codebook_review/codebook_check.llm_odd_selfgen.loop": *codebook
+"mod_codebook_review/codebook_check.llm_odd_selfgen.psychsci": *codebook
+"mod_codebook_review/codebook_check.llm_odd_selfgen.rv_qblock": *codebook
+"mod_codebook_review/codebook_check.null_paper.green": *codebook
+"mod_codebook_review/codebook_check.pl_onlycb_green": *codebook
+"mod_codebook_review/codebook_check.pl_samefile": *codebook
+"mod_codebook_review/codebook_check.pl_scales": *codebook
+"mod_codebook_review/codebook_check.rv_dupscale": *codebook
+"mod_codebook_review/codebook_check.rv_maxitem": *codebook
+"mod_codebook_review/codebook_check.rv_qblock": *codebook
+"mod_codebook_review/codebook_check.rv_round_low": *codebook
+"mod_codebook_review/codebook_check.rv_round_mid": *codebook
+"mod_codebook_review/codebook_check.rv_sort": *codebook
+"mod_codebook_review/codebook_check.rv_violations": *codebook
+"sync_05239/codebook_check.scale_method_rule.panas_high": *codebook
+"sync_06124_scales/codebook_check.scales_and_tasks": *codebook
+"sync_06124_scales/codebook_check.scales_without_tasks": *codebook
+# D192: data
+"datacheck_keys/data_check.keys.clean": &data
+  kind: deliberate
+  ref: D192
+  reason: "values of personal columns are left out, data_check also returns outlined_tables, partial_repos and the Qualtrics fields, and the texts are those of the shadow branch"
+"datacheck_keys/data_check.keys.late": *data
+"datacheck_keys/data_check.keys.local": *data
+"datacheck_keys/data_check.keys.survey": *data
+"datacheck_keys/data_check.keys.tf": *data
+"mod_data_check/data_check.archives": *data
+"mod_data_check/data_check.archives_default": *data
+"mod_data_check/data_check.archives_nopeek": *data
+"mod_data_check/data_check.archives_skip_none": *data
+"mod_data_check/data_check.basic": *data
+"mod_data_check/data_check.bibr12": *data
+"mod_data_check/data_check.careless": *data
+"mod_data_check/data_check.careless_clean": *data
+"mod_data_check/data_check.careless_missing": *data
+"mod_data_check/data_check.careless_short": *data
+"mod_data_check/data_check.careless_two": *data
+"mod_data_check/data_check.download": *data
+"mod_data_check/data_check.download_all": *data
+"mod_data_check/data_check.download_all_everything": *data
+"mod_data_check/data_check.download_archives": *data
+"mod_data_check/data_check.download_archives_nopeek": *data
+"mod_data_check/data_check.download_gated": *data
+"mod_data_check/data_check.download_mixed_gated": *data
+"mod_data_check/data_check.download_mixed_oversize": *data
+"mod_data_check/data_check.download_none": *data
+"mod_data_check/data_check.download_oversize": *data
+"mod_data_check/data_check.download_partial": *data
+"mod_data_check/data_check.download_skip_data": *data
+"mod_data_check/data_check.encoding": *data
+"mod_data_check/data_check.flags_red": *data
+"mod_data_check/data_check.groups": *data
+"mod_data_check/data_check.llm": *data
+"mod_data_check/data_check.llm_errors": *data
+"mod_data_check/data_check.llm_groups": *data
+"mod_data_check/data_check.llm_samename": *data
+"mod_data_check/data_check.llm_schema": *data
+"mod_data_check/data_check.local.archives": *data
+"mod_data_check/data_check.local.archives_nopeek": *data
+"mod_data_check/data_check.local.basic": *data
+"mod_data_check/data_check.local.count_ok": *data
+"mod_data_check/data_check.local.count_refused": *data
+"mod_data_check/data_check.local.groups": *data
+"mod_data_check/data_check.local.lfs_nested": *data
+"mod_data_check/data_check.local.spreadsheets": *data
+"mod_data_check/data_check.local.unopened": *data
+"mod_data_check/data_check.manifest": *data
+"mod_data_check/data_check.module.basic": *data
+"mod_data_check/data_check.module.flags": *data
+"mod_data_check/data_check.naming": *data
+"mod_data_check/data_check.nodata": *data
+"mod_data_check/data_check.nofilepath": *data
+"mod_data_check/data_check.nolocal_download_false": *data
+"mod_data_check/data_check.nolocal_download_none": *data
+"mod_data_check/data_check.nolocal_only": *data
+"mod_data_check/data_check.nolocal_yellow": *data
+"mod_data_check/data_check.nontabular": *data
+"mod_data_check/data_check.paperlist": *data
+"mod_data_check/data_check.psychsci": *data
+"mod_data_check/data_check.qualtrics": *data
+"mod_data_check/data_check.qualtrics_careless": *data
+"mod_data_check/data_check.rdata": *data
+"mod_data_check/data_check.relations": *data
+"mod_data_check/data_check.relations_describe_only": *data
+"mod_data_check/data_check.relations_previews_partial": *data
+"mod_data_check/data_check.samename": *data
+"mod_data_check/data_check.schema": *data
+"mod_data_check/data_check.spreadsheets": *data
+"mod_data_check/data_check.trial": *data
+"mod_data_check/data_check.txt": *data
+"mod_data_check/data_check.txt_download_none": *data
+"mod_data_check/data_check.yellow": *data
+"mod_data_check/data_check_tables.codebook_chain": *data
+"mod_data_check/data_check_tables.flags": *data
+"mod_data_check/data_check_tables.paperlist": *data
+"mod_data_check/data_check_tables.spreadsheets": *data
+"mod_data_check/dv_careless_coverage_text.skipped": *data
+"mod_data_check/dv_spreadsheet_findings.fixture": *data
+"mod_data_check_review/review.archives_download_none": *data
+"mod_data_check_review/review.broken_list": *data
+"mod_data_check_review/review.download_true": *data
+"mod_data_check_review/review.dupclass": *data
+"mod_data_check_review/review.dv_spreadsheet_findings.handmade": *data
+"mod_data_check_review/review.int64": *data
+"mod_data_check_review/review.mix": *data
+"mod_data_check_review/review.mixed_list": *data
+"mod_data_check_review/review.nodata_list": *data
+"mod_data_check_review/review.qualtrics": *data
+"mod_data_check_review/review.sheets": *data
+"mod_data_check_review/review.stats": *data
+"mod_data_check_review/review.types": *data
+"mod_data_check_review/review.types_llm": *data
+"sync_06124_scales/data_check.every_file_but_for_two": *data
+"sync_06124_scales/data_check.every_file_of_many_folders": *data
+"sync_06124_scales/data_check.every_wave": *data
+"sync_06124_scales/data_check.installed_software": *data
+# D192: numeric
+"datacheck_checks/data_check_numeric_in_text.basic": &numeric
+  kind: deliberate
+  ref: D192
+  reason: "a share is rounded down, so 90.9% is '90% numeric' (R: 91%)"
+"datacheck_checks/data_check_numeric_in_text.nan_inf": *numeric
+"datacheck_checks/fixture_profile.files.readxl_deaths.xlsx": *numeric
+"datacheck_checks_review/data_check_numeric_in_text.review.duplicates_order": *numeric
+# D192: psychds
+"mod_psychds/psychds_check.bibr12_mixed": &psychds
+  kind: deliberate
+  ref: D192
+  reason: "the dataset is complete only when every study with data is, and the texts name what to add and where"
+"mod_psychds/psychds_check.data_dir_deep": *psychds
+"mod_psychds/psychds_check.data_dir_in": *psychds
+"mod_psychds/psychds_check.data_dir_top": *psychds
+"mod_psychds/psychds_check.data_dir_wrapped": *psychds
+"mod_psychds/psychds_check.green_partial": *psychds
+"mod_psychds/psychds_check.na_type": *psychds
+"mod_psychds/psychds_check.no_name_col": *psychds
+"mod_psychds/psychds_check.no_name_col_data": *psychds
+"mod_psychds/psychds_check.no_type_col": *psychds
+"mod_psychds/psychds_check.path_na": *psychds
+"mod_psychds/psychds_check.psychsci": *psychds
+"mod_psychds/psychds_check.psychsci_last_paper": *psychds
+"mod_psychds/psychds_check.red_nocols": *psychds
+"mod_psychds/psychds_check.single_named": *psychds
+"mod_psychds/psychds_check.tree": *psychds
+"mod_psychds/psychds_check.yellow_many": *psychds
+"mod_psychds/psychds_check.yellow_many.llm_use_false": *psychds
+"mod_psychds/psychds_check.yellow_six": *psychds
+"mod_psychds/psychds_check.yellow_six.llm_use_true": *psychds
+"mod_psychds_review/psychds_check.review.dup_targets": *psychds
+"mod_psychds_review/psychds_check.review.exactly_five": *psychds
+"mod_psychds_review/psychds_check.review.ext_edge": *psychds
+"mod_psychds_review/psychds_check.review.ext_edge.llm_use_false": *psychds
+"mod_psychds_review/psychds_check.review.ext_edge.llm_use_true": *psychds
+"mod_psychds_review/psychds_check.review.icu_names": *psychds
+"mod_psychds_review/psychds_check.review.multi_odd_groups": *psychds
+"mod_psychds_review/psychds_check.review.na_name_code_path": *psychds
+"mod_psychds_review/psychds_check.review.na_name_data_path": *psychds
+"mod_psychds_review/psychds_check.review.no_name_license_second": *psychds
+"mod_psychds_review/psychds_check.review.no_name_na_type_first": *psychds
+"mod_psychds_review/psychds_check.review.no_name_readme": *psychds
+"mod_psychds_review/psychds_check.review.one_file": *psychds
+"mod_psychds_review/psychds_check.review.slug_edge": *psychds
+# D192: scale
+"sync_0612/scale_check.empty": &scale
+  kind: deliberate
+  ref: D192
+  reason: "the texts say what was and was not looked up (shadow branch); counts and scales are the same"
+"sync_0612/scale_check.local_basic": *scale
+"sync_0612/scale_check.local_panas": *scale
+"sync_0612/scale_check.local_scales_mixed": *scale
+"sync_06124_scales/advice": *scale
+"sync_06124_scales/result.a_set_without_a_name_and_a_task": *scale
+"sync_06124_scales/result.a_task": *scale
+"sync_06124_scales/result.a_task_without_a_name": *scale
+"sync_06124_scales/result.columns_of_a_task": *scale
+"sync_06124_scales/result.columns_only": *scale
+"sync_06124_scales/result.no_columns": *scale
+"sync_06124_scales/result.only_the_paper_names_a_task": *scale
+"sync_06124_scales/result.ratings_left_over_and_a_task": *scale
+"sync_06124_scales/result.two_tasks_and_one_in_the_paper": *scale
+"sync_06124_scales/scale_check.installed_software": *scale
+"sync_06124_scales/scale_check.like_files_in_many_folders": *scale
+"sync_06124_scales/scale_check.names_keep_files_apart": *scale
+"sync_06124_scales/scale_check.neither_scale_nor_task": *scale
+"sync_06124_scales/scale_check.ratings_after_each_trial": *scale
+"sync_06124_scales/scale_check.raw_and_cleaned": *scale
+"sync_06124_scales/scale_check.scale_and_task": *scale
+"sync_06124_scales/scale_check.scale_and_trials_without_a_name": *scale
+"sync_06124_scales/scale_check.task_named": *scale
+"sync_06124_scales/scale_check.tasks_named_by_columns": *scale
+"sync_06124_scales/scale_check.trials_without_a_name": *scale
+"sync_06124_scales/scale_check.two_studies": *scale
+# D193: prereg
+"mod_prereg/prereg_check.aspredicted.blind": &prereg
+  kind: deliberate
+  ref: D193
+  reason: "the registration that the sentence names is judged, the reason is given when a registry did not answer, and the texts are those of the shadow branch"
+"mod_prereg/prereg_check.aspredicted.multiple": *prereg
+"mod_prereg/prereg_check.aspredicted.paperlist": *prereg
+"mod_prereg/prereg_check.aspredicted.unreachable": *prereg
+"mod_prereg/prereg_check.aspredicted_only": *prereg
+"mod_prereg/prereg_check.blocks": *prereg
+"mod_prereg/prereg_check.demo": *prereg
+"mod_prereg/prereg_check.duplicate_links": *prereg
+"mod_prereg/prereg_check.fetch_fails": *prereg
+"mod_prereg/prereg_check.inaccessible": *prereg
+"mod_prereg/prereg_check.inaccessible.mixed": *prereg
+"mod_prereg/prereg_check.many": *prereg
+"mod_prereg/prereg_check.many.claimed": *prereg
+"mod_prereg/prereg_check.module.no_links": *prereg
+"mod_prereg/prereg_check.module.no_links_test_paper": *prereg
+"mod_prereg/prereg_check.no_links": *prereg
+"mod_prereg/prereg_check.no_links.paperlist": *prereg
+"mod_prereg/prereg_check.no_registrations": *prereg
+"mod_prereg/prereg_check.no_registrations.many": *prereg
+"mod_prereg/prereg_check.oer": *prereg
+"mod_prereg/prereg_check.oer.claimed": *prereg
+"mod_prereg/prereg_check.open_ended.claimed_elsewhere": *prereg
+"mod_prereg/prereg_check.open_ended.claimed_link": *prereg
+"mod_prereg/prereg_check.open_ended.data": *prereg
+"mod_prereg/prereg_check.open_ended.not_counted": *prereg
+"mod_prereg/prereg_check.osf_pr_28": *prereg
+"mod_prereg/prereg_check.osf_pr_31": *prereg
+"mod_prereg/prereg_check.osf_pre": *prereg
+"mod_prereg/prereg_check.paperlist": *prereg
+"mod_prereg/prereg_check.prap": *prereg
+"mod_prereg/prereg_check.prc": *prereg
+"mod_prereg/prereg_check.project.and_registration": *prereg
+"mod_prereg/prereg_check.project.data_only": *prereg
+"mod_prereg/prereg_check.project.denied": *prereg
+"mod_prereg/prereg_check.project.registration": *prereg
+"mod_prereg/prereg_check.project.without_registration": *prereg
+"mod_prereg/prereg_check.prsp": *prereg
+"mod_prereg/prereg_check.prsp_files": *prereg
+"mod_prereg/prereg_check.psychsci_demo": *prereg
+"mod_prereg/prereg_check.rrbrandt": *prereg
+"mod_prereg/prereg_check.schema_unreachable": *prereg
+"mod_prereg/prereg_check.statements.not_preregistered": *prereg
+"mod_prereg/prereg_check.statements.paperlist": *prereg
+"mod_prereg/prereg_check.statements.registered_report.article_type": *prereg
+"mod_prereg/prereg_check.statements.registered_report.paperlist": *prereg
+"mod_prereg/prereg_check.statements.registered_report.title": *prereg
+"mod_prereg/prereg_check.statements.sentences": *prereg
+"mod_prereg/prereg_check.synthetic.blocks": *prereg
+"mod_prereg/prereg_check.synthetic.common_only": *prereg
+"mod_prereg/prereg_check.synthetic.pages": *prereg
+"mod_prereg/prereg_check.synthetic.paperlist": *prereg
+"mod_prereg/prereg_check.synthetic.withdrawn": *prereg
+"mod_prereg/prereg_check.unjoined_links": *prereg
+"mod_prereg_review/prereg_check.ap.no_registration": *prereg
+"mod_prereg_review/prereg_check.ap.same_link_twice": *prereg
+"mod_prereg_review/prereg_check.ap.same_link_two_papers": *prereg
+"mod_prereg_review/prereg_check.ap.with_fetch_fails": *prereg
+"mod_prereg_review/prereg_check.ap.with_inaccessible": *prereg
+"mod_prereg_review/prereg_check.ap.with_invalid_osf": *prereg
+"mod_prereg_review/prereg_check.empty_paperlist": *prereg
+"mod_prereg_review/prereg_check.inaccessible.all_kinds": *prereg
+"mod_prereg_review/prereg_check.inaccessible.paperlist": *prereg
+"mod_prereg_review/prereg_check.inaccessible.twice": *prereg
+"mod_prereg_review/prereg_check.invalid_only": *prereg
+"mod_prereg_review/prereg_check.reg_in_two_papers": *prereg
+"mod_prereg_review/prereg_check.synthetic.arrays": *prereg
+"mod_prereg_review/prereg_check.synthetic.deparse_escapes": *prereg
+"mod_prereg_review/prereg_check.synthetic.empty_data": *prereg
+"mod_prereg_review/prereg_check.synthetic.empty_data.with_other": *prereg
+"mod_prereg_review/prereg_check.synthetic.label_case": *prereg
+"mod_prereg_review/prereg_check.synthetic.label_nonchar": *prereg
+"mod_prereg_review/prereg_check.synthetic.label_scalars": *prereg
+"mod_prereg_review/prereg_check.synthetic.pages_title_length": *prereg
+"mod_prereg_review/prereg_check.synthetic.prsp_deparse": *prereg
+"mod_prereg_review/prereg_check.synthetic.title_scalars": *prereg
+"mod_prereg_review/prereg_check.synthetic.view_only": *prereg
+"mod_prereg_review/prereg_check.synthetic.view_only.paperlist": *prereg
+"mod_prereg_review/prereg_check.unjoined.paperlist": *prereg
+"sync_0612/prereg.registration_ids.none": *prereg
+"sync_06124_registries/prereg_check.ctgov.after_start": *prereg
+"sync_06124_registries/prereg_check.ictrp.after_start": *prereg
+"sync_06124_registries/prereg_check.ictrp.before_start": *prereg
+"sync_06124_registries/prereg_check.ictrp.no_date": *prereg
+"sync_06124_registries/prereg_check.ictrp.not_in_snapshot": *prereg
+"sync_06124_registries/prereg_check.local.paperlist": *prereg
+"sync_06124_registries/prereg_check.prospero.no_dates": *prereg
+"sync_06124_registries/prereg_check.prospero.not_submitted": *prereg
+"sync_06124_registries/prereg_check.prospero.not_submitted_with_stage": *prereg
+"sync_06124_registries/prereg_check.prospero.submitted_1900": *prereg
+"sync_06124_registries/prereg_check.prospero.submitted_before_start": *prereg
+"sync_06124_registries/prereg_check.prospero.two_reviews": *prereg
+# D193: reg
+"mod_reg/reg_check.chained.both": &reg
+  kind: deliberate
+  ref: D193
+  reason: "the summary has aspredicted_not_read, no 'NA' is added for a comparison without an explanation, and the texts are those of the shadow branch"
+"mod_reg/reg_check.chained.demo": *reg
+"mod_reg/reg_check.chained.duplicates": *reg
+"mod_reg/reg_check.chained.na_paper_id": *reg
+"mod_reg/reg_check.chained.no_links": *reg
+"mod_reg/reg_check.connfail": *reg
+"mod_reg/reg_check.module.empty_paperlist": *reg
+"mod_reg/reg_check.module.no_links": *reg
+"mod_reg/reg_check.module.no_links_paperlist": *reg
+"mod_reg/reg_check.partial_fail": *reg
+"mod_reg/reg_check.report.no_links": *reg
+"mod_reg/reg_check.unauthorized": *reg
+"mod_reg_review/reg_check.review.chained.duplicates_all_fail": *reg
+"mod_reg_review/reg_check.review.chained.empty_table": *reg
+"mod_reg_review/reg_check.review.ghost_paper_id.single": *reg
+"mod_reg_review/reg_check.review.http.400": *reg
+"mod_reg_review/reg_check.review.http.401": *reg
+"mod_reg_review/reg_check.review.http.404": *reg
+"mod_reg_review/reg_check.review.http.422": *reg
+"mod_reg_review/reg_check.review.http.500": *reg
+"mod_reg_review/reg_check.review.http.poll503": *reg
+"mod_reg_review/reg_check.review.http.pollfail": *reg
+"mod_reg_review/reg_check.review.http.pollfail_nostatus": *reg
+"mod_reg_review/reg_check.review.http.success": *reg
+"mod_reg_review/reg_check.review.http.success_null": *reg
+"mod_reg_review/reg_check.review.na_id.all": *reg
+"mod_reg_review/reg_check.review.na_id.first": *reg
+"mod_reg_review/reg_check.review.refused": *reg
+# D194: report
+"report/report.qmd.args": &report
+  kind: deliberate
+  ref: D194
+  reason: "the report names pytacheck and its version, each module's result has summary_table, section and llm, and the texts of the modules are those of the shadow branch"
+"report/report.qmd.demo": *report
+"report/report_qmd.test_paper.na_and_fail_only": *report
+"report/report_repository.default_modules": *report
+"report/report_repository.stand_in": *report
+"report_review/report.paperlist.one_file": *report
+"report_review/report_module_run.psychsci.real_modules": *report
+"report_review/report_qmd.demo.real_modules": *report
+"report_review/report_qmd.title_doi_fail_summary": *report
+"repro_core/capture_module_tables.roundtrip.demo": *report
+# D195: power
+"mod_power/power.llm.empty": &power
+  kind: deliberate
+  ref: D195
+  reason: "the column software_other is left out also when no paragraph reports a power analysis"
+"mod_power_review/power.review.fallback.all_fail": *power
+"mod_power_review/power.review.fallback.column_keys": *power
+"mod_power_review/power.review.fallback.complete": *power
+"mod_power_review/power.review.fallback.control_char": *power
+"mod_power_review/power.review.fallback.control_char_mixed": *power
+"mod_power_review/power.review.fallback.empty_mixed": *power
+"mod_power_review/power.review.fallback.error_key": *power
+"mod_power_review/power.review.fallback.garbled": *power
+"mod_power_review/power.review.fallback.garbled_mixed": *power
+"mod_power_review/power.review.fallback.none_garbled": *power
+"mod_power_review/power.review.fallback.object": *power
+"mod_power_review/power.review.fallback.omitted_key": *power
+"mod_power_review/power.review.fallback.paperlist": *power
+"mod_power_review/power.review.fallback.partial_http_fail": *power
+"mod_power_review/power.review.fallback.text_key": *power
+"mod_power_review/power.review.llm.bad_json": *power
+"mod_power_review/power.review.llm.bare_array": *power
+"mod_power_review/power.review.llm.max_calls": *power
+"mod_power_review/power.review.llm.no_key": *power
+"mod_power_review/power.review.llm.no_model": *power
+"mod_power_review/power.review.llm.no_wrapper": *power
+"mod_power_review/power.review.llm.null_array": *power
+"mod_power_review/power.review.llm.null_only": *power
+"mod_power_review/power.review.llm.out_of_enum_none": *power
+# D197: statout
+"statout_match/stat_family.reference": &statout
+  kind: deliberate
+  ref: D197
+  reason: "odds, hazard and rate ratios are known by their short names, and a test of which only one value is in the output is a partial match"
+"statout_match/stato_map.vocab.STAT_VOCAB": *statout
+"statout_match_review/match_reported_output.derived.published_tei": *statout
+"statout_match_review/match_reported_output.derived.published_tei.summary": *statout
+# U387: typo
+"report/module_report.marginal.demo": &typo
+  kind: r_bug_fixed
+  ref: U387
+  reason: "'identify' is spelled right (metacheck: 'identifify')"
+  r_text: [["identifify", "identify"]]
+"report/module_report.marginal.header0": *typo
+"report/module_report.marginal.header4": *typo
+"report/module_report.marginal.header_null": *typo
+"report/report_module_run.args": *typo
+"report/report_module_run.demo.error_first": *typo
+"report/report_module_run.demo.error_last": *typo
+"report/report_module_run.demo.error_middle": *typo
+"report/report_module_run.demo.marginal": *typo
+"report/report_module_run.demo.sections": *typo
+"report/report_module_run.paperlist": *typo
+"report/report_qmd.demo.marginal": *typo
+"report/report_qmd.no_paper": *typo
+"report_review/report_module_run.same_module_twice": *typo
+"report_review/report_module_run.unknown_module_in_chain": *typo

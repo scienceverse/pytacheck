@@ -189,7 +189,7 @@
           "#### Whose Deposits",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Cited in<\/th><th>Whose<\/th><th>Why<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://arcticdata.io/catalog/view/doi:10.18739/A2GT5FG86' target='_blank'>arcticdata.io/catalog/view/doi:10.18739/A2GT5FG86<\/a><\/td><td>text<\/td><td>the authors', for this paper<\/td><td>a link in the main text, not shown to be anyone else's<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Repositories",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Platform<\/th><th class=\"dt-right\">All Files<\/th><th class=\"dt-right\">Data Files<\/th><th class=\"dt-right\">Code Files<\/th><th class=\"dt-right\">READMEs<\/th><th class=\"dt-right\">Archives<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://arcticdata.io/catalog/view/doi:10.18739/A2GT5FG86' target='_blank'>arcticdata.io/catalog/view/doi:10.18739/A2GT5FG86<\/a><\/td><td>dataone<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Platform<\/th><th class=\"n\">All Files<\/th><th class=\"n\">Data Files<\/th><th class=\"n\">Code Files<\/th><th class=\"n\">READMEs<\/th><th class=\"n\">Archives<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://arcticdata.io/catalog/view/doi:10.18739/A2GT5FG86' target='_blank'>arcticdata.io/catalog/view/doi:10.18739/A2GT5FG86<\/a><\/td><td>dataone<\/td><td class=\"n\">2<\/td><td class=\"n\">1<\/td><td class=\"n\">0<\/td><td class=\"n\">1<\/td><td class=\"n\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Files",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>File<\/th><th>Size<\/th><th>Type<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>https://arcticdata.io/catalog/view/doi:10.18739/A2GT5FG86<\/td><td><a href='https://arcticdata.io/metacat/d1/mn/v2/object/urn%3Auuid%3Aabc-123' target='_blank'>soil_temp.csv<\/a><\/td><td>20.5 kB<\/td><td>data<\/td><\/tr><tr class=\"even\"><td>https://arcticdata.io/catalog/view/doi:10.18739/A2GT5FG86<\/td><td>readme.txt<\/td><td>—<\/td><td>readme<\/td><\/tr><tr class=\"odd\"><td>https://arcticdata.io/catalog/view/doi:10.18739/A2GT5FG86<\/td><td data-na=\"1\"><\/td><td>1 kB<\/td><td>other<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "README files were found in all repositories.",
@@ -1195,6 +1195,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

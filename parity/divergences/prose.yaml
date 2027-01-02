@@ -21,16 +21,9 @@
     - ["llm = llm_use()", "llm = None"]
 
 # U82: a count of one takes the singular ---------------------------------------
-"mod_data_check/data_check.careless_two":
-  kind: r_bug_fixed
-  ref: U82
-  reason: "\"Of these, **1 was flagged\" (metacheck: \"were\"); R also says the study-group step got no answer for the files it sent to a model with LLM use off (U241)"
-  r_text: [["Of these, **1 were flagged", "Of these, **1 was flagged"]]
-"mod_data_check/data_check.codebook_chain": &u82_of_these_was
-  kind: r_bug_fixed
-  ref: U82
-  reason: "\"Of these, **1 was flagged\" (metacheck: \"were\")"
-  r_text: [["Of these, **1 were flagged", "Of these, **1 was flagged"]]
-"mod_data_check/data_check.psychsci": *u82_of_these_was
+"mod_data_check/data_check.codebook_chain":
+  kind: deliberate
+  ref: D192
+  reason: "values of personal columns are left out, data_check also returns outlined_tables, partial_repos and the Qualtrics fields, and the texts are those of the shadow branch; also \"Of these, **1 was flagged\" (metacheck: \"were\", U82)"
 
 # U125: the missing-effect-size summary ends with a full stop ------------------

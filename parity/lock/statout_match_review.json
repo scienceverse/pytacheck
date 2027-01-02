@@ -1,4 +1,6 @@
 {
+"match_reported_output.derived.published_tei": {"r": "5f3a39db844855fc", "py": "aa6c4d82a8f00231", "diff": ["<root>"]},
+"match_reported_output.derived.published_tei.summary": {"r": "ec7b64d156a27f33", "py": "f54a8b4d344db0a2", "diff": ["n_found[]", "n_full[]", "n_missing[]", "n_partial[]", "n_tests[]", "pct_found[]"]},
 "match_reported_output.table_paper.no_table_id": {"r": "ac5146cf65ca52a8", "py": "840dc076afc0f75c", "diff": ["<R error, Python value>"]},
 "match_reported_output.table_paper.no_table_id.summary": {"r": "ac5146cf65ca52a8", "py": "d737313bb3ec093a", "diff": ["<R error, Python value>"]},
 "match_reported_output.tt.na_sentence_pos": {"r": "cd58988df83f7767", "py": "cc3d27a30be43127", "diff": ["plausible_split[]"]},

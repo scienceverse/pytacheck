@@ -87,7 +87,7 @@ def test_demo_run(tmp_path: Path) -> None:
     for name in VALIDATED:
         assert by_module[name].status == "Validated"
     assert by_module["stat_check"].status == "Experimental"
-    assert by_module["marginal"].result.startswith("Red: ")
+    assert by_module["marginal"].result.startswith("Yellow: ")
     assert all(not r.result.startswith("Failed") for r in analysis.rows)
     assert "<html" in analysis.html.lower()
     assert analysis.report_path == tmp_path / "out" / "to_err_is_human_report.html"
@@ -215,7 +215,7 @@ def test_markup_in_a_paper_cannot_load_anything_in_the_report(tmp_path: Path) ->
     analysis = run.check_paper(evil, workdir=tmp_path)
     # paper markup is escaped in the report HTML itself, and CSP stays as defence in depth
     assert "<script>fetch('http://x.example')</script>" not in analysis.html
-    assert "&lt;script>fetch('http://x.example')&lt;/script>" in analysis.html
+    assert "&lt;script&gt;fetch(‘http://x.example’)&lt;/script&gt;" in analysis.html
     csp = run.report_csp()
     # only the report's own script may run: the paper's tag is not in the policy
     assert "script-src 'sha256-" in csp and "unsafe-inline" not in csp.split("style-src")[0]
@@ -226,6 +226,7 @@ def test_markup_in_a_paper_cannot_load_anything_in_the_report(tmp_path: Path) ->
     assert html.escape(f'content="{csp}"') in frame
 
 
+@pytest.mark.usefixtures("full_report")
 def test_the_policy_allows_exactly_the_reports_own_script(tmp_path: Path) -> None:
     import base64
     import hashlib

@@ -340,7 +340,7 @@ def test_figure_table_refs_accessibility_completeness_and_extra_elements() -> No
                     {
                         "figure_id": 1,
                         "label": "1",
-                        "text_id": 1,
+                        "text_id": 3,
                         "caption": "Fig 1",
                         "page_number": 3,
                         "alt_text": "Bar chart of reaction times.",
@@ -348,7 +348,7 @@ def test_figure_table_refs_accessibility_completeness_and_extra_elements() -> No
                     {
                         "figure_id": 2,
                         "label": "2",
-                        "text_id": 2,
+                        "text_id": 4,
                         "caption": "Fig 2",
                         "page_number": 4,
                         "alt_text": None,
@@ -360,7 +360,7 @@ def test_figure_table_refs_accessibility_completeness_and_extra_elements() -> No
                     {
                         "table_id": 1,
                         "label": "1",
-                        "text_id": 1,
+                        "text_id": 5,
                         "caption": "Table 1",
                         "page_number": 3,
                     }

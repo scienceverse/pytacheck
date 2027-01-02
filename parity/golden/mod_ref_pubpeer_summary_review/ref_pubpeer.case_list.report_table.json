@@ -19,6 +19,7 @@
           "Reference",
           "Comments",
           "Commenters",
+          "Last Comment",
           "PubPeer Link"
         ],
         "v": [
@@ -44,6 +45,14 @@
               "Alpha, Beta, Gamma",
               "Jane Doe, John Roe",
               "Dup Checker"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "",
+              "",
+              ""
             ]
           },
           {
@@ -76,6 +85,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

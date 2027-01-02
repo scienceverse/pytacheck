@@ -137,7 +137,7 @@ def test_xml_read_grobid_number_fixes(tmp_path, body: str, expected: str) -> Non
         ("p # .002, P , 0.05 and P 5 0.035", "p ≤ .002, P < 0.05 and P = 0.035"),
         (
             "p = .02, h p 2 = .16, h 2 p = .25; cis-h 2 p&lt;0.01, cis\u2010h 2 p = 0.03",
-            "p = .02, ηp² = .16, ηp² = .25; cis-h 2 p<0.01, cis\u2010h 2 p = 0.03",
+            "p = .02, ηp² = .16, ηp² = .25; cis-h 2 p<0.01, cis-h 2 p = 0.03",
         ),
         (
             "t(60) = \u00c05.5, p , .001, h G 2 = .06, h p 2 , .001",
@@ -662,3 +662,199 @@ def test_html_text() -> None:
     assert px.html_text(src, noblanks=True) == " A B & CT "
     # ... the options .process_full_text() uses keep them
     assert px.html_text(src) == " A B & C T "
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        # one font: the keys of the signs
+        (
+            "(P,0.05), P.0.05, P50.032, *P,0.01, P51.000, Pf0.01 and P. 0.05",
+            "(P < 0.05), P > 0.05, P = 0.032, *P < 0.01, P = 1.000, P \u2264 0.01 and P > 0.05",
+        ),
+        ("Pf0.05, Po0.292", "P \u2264 0.05, P \u2265 0.292"),
+        # another font: "o" is "<" and "4" is ">"
+        ("*Po0.05, **Po0.01, P o 0.001; P40.05", "*P < 0.05, **P < 0.01, P < 0.001; P > 0.05"),
+        ("p ! 0.05, P!.2", "p \u2265 0.05, P \u2265 .2"),
+        ("95% CI for p [.05, .10]", "95% CI for p [.05, .10]"),
+        # "P40.05" and "P50.05" only with other signs of their font
+        ("P40.05, P50.05", "P40.05, P50.05"),
+        # other statistics: "5" is "=" and "6" is "\u00b1" in the font with the comma for "<"
+        (
+            "P,0.05 (n530), n510, n 5 12, df 5 24, t(20) 5 2.87, F(1, 20)54.31, r 5 .35, r5.40, "
+            "OR51.5",
+            "P < 0.05 (n = 30), n = 10, n = 12, df = 24, t(20) = 2.87, F(1, 20) = 4.31, "
+            "r = .35, r = .40, OR = 1.5",
+        ),
+        (
+            "P,0.05; mean 6 SD (2.67 6 0.38), 37.268.6 year, 126 6 16 ms, 0 2 4 6 8 10",
+            "P < 0.05; mean \u00b1 SD (2.67 \u00b1 0.38), 37.2 \u00b1 8.6 year, 126 \u00b1 16 ms, "
+            "0 2 4 6 8 10",
+        ),
+        # without a sign of the font
+        (
+            "n530, n 5 12, mean 6 SD (2.67 6 0.38), 37.268.6",
+            "n530, n 5 12, mean 6 SD (2.67 6 0.38), 37.268.6",
+        ),
+        # with the quarter for "=", "6" is "\u00b1", unless the file has that sign
+        ("p \u00bc .04, age \u00bc 20.65 6 2.09", "p = .04, age = 20.65 \u00b1 2.09"),
+        (
+            "p \u00bc .04, 1.2 \u00b1 0.3, (0.11 6 0.02)",
+            "p = .04, 1.2 \u00b1 0.3, (0.11 6 0.02)",
+        ),
+        # a row of a table is no reason to change a 6
+        (
+            "p \u00bc .04; Spread 4.368 6 0.728 102.48",
+            "p = .04; Spread 4.368 6 0.728 102.48",
+        ),
+        (
+            "3 \u00c2 3 mm, 2.0\u00c22.0, 2.8 \u00c2 10 \u00c03, \u00c2ge",
+            "3 \u00d7 3 mm, 2.0\u00d72.0, 2.8 \u00d7 10 \u22123, \u00c2ge",
+        ),
+        # a raised decimal point
+        (
+            "p = 0\u00c10007, \u00c0 1\u00c165, \u00c1lvarez",
+            "p = 0\u00b70007, \u00c0 1\u00b765, \u00c1lvarez",
+        ),
+        # a colon for the decimal point, and other brackets
+        (
+            "F\u00f02; 36\u00de \u00bc 7:56, p \u00bc 0:0018, r\u00f034\u00de \u00bc :40, "
+            "b \u00bc \u00c02:19, n = 8:8:8, 1:3",
+            "F(2, 36) = 7.56, p = 0.0018, r(34) = .40, b = \u22122.19, n = 8:8:8, 1:3",
+        ),
+        (
+            "d = 1:3, \u00de\u00f3r\u00f0ard\u00f3ttir",
+            "d = 1:3, \u00de\u00f3r\u00f0ard\u00f3ttir",
+        ),
+        # the eta after "partial"
+        (
+            "large (partial Z2 = .576; partial h 2 = 0.38, Partial g p 2 &lt; .01), "
+            "partial r 2 = .06, partial R 2 = .08",
+            "large (partial \u03b7\u00b2 = .576; partial \u03b7\u00b2 = 0.38, "
+            "Partial \u03b7p\u00b2 < .01), partial r\u00b2 = .06, partial R\u00b2 = .08",
+        ),
+    ],
+)
+def test_xml_read_grobid_signs_of_other_fonts(tmp_path, body: str, expected: str) -> None:
+    """Port of test-svutils-xml.R: signs written against a p, of other statistics, after "partial"."""
+    assert _read_p(tmp_path, body) == expected
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # labels, a time point, a protein and an injection, also in files with the fonts
+        "P5 and P4.2, P5.1, P50 of 0.3; at Po.6 m; Cas-P, 0.334; i.p. 0.02 ml; the p, 0.5",
+        # the "2" can be a minus; a genome's N50, a strain and a label
+        "t 5 22.87, N50 of 1 Mb, strain N5, W50, group 5 6",
+    ],
+)
+def test_xml_read_grobid_labels_are_no_signs(tmp_path, text: str) -> None:
+    assert _read_p(tmp_path, text) == text
+    assert _read_p(tmp_path, f"P,0.05; {text}") == f"P < 0.05; {text}"
+    if "Po" in text:
+        assert _read_p(tmp_path, f"Po0.05; {text}") == f"P < 0.05; {text}"
+
+
+def test_xml_read_grobid_signs_written_against_a_p_are_found(tmp_path) -> None:
+    from metacheck.text import extract_p_values
+
+    # not in a publisher's XML
+    assert _read_p(tmp_path, "P,0.05, Po0.05", pdf_repairs=False) == "P,0.05, Po0.05"
+    p = extract_p_values(_read_p(tmp_path, "(P50.032), (Po0.292), Pf0.01"))
+    assert p["p_comp"].tolist() == ["=", "\u2265", "\u2264"]
+    assert p["p_value"].tolist() == [0.032, 0.292, 0.01]
+    assert extract_p_values(_read_p(tmp_path, "p = 0\u00c10007"))["p_value"].tolist() == [0.0007]
+
+
+@pytest.mark.parametrize("repairs", [True, False])
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        # special spaces, signs and hyphens
+        (
+            "p\u00a0&lt;\u00a0.05, p\u2009=\u2009.03, p\u202f&gt;\u202f.1",
+            "p < .05, p = .03, p > .1",
+        ),
+        (
+            "p \uff1c .05, p \u02c2 .01, p \uff1e .1, p \u02c3 .2, p \uff1d .3, p \u2a7d .4, "
+            "p \u2267 .5",
+            "p < .05, p < .01, p > .1, p > .2, p = .3, p \u2264 .4, p \u2265 .5",
+        ),
+        (
+            "p\u2010value = .03, non\u2011word, signi\u00adficant",
+            "p-value = .03, non-word, significant",
+        ),
+        # italic r, p, F and t, a bold digit, and the italic h among the letterlike symbols
+        (
+            "\U0001d45f(111) = .17, \U0001d45d = .071, \U0001d439(\U0001d7cf, 20) = 4.1, "
+            "\U0001d461 = 2, \u210e",
+            "r(111) = .17, p = .071, F(1, 20) = 4.1, t = 2, h",
+        ),
+        # Greek: italic alpha
+        ("\U0001d6fc = .05", "\u03b1 = .05"),
+    ],
+)
+def test_xml_read_grobid_ordinary_characters(
+    tmp_path, body: str, expected: str, repairs: bool
+) -> None:
+    """Port of test-svutils-xml.R: special spaces, signs, letters and digits."""
+    assert _read_p(tmp_path, body, pdf_repairs=repairs) == expected
+
+
+def test_plain_signs_all() -> None:
+    got = px._plain_signs_all(
+        {"\U0001d45d\u00a0value": ["p\u2009\uff1c\u2009.05", None, 3], "t": ("a\u2010b",)}
+    )
+    assert got == {"p value": ["p < .05", None, 3], "t": ("a-b",)}
+
+
+def _jats(body: str) -> str:
+    return (
+        "<article><front><article-meta><title-group><article-title>A title</article-title>"
+        "</title-group></article-meta></front>"
+        f"<body><sec><title>Results</title>{body}</sec></body></article>"
+    )
+
+
+def test_p_value_written_with_a_mathematical_letter(tmp_path) -> None:
+    """It is found, and a marginal one is red."""
+    import metacheck as mc
+
+    f = tmp_path / "x.xml"
+    f.write_text(
+        _jats(
+            "<p>The association was trending towards significance, "
+            "\U0001d45f(111) = .17, \U0001d45d = .071.</p>"
+        ),
+        encoding="utf-8",
+    )
+    paper = mc.read(f)
+    p = mc.extract_p_values(paper)
+    assert list(zip(p["p_comp"], p["p_value"], strict=True)) == [("=", 0.071)]
+    assert mc.module_run(paper, "marginal").table["flag"].tolist() == ["red"]
+
+
+def test_p_values_with_special_spaces_in_legends_and_tables(tmp_path) -> None:
+    import metacheck as mc
+
+    f = tmp_path / "x.xml"
+    f.write_text(
+        _jats(
+            "<p>An effect, p\u00a0=\u00a0.04.</p>"
+            "<fig id='f1'><label>Figure 1</label>"
+            "<caption><p>Means. *p\u00a0&lt;\u00a0.05.</p></caption></fig>"
+            "<table-wrap id='t1'><label>Table 1</label><caption><p>Tests.</p></caption><table>"
+            "<thead><tr><th>Region</th><th>Test</th><th>P\u2010value</th></tr></thead>"
+            "<tbody><tr><td>A</td><td>F\u00a0=\u00a083.75, p\u2009&lt;\u2009.001</td>"
+            "<td>0.020</td></tr></tbody></table></table-wrap>"
+        ),
+        encoding="utf-8",
+    )
+    p = mc.extract_p_values(mc.read(f))
+    assert set(zip(p["place"], p["p_comp"], p["p_value"], strict=True)) == {
+        ("body", "=", 0.04),
+        ("figure_caption", "<", 0.05),
+        ("table_cell", "<", 0.001),
+        ("table_cell", "=", 0.02),
+    }

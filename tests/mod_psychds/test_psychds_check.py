@@ -177,7 +177,8 @@ def test_traffic_lights_cover_every_branch() -> None:
         "red_nocols": "red",
         "empty": "na",
     }
-    for name, light in lights.items():
+    # D192: a dataset is complete only when every study with data is
+    for name, light in (lights | {"green_partial": "yellow"}).items():
         assert ps.run_chain(name).traffic_light == light
 
 
@@ -220,8 +221,8 @@ def test_multi_study_layout() -> None:
     out = ps.run_chain("multi")
     targets = dict(zip(out.table["current_path"], out.table["target_path"], strict=True))
     assert targets["README.md"] == "README.md"
-    # a README in a subfolder describes that folder: documentation/<folder>_<name>
-    assert targets["study1/README.txt"] == "study-ex1/documentation/study1_README.txt"
+    # 0.6.1.34+: a README in a study top folder stays at the study root
+    assert targets["study1/README.txt"] == "study-ex1/README.txt"
     assert targets["study2/s2.xlsx"] == "study-ex2/data/study-s2_data.csv"
     assert targets["LICENSE"] == "LICENSE"
     # U112: collection-level metadata stays at the root (R: analysis/ for a
@@ -273,14 +274,14 @@ def test_paper_list_summary_is_per_paper() -> None:
     assert st["misplaced_n"].tolist() == [2, 0, 0, 0]
     # files of two papers are counted per paper (metacheck 203b6616; U113)
     st = ps.run_chain("psychsci_two_papers").summary_table.set_index("paper_id")
-    assert st.loc["0956797613520608"].tolist() == [3, 0, 2, 1, 0]
-    assert st.loc["to_err_is_human"].tolist() == [2, 1, 0, 3, 2]
+    assert st.loc["0956797613520608"].tolist() == [3, 0, 2, 0, 0]
+    assert st.loc["to_err_is_human"].tolist() == [2, 1, 0, 2, 2]
     assert st.loc["0956797614522816"].tolist() == [0, 0, 0, 0, 0]
     # files that all belong to the list's last paper are counted for that paper, with the
     # columns of its own (metacheck 203b6616); the paper has none, so the columns are not
     # describable
     st = ps.run_chain("psychsci_last_paper").summary_table.set_index("paper_id")
-    assert st.loc["to_err_is_human"].tolist() == [2, 1, 0, 3, 2]
+    assert st.loc["to_err_is_human"].tolist() == [2, 1, 0, 2, 2]
     assert st.loc["0956797613520608"].tolist() == [0, 0, 0, 0, 0]
 
 
@@ -332,7 +333,7 @@ def test_incomplete_file_tables_do_not_stop_the_module() -> None:
     # U78: paper = None, documented as "check local files only"
     out = ps.run_chain("paper_none")
     assert out.summary_table["paper_id"].notna().all()
-    assert out.traffic_light == "green"
+    assert out.traffic_light == "yellow"
 
 
 def test_compliant_names_and_root_files_stay_in_place() -> None:
@@ -533,7 +534,7 @@ REPO_EXPECTED = {
     # "analysis/dataset_description.json"); every file is in place
     "compliant": (
         "green",
-        [3, 0, 2, 1, 0],
+        [3, 0, 2, 0, 0],
         [
             "analysis/analysis.R",
             "CHANGES",
@@ -545,13 +546,13 @@ REPO_EXPECTED = {
     ),
     "noncompliant": (
         "yellow",
-        [1, 2, 0, 3, 3],  # the data/ item needs a data file under data/ (#695, point 33)
+        [1, 2, 0, 2, 3],  # the data/ item needs a data file under data/ (#695, point 33)
         ["analysis/analysis.R", "documentation/notes.txt", "data/study-survey_data.csv"],
         True,
     ),
     "multistudy": (
         "yellow",
-        [1, 2, 1, 2, 2],
+        [1, 2, 1, 1, 2],
         [
             "README.md",
             "study-ex1/data/study-data_data.csv",

@@ -30,6 +30,7 @@ from metacheck._r.regex import grepl, gsub, regexec, regextract_all, strsplit
 from metacheck._values import is_missing
 from metacheck.module import module
 from metacheck.modules._empty import empty_input_result, paper_is_empty
+from metacheck.modules._paper_type import notice_with_bibr
 from metacheck.papers.tables import paper_table
 from metacheck.report import scroll_table
 from metacheck.text import text_search
@@ -207,6 +208,20 @@ def _matcher(pattern: str, ignore_case: bool) -> _Agrep:
 # rtransparent_coi()
 # ---------------------------------------------------------------------------
 
+_COI_INTEREST_WORDS = (
+    r"conflict|competing|interest|financial|funding|funded|honorari|consult|shares|stock|"
+    r"\bemploy(?:ees?|ers?|ment|ed (?:by|at))\b|\bfees?\b|\bgrants?\b(?! numbers?\b)|royalt|patent|"
+    r"inventor|speaker|\badvis[eo]r|(?<!review )\bboard\b|\b(?:owns|owner|founder|paid)\b|payment"
+)
+_COI_NOTHING_TO_DISCLOSE = (
+    r"\bno (?:\w+ ){0,3}disclosures?\b|\b(?:nothing|none) to (?:disclose|declare|report)\b"
+)
+_COI_DISCLOSURE_TITLE = (
+    r"^\W*(?:authors?\W{0,2}s?\s+)?disclosures?(?:\s+statements?)?"
+    r"\s*(?:[:.]|$|(?-i:\b(?:The|All|Both|None|No|Dr|Prof)\b))"
+)
+_COI_DISCLOSURE_NONE = rf"{_COI_NOTHING_TO_DISCLOSE}|\b(?:none|nothing|nil)\W*(?:[.;]|$)"
+
 _REPORT_WORDS = (
     "disclosed|reported|mentioned|declared|communicated|revealed|divulged|aired|voiced|expressed"
 )
@@ -369,7 +384,19 @@ def rtransparent_coi(splitted: Sequence[Any]) -> str:
         is_no = grepl("None|Nothing|No|Nil", coi_text) or grepl("NONE|NOTHING|NO|NIL", coi_text)
         is_punctuation = grepl("disclosure.{0,1}[.:;,]", coi_text, ignore_case=True)
         is_author = grepl("Author.{0,2} [dD]isclo", coi_text)
-        if not (is_capital or is_no or is_punctuation or is_author):
+        # Port of R mod-coi_check.R is_statement: reject study-topic mentions such as
+        # "Disclosure = Depth of self-disclosure..." unless accompanied by a COI title,
+        # nothing-to-disclose phrasing, or author + interest words.
+        is_statement = (
+            bool(is_finance or is_declare or is_dual)
+            or bool(grepl(_COI_DISCLOSURE_TITLE, coi_text, ignore_case=True, perl=True))
+            or bool(grepl(_COI_DISCLOSURE_NONE, coi_text, ignore_case=True, perl=True))
+            or (
+                bool(grepl(r"\b(?:authors?|drs?)\b", coi_text, ignore_case=True, perl=True))
+                and bool(grepl(_COI_INTEREST_WORDS, coi_text, ignore_case=True, perl=True))
+            )
+        )
+        if not (is_capital or is_no or is_punctuation or is_author) or not is_statement:
             index = []
             coi_text = ""
 
@@ -411,14 +438,18 @@ def rtransparent_coi(splitted: Sequence[Any]) -> str:
 # a section headed as a conflict of interest, and a short statement for the report
 # ---------------------------------------------------------------------------
 
-_COI_HEADING = re.compile(
+_INTEREST_HEADING = (
     # the ligature "fl" is often read as "f" or lost: "Conficts of Interest"
     r"con(?:fl|f|l)?icts?of(?:competing)?interests?|competinginterests?|"
     r"declarationsof(?:conflicting)?interests?|declarationof(?:conflicting)?interests?|"
-    r"dualit(?:y|ies)ofinterests?|^disclosures?(?:statement)?$|^statementofinterests?$|"
+    r"dualit(?:y|ies)ofinterests?"
+)
+_COI_HEADING = re.compile(
+    _INTEREST_HEADING + r"|^disclosures?(?:statement)?$|^statementofinterests?$|"
     r"^authors?disclosures?(?:statement)?$|^potentialconflicts$|^relationshipsandactivities$|"
     r"^interessenkonflikte?$"
 )
+_COI_BARE = re.compile(rf"(?:{_INTEREST_HEADING})(?:statement)?")
 _COI_DISCLOSURE = re.compile(r"^disclosures?(?:statement)?$")
 # about interests, or that there is nothing to disclose ("The authors report no relevant
 # disclosures.", in Neurology and its sister journals; "None."; not "None of the experiments was
@@ -490,6 +521,25 @@ def _coi_section_rows(
                 rows = [i for i in rows if not is_missing(tx_par[i]) and tx_par[i] == first]
         body = [tx_text[i] for i in rows]
         head = "" if is_missing(header) else str(header).strip()
+        if not any(not is_missing(b) and str(b).strip() for b in body):
+            flat_head = _flat_heading(head) or ""
+            # A front-page pointer sometimes precedes the actual declaration.
+            if (
+                re.search(r"\bsee\s+page\s+\d+\.?$", head, re.I)
+                and _COI_BARE.fullmatch(flat_head.removesuffix("seepage"))
+                and (sec["paper_id"] == pid).sum() > 1
+            ):
+                continue
+            # Columns or footnotes can detach the answer from a bare heading.
+            # Require the declared statement verbatim in this paper's text.
+            if _COI_BARE.fullmatch(flat_head):
+                declared = _coi_declared(paper)
+                printed = {t for p, t in zip(tx_pid, tx_text, strict=True) if p == pid}
+                body = [
+                    t
+                    for t in declared.loc[declared["paper_id"] == str(pid), "text"]
+                    if t in printed and re.search(_INTEREST_HEADING, _flat_heading(t) or "")
+                ]
         if not counts(
             _flat_heading(head) or "", " ".join("NA" if is_missing(b) else str(b) for b in body)
         ):
@@ -702,10 +752,16 @@ _OI_PATTERN_EXC = ["financial disclosure"]
     params={
         "paper": "a paper object or paperlist object",
         "overinclusive": "use the looser search, which returns more text but is less likely to miss a statement",
+        "use_bibr": "whether a paper that bibr confidently classifies as a notice (`corrigendum`, `erratum`, `retraction`) is one, for which no statement is expected",
         "llm": "whether this check may use the language model (TRUE or FALSE); the default copies the global setting `llm_use()`. This check calls no model itself, so the value has no effect yet",
     },
 )
-def coi_check(paper: Any, overinclusive: bool = False, llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
+def coi_check(
+    paper: Any,
+    overinclusive: bool = False,
+    use_bibr: bool = True,
+    llm: bool | None = None,  # noqa: ARG001
+) -> dict[str, Any]:
     """Port of ``inst/modules/coi_check.R::coi_check()``."""
     from metacheck._r.frames import bind_rows
     from metacheck.papers.tables import _paper_notice, paper_id
@@ -787,7 +843,7 @@ def coi_check(paper: Any, overinclusive: bool = False, llm: bool | None = None) 
     if tl == "green":
         report: Any = [
             "The following conflict of interest statement was detected.",
-            scroll_table(_coi_short_text(table["text"].tolist())),
+            scroll_table(_coi_short_text(table["text"].tolist()), maxchars=1000),
         ]
         summary_text = "A conflict of interest statement was detected."
     else:
@@ -799,6 +855,8 @@ def coi_check(paper: Any, overinclusive: bool = False, llm: bool | None = None) 
     # when every paper is such a notice. The notice is given for every paper, so a paper
     # without a statement gets a row too.
     notice = _paper_notice(paper)
+    if use_bibr:
+        notice = notice_with_bibr(paper, notice)
     all_ids = [str(i) for i in paper_id(paper)]
     found = set(table["paper_id"].dropna().astype(str))
     source = [
@@ -815,6 +873,15 @@ def coi_check(paper: Any, overinclusive: bool = False, llm: bool | None = None) 
             "notice": pd.Series([notice.get(pid) for pid in all_ids], dtype="string"),
         }
     )
+    if tl == "green" and len(summary_table) > 1:
+        n_found = int(summary_table["coi_found"].fillna(False).sum())
+        n_denom = int(
+            (summary_table["coi_found"].fillna(False) | summary_table["notice"].isna()).sum()
+        )
+        summary_text = (
+            f"A conflict of interest statement was detected in {n_found:d} of {n_denom:d} papers."
+        )
+        report[0] = summary_text
     kinds = list(notice.values())
     if tl == "red" and kinds and all(k is not None for k in kinds):
         tl = "na"

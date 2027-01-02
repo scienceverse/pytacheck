@@ -143,11 +143,12 @@ def _scan_links(
 
     # Fast path for a single Paper: scan Doc.text directly without copying the sentence frame.
     from metacheck._r.regex import fold
+    from metacheck.text.table_text import with_table_lines
 
     if isinstance(paper, Paper):
         raw_text = paper._tables.get("text")
         if not (isinstance(raw_text, pd.DataFrame) and (raw_text.columns == "text").sum() > 1):
-            doc = Doc.of(paper)
+            doc = Doc.of(paper, tables=with_table_lines)
             if "text" not in doc.missing:
                 texts = doc.text
                 if anchor is not None:
@@ -191,7 +192,7 @@ def _scan_links(
                 ]
                 return found.loc[:, sel_cols].rename(columns={"text": "href"})
 
-    frame, is_vector = sentence_table(paper)
+    frame, is_vector = sentence_table(paper, tables=True)
     if is_vector or "text" not in frame.columns:
         return _link_matches(paper, pattern)
 
@@ -577,6 +578,7 @@ def _dataone_info(pid: Any, host: Any, pb: Any = None) -> pd.DataFrame:
     """
     import math
 
+    from metacheck import http
     from metacheck.archives import _spinner, _tick
     from metacheck.archives.dataverse import (
         _cell,
@@ -602,8 +604,9 @@ def _dataone_info(pid: Any, host: Any, pb: Any = None) -> pd.DataFrame:
         obj_url = f"https://{host}{api_base}object/{epid}"
         resp = _query(obj_url, lambda spec: spec)
         if resp is None or resp.status_code != 200:
-            warnings.warn(f"{_paste(pid)} could not be found on {_paste(host)}", stacklevel=2)
-            obj["error"] = _cell("unfound")
+            reason = http.unread_reason(resp)
+            http.unread_warning(_paste(pid), reason, _paste(host))
+            obj["error"] = _cell(reason)
             return pd.DataFrame(obj)
 
         # R: body <- tryCatch(resp_body_string(resp), error = NULL);

@@ -23,9 +23,10 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from metacheck._values import as_float, is_missing
+from metacheck._values import is_missing
 from metacheck.module import module
 from metacheck.modules._empty import empty_input_result, paper_is_empty
+from metacheck.modules._paper_type import notice_with_bibr
 
 REFERENCES = (
     "Serghiou, S., Contopoulos-Ioannidis, D. G., Boyack, K. W., Riedel, N., Wallach, J. D., "
@@ -37,10 +38,47 @@ REFERENCES = (
     "<https://github.com/serghiou/rtransparent>.",
 )
 
-_FOUND_INTRO = "The following funding statement was detected:"
+_FOUND_INTRO = "The following text about funding was detected:"
 _FOUND_SUMMARY = "A funding statement was detected."
 _NONE_REPORT = "No funding statement was detected. Consider adding one."
 _NONE_SUMMARY = "No funding statement was detected."
+
+
+def _funding_sentences(paper: Any) -> pd.DataFrame:
+    """Keep a contributor named Grant from matching the detector's 'Grant X' heading."""
+    from metacheck.papers.tables import paper_table
+    from metacheck.text import text_search
+
+    text: pd.DataFrame = text_search(paper)
+    if "section_type" not in text:
+        return text
+    suspect = text["section_type"].isin(["title", "author_contributions"]) & text[
+        "text"
+    ].str.contains(r"\bGrant [A-Z]", na=False)
+    if not suspect.any():
+        return text
+    authors = paper_table(paper, "author")
+    if not {"paper_id", "given", "family"} <= set(authors):
+        return text
+    text = text.copy()
+    for row in authors.itertuples():
+        name = f"{row.given} {row.family}"
+        if "Grant " not in name or any(
+            is_missing(part) or not str(part).strip() for part in (row.given, row.family)
+        ):
+            continue
+        for i, t in text.loc[suspect & (text["paper_id"] == row.paper_id), "text"].items():
+            if name not in t:
+                continue
+            rest = re.sub(r"\bfunding\s+acquisition\b", "", t.replace(name, ""), flags=re.I)
+            if not re.search(
+                r"\b(fund|grant|financ|award|support|sponsor|scholarship|fellowship|contract)|\d{3}",
+                rest,
+                re.I,
+            ):
+                # Keep the position so neighbouring title lines still refer to the same rows.
+                text.at[i, "text"] = ""
+    return text
 
 
 def _funding_table(sentences: pd.DataFrame, *, collapse: bool = True) -> pd.DataFrame:
@@ -233,66 +271,62 @@ def _funding_declared_statement(paper: Any) -> pd.DataFrame:
     )
 
 
-def _funding_from_info_match(paper: Any, skip: set[str]) -> pd.DataFrame:
-    """Fallback funders from ``info_match.funder`` for papers not already in *skip*."""
+_MATCHED_COLS: tuple[tuple[str, Any], ...] = (
+    ("paper_id", "string"),
+    ("service", "string"),
+    ("score", "Float64"),
+    ("funder", "string"),
+    ("funder_doi", "string"),
+    ("award_ids", object),
+)
+
+
+def _funding_matched(paper: Any, wanted: set[str]) -> pd.DataFrame:
+    """Port of ``.funding_matched()``: the funders in the record bibr matched to a paper.
+
+    For the papers in *wanted*, which declare no funding themselves. Only the best matched record
+    that names any funder counts. These funders are kept apart from the paper's own, because the
+    record can describe a different version (#861).
+    """
     from collections.abc import Mapping
 
-    from metacheck.papers.tables import _best_info_match_row, as_paper_list
+    from metacheck.papers.tables import _own_info_matches, as_paper_list
+
+    def words(*values: Any) -> str | None:
+        """The first value with words, with single spaces."""
+        return next((" ".join(v.split()) for v in values if isinstance(v, str) and v.strip()), None)
 
     rows: list[dict[str, Any]] = []
     for p in as_paper_list(paper):
         pid = str(p.paper_id)
-        if pid in skip:
-            continue
-        match = _best_info_match_row(p)
-        if not match:
-            continue
-        raw = match.get("funder")
-        if not isinstance(raw, list | tuple):
-            continue
-        for item in raw:
-            if not isinstance(item, Mapping):
-                continue
-            name = item.get("name") or item.get("funder")
-            if not isinstance(name, str) or not name.strip():
-                continue
-            doi_v = item.get("doi") or item.get("funder_doi")
-            aw_v = item.get("award") or item.get("award_ids") or []
-            if isinstance(aw_v, str):
-                aw_list = [aw_v] if aw_v.strip() else []
-            elif isinstance(aw_v, list | tuple):
-                aw_list = [
-                    str(a).strip() for a in aw_v if isinstance(a, str | int) and str(a).strip()
-                ]
-            else:
-                aw_list = []
-            rows.append(
-                {
-                    "paper_id": pid,
-                    "funder": name.strip(),
-                    "funder_doi": doi_v.strip()
-                    if isinstance(doi_v, str) and doi_v.strip()
-                    else None,
-                    "award_ids": aw_list,
-                }
-            )
-    if not rows:
-        return pd.DataFrame(
-            {
-                "paper_id": pd.Series([], dtype="string"),
-                "funder": pd.Series([], dtype="string"),
-                "funder_doi": pd.Series([], dtype="string"),
-                "award_ids": pd.Series([], dtype=object),
-            }
-        )
-    return pd.DataFrame(
-        {
-            "paper_id": pd.Series([r["paper_id"] for r in rows], dtype="string"),
-            "funder": pd.Series([r["funder"] for r in rows], dtype="string"),
-            "funder_doi": pd.Series([r["funder_doi"] for r in rows], dtype="string"),
-            "award_ids": pd.Series([r["award_ids"] for r in rows], dtype=object),
-        }
-    )
+        for match in _own_info_matches(p) if pid in wanted else ():
+            entries = match.get("funder")
+            found = []
+            for entry in entries if isinstance(entries, list | tuple) else ():
+                if not isinstance(entry, Mapping):
+                    continue
+                name = words(entry.get("name"), entry.get("funder"))
+                if name is None:
+                    continue
+                awards = entry.get("award_ids") or entry.get("award") or []
+                found.append(
+                    {
+                        "paper_id": pid,
+                        "service": words(match.get("service")),
+                        "score": match["score"],
+                        "funder": name,
+                        "funder_doi": words(entry.get("funder_doi"), entry.get("doi")),
+                        "award_ids": [
+                            str(a)
+                            for a in ([awards] if isinstance(awards, str) else awards)
+                            if isinstance(a, str | int) and str(a).strip()
+                        ],
+                    }
+                )
+            if found:
+                rows.extend(found)
+                break
+    return pd.DataFrame({c: pd.Series([r[c] for r in rows], dtype=t) for c, t in _MATCHED_COLS})
 
 
 def _funding_section_fallback(paper: Any, skip: set[str]) -> pd.DataFrame:
@@ -475,45 +509,6 @@ def _funding_section_statement(paper: Any) -> pd.DataFrame:
     )
 
 
-_BIBR_NOTICE_TYPES = frozenset({"corrigendum", "erratum", "retraction"})
-
-
-def _paper_notice_with_bibr(paper: Any, notice: dict[str, str | None]) -> dict[str, str | None]:
-    """Fill missing entries of *notice* from confident bibr ``info.paper_type`` notices."""
-    from metacheck.modules._paper_type import MIN_CONFIDENCE, type_name
-    from metacheck.papers.tables import paper_table
-
-    try:
-        info = paper_table(paper, "info")
-    except (TypeError, ValueError, KeyError):
-        return notice
-    if (
-        not isinstance(info, pd.DataFrame)
-        or not len(info)
-        or not {"paper_id", "paper_type"} <= set(info.columns)
-    ):
-        return notice
-    confs = (
-        info["paper_type_confidence"].tolist()
-        if "paper_type_confidence" in info.columns
-        else [None] * len(info)
-    )
-    out = dict(notice)
-    for pid, kind, conf in zip(
-        info["paper_id"].tolist(), info["paper_type"].tolist(), confs, strict=True
-    ):
-        key = str(pid)
-        if key not in out or out[key] is not None:
-            continue
-        if is_missing(kind) or str(kind) not in _BIBR_NOTICE_TYPES:
-            continue
-        c = as_float(conf)
-        if c is not None and c < MIN_CONFIDENCE:
-            continue
-        out[key] = type_name(str(kind))
-    return out
-
-
 def _funding_overinclusive(paper: Any) -> pd.DataFrame:
     """Port of ``R/mod-funding_check.R::.funding_overinclusive()``.
 
@@ -541,7 +536,12 @@ PATTERN_FUND = (
     "funding(?! acquisition)",
     "financed",
     "supported (in part |partly |partially |jointly |financially |generously )?(by|from|through)",
-    "support (from|of|for|through)",
+    "support (from|through)",
+    # "the support of the city", not "in support of the hypothesis"; "support
+    # for" only with the work or money ("support for MP was provided by a grant")
+    "(?<!in )support of",
+    "support (of|for) (this|the|our|the present|the current) (work|study|studies|research|project|manuscript|paper|article)",
+    r"support for ([^.;]|\b[A-Z][.]){0,100}\b(funds?|funding|grants?|awards?|fellowships?|scholarships?|stipends?)\b",
     "financial(ly)? support",
     "(fellowship|scholarship|grant) support",
     "sponsored by",
@@ -593,8 +593,11 @@ def _funders_block(funders: pd.DataFrame) -> list[Any]:
             "Award numbers": [", ".join(a) for a in funders["award_ids"].tolist()],
         }
     )
-    n = len(funders)
-    return [f"The article's metadata names {n} funder{plural(n)}:", scroll_table(shown, maxrows=10)]
+    n = int(funders["funder"].nunique())
+    return [
+        f"{n} funder{plural(n)} named in the article's metadata or read from its text:",
+        scroll_table(shown, maxrows=10),
+    ]
 
 
 @module(
@@ -604,6 +607,8 @@ def _funders_block(funders: pd.DataFrame) -> list[Any]:
         The Funding Check module uses regular expressions to check sentences for words related to funding statements. It will return the sentences in which the funding statement was found.
 
         The funders an article declares, in a paper read from a publisher's XML or converted by bibr, count as a funding statement: each funder is listed with its DOI in the Crossref Funder Registry and its award numbers (`funders`; `summary_table$funder_n` and `award_n`).
+
+        With `use_bibr = TRUE`, a paper without a funding declaration can also show funders from a record bibr matched to the paper. The paper and record must have the same valid DOI after normalization and the match score must be between 0.99 and 1 inclusive. These funders appear separately in `matched_funders` with the service and score. They have no effect on the funding counts or traffic light because the record can describe a different version.
 
         A notice about another article (a correction, an addendum, a retraction or an expression of concern, from the article type a publisher's XML declares) has no funding of its own: its light is "na", also when it contains funding text, since that text is about the article the notice concerns.
 
@@ -618,12 +623,14 @@ def _funders_block(funders: pd.DataFrame) -> list[Any]:
     params={
         "paper": "a paper object or paperlist object",
         "overinclusive": "use the looser search, which returns more text but is less likely to miss a statement",
+        "use_bibr": "whether to show the funders of a matched record for papers without a declaration, and to treat a paper that bibr classifies as a notice (`corrigendum`, `erratum`, `retraction`) as one. The declared `info$funding_statement` is used whenever the text search finds nothing, with or without this option",
         "llm": "whether this check may use the language model (TRUE or FALSE); the default copies the global setting `llm_use()`. This check calls no model itself, so the value has no effect yet",
     },
 )
 def funding_check(
     paper: Any,
     overinclusive: bool = False,
+    use_bibr: bool = True,
     llm: bool | None = None,  # noqa: ARG001
 ) -> dict[str, Any]:
     """Port of ``inst/modules/funding_check.R::funding_check()``.
@@ -638,15 +645,14 @@ def funding_check(
     from metacheck._r.frames import bind_rows
     from metacheck.papers.tables import _paper_notice, paper_id
     from metacheck.report import scroll_table
-    from metacheck.text import text_search
 
     if paper_is_empty(paper):
         return empty_input_result(paper)
+    sentences = _funding_sentences(paper)
     if overinclusive is True:
         # the looser search: every sentence with a funding and a study term, and
         # every sentence the normal search finds, so that the looser search never
         # finds less than the normal one (#719)
-        sentences = text_search(paper)
         normal = _funding_table(sentences.loc[:, ["paper_id", "text"]], collapse=False)
         table = bind_rows([_funding_overinclusive(paper), normal])
         keep = table["text"].notna() & (table["text"].str.len() > 0)
@@ -656,7 +662,6 @@ def funding_check(
             .reset_index(drop=True)
         )
     else:
-        sentences = text_search(paper)
         table = _funding_table(sentences.loc[:, ["paper_id", "text"]])
 
     # A section whose heading names funding is the statement, with its heading
@@ -713,10 +718,6 @@ def funding_check(
     # the funders the article declares (a paper read from a publisher's XML or converted
     # by bibr): they count as a funding statement
     funders = _funding_declared(paper)
-    # fallback to info_match.funder when funding table has no funders for a paper
-    matched_funders = _funding_from_info_match(paper, skip=set(funders["paper_id"].astype(str)))
-    if len(matched_funders):
-        funders = bind_rows([funders, matched_funders]).reset_index(drop=True)
     # bibr section_type == "funding" fallback when text search + metadata found nothing
     have_any = set(table["paper_id"].dropna().astype(str)) | set(funders["paper_id"].astype(str))
     sec_fb = _funding_section_fallback(paper, skip=have_any)
@@ -728,7 +729,9 @@ def funding_check(
     in_meta = set(funders["paper_id"].astype(str)) | set(declared["paper_id"].astype(str))
     fid = funders["paper_id"].astype(str).tolist()
     awards = funders["award_ids"].tolist()
-    notice = _paper_notice_with_bibr(paper, _paper_notice(paper))
+    notice = _paper_notice(paper)
+    if use_bibr:
+        notice = notice_with_bibr(paper, notice)
     from metacheck._dtypes import BOOL as _BOOL_DTYPE
     from metacheck._dtypes import INT64 as _INT64_DTYPE
     from metacheck._dtypes import STRING as _STRING_DTYPE
@@ -754,7 +757,13 @@ def funding_check(
                 ],
                 dtype=_STRING_DTYPE,
             ),
-            "funder_n": pd.Series([fid.count(i) for i in ids], dtype=_INT64_DTYPE),
+            "funder_n": pd.Series(
+                [
+                    len({f for p, f in zip(fid, funders["funder"].tolist(), strict=True) if p == i})
+                    for i in ids
+                ],
+                dtype=_INT64_DTYPE,
+            ),
             "award_n": pd.Series(
                 [sum(len(a) for p, a in zip(fid, awards, strict=True) if p == i) for i in ids],
                 dtype=_INT64_DTYPE,
@@ -777,8 +786,17 @@ def funding_check(
     tl = "green" if len(table_shown) or len(funders_shown) else "red"
     report_funders = _funders_block(funders_shown) if len(funders_shown) else []
     if len(table_shown):
-        report: Any = [_FOUND_INTRO, scroll_table(table_shown["text"].tolist()), *report_funders]
-        summary_text = _FOUND_SUMMARY
+        report: Any = [
+            _FOUND_INTRO,
+            scroll_table(table_shown["text"].tolist(), maxchars=1000),
+            *report_funders,
+        ]
+        summary_text = (
+            _FOUND_SUMMARY
+            if len(counted) == 1
+            else f"A funding statement was detected in "
+            f"{table_shown['paper_id'].nunique()} of {len(counted)} papers."
+        )
     elif len(funders_shown):
         report = [
             "No funding statement was detected in the text, but the article's metadata names its funders.",
@@ -817,11 +835,34 @@ def funding_check(
             f"article (a correction, a retraction), where no funding statement is expected ({notices}).",
         ]
 
+    no_statement = {
+        i
+        for i, found, n in zip(ids, summary_table["funding_found"], is_notice, strict=True)
+        if not found and not n
+    }
+    matched_funders = _funding_matched(paper, no_statement if use_bibr else set())
+    if len(matched_funders):
+        service = matched_funders["service"].fillna("Unknown")
+        shown = pd.DataFrame(
+            {
+                "Paper": matched_funders["paper_id"],
+                "Source": service.replace({"crossref": "Crossref", "openalex": "OpenAlex"}),
+                "Funder": matched_funders["funder"],
+            }
+        )
+        report = [
+            *(report if isinstance(report, list) else [report]),
+            "These funders come from a matched record that may describe a different version of the "
+            "paper. They do not count as a funding declaration in the checked document.",
+            scroll_table(shown, maxrows=10, escape=True),
+        ]
+
     return {
         "table": table,
         # the funders the article declares: paper_id, funder, funder_doi (its DOI in the
         # Crossref Funder Registry) and award_ids
         "funders": funders,
+        "matched_funders": matched_funders,
         "summary_table": summary_table,
         "na_replace": {"funding_found": False},
         "traffic_light": tl,

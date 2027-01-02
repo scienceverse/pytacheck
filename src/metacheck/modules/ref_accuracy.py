@@ -2783,8 +2783,8 @@ def ref_accuracy(
                 doi_orig[i] = td
             else:
                 read_problem[i] = (
-                    f"A DOI is printed in this reference ({td}), but it was not read from the "
-                    "PDF, so it was not looked up."
+                    f"A DOI is printed in this reference ({td}), but it was not read as its "
+                    "DOI, so it was not looked up."
                 )
 
     doi_only = [
@@ -2823,7 +2823,7 @@ def ref_accuracy(
             and len(_NON_LETTER_RE.sub("", text_no_url[i])) < 15
         ):
             read_problem[i] = (
-                "This entry is a fragment split from another reference when reading the PDF, "
+                "This entry is a fragment split from another reference when the file was read, "
                 "so it was not checked."
             )
 
@@ -2861,8 +2861,7 @@ def ref_accuracy(
         tx = texts[i]
         if read_problem[i] is None and tx is not None and len(_APA_START_RE.findall(tx)) >= 2:
             read_problem[i] = (
-                "This entry contains two references, which were read from the PDF as one, "
-                "so it was not checked."
+                "This entry contains two references, which were read as one, so it was not checked."
             )
 
     # 4. DOI mismatch & alias
@@ -4405,6 +4404,7 @@ def ref_accuracy(
     n_doi = n_checked + n_reg + n_unconf + n_unlooked
     any_looked_up = any(looked_up)
 
+    any_compared = n_checked > 0 or any(compared) or any(authors_compared) or any(doi_suggested)
     st_parts: list[str] = []
     if not any_looked_up:
         st_parts.append(
@@ -4417,8 +4417,10 @@ def ref_accuracy(
                 f"{'its' if n_diff == 1 else 'their'} record "
                 f"(possible citation error{'' if n_diff == 1 else 's'})"
             )
-        else:
+        elif any_compared:
             diff_str = "none differs from its record"
+        else:
+            diff_str = "none could be compared with a record"
         nf_str = (
             f" and {n_nf:d} {'was' if n_nf == 1 else 'were'} not found in Crossref, DataCite "
             f"or Semantic Scholar (check that {'it exists' if n_nf == 1 else 'they exist'})"
@@ -4461,8 +4463,8 @@ def ref_accuracy(
         )
     if n_unread > 0:
         st_parts.append(
-            f" {n_unread:d} entr{'y' if n_unread == 1 else 'ies'} could not be read reliably from "
-            f"the PDF and {'is' if n_unread == 1 else 'are'} listed in the report."
+            f" {n_unread:d} entr{'y' if n_unread == 1 else 'ies'} could not be read reliably "
+            f"and {'is' if n_unread == 1 else 'are'} listed in the report."
         )
     if n_reg > 0:
         st_parts.append(
@@ -4485,7 +4487,6 @@ def ref_accuracy(
     summary_text = "".join(st_parts)
 
     # 16. traffic_light & guidance
-    any_compared = n_checked > 0 or any(compared) or any(authors_compared) or any(doi_suggested)
     tl = "yellow" if any(incoherent) else ("na" if not any_compared else "green")
 
     guidance = (
@@ -4504,9 +4505,10 @@ def ref_accuracy(
     flagged_not_xml = any(incoherent[i] and paper_ids[i] not in xml_ids for i in range(n))
     if flagged_not_xml:
         guidance = (
-            f"{guidance} These references were read from a PDF or a Word file, not from the "
-            "publisher's XML file. When we checked such flags by hand, about one in three was a "
-            "real citation error, against about three in four for papers read from publisher XML."
+            f"{guidance} Some or all of these references were not read from a publisher's XML "
+            "file but, for example, from a PDF. When we last checked flags by hand, in 24 papers "
+            "drawn at random, about six in ten were real citation errors, for PDFs and for "
+            "publisher XML."
         )
     if n_diff == 0:
         guidance = ""
@@ -4822,7 +4824,9 @@ def ref_accuracy(
                     "doi.org). For a reference without a DOI, or with a DOI that is not "
                     "registered, it is the work found by the cited title in Crossref, DataCite "
                     "or Semantic Scholar, which may be another work or version: its DOI is "
-                    "linked but not suggested. The differences show text that is only in the "
+                    "linked but not suggested. A reference with a DOI that is not registered is "
+                    "also listed when its title was not searched or the search failed: then only "
+                    "the DOI is known to be wrong. The differences show text that is only in the "
                     'printed reference <del style="color:#c00">struck through in red</del>, and '
                     'text that is only in the record <ins style="color:#1a7f37">underlined in '
                     "green</ins>.\n"
@@ -4878,9 +4882,9 @@ def ref_accuracy(
             [
                 "### Entries that could not be read reliably\n",
                 (
-                    "These entries were not read correctly from the PDF, so they were not "
+                    "These entries were not read correctly, so they were not "
                     "checked: check them by hand against the original source. A reading problem "
-                    "is usually a limitation of the PDF reading, not an error in the reference list.\n"
+                    "is usually a limitation of reading the file, not an error in the reference list.\n"
                 ),
                 unread_report,
             ]

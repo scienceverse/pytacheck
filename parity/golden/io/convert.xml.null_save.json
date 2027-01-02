@@ -732,7 +732,7 @@
               "However, for a small group of survivors, intrusive memories persist over extended periods in the form of both thoughts and images, causing marked functional impairment (Sherin & Nemeroff, 2011).",
               "This is a key feature of posttraumatic stress disorder (PTSD), a debilitating psychiatric condition that results from exposure to a severe traumatic event and is characterized by persisting clinical symptoms such as intrusive memories, flashbacks, avoidance, and emotional numbing (American Psychiatric Association, 2013).",
               "Avoidance strategies are commonly employed by people with PTSD to evade reminders of trauma and mitigate the distress that consequent intrusions cause.",
-              "However, although avoidance of the reminders themselves is one means to reduce memory intrusions, previous research has shown that people are often able to voluntarily http://crossmark.crossref.org/dialog/?doi=10.1177%2F0956797615569889&domain=pdf&date_stamp=2015-04-06 research-article2015 suppress unwanted memories even when confronted with a reminder, a phenomenon known as suppressioninduced forgetting (Anderson & Green, 2001; Anderson & Hanslmayr, 2014; Anderson et al., 2004; Benoit & Anderson, 2012; Depue, Banich, & Curran, 2006; Depue, Curran, & Banich, 2007; Gagnepain, Henson, & Anderson, 2014; Hertel & Mahan, 2008; Levy & Anderson, 2012).",
+              "However, although avoidance of the reminders themselves is one means to reduce memory intrusions, previous research has shown that people are often able to voluntarily 569889P SSXXX10.1177/0956797615569889Catarino et al.Inhibitory Control and Posttraumatic Stress Disorder (http://crossmark.crossref.org/dialog/?doi=10.1177%2F0956797615569889&domain=pdf&date_stamp=2015-04-06) research-article2015 suppress unwanted memories even when confronted with a reminder, a phenomenon known as suppressioninduced forgetting (Anderson & Green, 2001; Anderson & Hanslmayr, 2014; Anderson et al., 2004; Benoit & Anderson, 2012; Depue, Banich, & Curran, 2006; Depue, Curran, & Banich, 2007; Gagnepain, Henson, & Anderson, 2014; Hertel & Mahan, 2008; Levy & Anderson, 2012).",
               "Large individual differences in this suppression ability have been observed, and these findings suggest that relative difficulties with suppression may underlie memorycontrol difficulties in conditions like PTSD (Hertel & Gerstle, 2003; Levy & Anderson, 2008; Marzi, Regina, & Righi, 2014).",
               "Do difficulties with intrusive memories in PTSD arise in part from compromised retrieval suppression?",
               "To address this question, in the present study (the first of its kind, to our knowledge), we examined suppression-induced forgetting in individuals with PTSD.",
@@ -2951,7 +2951,7 @@
           {
             "t": "int",
             "v": [
-              168,
+              274,
               91,
               72
             ]
@@ -2959,7 +2959,7 @@
           {
             "t": "int",
             "v": [
-              269,
+              375,
               155,
               123
             ]
@@ -5173,15 +5173,15 @@
             "t": "int",
             "v": [
               168,
-              408,
-              433,
-              461,
-              484,
-              509,
+              515,
               540,
-              571,
-              608,
-              630,
+              568,
+              591,
+              616,
+              647,
+              678,
+              715,
+              737,
               212,
               237,
               260,
@@ -5286,15 +5286,15 @@
             "t": "int",
             "v": [
               193,
-              432,
-              460,
-              483,
-              508,
               539,
-              570,
-              607,
-              629,
-              652,
+              567,
+              590,
+              615,
+              646,
+              677,
+              714,
+              736,
+              759,
               236,
               259,
               289,
@@ -5713,7 +5713,8 @@
         "names": [
           "footnote_id",
           "label",
-          "text_id"
+          "text_id",
+          "type"
         ],
         "v": [
           {
@@ -5726,6 +5727,10 @@
           },
           {
             "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
             "v": []
           }
         ]
@@ -8064,7 +8069,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "0.6.1.24"
+                  "0.6.2.30"
                 ]
               },
               {
@@ -8136,6 +8141,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

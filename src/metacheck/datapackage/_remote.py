@@ -210,8 +210,16 @@ class FetchedArchive:
     link: RepositoryLink
     size: int
     ref: str | None = None
-    #: non-None (e.g. 50) when a Zenodo per-file fallback capped the record's file list
+    #: non-None (e.g. 50) when a per-file fallback capped the record's file list
     truncated_files: int | None = None
+    #: branch, tag, commit or version originally asked for in the link
+    requested_ref: str | None = None
+    #: total files declared in remote record metadata when a per-file manifest was read
+    declared_files: int | None = None
+    #: files actually downloaded when assembling a multi-file archive
+    fetched_files: int | None = None
+    #: remote entries that could not be downloaded (for example link-only items)
+    skipped_remote: tuple[str, ...] = ()
 
 
 # -- reading the link ---------------------------------------------------------------------
@@ -1182,6 +1190,9 @@ def _fetch_zenodo_files(
         size=target.stat().st_size,
         ref=None,
         truncated_files=truncated_files,
+        requested_ref=link.ref,
+        declared_files=len(entries),
+        fetched_files=len(selected),
     )
 
 
@@ -1311,6 +1322,7 @@ def fetch_archive_info(
         size=target.stat().st_size,
         ref=detected_ref,
         truncated_files=None,
+        requested_ref=link.ref,
     )
 
 
@@ -1403,7 +1415,7 @@ def open_link(
     found = parse_link(link) if isinstance(link, str) else link
     folder = Path(tempfile.mkdtemp(prefix="metacheck-link-"))
     try:
-        archive = fetch_archive(
+        fetched = fetch_archive_info(
             found,
             folder,
             max_bytes=max_download,
@@ -1413,10 +1425,19 @@ def open_link(
         )
         if progress:
             progress(0.0, "Unpacking the archive")
-        with open_package(archive, **limits) as opened:
+        with open_package(fetched.path, **limits) as opened:
             opened.source = found.url
             opened.label = found.name
             opened.remote = True
+            opened.repository_kind = found.kind
+            opened.requested_ref = fetched.requested_ref or found.ref
+            opened.resolved_ref = fetched.ref
+            opened.archive_size = fetched.size
+            opened.declared_files = fetched.declared_files
+            opened.fetched_files = fetched.fetched_files
+            opened.truncated_files = fetched.truncated_files
+            opened.skipped_remote = fetched.skipped_remote
+            opened._cache.pop("provenance", None)
             yield opened
     finally:
         shutil.rmtree(folder, ignore_errors=True)

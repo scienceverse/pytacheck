@@ -6,6 +6,7 @@ from metacheck.text.extract_tests import extract_tests
 from metacheck.text.json_expand import json_expand
 from metacheck.text.randomization import randomization_sentences
 from metacheck.text.search import search_text, text_search
+from metacheck.text.study_sections import study_paragraphs, study_sections
 
 __all__ = [
     "expand_text",
@@ -16,6 +17,8 @@ __all__ = [
     "json_expand",
     "randomization_sentences",
     "search_text",
+    "study_paragraphs",
+    "study_sections",
     "text_expand",
     "text_search",
 ]

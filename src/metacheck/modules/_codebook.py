@@ -1546,7 +1546,7 @@ def _paradata_col(df: pd.DataFrame) -> list[bool]:
 #: ``.scale_is_nonanalytic_col()`` is ``.paradata_col()``
 _scale_is_nonanalytic_col = _paradata_col
 
-_MACHINERY_LABEL = "Export machinery / paradata column (not a measured variable)."
+_MACHINERY_LABEL = "Column that the survey or experiment software probably added."
 
 
 @overload
@@ -1600,8 +1600,6 @@ def _codebook_label_machinery(
         for i, r in enumerate(rows):
             if r:
                 status[i] = "labelled"
-        if "codebook_variable" in out.columns:
-            out.loc[sel, "codebook_variable"] = out.loc[sel, "column_name"]
     return labels_df if out is None else out
 
 

@@ -1,5 +1,10 @@
 {
+"module_report.stat_p_exact.headers": {"r": "eefaca2daa844e42", "py": "f0d9249b744db799", "diff": ["[]"]},
+"report.paperlist.one_file": {"r": "58194710671fe61b", "py": "37040f9308c6e3cd", "diff": ["text[]"]},
+"report_module_run.psychsci.real_modules": {"r": "22e8afcef7765c97", "py": "21acb60db6878f24", "diff": ["marginal.report[]", "stat_p_exact.report[]", "stat_p_nonsig.report[]"]},
+"report_qmd.demo.real_modules": {"r": "6a5976c5f9678260", "py": "069651014eb29a73", "diff": ["[]"]},
+"report_qmd.title_doi_fail_summary": {"r": "25ac597a12391aad", "py": "a609ed62b3d4bf61", "diff": ["[]"]},
 "scroll_table.logical_vector": {"r": "5604350a48481ea3", "py": "1c3066bc59660123", "diff": ["[]"]},
-"scroll_table.maxrows_double": {"r": "151db36571babb0e", "py": "af8b6d41509c9fc4", "diff": ["[]"]},
+"scroll_table.maxrows_double": {"r": "c9ba28f2e2dc8d70", "py": "0f1f25bd0a48173d", "diff": ["[]"]},
 "scroll_table.single_value": {"r": "70e8ba28c6dadd2a", "py": "963ff6f5fa407396", "diff": ["[]"]}
 }

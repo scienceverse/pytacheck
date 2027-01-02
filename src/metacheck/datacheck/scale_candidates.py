@@ -31,6 +31,7 @@ from metacheck.datacheck.scale_evidence import (
     _code_measurement_models,
     _code_score_statements,
     _code_statement_columns,
+    _code_statements_for,
     _same_file_before,
     _score_of_columns,
 )
@@ -695,7 +696,7 @@ def _scale_candidate_sets(
                 st = None
         if st is not None and len(st) > 0:
             st_sets = st.attrs.get("sets")
-            for i in range(len(st)):
+            for i in _code_statements_for(st, names):
                 st_row = st.iloc[i]
                 cols = _code_statement_columns(st_row, names, st_sets)
                 kind = as_str(st_row["kind"])
@@ -1262,8 +1263,13 @@ def _scale_file_features(
     columns: pd.DataFrame,
     paper_text: str | Sequence[str] = "",
     files: Sequence[str] = (),
+    deposit: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """File- and deposit-level features for scale detection (``.scale_file_features()``)."""
+    """File- and deposit-level features for scale detection (``.scale_file_features()``).
+
+    *deposit*: what the text and the files say, where the caller has it already
+    (:func:`_scale_deposit_features`).
+    """
     n_rows = len(columns)
     mn = [as_float(v) for v in _col_as_chr(columns, "min", n_rows)]
     mx = [as_float(v) for v in _col_as_chr(columns, "max", n_rows)]
@@ -1280,6 +1286,18 @@ def _scale_file_features(
         and 2.0 <= n_u <= 11.0
         for lo, hi, n_u in zip(mn, mx, nu, strict=True)
     ]
+    if deposit is None:
+        deposit = _scale_deposit_features(paper_text, files)
+    rating_share = float(r_round(sum(rating) / len(rating), 3)) if rating else 0.0
+    return {"rating_share": rating_share, **deposit}
+
+
+def _scale_deposit_features(
+    paper_text: str | Sequence[str] = "", files: Sequence[str] = ()
+) -> dict[str, Any]:
+    """The features of :func:`_scale_file_features` that every data file of a deposit shares
+    (``.scale_deposit_features()``): asked once per paper, as a deposit can have thousands of
+    data files."""
     if isinstance(paper_text, str):
         txt = paper_text.lower()
     else:
@@ -1297,12 +1315,52 @@ def _scale_file_features(
         and "paper_text" not in b
         for b in basenames
     )
-    rating_share = float(r_round(sum(rating) / len(rating), 3)) if rating else 0.0
-    return {
-        "rating_share": rating_share,
-        "paper_scales": hits >= 3,
-        "docs": docs,
-    }
+    return {"paper_scales": hits >= 3, "docs": docs}
+
+
+#: The columns of data_check's table that say which file a column is in (``.scale_own_file_cols``):
+#: they differ between two copies of a table, and change nothing about its scales
+_SCALE_OWN_FILE_COLS = ("paper_id", "repo_url", "source_file", "sheet", "group")
+
+
+class _ScaleProperties:
+    """:func:`_scale_candidate_properties`, worked out once for the copies of a table.
+
+    A deposit can hold the same data in each of its repositories. R compares the tables by their
+    digest; here two tables are compared only when their candidates and sizes are the same.
+    """
+
+    def __init__(self) -> None:
+        self.known: dict[Any, list[tuple[list[Any], pd.DataFrame]]] = {}
+
+    def of(
+        self,
+        pid: str | None,
+        cands: pd.DataFrame,
+        columns: pd.DataFrame,
+        cb: pd.DataFrame | None,
+        preview: pd.DataFrame,
+        code_text: str,
+        code_names: dict[str, Any] | None,
+    ) -> pd.DataFrame:
+        import pandas as pd
+
+        shape = None if preview is None else preview.shape
+        key = (pid, shape, tuple(tuple(c) for c in cands["columns"]))
+        table = [
+            columns.drop(columns=[c for c in _SCALE_OWN_FILE_COLS if c in columns.columns]),
+            None if cb is None else cb[[c for c in ("label", "value_labels") if c in cb.columns]],
+            preview,
+        ]
+        for other, found in self.known.get(key, ()):
+            if all(
+                a is b or (a is not None and b is not None and a.equals(b))
+                for a, b in zip(table, other, strict=True)
+            ):
+                return pd.concat([cands.reset_index(drop=True), found], axis=1)
+        out = _scale_candidate_properties(cands, columns, cb, preview, code_text, code_names)
+        self.known.setdefault(key, []).append((table, out.iloc[:, cands.shape[1] :]))
+        return out
 
 
 # -----------------------------------------------------------------------------
@@ -1618,8 +1676,7 @@ def _scale_groups_by_rule(
             "jasp": jasp,
             "code_text": code_text,
             "code_names": code_names,
-            "text": txt,
-            "files": fnames,
+            "features": _scale_deposit_features(txt, fnames),
         }
         return paper_parts[key]
 
@@ -1628,6 +1685,7 @@ def _scale_groups_by_rule(
     files = [f for f in previews_map if f in cdf_files_set]
     files_set = set(files)
 
+    properties = _ScaleProperties()
     out_rows: list[dict[str, Any]] = []
     carried = [False] * len(grp)
     grp_files = _col_as_chr(grp, "source_file", len(grp))
@@ -1686,8 +1744,8 @@ def _scale_groups_by_rule(
         if len(sets) == 0:
             continue
         cands = _scale_candidates_pool(sets)
-        cands = _scale_candidate_properties(cands, d, cb, df_f, pp["code_text"], pp["code_names"])
-        feats = _scale_file_features(d, pp["text"], pp["files"])
+        cands = properties.of(pid, cands, d, cb, df_f, pp["code_text"], pp["code_names"])
+        feats = _scale_file_features(d, deposit=pp["features"])
         p_probs = _scale_rule_probability(_scale_rule_signals(cands, feats), weights)
         keep_mask = _scale_candidates_select(cands, p_probs, threshold, max_overlap)
         srcs = [k for k in _SCALE_CANDIDATE_SOURCES if k in cands.columns]

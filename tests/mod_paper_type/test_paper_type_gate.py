@@ -92,3 +92,16 @@ def test_paper_type_confidence_from_extraction_diagnostics_and_meta_analysis() -
     assert skipped_type(high_conf, NO_LIVE_DATA) == "meta-analysis"
     assert type_name("meta-analysis") == "a meta-analysis"
     assert pc.module_run(high_conf, "ethics_check").traffic_light == "na"
+
+
+def test_use_bibr_false_leaves_out_what_bibr_says_of_the_paper() -> None:
+    """A paper that only bibr calls a retraction or a commentary is a paper like any other."""
+    notice = _paper(["Something was wrong."], "retraction")
+    assert pc.module_run(notice, "coi_check").traffic_light == "na"
+    assert pc.module_run(notice, "coi_check", use_bibr=False).traffic_light == "red"
+
+    comment = _paper(["We comment on a paper."], "commentary")
+    assert pc.module_run(comment, "open_practices").traffic_light == "na"
+    out = pc.module_run(comment, "open_practices", use_bibr=False)
+    assert out.traffic_light == "yellow"
+    assert "bibr classifies" not in str(out.summary_text)

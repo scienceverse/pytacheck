@@ -245,7 +245,7 @@
           "This module assesses whether the paper's code could be run on its data. It performs static analysis only here: **no code is run**. We examined 1 R code file.",
           "#### Run order",
           "The scripts were ordered by their data dependencies (a script writing a file another reads runs first), `source()` calls, and numeric filename prefixes.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>reads_dta.R<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"n\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"n\">1<\/td><td>reads_dta.R<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### File paths",
           "**1 data path in the code does not work in the repository as deposited.** We would point it to where the file is, so the code could run: `../data/Data.DTA` to `data.dta` (in reads_dta.R). The code should be changed, because as written it does not find the file.",
           "**1 file name in the code is not the same as in the deposit**, in case, spaces or punctuation, and exactly one file in the deposit fits. To run the code we would correct this in a copy of the script so that it finds the file. The script itself should be changed, because as written it does not find the file on every system.",
@@ -579,6 +579,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

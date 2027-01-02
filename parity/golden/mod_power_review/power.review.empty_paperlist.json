@@ -49,7 +49,10 @@
           "kind",
           "paper_id",
           "header",
-          "section_type"
+          "section_type",
+          "place",
+          "table_id",
+          "points"
         ],
         "v": [
           {
@@ -91,6 +94,18 @@
           {
             "t": "chr",
             "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
           }
         ]
       },
@@ -98,7 +113,7 @@
         "t": "chr",
         "v": [
           "No power analyses were detected.",
-          "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nPower analyses need to contain the following information to be interpretable: the type of power analysis, the statistical test, the software used, sample size, critical alpha criterion, power level, effect size, and an effect size metric. In addition, it is recommended to make sure the power analysis is reproducible (by sharing the code, or a screenshot, of the power analysis), and to provide good arguments for why the study was designed to detect an effect of this size.\n\nFor an a-priori power analysis, where the sample size is determined, reporting all information would look like:\n\n> An a priori power analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that for a Cohen's d = 0.5, an alpha level of 0.05, and a desired power level of 80% required at least 64 participants in each group.\n\nFor a sensitivity power analysis, this sentence would look like:\n\n> A sensitivity power analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that with 64 participants in each group, and an alpha level of 0.05, a desired power level of 80% was reached for an effect size of d = 0.5.\n\n:::\n"
+          "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nA power analysis can only be interpreted and repeated when it states the alpha level, the power and the effect size. We also recommend stating the type of power analysis, the sample size and whether it is the total or the number per group, the measure of the effect size, the statistical test and the software. In addition, it is recommended to make the power analysis reproducible (by sharing the code, or a screenshot, of the power analysis), and to give good arguments for why the study was designed to detect an effect of this size.\n\nThis check reads the values by fixed rules, and the rules cannot detect every wording. Reporting each value unambiguously helps the rules, and your readers, to find all important information. Wordings that the rules read:\n\n- **Type:** \"An a priori power analysis was performed.\" or \"A sensitivity power analysis was performed.\"\n- **Alpha level:** \"We used an alpha level of 0.05.\"\n- **Power:** \"The desired power was 80%.\"\n- **Effect size and its measure:** \"The effect size was Cohen's d = 0.5.\"\n- **Sample size:** \"The required total sample size was 128 participants (64 per group).\"\n- **Statistical test:** \"The power analysis was computed for an independent samples t-test.\"\n- **Software:** \"The power analysis was performed in G*Power 3.1.\"\n\nIn one sentence, for an a priori power analysis:\n\n> An a priori power analysis for an independent samples t-test, conducted in G*Power 3.1, indicated that a total sample size of 128 participants (64 per group) is required to detect an effect size of Cohen's d = 0.5 with 80% power at an alpha level of 0.05.\n\nAnd for a sensitivity power analysis:\n\n> A sensitivity power analysis for a paired t-test, conducted with the pwr package in R, indicated that with a total sample size of 90 participants and an alpha level of 0.05, the study had 80% power to detect an effect size of Cohen's d = 0.3.\n\n:::\n"
         ]
       },
       {
@@ -119,7 +134,10 @@
         "names": [
           "paper_id",
           "power_n",
-          "power_complete"
+          "power_complete",
+          "power_studies",
+          "power_studies_without",
+          "power_none_stated"
         ],
         "v": [
           {
@@ -128,6 +146,18 @@
           },
           {
             "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
             "v": []
           },
           {
@@ -146,15 +176,17 @@
         "t": "dbl",
         "v": [
           0,
+          0,
           0
         ],
         "names": [
           "power_n",
-          "power_unchecked"
+          "power_unchecked",
+          "power_none_stated"
         ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

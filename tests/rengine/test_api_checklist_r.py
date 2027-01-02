@@ -484,10 +484,11 @@ def test_real_r_paper_check_renders_checklist_report(
     # the run's folder (where R read its copy of the paper) is not named on the page
     assert "metacheck-r-" not in page
     # the tables are R metacheck's own static tables: a module's HTML in a cell is HTML (power
-    # marks the words it found), not text, and a long cell is cut, with the line saying so
+    # marks the words it found), not text, and its paragraphs, longer than the 300 characters
+    # a cell has by default, are whole, as the module asks (scroll_table(maxchars = ))
     assert "<strong>power</strong>" in page and "&lt;strong&gt;" not in page
-    assert "<em>Cells longer than 300 characters are cut (…).</em>" in page
-    assert re.search(r"<td[^>]*>[^<]*…\s*</td>", page)
+    assert "characters are cut" not in page
+    assert max(len(cell) for cell in re.findall(r"<td[^>]*>(.*?)</td>", page, re.S)) > 300
 
     # Checks tables and lights stay intact and agree with the recorded R answer
     answer = {

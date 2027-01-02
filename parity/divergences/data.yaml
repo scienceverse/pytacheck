@@ -43,7 +43,7 @@
 "mod_data_check_review/review.text":
   kind: r_bug_fixed
   ref: U217
-  reason: the repository's UTF-16 table (utf16_table.txt) is classified as data and read as 3 columns (Subject, Trial, RT), so the file and column counts, the summary and the tree differ; R keeps the name-based class (documentation) and reads no table
+  reason: the repository's UTF-16 table (utf16_table.txt) is classified as data and read as 3 columns (Subject, Trial, RT), so the file and column counts, the summary and the tree differ; R keeps the name-based class (documentation) and reads no table (also D192)
 
 
 # U100: data_check crashes
@@ -62,7 +62,7 @@
 "mod_psychds/psychds_check.compliant": &u112
   kind: r_bug_fixed
   ref: U112
-  reason: files already where Psych-DS wants them are not moved - a CHANGES file at the top of the repository, LICENSE and ro-crate-metadata.json belong at the root (R moves them to analysis/, documentation/ or unknown/; metacheck 0.5.2 keeps only dataset_description.json and renv.lock at the top), and a valid .tsv data file name is not converted to CSV (U246, R plans a conversion that writes the same name; metacheck keeps valid data names and judges misplacement against the final target since a24f1af0); in psychds_check.classified dataset_description.json is also typed documentation where R types it data (D90)
+  reason: files already where Psych-DS wants them are not moved - a CHANGES file at the top of the repository, LICENSE and ro-crate-metadata.json belong at the root (R moves them to analysis/, documentation/ or unknown/; metacheck 0.5.2 keeps only dataset_description.json and renv.lock at the top), and a valid .tsv data file name is not converted to CSV (U246, R plans a conversion that writes the same name; metacheck keeps valid data names and judges misplacement against the final target since a24f1af0); in psychds_check.classified dataset_description.json is also typed documentation where R types it data (D90) (also D192)
 "mod_psychds/psychds_check.compliant_raw": *u112
 "mod_psychds/psychds_check.multi": *u112
 "mod_psychds/psychds_check.test_paper": *u112
@@ -75,12 +75,12 @@
 "mod_psychds/psychds_check.psychsci_two_papers":
   kind: r_bug_fixed
   ref: U113
-  reason: the files that belong at the dataset root stay there (U112); the per-paper summary rows of a paper list are the same as R's since metacheck 203b6616
+  reason: the files that belong at the dataset root stay there (U112); the per-paper summary rows of a paper list are the same as R's since metacheck 203b6616 (also D192)
 # U263: psychds_check tree with a file that has neither name nor path (replaces the interim U113 marks)
 "mod_psychds_review/psychds_check.review.na_name_code_nopath": &u263
   kind: r_bug_fixed
   ref: U263
-  reason: "a file with neither name nor path leaves a missing dataset_description.json shown as missing in the tree; R's any() over the NA path is NA, so the tree drops it while the checklist says missing"
+  reason: "a file with neither name nor path leaves a missing dataset_description.json shown as missing in the tree; R's any() over the NA path is NA, so the tree drops it while the checklist says missing (also D192)"
 "mod_psychds_review/psychds_check.review.na_name_readme_na_path": *u263
 "mod_psychds_review/psychds_check.review.no_name_no_path": *u263
 "mod_psychds_review/psychds_check.review.no_name_no_path_no_type": *u263

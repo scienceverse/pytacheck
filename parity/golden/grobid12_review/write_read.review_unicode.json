@@ -101,7 +101,7 @@
           {
             "t": "chr",
             "v": [
-              "Unicode captions"
+              "Unicode captions"
             ]
           },
           {
@@ -564,19 +564,19 @@
           {
             "t": "chr",
             "v": [
-              "See Figure 1 and Fig. 3.",
-              "Figure 1 Figure 1 caption with a no-break space.",
-              "Figure 2 : Caption after a no-break head.",
-              "Fig. 3. thin space ideographicnel ls en caption.",
+              "See Figure 1 and Fig 3.",
+              "Figure 1 caption with a no-break space.",
+              "Figure 2: Caption after a no-break head.",
+              "Fig 3. thin space ideographicnel ls en caption.",
               "étude 4 starts with the head in lower case.",
               "İSTANBUL 5 i̇stanbul 5 dotted capital I.",
-              "Tablo 6  Leading no-break space caption.",
+              "Tablo 6 Leading no-break space caption.",
               "Figure 7 ​Zero width start.",
               "FIGURE 8 thin space after the label.",
               "Figure 9 Figures 9 and 10 plural label.",
               "Fig.S11 supplementary glued.",
               "Figure 12 Table ABC1 three letters.",
-              " Note withodd spaces "
+              "Note withodd spaces"
             ]
           },
           {
@@ -998,8 +998,8 @@
           {
             "t": "chr",
             "v": [
-              "Figure 1",
-              "Fig. 3"
+              "Figure 1",
+              "Fig 3"
             ]
           },
           {
@@ -1020,7 +1020,7 @@
             "t": "int",
             "v": [
               12,
-              23
+              22
             ]
           }
         ]
@@ -1123,12 +1123,12 @@
           {
             "t": "chr",
             "v": [
-              "Figure 1 Figure 1 caption with a no-break space.",
-              "Figure 2 : Caption after a no-break head.",
-              "Fig. 3. thin space ideographicnel ls en caption.",
+              "Figure 1 caption with a no-break space.",
+              "Figure 2: Caption after a no-break head.",
+              "Fig 3. thin space ideographicnel ls en caption.",
               "étude 4 starts with the head in lower case.",
               "İSTANBUL 5 i̇stanbul 5 dotted capital I.",
-              "Tablo 6  Leading no-break space caption.",
+              "Tablo 6 Leading no-break space caption.",
               "Figure 7 ​Zero width start.",
               "FIGURE 8 thin space after the label.",
               "Figure 9 Figures 9 and 10 plural label.",
@@ -1246,7 +1246,8 @@
         "names": [
           "footnote_id",
           "label",
-          "text_id"
+          "text_id",
+          "type"
         ],
         "v": [
           {
@@ -1265,6 +1266,12 @@
             "t": "int",
             "v": [
               13
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
             ]
           }
         ]
@@ -2063,7 +2070,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "0.6.1.24"
+                  "0.6.2.30"
                 ]
               },
               {
@@ -2135,6 +2142,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

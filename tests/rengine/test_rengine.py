@@ -139,6 +139,22 @@ def test_module_output_with_a_table_in_its_report() -> None:
     assert out.extras == {"na_replace": 0.0}  # the paper is not an element
 
 
+@pytest.mark.parametrize(("asked", "length"), [({}, 300), ({"maxchars": 1000.0}, 500)])
+def test_a_table_keeps_the_cell_length_its_module_asks_for(asked: dict, length: int) -> None:
+    """R metacheck's ``scroll_table(maxchars = )``; an R without it does not name one."""
+    spec = {"table": pd.DataFrame({"Text": ["k" * 500]}), "colwidths": "auto", "maxrows": 2.0}
+    out = module_output(
+        {
+            "t": "module_output",
+            "names": ["module", "report"],
+            "v": [chr_("m"), chr_("<!-- pytacheck-r-table 1 -->")],
+        },
+        [spec | asked],
+    )
+    (block,) = out.report
+    assert block.data["Text"][0].count("k") == length
+
+
 def test_a_failed_module_has_no_section() -> None:
     out = module_output(
         {
@@ -690,7 +706,7 @@ def test_r_metacheck_on_the_demo_paper() -> None:
     assert list(r_run.outputs)[-1] == "no_such_module"
     assert r_run.outputs["no_such_module"].traffic_light == "fail"
     marginal = r_run.outputs["marginal"]
-    assert marginal.traffic_light == "red" and marginal.section == "results"
+    assert marginal.traffic_light == "yellow" and marginal.section == "results"
     assert any(isinstance(b, ReportTable) for b in marginal.report)
     page = render_module_outputs(r_run.outputs, pc.demopaper(), version="R test")
     assert "```{r}" not in page and "pytacheck-r-table" not in page
@@ -702,7 +718,7 @@ def test_r_reads_the_papers_pytacheck_writes(tmp_path: Path) -> None:
     if not rengine.available():
         pytest.skip("R with the metacheck R package is not available")
     r_run = rengine.run(rengine.paper_file(pc.demopaper(), tmp_path), ["marginal"])
-    assert r_run.outputs["marginal"].traffic_light == "red"
+    assert r_run.outputs["marginal"].traffic_light == "yellow"
 
 
 # -- ending a run user's processes when the helper cannot -------------------------------------

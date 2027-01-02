@@ -180,6 +180,36 @@ def test_paper_check_runs_the_six_modules_in_r(real_r: rengine.REngineInfo) -> N
 
 
 @pytest.mark.r
+@pytest.mark.parametrize("style", rengine.REPORT_STYLES)
+def test_a_modules_table_keeps_the_cell_length_it_asks_for(
+    real_r: rengine.REngineInfo, shared: Path, monkeypatch: pytest.MonkeyPatch, style: str
+) -> None:
+    """``scroll_table(maxchars = )`` (R metacheck 0.6.1.37) reaches the report, and a setting a
+    later R metacheck may add does not make the module fail."""
+    tables = module(
+        shared,
+        "tables",
+        '  kept <- scroll_table(data.frame(Text = strrep("k", 500)), maxchars = 1000)\n'
+        '  cut <- scroll_table(data.frame(Text = strrep("c", 500)))\n'
+        '  later <- scroll_table(data.frame(Text = "shown"), a_later_setting = TRUE)\n'
+        '  list(traffic_light = "info", summary_text = "three tables", report = c(kept, cut, later))',
+    )
+    monkeypatch.setattr(api_app, "_r_selection", lambda _mp: [(str(tables), {})])
+    client = TestClient(create_app())
+    r = client.post("/paper/check", files=upload(), data={"engine": "r", "report_style": style})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["report_style_used"] == style
+    (result,) = body["results"].values()
+    assert result["traffic_light"] == "info", result
+    page = body["report_html"]
+    assert "k" * 500 in page and "shown" in page
+    assert "c" * 250 in page and "c" * 301 not in page
+    assert page.count("Cells longer than 300 characters are cut") == 1
+    assert "ccc…" in page and "ccc</" not in page
+
+
+@pytest.mark.r
 def test_a_slow_module_is_a_504_at_a_2_second_limit(
     real_r: rengine.REngineInfo, shared: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

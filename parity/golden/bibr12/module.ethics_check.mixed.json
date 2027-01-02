@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 8,
+        "nrow": 18,
         "names": [
           "text",
           "text_id",
@@ -50,6 +50,9 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
+          "ethics_kind",
           "ethics",
           "sign",
           "live_data"
@@ -60,11 +63,21 @@
             "v": [
               "The studies were conducted in accordance with the Declaration of Helsinki and received ethics approval from the Institutional Review Board of the University of Amsterdam (2018-SP-8824, 2018-SP-9418).",
               "This paper demonstrates some good and poor practices for use with the {metacheck} R package.",
+              "In Studies 1 and 2, targets turned with an emotional or neutral expression either toward a person silhouette or a valuable object, and participants rated targets’ envy.",
+              "In Study 3, participants performed the same task with more realistic stimuli.",
+              "Ninety students from different majors at a Dutch university and volunteers participated in Study 1.",
               "Their mean age was 23.89 years (SD = 8.77, range: 18 – 68; 25 male).",
+              "We invited participants to a study investigating inferences of persons’ emotional states.",
               "Participants were randomly allocated to one of nine objects, namely a bike, a car, a bachelor thesis grade, a laptop, a phone, a trophy, a tv, a vacation spot, or a watch.",
+              "In the pretest, participants rated the objects on a scale from 1 (not at all) to 7 (very much) with respect to how attractive they are, how much they are associated with high status in society, and how easy it would be to imagine possessing them.",
+              "As participants judged the standardized emotional displays of expressers and not the expressers themselves, we reasoned that judgments would not vary much across them.",
+              "Ninety-eight students from different majors of a Dutch university and volunteers participated in Study 2.",
               "Their mean age was 24.53 years (SD = 10, range: 17 – 69; 23 male).",
+              "In informal conversations after the study, participants especially indicated that the benign envy item may capture malicious envy as well, just not as explicitly.",
+              "All participants saw four pictures combining the manipulation of the expressed emotion and attention allocation in a within-subjects design, allowing to run the same analyses as in Studies 1 and 2.",
               "Four hundred and ninety-five US workers from Amazon Mechanical Turk participated in Study 3.",
               "Their mean age was 35.67 years (SD = 11.2, range: 19 – 73; 311 male, 183 female, one other).",
+              "We invited participants to a study investigating how people interpret situations.",
               "We selected these pictures based on a pretest with MTurk workers (N = 59)."
             ]
           },
@@ -73,11 +86,21 @@
             "v": [
               136,
               1,
+              25,
+              26,
+              147,
               148,
+              150,
               152,
+              157,
+              201,
+              249,
               250,
+              302,
+              349,
               354,
               355,
+              364,
               372
             ]
           },
@@ -86,11 +109,21 @@
             "v": [
               25,
               1,
+              5,
+              5,
+              27,
               27,
               28,
+              28,
+              29,
+              39,
               46,
+              46,
+              55,
+              61,
               62,
               62,
+              64,
               66
             ]
           },
@@ -99,11 +132,21 @@
             "v": [
               10,
               1,
+              6,
+              6,
+              13,
               13,
               14,
+              14,
+              14,
+              16,
               19,
+              19,
+              23,
+              25,
               27,
               27,
+              28,
               28
             ]
           },
@@ -112,9 +155,19 @@
             "v": [
               11,
               null,
+              3,
+              3,
               12,
               12,
+              12,
+              12,
+              12,
+              16,
               19,
+              19,
+              22,
+              25,
+              26,
               26,
               26,
               27
@@ -130,12 +183,32 @@
               null,
               null,
               null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null,
               null,
               null,
@@ -156,6 +229,16 @@
               "preprint",
               "preprint",
               "preprint",
+              "preprint",
+              "preprint",
+              "preprint",
+              "preprint",
+              "preprint",
+              "preprint",
+              "preprint",
+              "preprint",
+              "preprint",
+              "preprint",
               "preprint"
             ]
           },
@@ -164,11 +247,21 @@
             "v": [
               "The Current Research",
               "Abstract",
+              "Abstract",
+              "Abstract",
+              "Participants",
               "Participants",
               "Materials and Procedure",
+              "Materials and Procedure",
+              "Materials and Procedure",
+              "Exploratory Analyses",
               "Participants",
               "Participants",
+              "Exploratory Analyses",
+              "Study 3",
               "Participants",
+              "Participants",
+              "Materials and Procedure",
               "Materials and Procedure"
             ]
           },
@@ -177,7 +270,17 @@
             "v": [
               "intro",
               "abstract",
+              "abstract",
+              "abstract",
               "method",
+              "method",
+              "method",
+              "method",
+              "method",
+              "results",
+              "method",
+              "method",
+              "results",
               "method",
               "method",
               "method",
@@ -186,9 +289,88 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "approval",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
             "t": "lgl",
             "v": [
               true,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null,
               null,
               null,
@@ -208,6 +390,16 @@
               "own",
               "own",
               "own",
+              "own",
+              "own",
+              "own",
+              "own",
+              "own",
+              "own",
+              "own",
+              "own",
+              "own",
+              "own",
               "own"
             ]
           },
@@ -216,6 +408,16 @@
             "v": [
               null,
               false,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
               true,
               true,
               true,
@@ -250,12 +452,14 @@
         "names": [
           "paper_id",
           "ethics_approved",
+          "ethics_kind",
           "ethics_statements",
           "data_source",
           "needs_ethics",
           "data_source_signs",
           "data_source_statements",
-          "ethics_source"
+          "ethics_source",
+          "ethics_flag"
         ],
         "v": [
           {
@@ -272,6 +476,14 @@
               false,
               true,
               true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "approval",
+              "approval"
             ]
           },
           {
@@ -317,7 +529,7 @@
           {
             "t": "chr",
             "v": [
-              "a tutorial or software paper named in the title or abstract",
+              "a tutorial or software paper named in the title or abstract; a text that hardly names participants or patients",
               "",
               "payment or a recruitment platform; a sample description; what participants did; a Participants or Procedure heading"
             ]
@@ -341,11 +553,21 @@
               {
                 "t": "chr",
                 "v": [
+                  "In Studies 1 and 2, targets turned with an emotional or neutral expression either toward a person silhouette or a valuable object, and participants rated targets’ envy.",
+                  "In Study 3, participants performed the same task with more realistic stimuli.",
+                  "Ninety students from different majors at a Dutch university and volunteers participated in Study 1.",
                   "Their mean age was 23.89 years (SD = 8.77, range: 18 – 68; 25 male).",
+                  "We invited participants to a study investigating inferences of persons’ emotional states.",
                   "Participants were randomly allocated to one of nine objects, namely a bike, a car, a bachelor thesis grade, a laptop, a phone, a trophy, a tv, a vacation spot, or a watch.",
+                  "In the pretest, participants rated the objects on a scale from 1 (not at all) to 7 (very much) with respect to how attractive they are, how much they are associated with high status in society, and how easy it would be to imagine possessing them.",
+                  "As participants judged the standardized emotional displays of expressers and not the expressers themselves, we reasoned that judgments would not vary much across them.",
+                  "Ninety-eight students from different majors of a Dutch university and volunteers participated in Study 2.",
                   "Their mean age was 24.53 years (SD = 10, range: 17 – 69; 23 male).",
+                  "In informal conversations after the study, participants especially indicated that the benign envy item may capture malicious envy as well, just not as explicitly.",
+                  "All participants saw four pictures combining the manipulation of the expressed emotion and attention allocation in a within-subjects design, allowing to run the same analyses as in Studies 1 and 2.",
                   "Four hundred and ninety-five US workers from Amazon Mechanical Turk participated in Study 3.",
                   "Their mean age was 35.67 years (SD = 11.2, range: 19 – 73; 311 male, 183 female, one other).",
+                  "We invited participants to a study investigating how people interpret situations.",
                   "We selected these pictures based on a pretest with MTurk workers (N = 59)."
                 ]
               }
@@ -357,6 +579,14 @@
               null,
               "metadata",
               "both"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
             ]
           }
         ]
@@ -383,6 +613,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

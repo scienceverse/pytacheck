@@ -50,6 +50,9 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
+          "ethics_kind",
           "ethics",
           "sign",
           "live_data"
@@ -166,6 +169,39 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "approval",
+              "approval",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
             "t": "lgl",
             "v": [
               true,
@@ -224,12 +260,14 @@
         "names": [
           "paper_id",
           "ethics_approved",
+          "ethics_kind",
           "ethics_statements",
           "data_source",
           "needs_ethics",
           "data_source_signs",
           "data_source_statements",
-          "ethics_source"
+          "ethics_source",
+          "ethics_flag"
         ],
         "v": [
           {
@@ -242,6 +280,12 @@
             "t": "lgl",
             "v": [
               true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "approval"
             ]
           },
           {
@@ -271,7 +315,7 @@
           {
             "t": "chr",
             "v": [
-              "recruitment; payment or a recruitment platform; animal housing"
+              "recruitment; payment or a recruitment platform; what participants did; animals kept, caught or handled"
             ]
           },
           {
@@ -292,6 +336,12 @@
             "t": "chr",
             "v": [
               "text"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
             ]
           }
         ]
@@ -318,6 +368,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

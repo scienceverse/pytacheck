@@ -31,10 +31,15 @@ from metacheck.status import (
 
 VALIDATED = {"power", "stat_p_exact", "stat_p_nonsig", "marginal", "stat_effect_size"}
 #: the validated modules whose R header says the team validated them on Psychological Science
-PSYCH_SCI = {"power", "stat_effect_size"}
-#: the modules whose block (0.4.4.3) is written as "Validated on N Psychological Science papers ..."
-#: or on three sets of papers, not "In a sample of N papers ..."
-NEW_BLOCK = {"stat_p_exact", "stat_p_nonsig"}
+PSYCH_SCI = {"stat_effect_size"}
+#: how the block of each module starts
+BLOCK_STARTS = {
+    "stat_p_exact": "Validated on 226 Psychological Science papers",
+    "stat_p_nonsig": "Validated on three hand-coded sets of papers",
+    "stat_effect_size": "In a sample of 161 papers",
+    "marginal": "The module was run on 50,651 papers",
+    "power": "On 500 paragraphs from 7 collections of articles and preprints",
+}
 
 
 def _raw() -> bytes:
@@ -115,20 +120,18 @@ def test_counts_are_copied_from_the_r_blocks(upstream_dir: Path) -> None:
             *([ev["corpus"]["papers"]] if ev["corpus"]["papers"] is not None else []),
         ]
         assert set(stated) <= numbers, name
-        if name in NEW_BLOCK:
-            assert text.startswith("Validated on"), name
-        else:
-            assert text.startswith(f"In a sample of {ev['corpus']['papers']} papers"), name
+        assert text.startswith(BLOCK_STARTS[name]), name
 
 
 #: ECOSYSTEM.md §1.1: papers, (tp, fp, fn, tn), and the PPV and sensitivity derived
 #: from them; stat_p_nonsig states no FN, so it has no sensitivity
 _COUNTS = {
-    "power": (128, (203, 21, 22, None), 0.906, 0.902),
-    # the 0.4.4.3 blocks state the PPV and sensitivity, and not every count
+    # the newer blocks state the PPV and sensitivity, and not every count; those of power and
+    # marginal were judged by language models (see the text of the block)
+    "power": (None, (197, 12, None, None), 0.94, 0.97),
     "stat_p_exact": (226, (388, None, 50, None), 0.93, 0.89),
     "stat_p_nonsig": (None, (1719, None, None, None), 0.948, None),
-    "marginal": (51, (38, 22, 27, None), 0.633, 0.585),
+    "marginal": (50651, (None, None, None, None), 0.94, 0.96),
     "stat_effect_size": (161, (1106, 45, 23, 295), 0.961, 0.98),
 }
 

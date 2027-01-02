@@ -1400,6 +1400,33 @@ def _ref_in_here(ref: str, joined_text: str) -> bool:
     return re.search(r"\bhere(?:::here)?\s*\(\s*[\"']" + q + r"[\"']\s*\)", joined_text) is not None
 
 
+def _repro_plan_names(plan: pd.DataFrame | None) -> dict[str, list[str | None]]:
+    """Port of ``R/repro-paths.R::.repro_plan_names()``: the names in a plan as
+    :func:`repro_rewrite_paths` compares them, one element per row.
+
+    Worked out once for all scripts of a deposit, as doing it again for each of 1,583 scripts took 4
+    minutes with 44,182 files (#839). ``base`` is the file name in lower case, ``key`` and ``ext``
+    that name for comparing spellings and its extension, ``current`` the path in the deposit, and
+    ``orig_ext`` the extension of a converted table's original.
+    """
+    out: dict[str, list[str | None]] = {"base": [], "key": [], "ext": [], "current": []}
+    out["orig_ext"] = []
+    if plan is None or len(plan) == 0 or "file_name" not in plan.columns:
+        return out
+    none: list[str | None] = [None] * len(plan)
+    base = [_norm_base(f) for f in _chr_list(plan["file_name"])]
+    current = _chr_list(plan["current_path"]) if "current_path" in plan.columns else none
+    original = _chr_list(plan["original_target"]) if "original_target" in plan.columns else none
+    out["base"] = base
+    out["key"] = [_repro_name_key(b) for b in base]
+    out["ext"] = [_tolower(_file_ext(b or "")) for b in base]
+    out["current"] = [
+        None if c is None else re.sub(r"^(\./|/)+", "", c.replace("\\", "/")) for c in current
+    ]
+    out["orig_ext"] = [_tolower(_file_ext(o or "")) for o in original]
+    return out
+
+
 def repro_rewrite_paths(
     code_text: Any,
     file_name: str,
@@ -1408,6 +1435,7 @@ def repro_rewrite_paths(
     structure_df: pd.DataFrame | None = None,
     script_path: str | None = None,
     plan_sources: Sequence[str | None] | None = None,
+    plan_names: Mapping[str, list[str | None]] | None = None,
 ) -> pd.DataFrame:
     """Rewrite a code file's data-file paths to the deposit's layout.
 
@@ -1430,6 +1458,7 @@ def repro_rewrite_paths(
     paths are rewritten. *plan_sources* is the file on disk of each row of *plan*, as
     worked out from *plan* and *structure_df*: a caller that rewrites many scripts against
     one plan gives it, so that the files are looked up once (``None`` looks them up).
+    *plan_names* is :func:`_repro_plan_names` of *plan*, given for the same reason.
     """
     empty = _rewrite_frame([])
     if lang not in ("R", "Python") or code_text is None:
@@ -1447,7 +1476,9 @@ def repro_rewrite_paths(
     # code_file_refs() leaves out the files the code writes (R 0.4.3.28)
     refs = list(code_file_refs(code_text, lang))
     plan_file = _chr_list(plan["file_name"])
-    plan_base = [_norm_base(f) for f in plan_file]
+    if plan_names is None:
+        plan_names = _repro_plan_names(plan)
+    plan_base = plan_names["base"]
     plan_base_set = set(plan_base)
     assigned = [
         a
@@ -1490,7 +1521,7 @@ def repro_rewrite_paths(
     orig_target = (
         _chr_list(plan["original_target"]) if "original_target" in plan.columns else [None] * n_plan
     )
-    orig_ext = [_tolower(_file_ext(o or "")) for o in orig_target]
+    orig_ext = plan_names["orig_ext"]
 
     def pick_target(i: int, ref_e: str) -> str | None:
         o = orig_target[i]
@@ -1500,14 +1531,7 @@ def repro_rewrite_paths(
 
     script_grp = _data_group_from_path([file_name])[0]
 
-    plan_current: list[str | None] = (
-        [
-            None if c is None else re.sub(r"^(\./|/)+", "", c.replace("\\", "/"))
-            for c in _chr_list(plan["current_path"])
-        ]
-        if "current_path" in plan.columns
-        else [None] * n_plan
-    )
+    plan_current = plan_names["current"]
 
     def named_by_path(cand: list[int], ref: str) -> list[int]:
         return [
@@ -1572,8 +1596,8 @@ def repro_rewrite_paths(
     # relative_cover.csv): the one plan row with the same extension and the same name
     # apart from case, spaces and punctuation. A piece of a name, a placeholder, a name
     # built from a variable or a file the script writes itself is not compared.
-    plan_key = [_repro_name_key(b) for b in plan_base]
-    plan_ext = [_tolower(_file_ext(b or "")) for b in plan_base]
+    plan_key = plan_names["key"]
+    plan_ext = plan_names["ext"]
     io = repro_file_io({"script": code_lines}, lang)
     io_writes = [w for ws in (io["writes"].tolist() if "writes" in io.columns else []) for w in ws]
     not_compared = set(_repro_built_names(code_lines, lang)) | set(io_writes)
@@ -3835,6 +3859,7 @@ def repro_write_scripts(
     replace_env_calls: bool = False,
     run_dirs: Sequence[str] | None = None,
     prepend: Mapping[str, Sequence[str]] | None = None,
+    write: bool = True,
 ) -> pd.DataFrame:
     """Write path-rewritten scripts into the materialised layout.
 
@@ -3858,7 +3883,9 @@ def repro_write_scripts(
     *lang* is the language of every script, or a mapping from file name to language.
     *run_dirs* are the folders the scripts run in, from the root (default the root). A
     redirected write names ``output/`` from there, which is the same folder in both
-    sandboxes; *output_dir* names another one instead.
+    sandboxes; *output_dir* names another one instead. With ``write=False`` (nothing will run,
+    because too little time is left) no script is changed or written, and the table says so:
+    ``script_path`` is missing.
     """
     if code_text_list is None or len(code_text_list) == 0:
         return pd.DataFrame()  # dplyr::bind_rows(list()): no rows, no columns
@@ -3866,6 +3893,10 @@ def repro_write_scripts(
         raise IndexError("subscript out of bounds")
     root_s = os.fspath(root)
     fnames = [str(k) for k in code_text_list]
+    if not write:
+        return _scripts_frame(
+            [(f, None, root_s, 0, 0, "", "", "", "", "", 0, "", None, "") for f in fnames]
+        )
     has_plan = plan is not None and "file_name" in plan.columns
     plan_base = (
         [_tolower(_basename(f)) for f in _chr_list(cast(pd.DataFrame, plan)["file_name"])]
@@ -4021,6 +4052,11 @@ def repro_write_scripts(
                 "; ".join(writes_redirected),
             )
         )
+    return _scripts_frame(rows)
+
+
+def _scripts_frame(rows: Sequence[tuple[Any, ...]]) -> pd.DataFrame:
+    """The table of :func:`repro_write_scripts`, one row per script."""
     return _frame(
         {
             "file_name": ("string", [r[0] for r in rows]),

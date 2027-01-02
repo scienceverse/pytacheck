@@ -22,6 +22,8 @@ from metacheck.archives.ckan import ckan_info as ckan_info
 from metacheck.archives.ckan import ckan_links as ckan_links
 from metacheck.archives.cran import cran_info as cran_info
 from metacheck.archives.cran import cran_links as cran_links
+from metacheck.archives.datacite import datacite_related_deposits as datacite_related_deposits
+from metacheck.archives.datacite import unknown_doi_links as unknown_doi_links
 from metacheck.archives.dataone import dataone_info as dataone_info
 from metacheck.archives.dataone import dataone_links as dataone_links
 from metacheck.archives.dataverse import dataverse_file_download as dataverse_file_download
@@ -394,6 +396,8 @@ from metacheck.text import search_text as search_text
 from metacheck.text import text_expand as text_expand
 from metacheck.text import text_search as text_search
 from metacheck.text.randomization import randomization_sentences as randomization_sentences
+from metacheck.text.study_sections import study_paragraphs as study_paragraphs
+from metacheck.text.study_sections import study_sections as study_sections
 from metacheck.utils import message as message
 from metacheck.utils import online as online
 from metacheck.utils import path_sanitize as path_sanitize

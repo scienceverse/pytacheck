@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 4,
+    "nrow": 5,
     "names": [
       "repo_url",
       "file_name",
@@ -21,12 +21,14 @@
           "upstream/metacheck/tests/testthat/fixtures",
           "upstream/metacheck/tests/testthat/fixtures",
           "upstream/metacheck/tests/testthat/fixtures",
+          "upstream/metacheck/tests/testthat/fixtures",
           "upstream/metacheck/tests/testthat/fixtures"
         ]
       },
       {
         "t": "chr",
         "v": [
+          "datacite-related.json",
           "file.html",
           "grobid_edge.xml",
           "spv-test-corpus.md",
@@ -39,12 +41,14 @@
           null,
           null,
           null,
+          null,
           null
         ]
       },
       {
         "t": "chr",
         "v": [
+          "<repo>/upstream/metacheck/tests/testthat/fixtures/datacite-related.json",
           "<repo>/upstream/metacheck/tests/testthat/fixtures/file.html",
           "<repo>/upstream/metacheck/tests/testthat/fixtures/grobid_edge.xml",
           "<repo>/upstream/metacheck/tests/testthat/fixtures/spv-test-corpus.md",
@@ -54,6 +58,7 @@
       {
         "t": "dbl",
         "v": [
+          8251,
           3709737,
           1787,
           4511,
@@ -63,6 +68,7 @@
       {
         "t": "chr",
         "v": [
+          "data",
           "web",
           "code",
           "text",
@@ -71,6 +77,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

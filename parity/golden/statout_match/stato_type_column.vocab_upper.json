@@ -326,6 +326,62 @@
           {
             "t": "chr",
             "v": [
+              "number of degrees of freedom"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "STATO"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "http://purl.obolibrary.org/obo/STATO_0000069"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "annotationValue",
+          "termSource",
+          "termAccession"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "number of degrees of freedom"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "STATO"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "http://purl.obolibrary.org/obo/STATO_0000069"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "annotationValue",
+          "termSource",
+          "termAccession"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
               "numerator degrees of freedom"
             ]
           },
@@ -619,6 +675,62 @@
             "t": "chr",
             "v": [
               "http://purl.obolibrary.org/obo/STATO_0000318"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "annotationValue",
+          "termSource",
+          "termAccession"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "odds ratio"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "STATO"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "http://purl.obolibrary.org/obo/STATO_0000182"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "annotationValue",
+          "termSource",
+          "termAccession"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "odds ratio"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "STATO"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "http://purl.obolibrary.org/obo/STATO_0000182"
             ]
           }
         ]
@@ -9529,6 +9641,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -13,7 +13,7 @@ import functools
 import math
 import os
 import re
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any
 
 import pandas as pd
@@ -135,7 +135,7 @@ def _setdiff(x: Sequence[Any], y: Sequence[Any]) -> list[Any]:
     return out
 
 
-def _unique(x: Sequence[Any]) -> list[Any]:
+def _unique(x: Iterable[Any]) -> list[Any]:
     return list(dict.fromkeys(x))
 
 
@@ -394,7 +394,7 @@ def desc_file_tabset(desc: pd.DataFrame) -> list[Any] | None:
 
 def data_file_tabset(
     previews: Mapping[str, pd.DataFrame],
-    preview_rows: int = 100,
+    preview_rows: int = 20,
     previews_partial: pd.DataFrame | None = None,
 ) -> list[Any] | None:
     """One raw-data preview per file (port of ``data_file_tabset()``); a table kept with
@@ -620,8 +620,8 @@ def dv_careless_coverage_text(n_scored: int, n_skipped: int) -> str:
     """What the careless screen does not cover (port of ``.dv_careless_coverage_text()``)."""
     scope = (
         f"Only {n_scored:d} of {n_scored + n_skipped:d} data file{plural(n_scored + n_skipped)} "
-        "could be screened: the rest had no detectable multi-item scale block, or too few "
-        "respondents. "
+        "could be screened: the rest had no detectable multi-item scale block, too few "
+        "respondents, or no identifier column. "
         if n_skipped > 0
         else ""
     )
@@ -933,7 +933,7 @@ def dv_qualtrics_report(specs: Sequence[Mapping[str, Any]], n_previews: int) -> 
     n_files = len(specs)
     total_drop = sum(int(s["n_drop"]) for s in specs)
     intro = (
-        f"{n_files:d} of the {n_previews:d} data file{plural(n_previews)} "
+        f"{n_files:d} of the {n_previews:d} data table{plural(n_previews)} "
         f"{'is' if n_files == 1 else 'are'} a Qualtrics survey export. The table below "
         "summarises the response metadata Qualtrics records for every survey (not the "
         "substantive question columns): how many rows look like previews or unfinished "
@@ -1215,8 +1215,8 @@ def dv_spreadsheet_findings(structure_df: pd.DataFrame | None) -> dict[str, Any]
                         "source_file": fname,
                         "label": s["name"],
                         "check": "Colour coding",
-                        "detail": f"{n:d} cell{plural(n)} use{'s' if n == 1 else ''} fill "
-                        "colour to encode information; colour is lost on CSV export.",
+                        "detail": f"{n:d} cell{plural(n)} {'has' if n == 1 else 'have'} a fill "
+                        "colour; if the colour carries information, it is lost on CSV export.",
                     }
                 )
             if s["merges"]:
@@ -1478,21 +1478,50 @@ def dv_space_csv_summary_text(findings_df: pd.DataFrame) -> str:
     )
 
 
+_DV_SPREADSHEET_UNSEEN = ("Un-inspectable (.xls)", "Unreadable")
+
+
+def _dv_spreadsheet_flagged_n(findings_df: pd.DataFrame) -> int:
+    srcs = _col(findings_df, "source_file") or []
+    chks = _col(findings_df, "check") or [None] * len(srcs)
+    return len(
+        _unique(s for s, c in zip(srcs, chks, strict=True) if c not in _DV_SPREADSHEET_UNSEEN)
+    )
+
+
+def _dv_spreadsheet_unseen_text(findings_df: pd.DataFrame) -> str | None:
+    srcs = _col(findings_df, "source_file") or []
+    chks = _col(findings_df, "check") or [None] * len(srcs)
+    n = len(_unique(s for s, c in zip(srcs, chks, strict=True) if c in _DV_SPREADSHEET_UNSEEN))
+    if n > 0:
+        return (
+            f"Colour, merged cells and empty rows/columns could not be inspected in {n:d} "
+            f"spreadsheet file{plural(n)} (an old .xls file, or one that could not be parsed)."
+        )
+    return None
+
+
 def dv_spreadsheet_summary_text(findings_df: pd.DataFrame, n_files: int) -> str:
     """Roll-up of the spreadsheet findings (port of ``.dv_spreadsheet_summary_text()``)."""
-    n_flagged = len(_unique(_col(findings_df, "source_file") or []))
-    return (
-        f"{n_flagged:d} of {n_files:d} spreadsheet file{plural(n_files)} "
-        f"{'has' if n_flagged == 1 else 'have'} at least one formatting issue (colour coding, "
-        "merged cells, empty rows/columns, or an offset header)."
-    )
+    n_flagged = _dv_spreadsheet_flagged_n(findings_df)
+    parts: list[str] = []
+    if n_flagged > 0:
+        parts.append(
+            f"{n_flagged:d} of {n_files:d} spreadsheet file{plural(n_files)} "
+            f"{'has' if n_flagged == 1 else 'have'} at least one formatting issue (colour coding, "
+            "merged cells, empty rows/columns, or an offset header)."
+        )
+    unseen = _dv_spreadsheet_unseen_text(findings_df)
+    if unseen is not None:
+        parts.append(unseen)
+    return " ".join(parts)
 
 
 def dv_spreadsheet_report(findings_df: pd.DataFrame, n_files: int) -> list[Any]:
     """The "Spreadsheet Formatting" section (port of ``.dv_spreadsheet_report()``)."""
     from metacheck.report import scroll_table
 
-    n_flagged = len(_unique(_col(findings_df, "source_file") or []))
+    n_flagged = _dv_spreadsheet_flagged_n(findings_df)
     tbl = pd.DataFrame(
         {
             "File": findings_df["source_file"].astype("string").reset_index(drop=True),
@@ -1501,16 +1530,24 @@ def dv_spreadsheet_report(findings_df: pd.DataFrame, n_files: int) -> list[Any]:
             "Detail": findings_df["detail"].astype("string").reset_index(drop=True),
         }
     )
-    return [
+    out: list[Any] = [
         "#### Spreadsheet Formatting",
         f"We examined {n_files:d} spreadsheet file{plural(n_files)} in the repository; "
         f"{n_flagged:d} {'has' if n_flagged == 1 else 'have'} at least one formatting issue.",
-        scroll_table(tbl, maxrows=20),
-        "Spreadsheet formatting such as colour, merged cells, and blank rows/columns is not "
-        "preserved when data are read programmatically or exported to CSV. Store data as a "
-        "plain rectangular table (one header row, one column per variable, no colour-encoded "
-        "meaning) so it is machine-readable.",
     ]
+    unseen = _dv_spreadsheet_unseen_text(findings_df)
+    if unseen is not None:
+        out.append(unseen)
+    out.extend(
+        [
+            scroll_table(tbl, maxrows=20),
+            "Spreadsheet formatting such as colour, merged cells, and blank rows/columns is not "
+            "preserved when data are read programmatically or exported to CSV. Store data as a "
+            "plain rectangular table (one header row, one column per variable, no colour-encoded "
+            "meaning) so it is machine-readable.",
+        ]
+    )
+    return out
 
 
 def dv_spreadsheet_offset_header(path: Any, ext: str | None = None) -> dict[str, Any] | None:

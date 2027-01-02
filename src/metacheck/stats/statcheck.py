@@ -113,16 +113,18 @@ RGX_Q_DF = rf"({RGX_Q}\s?{RGX_DF_T_R_Q})"
 RGX_F_DF = rf"({RGX_F}\s?{RGX_DF_F})"
 RGX_CHI2_DF = rf"({RGX_CHI2}\s?{RGX_DF_CHI2})"
 RGX_TEST_DF = rf"({RGX_T_DF}|{RGX_R_DF}|{RGX_Q_DF}|{RGX_F_DF}|{RGX_CHI2_DF}|{RGX_Z})"
-RGX_TEST_VALUE = r"[<>=]\s?[^a-zA-Z\d\.]{0,3}\s?\d*,?\d*\.?\d+\s?,"
+_COMP_CHARS = "<>=\u2264\u2265"
+RGX_TEST_VALUE = rf"[{_COMP_CHARS}]\s?[^a-zA-Z\d\.]{{0,3}}\s?\d*,?\d*\.?\d+\s?,"
 RGX_NS = r"([^a-z]n\.?s\.?)"
-RGX_P = r"(p\s?[<>=]\s?\d?\.\d+e?-?\d*)"
+RGX_P = rf"(p\s?[{_COMP_CHARS}]\s?\d?\.\d+e?-?\d*)"
 RGX_P_NS = rf"({RGX_NS}|{RGX_P})"
 RGX_NHST = rf"{RGX_TEST_DF}\s?{RGX_TEST_VALUE}\s?{RGX_P_NS}"
 RGX_OPEN_BRACKET = r"(.+?(?=\())"
 RGX_TEST_TYPE = rf"{RGX_Z}|{RGX_OPEN_BRACKET}"
 RGX_DF = rf"({RGX_DF_T_R_Q})|({RGX_DF_F})|({RGX_DF_CHI2})"
 RGX_DF1_I_L = r"I|l"
-RGX_COMP = r"[<>=]"
+RGX_COMP = f"[{_COMP_CHARS}]"
+_NORM_COMP = {"\u2264": "<", "\u2265": ">"}
 RGX_DEC = r"\.\d+"
 RGX_1000_SEP = r"(?<=\d),(?=\d+)"
 RGX_WEIRD_MINUS = r"\s?[^\d\.\s]+(?=\d|\.)"
@@ -302,7 +304,9 @@ def _test_stats(raw: str) -> list[_Test]:
     if test_raw is None:
         return []
     # as in R, the comparisons' positions come from the first value
-    comps = [c for c in extract_pattern(test_raw, RGX_COMP) or [] if c is not None]
+    comps = [
+        _NORM_COMP.get(c, c) for c in extract_pattern(test_raw, RGX_COMP) or [] if c is not None
+    ]
     values = recover_minus_sign(remove_1000_sep(gsub(RGX_COMP, "", test_raw)))
     values = gsub(",$", "", [v.strip(_WS) for v in values])
     n = max(len(comps), len(values))
@@ -356,7 +360,8 @@ def _extract_p_value(raw: str | None) -> list[_P]:
         comp = _extract_rx(pr, _PCRE_COMP)
         parts = _TRE_COMP.split(pr)
         value = parts[1].strip(_WS) if len(parts) > 1 else ""
-        out.append(_P(comp[0] if comp else None, as_float(value), _decimals(value)))
+        norm = _NORM_COMP.get(comp[0], comp[0]) if comp else None
+        out.append(_P(norm, as_float(value), _decimals(value)))
     return out
 
 
@@ -436,7 +441,7 @@ def _extract_stats_rows(txt: str | None, stat: Sequence[str]) -> list[_Row] | No
     if (
         not txt
         or "," not in txt
-        or ("=" not in txt and "<" not in txt and ">" not in txt)
+        or not _has_comparator(txt)
         or ("p" not in txt and "n" not in txt)
         or _NHST_TAIL.search(txt) is None
     ):
@@ -624,7 +629,8 @@ def error_test(
     ``None`` when that cannot be decided: a value is missing or the p-value
     cannot be computed (D78).
     """
-    rp, pc = _ns(reported_p, p_comparison, alpha)
+    rp, pc = _ns(reported_p, _NORM_COMP.get(p_comparison, p_comparison), alpha)
+    test_comparison = _NORM_COMP.get(test_comparison, test_comparison)
     if rp is None or _missing(rp):
         return None
     if pZeroError and rp <= 0:
@@ -696,7 +702,8 @@ def decision_error_test(
     other than ``TRUE``/``FALSE`` raises :class:`ValueError`.
     """
     _check_flags(pEqualAlphaSig=pEqualAlphaSig)
-    rp, pc = _ns(reported_p, p_comparison, alpha)
+    rp, pc = _ns(reported_p, _NORM_COMP.get(p_comparison, p_comparison), alpha)
+    test_comparison = _NORM_COMP.get(test_comparison, test_comparison)
     if (test_comparison, pc) in (("<", ">"), (">", "<")):
         return False
     if _missing(rp) or _missing(computed_p) or _missing(alpha):
@@ -1017,7 +1024,7 @@ def statcheck(
 
 
 def _has_comparator(txt: str) -> bool:
-    return "=" in txt or "<" in txt or ">" in txt
+    return "=" in txt or "<" in txt or ">" in txt or "\u2264" in txt or "\u2265" in txt
 
 
 def _statcheck_quiet(

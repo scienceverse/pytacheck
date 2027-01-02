@@ -72,7 +72,7 @@
       {
         "t": "chr",
         "v": [
-          "\n-  We classified 4 files: 1 data, 1 code, 1 documentation, 1 materials.\n-  We found 1 tabular data file and extracted 0 columns from 0 of them.\n-  We grouped the files into 1 study group (ex1), plus 1 collection-level file (README/ro-crate metadata).\n-  1 tabular data file could not be read because it was not downloaded. This can happen for private repositories or failed downloads; you can also pass `local_path` to point at a local copy.\n-  Repository https://osf.io/capped exceeds the 0.0 MB per-repository budget: downloaded the smallest files up to the cap, 2 files omitted. Raise `max_download_size` to include more. We found no readable tabular data files to validate."
+          "\n-  We classified 4 files: 1 data, 1 code, 1 documentation, 1 materials.\n-  We found 1 tabular data file and extracted 0 columns from 0 of them.\n-  We grouped the files into 1 study group (ex1), plus 1 collection-level file (README/ro-crate metadata).\n-  1 tabular data file could not be read because it was not downloaded. This can happen for private repositories or failed downloads; you can also pass `local_path` to point at a local copy.\n-  Repository https://osf.io/capped exceeds the 0.0 MB per-repository budget: downloaded files up to the cap (code first, then tables, then the rest), 2 files omitted. Raise `max_download_size` to include more. We found no readable tabular data files to validate."
         ]
       },
       {
@@ -591,6 +591,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

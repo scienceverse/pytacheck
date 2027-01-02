@@ -94,6 +94,31 @@ def test_variations_in_the_p_value() -> None:
     assert len(sc(texts)) == 5
 
 
+def test_unicode_le_and_ge_comparators() -> None:
+    from metacheck.stats.statcheck import (
+        VAR_DEC_ERROR,
+        VAR_ERROR,
+        decision_error_test,
+        error_test,
+    )
+
+    res = sc(["t(42) = \u22122.35, p \u2264 .05", "t(42) = 1.00, p \u2265 .05"])
+    assert len(res) == 2
+    assert res[VAR_P_COMPARISON].tolist() == ["<", ">"]
+    assert res[VAR_TEST_VALUE].tolist() == pytest.approx([-2.35, 1.0])
+    assert res[VAR_REPORTED_P].tolist() == pytest.approx([0.05, 0.05])
+    assert res[VAR_ERROR].tolist() == [False, False]
+    assert res[VAR_DEC_ERROR].tolist() == [False, False]
+    assert res[VAR_RAW].tolist() == [
+        "t(42) = \u22122.35, p \u2264 .05",
+        "t(42) = 1.00, p \u2265 .05",
+    ]
+    assert error_test(0.05, "t", -2.35, None, 42, "\u2264", "=", 2, 2, True, 0.05, True) is False
+    assert error_test(0.01, "t", -2.35, None, 42, "\u2264", "=", 2, 2, True, 0.05, True) is True
+    assert decision_error_test(0.05, 0.14, "=", "\u2264", 0.05, True) is True
+    assert decision_error_test(0.05, 0.004, "=", "\u2265", 0.05, True) is True
+
+
 def test_corrected_degrees_of_freedom_in_t_tests() -> None:
     result = sc("t(28.1) = 2.20, p = .03")
     assert len(result) == 1

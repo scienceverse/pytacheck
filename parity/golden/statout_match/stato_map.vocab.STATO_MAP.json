@@ -24,6 +24,8 @@
           "df",
           "hypothesis df",
           "error df",
+          "δdf",
+          "δ df",
           "df1",
           "df2",
           "num df",
@@ -36,6 +38,8 @@
           "η²",
           "ω²",
           "odds ratio",
+          "or",
+          "aor",
           "exp(b)",
           "mean",
           "sd",
@@ -300,6 +304,8 @@
           "STATO:0000069",
           "STATO:0000069",
           "STATO:0000069",
+          "STATO:0000069",
+          "STATO:0000069",
           "STATO:0000498",
           "STATO:0000527",
           "STATO:0000498",
@@ -311,6 +317,8 @@
           "STATO:0000320",
           "STATO:0000317",
           "STATO:0000318",
+          "STATO:0000182",
+          "STATO:0000182",
           "STATO:0000182",
           "STATO:0000182",
           "STATO:0000401",
@@ -564,6 +572,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

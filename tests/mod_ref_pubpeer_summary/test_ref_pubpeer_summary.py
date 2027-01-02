@@ -48,7 +48,7 @@ def test_ref_pubpeer_no_references() -> None:
     out = module_run(H.demo_no_refs(), "ref_pubpeer")
     assert out.traffic_light == "na"
     assert out.table is None
-    assert out.summary_text == "We found no references with DOIs"
+    assert out.summary_text == "We found no references with DOIs."
     assert out.report == out.summary_text
     assert out.summary_table["paper_id"].tolist() == ["to_err_is_human"]
 
@@ -82,6 +82,8 @@ def test_ref_pubpeer_relevant_references(demo: pc.Paper) -> None:
         "total_comments",
         "url",
         "users",
+        "last_comment",
+        "notices",
     ]
     # the Statcheck-only reference (10.1037/0003-066x.54.6.408) is dropped
     assert out.table["doi"].tolist() == ["10.1177/0956797614520714"]
@@ -91,7 +93,15 @@ def test_ref_pubpeer_relevant_references(demo: pc.Paper) -> None:
     text, table = out.report
     assert text.startswith("We checked 5 references with DOIs. You cited 1 reference")
     assert isinstance(table, ReportTable)
-    assert list(table.data.columns) == ["Reference", "Comments", "Commenters", "PubPeer Link"]
+    assert list(table.data.columns) == [
+        "Reference",
+        "Comments",
+        "Commenters",
+        "Last Comment",
+        "Notices",
+        "PubPeer Link",
+    ]
+    assert table.data["Notices"].tolist() == [out.table["notices"].iat[0]]
     assert table.maxrows == 10
     assert table.data["PubPeer Link"].iloc[0] == (
         "<a href='https://pubpeer.com/publications/3FA648ECECB88454C91804F09E2E56' "
@@ -128,10 +138,11 @@ def test_ref_pubpeer_statcheck_only() -> None:
     out = module_run(H.pp_statcheck(), "ref_pubpeer")
     assert out.traffic_light == "na"
     assert len(out.table) == 0
-    assert out.summary_text == "No references with comments in PubPeer were found."
-    assert out.report == (
-        "We checked 2 references with DOIs. No references with comments in PubPeer were found."
+    assert out.summary_text == (
+        "No references with comments in PubPeer were found "
+        "(comments by 'Statcheck' are not counted)."
     )
+    assert out.report == f"We checked 2 references with DOIs. {out.summary_text}"
     # na_replace fills the paper's missing count
     assert out.summary_table["pubpeer_comments"].tolist() == [0]
 
@@ -140,7 +151,7 @@ def test_ref_pubpeer_statcheck_only() -> None:
 def test_ref_pubpeer_single_reference() -> None:
     out = module_run(H.pp_single(), "ref_pubpeer")
     assert out.summary_text == "You cited 1 reference with comments in PubPeer."
-    assert out.report[0].startswith("We checked 1 reference with DOIs.")
+    assert out.report[0].startswith("We checked 1 reference with a DOI.")
 
 
 @pytest.mark.usefixtures("mock_pubpeer")
@@ -169,10 +180,9 @@ def test_ref_summary_relevant_references(demo: pc.Paper) -> None:
     assert "doi" in out.table.columns
     assert "crossref_doi_mismatch" not in out.table.columns
     assert "retractionwatch" not in out.table.columns
-    assert out.summary_text == "Summary information provided for 5 references"
-    text, table = out.report
-    assert text == "See the specific reports above for details."
-    assert list(table.data.columns) == ["text"]
+    assert out.summary_text == "The reference checks gave information on 0 of 5 references"
+    (table,) = out.report
+    assert list(table.data.columns) == ["Reference"]
     assert table.colwidths == [0.75]
     assert table.maxrows == 10
 
@@ -222,11 +232,11 @@ def test_ref_summary_chain_all(demo: pc.Paper) -> None:
     assert out.table["retractionwatch"].iloc[2] == "Retraction"
     table = out.report[1]
     assert list(table.data.columns) == [
-        "text",
-        "accuracy_mismatch",
-        "pubpeer",
-        "replication_type",
-        "retractionwatch",
+        "Reference",
+        "Mismatch or not checked",
+        "PubPeer",
+        "In FLoRA",
+        "RW Type",
     ]
     assert table.colwidths == [0.75, None, None, None, None]
 
@@ -256,7 +266,7 @@ def test_ref_summary_duplicate_rows() -> None:
     assert out.table["bib_id"].tolist() == [0, 1, 2, 3, 4, 5]
     assert out.table["replication_type"].tolist()[0] == "replication"
     assert "accuracy_mismatch" in out.table.columns
-    assert out.summary_text == "Summary information provided for 6 references"
+    assert out.summary_text == "The reference checks gave information on 6 of 6 references"
 
 
 def test_ref_summary_does_not_mutate_prev_outputs(demo: pc.Paper) -> None:

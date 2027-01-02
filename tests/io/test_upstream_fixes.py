@@ -355,12 +355,12 @@ URL_BACK = (
 def test_urls_are_printed_where_their_link_is(tmp_path: Path, schema_version: str | None) -> None:
     p = convert(tei(tmp_path, URL_BODY, URL_BACK), schema_version)
     assert texts(p)[:5] == [
-        # a link in a word keeps the word (metacheck: "Data are on https://osf.io/abc.")
-        "Data are on osf https://osf.io/abc.",
+        # 0.6.1.34+: a link in a word keeps the word with its href in parentheses
+        "Data are on osf (https://osf.io/abc).",
         # metacheck replaces "osf" in every row: "The https://osf.io/abc team made ..."
         "The osf team made osfx.",
-        # the words of a link are kept (metacheck: "See https://github.com/a/b and ...")
-        "See the GitHub repo https://github.com/a/b and https://osf.io/q2.",
+        # the words of a link are kept with href in parentheses; bare URL text stays compact
+        "See the GitHub repo (https://github.com/a/b) and osf.io/q2.",
         # metacheck: NA for every row printing the link text of a URL without target
         "A link without target here.",
         "The osf book.",
@@ -467,8 +467,8 @@ def test_relative_links_are_printed_as_in_the_paper(schema_version: str | None) 
     body = " ".join(texts(p))
     assert "can be accessed at osf.io/6b4ag." in body
     assert "file://" not in body
-    # the preregistration links keep the ";" between them
-    assert "565fb3678c5e4a66b5582f67; Study 3: http://www.osf.io/zmf4c" in body
+    # the preregistration links keep the ";" between them (printed URL stays compact)
+    assert "565fb3678c5e4a66b5582f67; Study 3: osf.io/zmf4c" in body
 
 
 @pytest.mark.parametrize("schema_version", [None, "12.0"])

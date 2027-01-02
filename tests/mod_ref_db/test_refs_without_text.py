@@ -410,17 +410,22 @@ def test_ref_miscitation_checks_a_reference_without_text() -> None:
     paper = _without_text(ref_paper(["10.1/a", "10.1/b"], cites=[[1]]), 1)
     out = module_run(paper, "ref_miscitation", db=db)
     assert out.table["bib_id"].tolist() == [1]
-    assert out.report[0] == "We checked 2 references with DOIs."
+    assert out.report[0].startswith("We checked 2 references with DOIs.")
     assert "> Body sentence 1 cites 1." in out.report[1]
 
 
 def test_ref_consistency_still_reports_a_citation_of_no_reference() -> None:
     paper = _without_text(ref_paper(["10.1/a", "10.1/b"], cites=[[0, 1], [7]]), 0)
+    # 0.6.1.34+: ref_unlinked treats author-year citations as real citations (bare "7" without
+    # a numbered bibliography is filtered as "not a citation")
+    paper.xref["contents"] = pd.Series(["Alpha, 2018", "Beta, 2019", "Ghost, 2021"], dtype="string")
     out = module_run(paper, "ref_consistency")
     assert _rows(out.table, ["bib_id", "reference", "text"]) == [
         (7, None, "Body sentence 2 cites 7.")
     ]
-    assert report_tbl(out)["table"]["reference"].tolist() == ["Body sentence 2 cites 7."]
+    assert report_tbl(out)["table"]["reference or sentence"].tolist() == [
+        "Body sentence 2 cites 7."
+    ]
 
 
 def test_ref_consistency_without_a_reference_list() -> None:
@@ -483,14 +488,14 @@ def test_a_reference_with_the_same_doi_from_two_services_is_listed_once() -> Non
     assert out.summary_text == "You cited 1 article in the RetractionWatch database."
     out = module_run(out, "ref_summary")
     assert out.table["bib_id"].tolist() == [1, 2, 3, 4, 5]
-    assert out.summary_text == "Summary information provided for 5 references"
+    assert out.summary_text == "The reference checks gave information on 1 of 5 references"
 
 
 def test_ref_summary_counts_a_reference_with_two_matched_dois_once() -> None:
     paper = _match(pc.demopaper(), [3, 3], [RETRACTED, "10.1/other"])
     out = module_run(paper, "ref_summary")
     assert len(out.table) == 6
-    assert out.summary_text == "Summary information provided for 5 references"
+    assert out.summary_text == "The reference checks gave information on 0 of 5 references"
 
 
 def test_ref_summary_lists_a_reference_without_text() -> None:
@@ -498,10 +503,10 @@ def test_ref_summary_lists_a_reference_without_text() -> None:
     out = module_run(module_run(paper, "ref_retraction"), "ref_summary")
     assert out.table["bib_id"].tolist() == [1, 2, 3, 4, 5]
     assert out.table["text"].isna().tolist() == [False, False, True, False, False]
-    assert out.summary_text == "Summary information provided for 5 references"
+    assert out.summary_text == "The reference checks gave information on 1 of 5 references"
     shown = report_tbl(out)["table"]
-    assert shown["text"].tolist()[2] == DETAILS
-    assert shown["retractionwatch"].isna().tolist() == [True, True, False, True, True]
+    assert shown["Reference"].tolist()[2] == DETAILS
+    assert shown["RW Type"].isna().tolist() == [True, True, False, True, True]
     assert _says_nothing_missing(out.report)
 
 

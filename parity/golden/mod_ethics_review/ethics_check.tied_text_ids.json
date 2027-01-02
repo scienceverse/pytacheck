@@ -50,6 +50,9 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
+          "ethics_kind",
           "ethics",
           "sign",
           "live_data"
@@ -58,9 +61,9 @@
           {
             "t": "chr",
             "v": [
+              "The experiment followed the Declaration of Helsinki.",
               "An institutional review board approved it.",
               "Ethics approval was obtained.",
-              "The experiment followed the Declaration of Helsinki.",
               "We recruited students via Prolific.",
               "Participants were recruited."
             ]
@@ -108,9 +111,9 @@
           {
             "t": "chr",
             "v": [
+              "The experiment followed the Declaration of Helsinki.",
               "An institutional review board approved it.",
               "Ethics approval was obtained.",
-              "The experiment followed the Declaration of Helsinki.",
               "We recruited students via Prolific.",
               "Participants were recruited."
             ]
@@ -156,6 +159,36 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "body",
+              "body",
+              "body",
+              "body",
+              "body"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "rules",
+              "approval",
+              "approval",
+              null,
+              null
+            ]
+          },
+          {
             "t": "lgl",
             "v": [
               true,
@@ -190,7 +223,7 @@
       {
         "t": "chr",
         "v": [
-          "The paper appears to report data that the authors collected from people or animals, and it has an ethics statement.\n\nWe based this on:\n\n> We recruited students via Prolific.\n\n> Participants were recruited.\n\nEthics statement:\n\n> An institutional review board approved it.\n\n> Ethics approval was obtained.\n\n> The experiment followed the Declaration of Helsinki."
+          "The paper appears to report data that the authors collected from people or animals, and it has an ethics statement.\n\nWe based this on:\n\n> We recruited students via Prolific.\n\n> Participants were recruited.\n\nEthics statement:\n\n> The experiment followed the Declaration of Helsinki.\n\n> An institutional review board approved it.\n\n> Ethics approval was obtained."
         ]
       },
       {
@@ -211,12 +244,14 @@
         "names": [
           "paper_id",
           "ethics_approved",
+          "ethics_kind",
           "ethics_statements",
           "data_source",
           "needs_ethics",
           "data_source_signs",
           "data_source_statements",
-          "ethics_source"
+          "ethics_source",
+          "ethics_flag"
         ],
         "v": [
           {
@@ -232,15 +267,21 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "approval"
+            ]
+          },
+          {
             "t": "list",
             "names": null,
             "v": [
               {
                 "t": "chr",
                 "v": [
+                  "The experiment followed the Declaration of Helsinki.",
                   "An institutional review board approved it.",
-                  "Ethics approval was obtained.",
-                  "The experiment followed the Declaration of Helsinki."
+                  "Ethics approval was obtained."
                 ]
               }
             ]
@@ -260,7 +301,7 @@
           {
             "t": "chr",
             "v": [
-              "recruitment; payment or a recruitment platform"
+              "recruitment; payment or a recruitment platform; what participants did"
             ]
           },
           {
@@ -280,6 +321,12 @@
             "t": "chr",
             "v": [
               "text"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
             ]
           }
         ]
@@ -306,6 +353,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

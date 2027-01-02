@@ -127,6 +127,8 @@ def test_coi_check_oi_demo(demo: pc.Paper) -> None:
         "paper_id",
         "header",
         "section_type",
+        "place",
+        "table_id",
     ]
     assert mo.table["text"].tolist() == ["The authors declare a conflict of interest."]
     assert mo.table["section_type"].tolist() == ["author_contributions"]
@@ -308,6 +310,31 @@ def test_rtransparent_coi_empty() -> None:
     assert rtransparent_coi([]) == ""
 
 
+def test_coi_check_rejects_self_disclosure_study_prose_and_keeps_real_disclosures() -> None:
+    """Regression for 10.1186_s40359-026-05129-6: study-topic self-disclosure is not a COI."""
+    prose = [
+        "Close relationships rely on escalating self-disclosure.",
+        "Disclosure = Depth of self-disclosure, Further Interaction = Desire for Further Interaction, "
+        "Closeness = Interpersonal closeness; N = 124 (Male = 60, Female = 64).",
+        "Disclosure of a concealed stigma improved well-being.",
+    ]
+    assert rtransparent_coi(prose) == ""
+    mo = run(pc.test_paper(prose), "coi_check")
+    assert mo.traffic_light == "red"
+    assert len(mo.table) == 0
+
+    # Real COI disclosure statements continue to be detected cleanly.
+    for real in [
+        ["Disclosures: None."],
+        ["Disclosure: The authors have nothing to disclose."],
+        ["Disclosure The authors report no relevant financial ties."],
+        ["Author disclosures: Dr. Smith received consulting fees from Acme Corp."],
+    ]:
+        out = run(pc.test_paper(real), "coi_check")
+        assert out.traffic_light == "green", real
+        assert len(out.table) == 1, real
+
+
 # -- agrep() emulation (expected values from R's agrep/agrepl) --------------------
 
 
@@ -439,6 +466,25 @@ def test_coi_check_takes_the_statement_under_a_conflict_of_interest_heading() ->
     assert mo.traffic_light == "red"
     mo = run(_coi_paper("Financial disclosure", ["None."]), "coi_check")
     assert mo.traffic_light == "red"
+
+
+def test_coi_empty_heading_can_recover_a_printed_detached_statement() -> None:
+    answer = "The authors declare that they have no conflicts of interest."
+    p = _coi_paper("Conflict of interest", [answer])
+    p.text["section_id"] = [1.0, 1.0]
+    p.info["coi_statement"] = answer
+    assert run(p, "coi_check").table["text"].tolist() == ["Conflict of interest " + answer]
+    p.info["coi_statement"] = "A different author's conflicts of interest."
+    assert run(p, "coi_check").table["text"].tolist() == ["Conflict of interest"]
+
+
+def test_coi_skips_a_page_pointer_only_with_another_declaration() -> None:
+    p = _coi_paper("Competing interests", ["None declared."])
+    p.section.loc[0, "header"] = "Competing interest: See page 12"
+    p.text.loc[0, "section_id"] = pd.NA
+    assert run(p, "coi_check").table["text"].tolist() == ["Competing interests None declared."]
+    p.section.loc[0, "header"] = "Competing interest: A consults for a company. See page 12"
+    assert "A consults" in run(p, "coi_check").table["text"].iloc[0]
 
 
 def test_coi_check_report_shows_at_most_5_sentences_and_1000_characters() -> None:

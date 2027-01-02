@@ -198,7 +198,7 @@ def _seq_fetch(url: str) -> dict[str, Any]:
     """Port of ``.seq_fetch()``: a text answer from an archive.
 
     ``text`` (``None`` when it fails) and ``unreachable``, true when the archive did not
-    answer (no connection, a time-out, too many requests or a server error) rather than
+    answer (no connection, a time-out, a refusal, too many requests or a server error) rather than
     answering that it has no such record. A deposit whose archive did not answer was
     recorded as "unfound", which reads as a deposit that does not exist.
     """
@@ -212,7 +212,8 @@ def _seq_fetch(url: str) -> dict[str, Any]:
         return {"text": None, "unreachable": True}
     status = int(r.status_code)
     if status != 200:
-        return {"text": None, "unreachable": status in (408, 429) or status >= 500}
+        refused = status in (401, 403, 408, 429) or status >= 500
+        return {"text": None, "unreachable": refused}
     # an answer without a body (httr2: "Can't retrieve empty body") is an answer without the
     # record (metacheck 0.5)
     if not r.content:

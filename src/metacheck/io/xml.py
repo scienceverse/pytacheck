@@ -23,6 +23,7 @@ from __future__ import annotations
 import copy
 import functools
 import re
+import unicodedata
 import warnings
 from os import PathLike
 from pathlib import Path
@@ -537,8 +538,11 @@ _QUARTER_EQ = regex.compile(
 # numbers after a comparison when the file has such a p-value or "= 0:8"; in other files "= 2:1" can
 # be a ratio and "= 12:30" a time.
 _COLON_POINT = regex.compile(rf"{_WB_L}[pP]{_COMPARE}0?:\d|={_WS}*+0:\d")
+# ("n = 8:8:8" is no number, and "= :40" one only after the name of a statistic)
 _COLON_NUMBER = regex.compile(
-    rf"({_COMPARE}(?:[\u00c0\u2212-]{_WS}*+)?\d++|{_WB_L}[pP]{_COMPARE}):(?=\d)"
+    rf"({_COMPARE}(?:[\u00c0\u2212-]{_WS}*+)?\d++"
+    rf"|{_WB_L}(?:[pPtFrdMbz\u03b2]|S[DE])(?:\s?(?:\u00f0[\d.,;:\s]+\u00de|\(?\d[\d.,;:\s]*\)?))?"
+    rf"{_COMPARE}):(?=\d++(?!:))"
 )
 
 # In some later articles Grobid reads the keys of the signs instead: "<" is on the comma, ">" on the
@@ -547,6 +551,16 @@ _COLON_NUMBER = regex.compile(
 # eta of a partial or generalized eta squared as "h". "h 2 p < 0.01" and "cis-h 2 p = 0.03" can be a
 # heritability with its p-value, so this form counts only with "=" and without a hyphen before it.
 _P = rf"([Pp](?<!{_W}[Pp])s?(?:[{_WS_INNER}-]values?)?{_WS}++)"
+_P_ALONE = r"((?<![\w.-])[Pp]s?(?:[\s-]values?)?)"
+_LATER_KEYS = regex.compile(rf"{_P_ALONE}(?:[,.]0?\.\d|\s*f\s*0\.\d)")
+_LATER_KEYS_LT = regex.compile(rf"{_P_ALONE},(?=0?\.\d)")
+_LATER_KEYS_GT = regex.compile(rf"{_P_ALONE}\.\s?(?=0?\.\d)")
+_LATER_KEYS_EQ = regex.compile(rf"{_P_ALONE}\s*5\s*(?=0\.\d|1\.0+(?!\d))")
+_LATER_KEYS_LE = regex.compile(rf"{_P_ALONE}\s*f\s*(?=0\.\d)")
+_LATER_O_CHECK = regex.compile(rf"{_P_ALONE}\s*o\s*0\.\d")
+_LATER_O_4 = regex.compile(rf"{_P_ALONE}\s*4\s*(?=0\.\d)")
+_LATER_O = regex.compile(rf"{_P_ALONE}\s*o\s*(?=0\.\d)")
+_LATER_BANG = regex.compile(rf"{_P_ALONE}\s*!\s*(?=0?\.\d)")
 _LATER_SIGNS = tuple(
     (regex.compile(pattern), replacement)
     for pattern, replacement in (
@@ -561,6 +575,59 @@ _LATER_SIGNS = tuple(
         ),
     )
 )
+_PLAIN_SIGNS_RULES = (
+    (regex.compile(r"[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]"), " "),
+    (regex.compile(r"[\u2010\u2011]"), "-"),
+    (regex.compile(r"\u00AD"), ""),
+    (regex.compile(r"\uFF1D"), "="),
+    (regex.compile(r"[\u2A7D\u2266]"), "\u2264"),
+    (regex.compile(r"[\u2A7E\u2267]"), "\u2265"),
+)
+# The letters and digits of Unicode's mathematical alphabets (bold, italic, script, double-struck and
+# so on), and those of the same alphabets that Unicode keeps among the letterlike symbols (italic h,
+# script and double-struck capitals).
+_MATH_CODES = (
+    *range(0x1D400, 0x1D800),
+    *(0x2102, *range(0x210A, 0x2114), 0x2115, *range(0x2119, 0x211E), 0x2124, 0x2128, 0x212C),
+    *(0x212D, *range(0x212F, 0x2132), 0x2133, 0x2134),
+)
+_MATH_GREEK_CODES = range(0x1D6A8, 0x1D7CC)
+_MATH_PLAIN = {
+    code: plain
+    for code in _MATH_CODES
+    if len(plain := unicodedata.normalize("NFKC", chr(code))) == 1 and plain != chr(code)
+}
+_MATH_LETTERS = {c: plain for c, plain in _MATH_PLAIN.items() if c not in _MATH_GREEK_CODES}
+_MATH_GREEK_LETTERS = {c: plain for c, plain in _MATH_PLAIN.items() if c in _MATH_GREEK_CODES}
+_OTHER_C2 = regex.compile(r"(?<=[\s\d)>])\u00C2(?=[\s\d(<])")
+_OTHER_C1 = regex.compile(r"(?<=\d)\u00C1(?=\d)")
+_OTHER_DF = r"(?:\s*[(\[][\d\s.,]+[)\]])"
+_OTHER_FIVE_RULES = tuple(
+    (regex.compile(p), r)
+    for p, r in (
+        (r"((?<![\w.-])(?:[nN]s?|df))(?:\s+5\s+|5)(?=[1-9][\d,]*(?!\w|\.\d))", r"\1 = "),
+        (rf"((?<![\w.-])F{_OTHER_DF}?)\s+5\s+(?=\d*\.\d)", r"\1 = "),
+        (rf"((?<![\w.-])F{_OTHER_DF})5(?=\d*\.\d)", r"\1 = "),
+        (rf"((?<![\w.-])[tz]{_OTHER_DF}?)\s+5\s+(?=(?!2\d)\d*\.\d)", r"\1 = "),
+        (rf"((?<![\w.-])[tz]{_OTHER_DF})5(?=(?!2\d)\d*\.\d)", r"\1 = "),
+        (r"((?<![\w.-])(?:r|R\s?2))\s*5\s*(?=0?\.\d)", r"\1 = "),
+        (r"((?<![\w.-])(?:SD|SEM?|OR|HR|RR|CI))\s*5\s*(?=(?!2\d)\d*\.\d)", r"\1 = "),
+    )
+)
+_OTHER_MEAN_SD = regex.compile(
+    r"(\b(?i:means?|average|median)\s*(?:\([^()<>]{0,20}\)\s*)?)6"
+    r"(?=\s*(?:S\.?\s?[DE]|s\.?\s?[de]\.|s\.?e\.?m|standard))"
+)
+_OTHER_SIX_EQ = regex.compile(r"[=(\[]\s*[\u00C0\u2212-]?\d+\.\d+ 6 \d+\.\d")
+_OTHER_SIX_DEC = regex.compile(r"((?<![\d.])\d+\.\d+\s)6(?=\s\d+\.\d+(?!\.?\d))")
+_OTHER_SIX_INT = regex.compile(r"((?<![\d.])(?<!\d\s)\d+\s)6(?=\s\d+(?:\.\d+)?(?!\.?\d|\s\d))")
+_OTHER_SIX_JOINED = tuple(
+    regex.compile(rf"((?<![\d.])\d+\.\d{{{n}}})6(?=\d+\.\d{{{n}}}(?!\.?\d))") for n in (1, 2, 3)
+)
+_OTHER_IS = r"\s*(?:=|&lt;|&gt;|\u2264|\u2265)\s*[\u00C0\u2212-]?\s?"
+_OTHER_F_TEST = regex.compile(rf"(?<!\w)[Ftr]\s?\u00F0\s?\d[\d.,;:\s]*\u00DE(?={_OTHER_IS}[.:]?\d)")
+_OTHER_DF_TRANS = str.maketrans("\u00f0\u00de;:", "(),.")
+_PARTIAL_GZH = regex.compile(rf"(\b[Pp]artial\s+)[gZh](?=\s*(?:[pP]\s*)?2{_SHARE})")
 # If a file has "p , .05", a comma after a space or at the start of a cell is a "<" before every
 # number that starts with its point (".001"), and after p, F and t. Before other numbers it can be a
 # comma, as in "CaCl 2 , 0.5 mol" or "2015 , 2016". In such a file "P 5 0.04" is "P = 0.04"; in
@@ -577,10 +644,11 @@ _LATER_COMMA_EQ = regex.compile(rf"{_P}5(?={_WS}++0?\.\d)")
 
 # Squared statistics whose Greek letter Grobid misreads or leaves out (.repair_squared()).
 # Mathematical-alphabet eta/chi, those of the Symbol font (U+F068, U+F063) and letters that look like
-# eta (as in .stat_eta_lookalike(), and \u014b). Mathematical letters can arrive doubled.
+# eta (as in .stat_eta_lookalike(), and \u014b). Mathematical letters can arrive doubled
+# (a doubled p is an ordinary one by now).
 _ETA_CHARS = "[\U0001d6c8\U0001d702\U0001d73c\U0001d776\U0001d7b0\uf068\u019e\u0220\u0273\u014b]"
 _CHI_CHARS = "[\U0001d6d8\U0001d712\U0001d74c\U0001d786\U0001d7c0\uf063]"
-_SUB_P = "([pPG]|\U0001d45d++)"
+_SUB_P = r"([pPG])\1?+"
 # The eta of an APA font arrives as the symbol for a tab (U+2429); put back first so later rules
 # do not add a second eta.
 _TAB_ETA_2P = regex.compile(rf"\u2429{_WS}*+2{_WS}*+([pPG]){_SHARE}")
@@ -608,7 +676,7 @@ _MATH_GREEK = tuple(
         ),
     )
 )
-_ETA_MATH_P = regex.compile(rf"\u03b7{_WS}*+\U0001d45d++(?={_WS}*+[2\u00b2]{_SHARE})")
+_ETA_MATH_P = regex.compile(rf"\u03b7{_WS}*+pp(?={_WS}*+[2\u00b2]{_SHARE})")
 # the letter after its marks: "2 p \u03b7 = .47"
 _ETA_REVERSED = regex.compile(rf"(?<![{_W_INNER}.)])2{_WS}*+([pPG]){_WS}*+\u03b7{_SHARE}")
 
@@ -717,6 +785,7 @@ def _repair_squared(text: str) -> str:
     if _HAS_MATH_GREEK.search(text):
         for pattern, replacement in _MATH_GREEK:
             text = pattern.sub(replacement, text)
+    text = _PARTIAL_GZH.sub("\\1\u03b7", text)
     if "\u03b7" in text:
         text = _ETA_MATH_P.sub("\u03b7p", text)
         text = _ETA_REVERSED.sub("\u03b7\\g<1>2", text)
@@ -740,22 +809,102 @@ def _repair_squared(text: str) -> str:
     return text
 
 
+def _plain_signs(text: str, lt: str = "&lt;", gt: str = "&gt;") -> str:
+    """Write special spaces, hyphens, signs and letters as ordinary ones (``.plain_signs()``).
+
+    Publishers print "p < .05" with no-break, thin or other special spaces, and some a full-width or
+    raised sign for "<", or the slanted form of "\u2264". Some papers set their statistics in the
+    letters of Unicode's mathematical alphabets: an italic "p" is then the character U+1D45D. The
+    text of a paper gets the ordinary ones, so that every function that searches it needs to know
+    only those. *lt* and *gt* are how "<" and ">" are written: as in raw XML, or as themselves.
+
+    The Greek letters of the mathematical alphabets wait until the signs of a PDF are repaired
+    (:func:`_plain_greek`): :func:`_repair_squared` tells a mathematical eta or chi from an
+    ordinary one.
+    """
+    if text.isascii():
+        return text
+    for pat, repl in _PLAIN_SIGNS_RULES:
+        text = pat.sub(repl, text)
+    return text.translate({**_MATH_LETTERS, 0xFF1C: lt, 0x02C2: lt, 0xFF1E: gt, 0x02C3: gt})
+
+
+def _plain_greek(text: str) -> str:
+    """Write the Greek letters of the mathematical alphabets as ordinary ones."""
+    return text if text.isascii() else text.translate(_MATH_GREEK_LETTERS)
+
+
+def _plain_signs_all(x: Any) -> Any:
+    """:func:`_plain_signs` for all texts in a value made of tables, lists and dicts.
+
+    Also for the keys of a dict: affiliations and headings are looked up by their text.
+    """
+    import pandas as pd
+
+    if isinstance(x, str):
+        return _plain_greek(_plain_signs(x, "<", ">"))
+    if isinstance(x, dict):
+        return {_plain_signs_all(k): _plain_signs_all(v) for k, v in x.items()}
+    if isinstance(x, list | tuple):
+        return type(x)(map(_plain_signs_all, x))
+    if isinstance(x, pd.DataFrame):
+        return x.assign(**{c: _plain_signs_all(x[c]) for c in x.columns})
+    if isinstance(x, pd.Series) and not pd.api.types.is_numeric_dtype(x.dtype):
+        return pd.Series([_plain_signs_all(v) for v in x.tolist()], index=x.index, dtype=x.dtype)
+    return x
+
+
+def _repair_other_signs(text: str, *, five: bool, six: bool) -> str:
+    """Port of ``R/svutils-xml.R::.repair_other_signs()``."""
+    if "\u00c2" in text:
+        text = _OTHER_C2.sub("\u00d7", text)
+    if "\u00c1" in text:
+        text = _OTHER_C1.sub("\u00b7", text)
+    if five:
+        for pat, repl in _OTHER_FIVE_RULES:
+            text = pat.sub(repl, text)
+    if six and "\u00b1" not in text:
+        if _OTHER_MEAN_SD.search(text) or _OTHER_SIX_EQ.search(text):
+            text = _OTHER_MEAN_SD.sub("\\1\u00b1", text)
+            text = _OTHER_SIX_DEC.sub("\\1\u00b1", text)
+            text = _OTHER_SIX_INT.sub("\\1\u00b1", text)
+        if five:
+            for pat in _OTHER_SIX_JOINED:
+                text = pat.sub("\\1 \u00b1 ", text)
+    if "\u00f0" in text:
+        text = _OTHER_F_TEST.sub(lambda m: m.group(0).translate(_OTHER_DF_TRANS), text)
+    return text
+
+
 def _repair_signs(text: str) -> str:
     """Put back signs Grobid misreads (U281): ``R/svutils-xml.R::.repair_signs()`` and more."""
     has_font = _PI_FONT.search(text) is not None
     if has_font:
         text = text.translate(_PI_CHARACTERS)
-    if "\u00bc" in text and _QUARTER_STAT.search(text):
+    spaced = _LATER_COMMA.search(text) is not None
+    keys = _LATER_KEYS.search(text) is not None
+    quarter = "\u00bc" in text and _QUARTER_STAT.search(text) is not None
+    if quarter:
         text = _QUARTER_EQ.sub("=", text)
         if _COLON_POINT.search(text):
             text = _COLON_NUMBER.sub("\\1.", text)
-    if _LATER_COMMA.search(text):
+    if spaced:
         text = _LATER_COMMA_P.sub("\\1&lt;", text)
         text = _LATER_COMMA_SPACE.sub("\\1&lt;", text)
         text = _LATER_COMMA_FT.sub("\\1&lt;", text)
         text = _LATER_COMMA_EQ.sub("\\1=", text)
+    if keys:
+        text = _LATER_KEYS_LT.sub("\\1 &lt; ", text)
+        text = _LATER_KEYS_GT.sub("\\1 &gt; ", text)
+        text = _LATER_KEYS_EQ.sub("\\1 = ", text)
+        text = _LATER_KEYS_LE.sub("\\1 \u2264 ", text)
+    elif _LATER_O_CHECK.search(text):
+        text = _LATER_O_4.sub("\\1 &gt; ", text)
+    text = _LATER_O.sub("\\1 \u2265 " if keys else "\\1 &lt; ", text)
+    text = _LATER_BANG.sub("\\1 \u2265 ", text)
     for pattern, replacement in _LATER_SIGNS:
         text = pattern.sub(replacement, text)
+    text = _repair_other_signs(text, five=keys or spaced, six=keys or spaced or quarter)
     text = _repair_squared(text)
     if not has_font:
         return text
@@ -832,7 +981,7 @@ def _xml_read_grobid(path: str | PathLike[str], pdf_repairs: bool = True) -> etr
     p = Path(path)
     if not p.exists():
         raise FileNotFoundError("The XML file does not exist.")
-    text = gsub("(https?://)\\s+", "\\1", _read_lines_joined(p))  # whitespace in url
+    text = _plain_signs(gsub("(https?://)\\s+", "\\1", _read_lines_joined(p)))  # whitespace in url
     addresses: list[str] = []
 
     def set_aside(m: Any) -> str:
@@ -850,7 +999,8 @@ def _xml_read_grobid(path: str | PathLike[str], pdf_repairs: bool = True) -> etr
         text = re.sub(
             f"{_MARK[0]}([0-9]+){_MARK[1]}", lambda m: addresses[int(m.group(1)) - 1], text
         )
-    tree = read_xml(text)
+    # the Greek letters of mathematical alphabets, after the repairs
+    tree = read_xml(_plain_greek(text))
     _strip_default_namespaces(tree)
     _unwrap_sentences(tree)
     return tree

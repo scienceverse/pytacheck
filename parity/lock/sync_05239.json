@@ -1,0 +1,10 @@
+{
+"codebook_check.scale_method_rule.panas_high": {"r": "6fe7ccf82e738977", "py": "75f59c0187d7ba0e", "diff": ["summary_text[]"]},
+"funding_check.common_7_fellowship": {"r": "a91173d4cd5fc195", "py": "7e09a9081e63575b", "diff": ["report[]"]},
+"funding_check.credit_with_real_funding": {"r": "cdd3a06fdb3e9fcc", "py": "40c81f1c9d7c7b3d", "diff": ["report[]"]},
+"funding_check.overinclusive_support_not_funding": {"r": "75258beb2486ef7e", "py": "51b0ad747ffe1077", "diff": ["report[]", "summary_table.funding_found[]", "summary_table.funding_source[]", "summary_text[]", "table", "traffic_light[]"]},
+"funding_check.section_heading_none": {"r": "695eac0c3362ccd6", "py": "9d4d17598de739e7", "diff": ["report[]"]},
+"ref_replication.published_date_filter": {"r": "ddea60d411c9b5c5", "py": "426929d1ddabd2ca", "diff": ["report[]", "summary_text[]"]},
+"ref_retraction.notice_after_paper": {"r": "9fda4a40712b235f", "py": "133e70724d8a69a5", "diff": ["report[]"]},
+"ref_retraction.notice_before_paper": {"r": "64c54d658b29b37a", "py": "e8ade148246b1723", "diff": ["report[]"]}
+}

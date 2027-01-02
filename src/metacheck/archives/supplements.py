@@ -171,7 +171,8 @@ def _europepmc_supplements(doi: str, cache: bool = False) -> str | None:
             "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
             params={"query": f'DOI:"{doi}"', "format": "json", "resultType": "core"},
         )
-        if resp is None:
+        # an error, also one with JSON, is no answer, so it is not kept as "no files"
+        if resp is None or resp.status_code >= 400:
             raise ConnectionError(doi)
         hit = http.resp_json(resp)
         results = ((hit or {}).get("resultList") or {}).get("result") or []

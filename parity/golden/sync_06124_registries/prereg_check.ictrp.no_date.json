@@ -45,7 +45,7 @@
         "v": [
           "No OSF or AsPredicted preregistration links were found. We found 1 registration in other registries (Clinical Research Information Service, Korea (CRiS)). 1 was registered after the study started.",
           "The study's registration was read from the WHO International Clinical Trials Registry Platform (ICTRP) (data processed by WHO ICTRP on 2026-12-17), which gives the current version of a registration in the items of the WHO Trial Registration Data Set. Compare it with the article:",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>registration<\/th><th>registry<\/th><th>registered<\/th><th>study_<wbr>start<\/th><th>registered_<wbr>when<\/th><th class=\"dt-right\">sample_<wbr>size<\/th><th>primary_<wbr>outcomes<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://trialsearch.who.int/Trial2.aspx?TrialID=KCT9900106' target='_blank'>KCT9900106<\/a><\/td><td>CRiS<\/td><td data-na=\"1\"><\/td><td>2020-05-01<\/td><td>after it started (WHO)<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>registration<\/th><th>registry<\/th><th>registered<\/th><th>study_<wbr>start<\/th><th>registered_<wbr>when<\/th><th class=\"n\">sample_<wbr>size<\/th><th>primary_<wbr>outcomes<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://trialsearch.who.int/Trial2.aspx?TrialID=KCT9900106' target='_blank'>KCT9900106<\/a><\/td><td>CRiS<\/td><td data-na=\"1\"><\/td><td>2020-05-01<\/td><td>after it started (WHO)<\/td><td class=\"n\" data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -547,6 +547,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

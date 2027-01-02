@@ -17,6 +17,8 @@
       "df",
       "df",
       "df",
+      "df",
+      "df",
       "df1",
       "df2",
       "df1",
@@ -28,6 +30,8 @@
       null,
       "eta2",
       "omega2",
+      "or",
+      "or",
       "or",
       "or",
       "mean",
@@ -348,6 +352,6 @@
       null
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

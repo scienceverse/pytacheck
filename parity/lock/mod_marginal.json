@@ -1,0 +1,7 @@
+{
+"marginal.closeness": {"r": "6b051c7379b45e8a", "py": "fcd17565d9d16a02", "diff": ["report[]"]},
+"marginal.demo": {"r": "6a7aeb78a26863b6", "py": "b4f32d710983c766", "diff": ["report[]"]},
+"marginal.duplicate_ids": {"r": "ee3643675213d269", "py": "ca6cae3be7fe868c", "diff": ["report[]"]},
+"marginal.psychsci": {"r": "61c9df5f4720b23e", "py": "702cf0feb99232fd", "diff": ["report[]"]},
+"marginal.synthetic": {"r": "c55a2ffdafd12947", "py": "3b4362bfc2b57fda", "diff": ["report[]"]}
+}

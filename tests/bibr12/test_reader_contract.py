@@ -70,7 +70,7 @@ def test_references() -> None:
     not_cited = {r["bib_id"] for r in references} - set(EXPECTED["cited_bib_ids"])
     assert out.table["bib_id"].tolist() == sorted(not_cited)
     (shown,) = (b.data for b in out.report if isinstance(b, ReportTable))
-    assert shown["reference"].tolist() == ["Marmotte, E. (1998)."]
+    assert shown["reference or sentence"].tolist() == ["Marmotte, E. (1998)."]
 
 
 def test_ref_accuracy_shows_the_details_of_a_reference(monkeypatch: pytest.MonkeyPatch) -> None:

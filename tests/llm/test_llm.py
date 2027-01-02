@@ -11,6 +11,7 @@ import pytest
 import metacheck.llm as L
 from metacheck.llm import _backend, core
 from metacheck.llm._backend import LLMError
+from metacheck.llm.types import limit_strings
 from metacheck.utils import get_option, local_options, options
 from tests.httpmock import replay
 from tests.llm.support import MOCKS, Asked, FakeChat
@@ -611,3 +612,79 @@ def test_distinct_api_keys_do_not_share_llm_rate_limit_resets(
     # Raw API keys must never be stored in the reset dictionary keys.
     assert not any("gsk_secret" in k for k in http._host_reset)
     http._host_reset.clear()
+
+
+# ---------------------------------------------------------------------------
+# answers that repeat themselves (metacheck #956)
+# ---------------------------------------------------------------------------
+
+
+def _repeat_error() -> LLMError:
+    return LLMError(
+        'HTTP 500 Internal Server Error. {"error":{"message":"prediction aborted, token repeat '
+        'limit reached"}}',
+        status=500,
+    )
+
+
+def test_an_answer_that_repeats_itself_is_one_failed_answer() -> None:
+    assert core._llm_json_retryable(_repeat_error())
+    # not a server that does not work
+    assert not core._llm_is_systemic_error(_repeat_error())
+    # another HTTP 500 still is, and is not asked again
+    other = LLMError("HTTP 500 Internal Server Error. out of memory", status=500)
+    assert core._llm_is_systemic_error(other)
+    assert not core._llm_json_retryable(other)
+
+
+def test_an_answer_that_repeats_itself_is_asked_again(
+    llm_on: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    type_ = L.type_object(a=L.type_string())
+    asked = Asked(_repeat_error(), _repeat_error(), {"a": "answer"})
+    _use(monkeypatch, asked)
+    out = L.llm("text", "system", type=type_, model="groq/x")
+    assert len(asked.calls) == 3
+    assert out["a"].tolist() == ["answer"]
+
+    # at most five attempts, and no message that the model is unavailable
+    asked = Asked(*[_repeat_error()] * 9)
+    _use(monkeypatch, asked)
+    with pytest.warns(UserWarning):
+        out = L.llm("text", "system", type=type_, model="groq/x")
+    assert len(asked.calls) == 5
+    assert out[".error"].tolist() == [True]
+    assert "token repeat limit reached" in out[".error_msg"].iloc[0]
+    assert "LLM appears unavailable" not in capsys.readouterr().err
+
+
+def test_max_chars_limits_the_text_fields_of_an_ollama_answer(
+    llm_on: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    found = L.type_object(
+        name=L.type_string("a name", required=False),
+        n=L.type_number(),
+        kind=L.type_enum(["a", "b"]),
+    )
+    type_ = L.type_object(found=L.type_array(found), note=L.type_string())
+    limited = limit_strings(type_, 100)["properties"]
+    assert limited["note"]["maxLength"] == 100
+    fields = limited["found"]["items"]["properties"]
+    assert [name for name, field in fields.items() if "maxLength" in field] == ["name"]
+    # the type given is not changed
+    assert "maxLength" not in type_["properties"]["note"]
+
+    for bad in ("a", 0):
+        with pytest.raises(ValueError, match="max_chars"):
+            L.llm("text", "system", type=type_, model="groq/x", max_chars=bad)  # type: ignore[arg-type]
+
+    # what is sent: a limit for Ollama, none for another provider or without max_chars
+    def sent(model: str, max_chars: int | None) -> bool:
+        asked = Asked({"found": [{"name": "q", "n": 1, "kind": "a"}], "note": "x"})
+        _use(monkeypatch, asked)
+        L.llm("text", "system", type=type_, model=model, max_chars=max_chars)
+        return "maxLength" in asked.calls[0][1]["properties"]["note"]
+
+    assert sent("ollama/gpt-oss:120b", 100)
+    assert not sent("ollama/gpt-oss:120b", None)
+    assert not sent("groq/gpt-oss-120b", 100)

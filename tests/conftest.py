@@ -134,6 +134,7 @@ def _no_rate_limit_memory(monkeypatch: pytest.MonkeyPatch) -> None:
     from metacheck import http
 
     monkeypatch.setattr(http, "_host_reset", {})
+    monkeypatch.setattr(http, "_LONG_WAIT_TOLD", {})
 
 
 @pytest.fixture(autouse=True)
@@ -176,6 +177,22 @@ def _no_online_db_checks() -> Iterator[None]:
         }
     ):
         yield
+
+
+@pytest.fixture(autouse=True)
+def _default_report_type() -> None:
+    """A type of report one test sets for the session is not the next test's."""
+    blocks = sys.modules.get("metacheck.report.blocks")
+    if blocks is not None:
+        blocks._report_type_state.clear()
+
+
+@pytest.fixture
+def full_report() -> str:
+    """The interactive report with a section for every module, not the default checklist."""
+    from metacheck.report.blocks import report_type
+
+    return report_type("full")
 
 
 @pytest.fixture(autouse=True)

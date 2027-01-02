@@ -313,9 +313,9 @@ def test_find_uuid_reads_the_redirect_or_a_200_answer(serve: object) -> None:
             f"{api}/core/items/{uuid.upper()}": httpx.Response(200, json={"uuid": "followed"}),
         }
     )
-    assert _dspace7_find_uuid("h.example", "1/2") == uuid
-    assert _dspace7_find_uuid("h.example", "1/3") == uuid
-    assert _dspace7_find_uuid("h.example", "1/4") is None
+    assert _dspace7_find_uuid("h.example", "1/2") == (uuid, None)
+    assert _dspace7_find_uuid("h.example", "1/3") == (uuid, None)
+    assert _dspace7_find_uuid("h.example", "1/4") == (None, "unfound")
 
 
 # --------------------------------------------------------------------------- DOI mentions

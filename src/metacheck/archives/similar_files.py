@@ -223,6 +223,265 @@ def _similar_groups(
     return out
 
 
+def _in_similar_group(files: pd.DataFrame, rows: Sequence[int]) -> list[bool]:
+    """Port of ``R/similar-files.R::.in_similar_group()``: which of the 0-based *rows* are in a
+    group of which :func:`_similar_plan` opens a sample, by top folder or by the folder each
+    file is in."""
+    if len(rows) < 10:
+        return [False] * len(rows)
+    top = _similar_groups(files, rows, folder="top")
+    own = _similar_groups(files, rows, folder="dir")
+    return [top[i] is not None or own[i] is not None for i in rows]
+
+
+def _is_sampled_kind(files: pd.DataFrame) -> list[bool]:
+    """Port of ``R/similar-files.R::.is_sampled_kind()``: the files of a listing that data_check
+    samples when there are many: tables of data, and text files, which can hold one."""
+    from metacheck.archives.zip_peek import _is_readable_archive
+    from metacheck.datacheck.files import data_classify_files, data_format
+
+    n = len(files)
+    if not n:
+        return []
+
+    def column(name: str) -> list[str | None] | None:
+        if name not in files.columns:
+            return None
+        return [None if is_missing(v) else str(v) for v in files[name].tolist()]
+
+    paths = column("file_path")
+    names = column("file_name") or [None if p is None else _basename(p) for p in paths or []]
+    types = column("data_type") or data_classify_files(
+        names, paths or names, group=column("repo_url") or [None] * n
+    )
+    formats = column("data_format") or data_format([file_ext1(x or "").lower() for x in names])
+    return [
+        ((t == "data" and fmt == "tabular") or (x is not None and bool(_TAB_TXT_RE.search(x))))
+        and not archive
+        for x, t, fmt, archive in zip(
+            names, types, formats, _is_readable_archive(names), strict=True
+        )
+    ]
+
+
+#: The files :func:`_program_record` looks at: JSON, ``.log`` and checksum files
+_PROGRAM_RECORD_RX = re.compile(
+    r"[.](json|jsonl|ndjson|log|md5|sha1|sha224|sha256|sha384|sha512)\Z", re.IGNORECASE
+)
+_SUM = r"([0-9a-f]{32}|[0-9a-f]{40}|[0-9a-f]{56}|[0-9a-f]{64}|[0-9a-f]{96}|[0-9a-f]{128})"
+#: ``<checksum>  <file>``, only a checksum, or ``SHA256 (<file>) = <checksum>``
+_CHECKSUM_LINE_RX = re.compile(
+    rf"^\s*{_SUM}(\s+\S.*)?$|^[A-Z0-9-]+ ?\(.+\) ?= ?{_SUM}\s*$", re.IGNORECASE | re.ASCII
+)
+_CHECKSUM_RX = re.compile(
+    r"(sha[0-9]+[:-]|md5[:-])?([0-9a-f]{32}|[0-9a-f]{40}|[0-9a-f]{64}|[0-9a-f]{128})\Z"
+)
+_LOG_LEVELS = frozenset(
+    ["trace", "debug", "info", "notice", "warn", "warning", "error", "critical", "fatal"]
+)
+#: The events only the log of an AI assistant has
+_ASSISTANT_STEP_RX = re.compile(
+    r"(assistant|tool[_-](use|result|call)s?|(thread|turn|item)[.](started|updated|completed|failed)"
+    r"|response_item|event_msg|session_meta|turn_context)\Z"
+)
+_ASSISTANT_OTHER = frozenset(
+    [
+        *("user", "system", "summary", "progress", "attachment", "queue-operation"),
+        "file-history-snapshot",
+    ]
+)
+_NO_PATH_RX = re.compile(r"\s|^[a-z]+://")
+_PATH_RX = re.compile(r"[/\\]|[.][A-Za-z0-9]{1,8}\Z")
+#: a full path on a computer
+_FULL_PATH_RX = re.compile(r"(/|[A-Za-z]:[/\\])[^/\\]+[/\\]")
+
+
+def _program_record(path: str | None, max_bytes: float = 20 * 1024**2) -> str | None:
+    """Port of ``R/similar-files.R::.program_record()``: whether a file is a record that a program
+    kept of its own run and that holds no data.
+
+    ``"log"`` for a log of events, ``"file list"`` for a list of files, ``"checksums"`` for the
+    checksums of files, ``None`` for any other file and when this is not certain. JSON files,
+    ``.log`` files and checksum files are looked at. Used to leave out groups of such files the code
+    names, of which one repository can hold thousands
+    (:func:`metacheck.repro.layout._repro_leave_out_records`). A mistake here keeps a script from
+    being tried, so a file counts only when nothing speaks for data:
+
+    * a log has records with different fields, most of which name an event only a program's log has
+      (a step of an AI assistant), or records that all have a level such as "info" and a message. No
+      field of a record (with a level, nor of an object in it) holds a number other than times,
+      sizes, counts, costs and identifiers. The log of an experiment ("trial_started", "response")
+      names other events;
+    * a list of files has records that each hold a path and a checksum, or a full path on a computer
+      and, in most of them, a second path, and no other number.
+
+    Settings and results of single runs do not count: a script can count them. The extension .log
+    says nothing: PsychoPy and Presentation also give it to the recording of an experiment (see
+    :func:`_text_program_log`).
+    """
+    from metacheck.codecheck.core import _json_load
+    from metacheck.repro.core import _read_utf8_lines
+
+    if path is None or not os.path.isfile(path) or not _PROGRAM_RECORD_RX.search(path):
+        return None
+    size = os.path.getsize(path)
+    if size == 0 or size > max_bytes:
+        return None
+    try:
+        lines = [x for x in _read_utf8_lines(path) if x.strip(" \t\r\n")]
+    except OSError:
+        return None
+    if not lines:
+        return None
+    ext = file_ext1(path).lower()
+    if ext == "log":
+        return "log" if _text_program_log(lines) else None
+    if "json" not in ext:
+        return "checksums" if all(_CHECKSUM_LINE_RX.search(x) for x in lines) else None
+    x: Any
+    if ext == "json":
+        x = _json_load("\n".join(lines))
+    else:
+        # one record per line; of a long file, 300 lines spread evenly
+        x = [_json_load(lines[i]) for i in _spread_positions(len(lines), 300)]
+    if not isinstance(x, dict | list) or not x:
+        return None
+    records: list[dict[str, Any]] = (
+        x if isinstance(x, list) and all(isinstance(r, dict) and r for r in x) else []
+    )
+
+    if len(records) > 1:
+
+        def text_of(field: str) -> list[str | None]:
+            return [v.lower() if isinstance(v := r.get(field), str) else None for r in records]
+
+        level = text_of("level")
+        if all(v is None for v in level):
+            level = text_of("severity")
+        levels = all(
+            (isinstance(r.get("message"), str) or isinstance(r.get("msg"), str))
+            and v in _LOG_LEVELS
+            for r, v in zip(records, level, strict=True)
+        )
+        kinds = text_of("type")
+        step = [v is not None and bool(_ASSISTANT_STEP_RX.match(v)) for v in kinds]
+        # (a conversation that is the data of a study has the same fields in each record, "type"
+        # and "text")
+        steps = (
+            (len({frozenset(r) for r in records}) > 1 or "session_meta" in kinds)
+            and None not in kinds
+            and any(step)
+            and sum(a or v in _ASSISTANT_OTHER for a, v in zip(step, kinds, strict=True))
+            > len(records) / 2
+        )
+        if (levels and _json_only_bookkeeping(records, depth=2)) or (
+            steps and _json_only_bookkeeping(records, depth=1)
+        ):
+            return "log"
+
+    lists: list[list[dict[str, Any]]] = []
+    if records:
+        lists = [records]
+    elif isinstance(x, dict):
+        lists = [
+            v
+            for v in x.values()
+            if isinstance(v, list) and v and all(isinstance(r, dict) and r for r in v)
+        ]
+
+    def of_file(r: dict[str, Any]) -> int:
+        """2 for a path with a checksum or a second path, 1 for a full path, else 0"""
+        texts = [v for v in r.values() if isinstance(v, str)]
+        paths = [v for v in texts if _PATH_RX.search(v) and not _NO_PATH_RX.search(v)]
+        if paths and any(_CHECKSUM_RX.match(v) for v in texts):
+            return 2
+        return min(len(paths), 2) if any(_FULL_PATH_RX.match(v) for v in paths) else 0
+
+    def file_list(records: list[dict[str, Any]]) -> bool:
+        n = [of_file(r) for r in records]
+        return all(n) and sum(v == 2 for v in n) / len(n) >= 0.8
+
+    if lists and all(file_list(v) for v in lists) and _json_only_bookkeeping(x):
+        return "file list"
+    return None
+
+
+_LOG_ENTRY = (
+    r"^\s*\[?[0-9]{4}[-/][0-9]{2}[-/][0-9]{2}[T ][0-9]{2}:[0-9]{2}(:[0-9]{2})?([.,][0-9]+)?"
+    r"(Z|\s?[+-][0-9]{2}:?[0-9]{2})?\]?[\s:|,-]+(\S+[\s:|-]+){0,2}?\[?"
+)
+_LOG_ENTRY_RX = re.compile(
+    _LOG_ENTRY + r"(TRACE|DEBUG|INFO|NOTICE|WARN|WARNING|ERROR|CRITICAL|FATAL)\b\]?", re.ASCII
+)
+_LOG_PROBLEM_RX = re.compile(_LOG_ENTRY + r"(WARN|WARNING|ERROR|CRITICAL|FATAL)\b", re.ASCII)
+#: a decimal number, or "name = number"
+_LOG_VALUE_RX = re.compile(r"(^|[^0-9.A-Za-z])-?[0-9]*[.][0-9]+($|[^0-9.])|[=:]\s*-?[0-9]")
+
+
+def _text_program_log(lines: Sequence[str]) -> bool:
+    """Port of ``R/similar-files.R::.text_program_log()``: whether the lines of a .log file are the
+    log of a program without data.
+
+    Each entry begins with a calendar date, a time and, among the next words, a level such as "INFO"
+    or "ERROR". The recording of an experiment has other lines (PsychoPy: "5.2574 WARNING ...", with
+    the seconds since the start, and the levels EXP and DATA; Presentation: a table). An entry that
+    is not a warning or an error holds no decimal number and no "name = number", which could be the
+    result of a simulation ("INFO epoch 3 loss=0.23"), and lines that are not an entry only follow a
+    warning or an error, as its details.
+    """
+    problem: bool | None = None  # whether the entry the line belongs to is a warning or an error
+    for line in lines:
+        line = line.removeprefix("\ufeff")
+        entry = _LOG_ENTRY_RX.match(line)
+        if entry:
+            problem = bool(_LOG_PROBLEM_RX.match(line))
+            if not problem and _LOG_VALUE_RX.search(line[entry.end() :]):
+                return False
+        elif not problem:  # before the first entry, or below one that is not a problem
+            return False
+    return problem is not None
+
+
+_BOOKKEEPING_RX = re.compile(
+    r"(^|_)(tokens?|time|timestamp|ts|date|started|finished|created|updated|elapsed|duration|"
+    r"timeout|ms|ns|secs?|seconds|size|bytes|lines?|offset|limit|port|pid|uid|gid|mode|version|"
+    r"attempts?|retries|retry|exit|code|seq|index|idx|id|uuid|depth|requests?|calls?|count|"
+    r"ordinal|cost)(_|$)"
+)
+_NUMBER_TEXT_RX = re.compile(r"\s*-?[0-9]*[.]?[0-9]+([eE][-+]?[0-9]+)?\s*\Z")
+
+
+def _json_only_bookkeeping(x: Any, depth: float = math.inf) -> bool:
+    """Port of ``R/similar-files.R::.json_only_bookkeeping()``: whether every number in *x*, a
+    parsed JSON value, stands in a field that says when, how long, how large, how many or which one
+    ("mtime_ns", "size", "total_tokens", "exit_code", "line").
+
+    A number written as text counts as a number. With *depth*, only the numbers in the fields of
+    each record of *x* (1) and in the objects directly in it (2) are looked at: a log holds whole
+    settings files and tool descriptions further down.
+    """
+
+    def ok(z: Any, key: str, level: int) -> bool:
+        if isinstance(z, dict | list):
+            if level >= depth and level > 0:
+                return True
+            fields = z.items() if isinstance(z, dict) else ((key, v) for v in z)
+            return all(ok(v, k, level + 1) for k, v in fields)
+        number = (isinstance(z, int | float) and not isinstance(z, bool)) or (
+            isinstance(z, str) and bool(_NUMBER_TEXT_RX.match(z))
+        )
+        if not number:
+            return True
+        # "totalAPIDuration" as "total_api_duration"
+        key = re.sub(r"([A-Z])([A-Z][a-z])", r"\1_\2", key)
+        key = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", key)
+        return bool(_BOOKKEEPING_RX.search(key.lower()))
+
+    if math.isfinite(depth):
+        return all(ok(r, "", 0) for r in x)
+    return ok(x, "", 0)
+
+
 def _sample_similar_on() -> bool:
     """Port of ``R/similar-files.R::.sample_similar_on()``: whether files are opened by a sample.
 

@@ -12,10 +12,13 @@ from __future__ import annotations
 import contextlib
 import math
 import os
+import re
 import shutil
 import tempfile
 import warnings
+from collections.abc import Iterable
 from typing import TYPE_CHECKING, Any, cast
+from urllib.parse import quote
 
 import pandas as pd
 
@@ -304,11 +307,59 @@ def zenodo_info(
         from metacheck.archives.github import _as_list
 
         urls0 = _as_list(zenodo_url)
+    _zenodo_draft_note(urls0)
     ids0 = [_zenodo_id_one(u) for u in urls0]
     if any(i is not None and "/" not in i for i in ids0) and not utils.online("zenodo.org"):
         raise RuntimeError("Zenodo.org seems to be offline")
     with _spinner(pb, "Zenodo Retrieve") as bar:
         return _zenodo_info_table(zenodo_url, id_col, bar, cache)
+
+
+#: A draft on Zenodo, not yet published, opens only through the link its owner shares for review:
+#: ``zenodo.org/records/<id>?preview=1&token=<token>``. The record's address alone answers "not
+#: found" (preprint 44nea_v1). Zenodo's API gives the draft and its files at
+#: ``/api/records/<id>/draft`` with the same token, and each file at its ``links$self`` with the
+#: token added (checked 2026-12-24). The token of each record whose link has one is kept for the
+#: session, so a link to the same record without it reads the draft too (``.zenodo_draft_tokens``).
+_DRAFT_TOKENS: dict[str, str] = {}
+_DRAFT_LINK = re.compile(
+    r"^(?:https?://)?(?:www\.)?zenodo\.org/(?:records?|uploads)/[0-9]+/?\?(?:[^#\s]*&)?"
+    r"token=([A-Za-z0-9._~-]+)",
+    re.IGNORECASE,
+)
+
+
+def _zenodo_draft_token(url: Any) -> str | None:
+    """Port of ``.zenodo_draft_token()``: the draft token in a Zenodo link, else ``None``."""
+    if is_missing(url):
+        return None
+    m = _DRAFT_LINK.match(str(url).replace("&amp;", "&"))
+    return m.group(1) if m else None
+
+
+def _zenodo_draft_note(urls: Iterable[Any]) -> None:
+    """Port of ``.zenodo_draft_note()``: keep the links' draft tokens under their record's id."""
+    for url in urls:
+        token = _zenodo_draft_token(url)
+        zid = None if token is None else _zenodo_id_one(url)
+        if token is not None and zid is not None and "/" not in zid:
+            _DRAFT_TOKENS[zid] = token
+
+
+def _draft_response(zenodo_id: str) -> Any:
+    """The API's answer for the draft of a record whose token is known, else ``None``.
+
+    ``None`` also when its link no longer opens it (it may have been published since): the record
+    itself is then asked for.
+    """
+    from metacheck import http
+
+    token = _DRAFT_TOKENS.get(zenodo_id)
+    if token is None:
+        return None
+    url = f"{_record_url(zenodo_id)}/draft?token={quote(token, safe='')}"
+    resp = http.batch_query([url], msg=None)[0]
+    return None if resp is None or resp.status_code != 200 else resp
 
 
 def _record_url(zenodo_id: str) -> str:
@@ -358,14 +409,20 @@ def _zenodo_info_table(zenodo_url: Any, id_col: int | str, pb: Any, cache: bool)
 
     n = len(valid_ids)
     _tick(pb, f"Starting Zenodo retrieval for {n} file{'' if n == 1 else 's'}...")
+
+    # a draft is not stored: it can still change, and its listing is not the published record's
+    def stored(zid: str) -> bool:
+        return cache is True and zid not in _DRAFT_TOKENS
+
     cached_info = {
-        zid: _repo_info_cache_get("zenodo", zid, need=["related"]) if cache is True else None
+        zid: _repo_info_cache_get("zenodo", zid, need=["related"]) if stored(zid) else None
         for zid in valid_ids
     }
+    drafts = {z: r for z in valid_ids if (r := _draft_response(z)) is not None}
     # metacheck fetches one record at a time; the uncached records are fetched
     # here in one polite batch instead (same requests, same results)
-    todo = [zid for zid in valid_ids if cached_info[zid] is None]
-    fetched = dict(
+    todo = [zid for zid in valid_ids if cached_info[zid] is None and zid not in drafts]
+    fetched = drafts | dict(
         zip(
             todo,
             http.batch_query(
@@ -384,7 +441,7 @@ def _zenodo_info_table(zenodo_url: Any, id_col: int | str, pb: Any, cache: bool)
             id_info.append(cached)
             continue
         info = _zenodo_info(zid, pb=pb, resp=fetched[zid])
-        if cache is True and _repo_info_ok(info):
+        if stored(zid) and _repo_info_ok(info):
             _repo_info_cache_put("zenodo", zid, info)
         id_info.append(info)
 
@@ -584,9 +641,10 @@ def _zenodo_info(zenodo_id: Any, pb: Any = None, resp: Any = _UNSET) -> pd.DataF
     """
     from metacheck import http
     from metacheck.archives import _spinner, _tick
-    from metacheck.archives.github import _body_json, _empty_or
+    from metacheck.archives.github import _as_list, _body_json, _empty_or
 
     with _spinner(pb) as bar:
+        _zenodo_draft_note(_as_list(zenodo_id))
         zid = _zenodo_id(zenodo_id)
         ids = zid if isinstance(zid, list) else [zid]
         zid = ids[0] if ids else None
@@ -600,11 +658,14 @@ def _zenodo_info(zenodo_id: Any, pb: Any = None, resp: Any = _UNSET) -> pd.DataF
             return _zenodo_unread(zid, error)
 
         if resp is _UNSET:
-            resp = http.batch_query([_record_url(shown)], msg=None)[0]
+            resp = _draft_response(shown)
+            if resp is None:
+                resp = http.batch_query([_record_url(shown)], msg=None)[0]
         # a connection failure comes back from batch_query() as None (metacheck 0.5: U33)
         if resp is None or resp.status_code != 200:
-            warnings.warn(f"{''.join(shown_ids)} could not be found", stacklevel=2)
-            return unread("unfound")
+            reason = http.unread_reason(resp)
+            http.unread_warning("".join(shown_ids), reason)
+            return unread(reason)
         try:
             rec = _body_json(resp)
         except Exception:

@@ -32,7 +32,9 @@ import functools
 import gzip
 import math
 import os
+import posixpath
 import re
+import time
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, fields, is_dataclass, replace
@@ -65,6 +67,9 @@ _KEY_TABLE_ROWS = 3
 
 #: the text that replaces a key
 _KEY_REMOVED = "[key removed]"
+
+#: other copies of a key found are removed when it has this many characters
+_KEY_MIN_COPY = 8
 
 #: seconds one rule may take on one stretch of text; R's PCRE gives up at its
 #: match limit and the stretch has no find
@@ -478,6 +483,8 @@ class _Cleaner:
         self.looked: dict[str, str] = {}
         self.removed_by_text: dict[str, int] = {}
         self.removed = 0
+        self.keys: dict[str, tuple[str, ...]] = {}  # the keys found in each text
+        self.copies: list[str] = []
         if self.present and use_c and len(texts) > 4:
             # Mark strings containing zero keywords as already clean in one C pass.
             hit_set = set(rules.scanner.row_hits(texts))
@@ -505,9 +512,33 @@ class _Cleaner:
                     n_rem = len(found)
                     self.removed += n_rem
                     out = _key_replace(s, found)
+                    self.keys[s] = tuple(h.key for h in found)
+            out = self._without_copies(out)
         self.looked[s] = out
         self.removed_by_text[s] = n_rem
         return out
+
+    def remove_copies(self, texts: Iterable[str]) -> None:
+        """Remove every other copy of a key found, in any of *texts* and the texts to come.
+
+        A rule finds a key only where the rule's own ending follows it (a space, a quote, or the
+        end of the text for a token like a JWT), so the same key in a Markdown link
+        ("[...token=KEY](...token=KEY)") stays. The longest first, so that a key inside a longer
+        one does not split it.
+        """
+        keys = {k for found in self.keys.values() for k in found if len(k) >= _KEY_MIN_COPY}
+        if not keys:
+            return
+        self.copies = sorted(keys, key=len, reverse=True)
+        for t in texts:
+            self.looked[t] = self._without_copies(self.looked.get(t, t))
+
+    def _without_copies(self, s: str) -> str:
+        for key in self.copies:
+            if key in s:
+                self.removed += s.count(key)
+                s = s.replace(key, _KEY_REMOVED)
+        return s
 
     def walk(self, x: Any) -> Any:
         """*x* with the keys replaced; the same object when it holds none."""
@@ -606,7 +637,8 @@ def _key_remove(x: Any) -> tuple[Any, int]:
 
     Each key is replaced by ``"[key removed]"``, in names too. Only the rules
     with a keyword somewhere in *x* are tried, and only on the texts holding
-    one of them, so a result without any keyword passes almost at once.
+    one of them, so a result without any keyword passes almost at once. Every
+    other copy of a key found is removed too, in any text of *x*.
     Returns the result and the number of keys removed; a result without a key
     comes back as the same object.
     """
@@ -620,7 +652,7 @@ def _key_remove(x: Any) -> tuple[Any, int]:
     # Inside a trusted run (report/run_modules), modules frequently quote the same
     # manuscript sentences and column names: memoize cleaned strings for the run.
     scope_cache = derived_cache()
-    memo: dict[str, tuple[str, int]] | None = None
+    memo: dict[str, tuple[str, int, tuple[str, ...]]] | None = None
     if scope_cache is not None and not has_nested:
         memo = scope_cache.get("_key_clean_memo")  # type: ignore[assignment]
         if memo is None:
@@ -633,28 +665,30 @@ def _key_remove(x: Any) -> tuple[Any, int]:
                 return x, 0
             cleaner = _Cleaner([])
             for t in texts:
-                cleaned, rem = memo[t]
+                cleaned, rem, cleaner.keys[t] = memo[t]
                 cleaner.looked[t] = cleaned
                 cleaner.removed += rem
+            cleaner.remove_copies(texts)
             return cleaner.walk(x), cleaner.removed
         cleaner = _Cleaner(unseen)
         if cleaner.present:
             for t in unseen:
                 c = cleaner.clean(t)
-                memo[t] = (c, cleaner.removed_by_text.get(t, 0))
+                memo[t] = (c, cleaner.removed_by_text.get(t, 0), cleaner.keys.get(t, ()))
         else:
             for t in unseen:
-                memo[t] = (t, 0)
+                memo[t] = (t, 0, ())
         any_dirty = cleaner.removed > 0
         for t in texts:
             if t not in cleaner.looked:
-                c, rem = memo[t]
+                c, rem, cleaner.keys[t] = memo[t]
                 cleaner.looked[t] = c
                 if rem > 0:
                     cleaner.removed += rem
                     any_dirty = True
         if not any_dirty:
             return x, 0
+        cleaner.remove_copies(texts)
         return cleaner.walk(x), cleaner.removed
 
     cleaner = _Cleaner(texts)
@@ -664,6 +698,7 @@ def _key_remove(x: Any) -> tuple[Any, int]:
         cleaner.clean(t)
     if cleaner.removed == 0 and not has_nested:
         return x, 0
+    cleaner.remove_copies(texts)
     out = cleaner.walk(x)
     return out, cleaner.removed
 
@@ -728,6 +763,15 @@ def _utf8_question(err: UnicodeDecodeError) -> tuple[str, int]:
 codecs.register_error("metacheck_question", _utf8_question)  # type: ignore[arg-type]
 
 
+def _is_binary(path: str) -> bool:
+    """Whether a file has a null byte in its first 8 KB, or cannot be read."""
+    try:
+        with open(path, "rb") as fh:
+            return b"\x00" in fh.read(8192)
+    except OSError:
+        return True
+
+
 def _read_text(path: str, size: int) -> str | None:
     """A file's text, or None when it is binary (a null byte in its first 8 KB) or unreadable."""
     try:
@@ -752,6 +796,7 @@ def _key_scan_files(
     paths: Sequence[str | None],
     names: Sequence[str] | None = None,
     seen: KeySeen | None = None,
+    time_limit: float = math.inf,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """The keys in files: ``(found, not_searched)``.
 
@@ -760,12 +805,18 @@ def _key_scan_files(
     ``rule`` (betterleaks' name for the type of key) and ``shown`` (the beginning
     of the key, see :func:`_key_shown`); never the key itself. A file that holds
     a null byte in its first 8 KB is binary and not searched; one over 25 MB is
-    not searched either: ``not_searched`` has its ``file`` and ``reason``.
+    not searched either: ``not_searched`` has its ``file`` and ``reason`` ("too large", or
+    "no time").
+
+    No file is begun after *time_limit* seconds. The smallest files are searched first, so that
+    the limit leaves out as few files as possible (1.7 GB of a language model's logs took more
+    than 11 minutes).
     """
     seen = seen if seen is not None else KeySeen()
     names = list(paths) if names is None else list(names)  # type: ignore[arg-type]
     rows: dict[str, list[Any]] = {c: [] for c in _FILE_KINDS}
     skipped: dict[str, list[Any]] = {"file": [], "reason": []}
+    todo: list[tuple[str, str, int]] = []
     for p, name in zip(paths, names, strict=True):
         if p is None or not os.path.isfile(p):
             continue
@@ -773,11 +824,18 @@ def _key_scan_files(
             size = os.path.getsize(p)
         except OSError:
             continue
-        if size == 0:
-            continue
-        if size > _KEY_MAX_BYTES:
+        if size:
+            todo.append((p, name, size))
+    if math.isfinite(time_limit):
+        todo.sort(key=lambda f: f[2])
+    stop = time.monotonic() + time_limit
+    for p, name, size in todo:
+        late = time.monotonic() >= stop
+        if size > _KEY_MAX_BYTES or (late and not _is_binary(p)):
             skipped["file"].append(name)
-            skipped["reason"].append("too large")
+            skipped["reason"].append("too large" if size > _KEY_MAX_BYTES else "no time")
+            continue
+        if late:
             continue
         txt = _read_text(p, size)
         if txt is None:
@@ -870,6 +928,10 @@ _REPO_KINDS = {
 }
 
 
+# the types of file in which authors keep a key
+_KEY_TYPES = frozenset({"code", "output", "documentation"})
+
+
 def _hidden_files(folder: str) -> list[str]:
     """Files of a folder that ``local_files()`` leaves out: a hidden file or one in a hidden folder.
 
@@ -902,21 +964,28 @@ def _na(v: Any) -> bool:
 
 
 def _key_scan_repo_files(
-    files: pd.DataFrame | None, cache: Any = False, seen: KeySeen | None = None
+    files: pd.DataFrame | None,
+    cache: Any = False,
+    seen: KeySeen | None = None,
+    time_limit: float = math.inf,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """The keys in a module's file table: :func:`_key_scan_files` on each file on disk.
 
     *files* is data_check's ``all_files`` (``paper_id``, ``repo_url``,
     ``file_name``, ``file_path``, ``file_location``, ``data_type``); the result
     has ``paper_id`` and ``repo_url`` too, and the not-searched files. A tabular
-    data file (``data_type`` "data") is left out: see :func:`_key_scan_tables`.
+    data file (``data_type`` "data") is left out: see :func:`_key_scan_tables`. Of the others,
+    only the kinds in which authors keep a key are searched: code, output (which can hold the
+    code), documentation, and settings files whatever their type. A file of another kind is on
+    disk only because the repository was fetched whole, or because the code names it. A table
+    without a ``data_type`` is searched whole.
     A file without a ``file_location`` of its own is looked for where
     ``download_repo_files()`` keeps it for the same *cache* setting, so a file
     code_check downloaded earlier in the chain is searched too, without
     downloading anything. A local folder's hidden files, which ``local_files()``
     leaves out (keys are usually kept in one: ``.env``), are searched too.
     """
-    from metacheck.archives.download import _repo_cache_path
+    from metacheck.archives.download import _SETTINGS_FILE, _repo_cache_path
 
     seen = seen if seen is not None else KeySeen()
     empty_skip = _frame({}, _SKIP_KINDS)
@@ -930,7 +999,12 @@ def _key_scan_repo_files(
     repo = _col(files, "repo_url")
     storage = _col(files, "provider")
     pid = _col(files, "paper_id")
-    is_data = [t == "data" for t in _col(files, "data_type")]
+    no_search = [
+        t is not None
+        and t not in _KEY_TYPES
+        and not _SETTINGS_FILE.search(posixpath.basename((name or "").replace("\\", "/")))
+        for t, name in zip(_col(files, "data_type"), shown_name, strict=True)
+    ]
     on_disk = [la is not None and os.path.exists(la) for la in loc]
     for i in range(len(files)):
         if not on_disk[i] and repo[i] and shown_name[i]:
@@ -946,11 +1020,11 @@ def _key_scan_repo_files(
         shown_name += rel
         repo += [folder] * len(rel)
         pid += [pid[first]] * len(rel)
-        is_data += [False] * len(rel)
+        no_search += [False] * len(rel)
     use: list[int] = []
     seen_paths: set[str] = set()
     for i, la in enumerate(loc):
-        if is_data[i] or not la or not os.path.isfile(la):
+        if no_search[i] or not la or not os.path.isfile(la):
             continue
         real = os.path.realpath(la)
         if real in seen_paths:
@@ -959,7 +1033,9 @@ def _key_scan_repo_files(
         use.append(i)
     if not use:
         return none, empty_skip
-    found, skipped = _key_scan_files([loc[i] for i in use], names=[str(i) for i in use], seen=seen)
+    found, skipped = _key_scan_files(
+        [loc[i] for i in use], names=[str(i) for i in use], seen=seen, time_limit=time_limit
+    )
     if len(skipped):
         skipped["file"] = pd.Series([shown_name[int(i)] for i in skipped["file"]], dtype="string")
     if len(found) == 0:

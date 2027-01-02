@@ -226,7 +226,7 @@ table strong { color: var(--strong-in-table); }
 .datatables .dt-scroll { overflow-x: auto; }
 table.dataTable { width: 100%; table-layout: auto; border: 1px solid var(--border); }
 table.dataTable th, table.dataTable td { text-align: left; }
-table.dataTable .dt-right { text-align: right; }
+table.dataTable .n { text-align: right; }
 table.dataTable tr.odd { background-color: var(--row-odd); }
 table.dataTable tr.even { background-color: var(--row-even); }
 .dt-top { display: flex; justify-content: space-between; align-items: center; margin: 0.25em 0; }

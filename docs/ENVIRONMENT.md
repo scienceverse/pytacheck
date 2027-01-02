@@ -62,6 +62,7 @@ means the value is a key or token, which the package never logs.
 | `LOG` | `METACHECK_LOG`, `PYTACHECK_LOG` | `log/pytacheck.log.jsonl` in the platform data folder | A file path, used as given. |
 | `MEMORY_GUARDED` | `METACHECK_MEMORY_GUARDED` | unset | Internal flag (`1`) set inside a memory-guarded child process (`_run_memory_guarded`) so it does not spawn a second guard (shared with R, `R/memory_guard.R`). No old name. |
 | `NO_SLEEP` | `METACHECK_NO_SLEEP`, `PYTACHECK_NO_SLEEP` | off | **Any** value that is not blank turns courtesy delays and backoff sleeps off, `0` included. |
+| `PACK_CHECK_TESTS` | `METACHECK_PACK_CHECK_TESTS` | unset | Internal flag (the pack's folder) set for the pytest run of a pack's own tests, so that a pack test which calls `pack_check()` does not start that run again. New, so it has no old name. |
 | `PDFTOTEXT` | `METACHECK_PDFTOTEXT`, `PYTACHECK_PDFTOTEXT` | `pdftotext` on the `PATH`, then next to the reference R | Used only if the path exists. |
 | `PRESET` | `METACHECK_PRESET`, `PYTACHECK_PRESET` | the config preset, then `metacheck::default` | `use(preset=)` in code comes first. Command line and API only. The preset's source names the variable read. |
 | `R_PARSER` | `METACHECK_R_PARSER`, `PYTACHECK_R_PARSER` | `r` if the reference R exists, else `python` | The `engine` argument comes first. |

@@ -224,7 +224,7 @@ why = "program that wrote a .bibr archive; REG-RENAME / EXTRACT-PROV"
 action = "keep"
 files = "src/metacheck/report/report.py"
 match = 'renderer: str = "pytacheck"|\("pytacheck", "quarto"\)'
-count = 3
+count = 4
 why = "public renderer value; a second spelling may be added later"
 
 [[rule]]

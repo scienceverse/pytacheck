@@ -15,7 +15,7 @@ from typing import Any
 import pandas as pd
 
 from metacheck._r import as_character, bind_rows, gsub, plural, trimws
-from metacheck._values import as_str, is_missing
+from metacheck._values import as_str, field, is_missing
 from metacheck.module import module
 from metacheck.report import collapse_section, format_ref, scroll_table
 
@@ -44,12 +44,13 @@ _DISCLAIMER = (
 )
 _CREDITS = (
     "RegCheck was developed by Jamie Cummins (<https://github.com/JamieCummins/regcheck>); "
-    "the local Ollama server bundled in metacheck is inspired by the Ollama integration work "
-    "of Matilda Fogato (<https://github.com/Matilda03/regcheck-fork>)."
+    "the use of Ollama in the local server bundled in metacheck is inspired by the work of "
+    "Matilda Fogato (<https://github.com/Matilda03/regcheck-fork>)."
 )
 
 #: judgement_label: RegCheck's judgements as report labels
 _JUDGEMENT_LABEL = {"yes": "deviation", "no": "consistent", "missing": "unclear"}
+_NO_JUDGEMENT = "no usable judgement"
 
 #: strip_refs(): RegCheck's [PAPER_0001, REG_0002] quote references
 _REFS = r"\s*\[[A-Z_0-9,; ]+\]"
@@ -178,8 +179,12 @@ def _summary(paper: Any, value: float) -> pd.DataFrame:
     )
 
 
-def _full_text(paper: Any) -> str:
-    """``paste(if (nrow(body_rows)) body_rows$text else p$text$text, collapse = " ")``."""
+def _regcheck_paper_text(paper: Any) -> str:
+    """The text of a paper for RegCheck, without the reference list (``.regcheck_paper_text()``).
+
+    Paragraphs are apart and each section's heading is on a line of its own, because
+    RegCheck splits a paper into passages at its headings.
+    """
     from metacheck.stats.core import _non_ref_text_rows
 
     body_rows = _non_ref_text_rows(paper)
@@ -190,7 +195,28 @@ def _full_text(paper: Any) -> str:
         if text is None or "text" not in text.columns:
             return ""
         rows = text
-    return " ".join("NA" if is_missing(t) else str(t) for t in rows["text"].tolist())
+    n = len(rows)
+    sections = _col(rows, "section_id") or [None] * n
+    paragraphs = _col(rows, "paragraph_id") or [None] * n
+    headers: dict[Any, Any] = {}
+    section_table = paper.get("section")
+    if section_table is not None and "section_id" in section_table.columns:
+        ids = _col(section_table, "section_id")
+        for sid, header in zip(
+            ids, _col(section_table, "header") or [None] * len(ids), strict=True
+        ):
+            headers.setdefault(sid, header)
+    out: list[str] = []
+    before: tuple[Any, Any] | None = None
+    for text, section, paragraph in zip(rows["text"].tolist(), sections, paragraphs, strict=True):
+        if before is not None:
+            out.append(" " if before == (section, paragraph) else "\n\n")
+        header = as_str(headers.get(section))
+        if (before is None or before[0] != section) and header and trimws(header):
+            out.append(f"{header}\n")
+        out.append("NA" if is_missing(text) else str(text))
+        before = (section, paragraph)
+    return "".join(out)
 
 
 def _count(j: Sequence[str | None], value: str) -> int:
@@ -201,6 +227,11 @@ def _count(j: Sequence[str | None], value: str) -> int:
     through ``na_replace`` (UPSTREAM_ISSUES U120).
     """
     return sum(v == value for v in j if v is not None)
+
+
+def _n_failed(j: Sequence[str | None]) -> int:
+    """The judgements that are none: another value than RegCheck's three, or missing."""
+    return sum(v not in _JUDGEMENT_LABEL for v in j)
 
 
 def _is_local_regcheck(client: str, base_url: str | None) -> bool:
@@ -242,16 +273,17 @@ def _is_local_regcheck(client: str, base_url: str | None) -> bool:
         `paper |> module_run("prereg_check") |> module_run("reg_check")`. If you
         run `reg_check` on its own, it runs `prereg_check` for you first.
 
-        By default the comparison uses the locally running
-        RegCheck server bundled inside metacheck with Ollama
-        (`client = "ollama"`, `http://localhost:8000`), so no text leaves your
-        machine. Set `client` to "groq", "openai" or "deepseek" to use the hosted
-        RegCheck app instead; note that this sends the full paper and
-        preregistration text to that server and the corresponding LLM provider.
-        All RegCheck servers (including a local one) require an API token in the
-        `REGCHECK_API_TOKEN` environment variable (see `?regcheck_compare`).
+        By default the comparison uses the RegCheck server bundled inside
+        metacheck, running on your own computer with Ollama (`client = "ollama"`,
+        `http://localhost:8000`; start it with `regcheck_start_local()`), so the text
+        only goes to the Ollama server you use. Set `client` to "openai", "claude",
+        "deepseek" or "qwen" to use the public RegCheck server instead; note that
+        this sends the full paper and preregistration text to that server, the
+        corresponding LLM provider and OpenAI (for the embeddings). The public server
+        requires an API key in the `REGCHECK_API_TOKEN` environment variable (see
+        `?regcheck_compare`).
 
-        Each comparison makes one LLM call per dimension and can take several
+        Each comparison makes at least one LLM call per dimension and can take several
         minutes per preregistration. The judgements are generated by a large
         language model and are presented as pointers for manual checking, never as
         automated conclusions.
@@ -261,12 +293,14 @@ def _is_local_regcheck(client: str, base_url: str | None) -> bool:
     author=["Daniel Lakens <D.Lakens@tue.nl>"],
     params={
         "paper": "a paper object or paperlist object",
-        "client": 'the LLM client RegCheck should use: "ollama" (local, default), "groq", '
-        '"openai", or "deepseek"',
+        "client": 'the LLM client RegCheck should use: "ollama" (local, default), '
+        '"openai", "claude", "deepseek", or "qwen"',
         "base_url": "the base URL of the RegCheck server (defaults to http://localhost:8000 "
-        "for ollama, the hosted RegCheck app otherwise)",
-        "dimensions": "optional data frame with columns `dimension` and `definition` to "
-        "override RegCheck's default comparison dimensions",
+        "for ollama, the public RegCheck server otherwise)",
+        "dimensions": "optional data frame with columns `dimension` and `definition`, used "
+        "instead of `dimension_set`",
+        "dimension_set": 'the RegCheck set of dimensions to compare: "psychology" (default), '
+        '"clinical", "economics", "preclinical", or "political_science"',
         "llm": "whether this check may use the language model (TRUE or FALSE); the default "
         "copies the global setting `llm_use()`. When explicitly FALSE (or when `llm_use()` "
         "is FALSE for a hosted/remote RegCheck endpoint), comparison is skipped so no "
@@ -278,6 +312,7 @@ def reg_check(
     client: str = "ollama",
     base_url: str | None = None,
     dimensions: pd.DataFrame | None = None,
+    dimension_set: str = "psychology",
     llm: bool | None = None,
 ) -> dict[str, Any]:
     """Port of inst/modules/reg_check.R::reg_check().
@@ -286,9 +321,9 @@ def reg_check(
     full text of its paper via RegCheck and reports the per-dimension
     judgements (deviation / consistent / unclear) for manual checking. A
     chained ``prereg_check`` output is reused; otherwise ``prereg_check`` is
-    run first. Failed comparisons are skipped; if all fail the light is
-    ``"fail"`` (the check could not run; metacheck returns ``"error"``, which
-    is not a traffic light, U30).
+    run first. Failed comparisons are counted and skipped, as is one in which
+    the model gave no usable judgement at all; if all fail the light is
+    ``"fail"`` (the check could not run).
     """
     from metacheck.llm import llm_use
     from metacheck.module import _module_llm_set, get_prev_outputs, module_run, use_setting
@@ -327,7 +362,10 @@ def reg_check(
     if prereg_info is None or len(prereg_info) == 0:
         return {
             "traffic_light": "na",
-            "summary_text": "No preregistrations were found to compare with the paper.",
+            "summary_text": (
+                "No preregistrations that could be read were found on the OSF or AsPredicted, "
+                "so nothing was compared with the paper."
+            ),
             "na_replace": 0,
             "summary_table": _summary(paper, 0.0),
         }
@@ -348,6 +386,7 @@ def reg_check(
 
     rc_list: list[pd.DataFrame] = []
     rc_error: str | None = None
+    rc_warnings: dict[tuple[str | None, str | None], list[str]] = {}
     ids = _col(prereg_info, "id")
     pids = _col(prereg_info, "paper_id")
     for i in range(len(prereg_info)):
@@ -359,7 +398,7 @@ def reg_check(
             p = paper[pid] if pid in paper.names else None
         else:
             p = paper
-        full_text = _full_text(p)
+        full_text = _regcheck_paper_text(p)
         prereg_text = prereg_row_text(prereg_info.iloc[[i]])
         rid = "NA" if ids[i] is None else as_character(ids[i])
 
@@ -379,13 +418,30 @@ def reg_check(
                 client=client,
                 base_url=base_url,
                 dimensions=dimensions,
+                dimension_set=dimension_set,
             )
         except Exception as e:  # R: tryCatch(error = function(e) e)
             rc_error = str(e)
             message("RegCheck comparison failed for preregistration ", rid, ": ", rc_error)
             continue
 
+        # a model that gave no usable judgement on any dimension compared nothing; this was
+        # reported as "flagged 0 potential deviations"
+        given = _judgements(_col(rc, "deviation_judgement"))
+        if len(rc) > 0 and not any(v in _JUDGEMENT_LABEL for v in given):
+            rc_error = f"the model gave {_NO_JUDGEMENT} on any dimension."
+            reason_given = next(iter(_col(rc, "deviation_information")), None)
+            if reason_given is not None:
+                rc_error += f" {reason_given}"
+            message("RegCheck comparison failed for preregistration ", rid, ": ", rc_error)
+            continue
+
         if len(rc) > 0:
+            # RegCheck's own warnings, such as almost no text in the registration
+            rc_warnings[(as_str(pid), as_str(ids[i]))] = [
+                f"**{field(w, 'title')}.** {field(w, 'message')}"
+                for w in field(rc.attrs.get("regcheck_result"), "warnings") or []
+            ]
             rc = rc.copy()
             rc["prereg_id"] = pd.Series([ids[i]] * len(rc), index=rc.index, dtype="string")
             rc["paper_id"] = pd.Series([pid] * len(rc), index=rc.index, dtype="string")
@@ -424,6 +480,8 @@ def reg_check(
         raise ValueError(f"arguments imply differing number of rows: {len(paper_col)}, {len(j)}")
     n_dev = _count(j, "yes")
     n_unclear = _count(j, "missing")
+    n_failed = _n_failed(j)
+    n_prereg_failed = len(prereg_info) - len(rc_list)
     n_prereg_compared = len(dict.fromkeys(prereg_col))
 
     # summarise(.by = "paper_id"): groups in first-appearance order
@@ -442,8 +500,22 @@ def reg_check(
             "regcheck_unclear": pd.array(
                 [_count(g, "missing") for g in groups.values()], dtype="Int64"
             ),
+            "regcheck_failed": pd.array([_n_failed(g) for g in groups.values()], dtype="Int64"),
         }
     )
+    # a paper without a preregistration has zeros; one of which every comparison failed has no
+    # row here, and is unknown (NA), not zero
+    with_prereg = {as_str(v) for v in pids}
+    none = [v for v in _paper_ids(paper) if v not in with_prereg]
+    if none:
+        zeros = {c: pd.array([0] * len(none), dtype="Int64") for c in summary_table.columns[1:]}
+        summary_table = pd.concat(
+            [
+                summary_table,
+                pd.DataFrame({"paper_id": pd.array(none, dtype="string"), **zeros}),
+            ],
+            ignore_index=True,
+        )
 
     # summary text ----
     n_rows = len(regcheck_table)
@@ -451,9 +523,18 @@ def reg_check(
         f"RegCheck compared the paper with {n_prereg_compared} "
         f"preregistration{plural(n_prereg_compared)} on {n_rows} dimension{plural(n_rows)}, "
         f"and flagged {n_dev} potential deviation{plural(n_dev)} "
-        f"({n_unclear} dimension{plural(n_unclear)} not specified in the "
-        "preregistration)."
+        f"({n_unclear} dimension{plural(n_unclear)} could not be judged from the information "
+        "in the two texts)."
     )
+    if n_failed > 0:
+        summary_text += (
+            f" The model gave {_NO_JUDGEMENT} on {n_failed} dimension{plural(n_failed)}."
+        )
+    if n_prereg_failed > 0:
+        summary_text += (
+            f" The comparison with {n_prereg_failed} other "
+            f"preregistration{plural(n_prereg_failed)} failed."
+        )
 
     # report ----
     report_intro = f"{summary_text} {_DISCLAIMER}"
@@ -486,10 +567,7 @@ def reg_check(
     prereg_sections: list[Any] = []
     for (pid, rid), rows in sections.items():
         raw = _take(report_cols["deviation_judgement"], rows)
-        labels = [
-            _JUDGEMENT_LABEL.get(v, as_character(orig)) if v is not None else None
-            for v, orig in zip(_judgements(raw), raw, strict=True)
-        ]
+        labels = [_JUDGEMENT_LABEL.get(v or "", _NO_JUDGEMENT) for v in _judgements(raw)]
         dimension = [as_str(v) for v in _take(report_cols["dimension"], rows)]
         judgement_table = _data_frame(
             {
@@ -517,6 +595,7 @@ def reg_check(
         prereg_sections.extend(
             [
                 heading,
+                *rc_warnings.get((pid, rid), []),
                 scroll_table(judgement_table),
                 *(evidence if isinstance(evidence, list) else [evidence]),
             ]
@@ -538,7 +617,6 @@ def reg_check(
     return {
         "table": regcheck_table,
         "summary_table": summary_table,
-        "na_replace": 0,
         "traffic_light": tl,
         "report": report,
         "summary_text": summary_text,

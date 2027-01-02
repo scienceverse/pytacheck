@@ -144,7 +144,7 @@ def _folder(tmp_path: Path, name: str = "study1", files: dict[str, str] | None =
     for rel, text in (FILES if files is None else files).items():
         p = root / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(text)
+        p.write_text(text, newline="\n")  # as in the zip, also on Windows
     return root
 
 
@@ -293,7 +293,14 @@ def test_the_run_record_names_the_package(tmp_path: Path, probe: str) -> None:
     archive = _zip(tmp_path)
     chain = check_package(archive, modules=[probe], record=tmp_path / "run.json")
     data = json.loads((tmp_path / "run.json").read_text())
-    assert data["package"] == {"name": "study1", "source": str(archive), "archive": True}
+    assert data["package"]["name"] == "study1"
+    assert data["package"]["source"] == str(archive)
+    assert data["package"]["archive"] is True
+    assert data["package"]["acquisition"]["source_kind"] == "archive"
+    assert data["package"]["acquisition"]["wrapper"] == "study1"
+    assert data["package"]["acquisition"]["incomplete"] is False
+    assert data["package"]["acquisition"]["manifest_files"] == len(FILES)
+    assert data["package"]["acquisition"]["archive_sha256"]
     assert data["papers"] == []
     assert data["preset"] is None
     # the temporary folder is not part of the record
@@ -304,11 +311,14 @@ def test_the_run_record_names_the_package(tmp_path: Path, probe: str) -> None:
 
     folder = _folder(tmp_path)
     chain = check_package(folder, modules=[probe])
-    assert chain.run_record.package == {
-        "name": "study1",
-        "source": str(folder),
-        "archive": False,
-    }
+    assert chain.run_record.package["name"] == "study1"
+    assert chain.run_record.package["source"] == str(folder)
+    assert chain.run_record.package["archive"] is False
+    assert chain.run_record.package["acquisition"]["source_kind"] == "folder"
+    assert (
+        chain.run_record.package["acquisition"]["manifest_sha256"]
+        == data["package"]["acquisition"]["manifest_sha256"]
+    )
     from metacheck.provenance import RunRecord
 
     assert RunRecord.read(chain.run_record.to_json()).package == chain.run_record.package

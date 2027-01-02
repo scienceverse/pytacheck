@@ -728,7 +728,7 @@ def _finish(
 
     st = resp["summary_table"].copy()
     ids = [str(p) for p in st["paper_id"].tolist()]
-    for col in ("project_without_registration", "open_ended_not_counted"):
+    for col in ("project_without_registration", "open_ended_not_counted", "aspredicted_not_read"):
         counts = (flagged or {}).get(col) or {}
         st[col] = pd.Series([int(counts.get(p, 0)) for p in ids], dtype="Int64")
     pos = {p: i for i, p in enumerate(said["paper_id"])}

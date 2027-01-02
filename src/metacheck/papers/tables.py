@@ -10,7 +10,7 @@ from typing import Any, cast
 import pandas as pd
 
 from metacheck._r.frames import bind_rows
-from metacheck._values import is_missing
+from metacheck._values import as_float, is_missing
 from metacheck.core.known_hosts import unbreak_known_hosts as _unbreak_known_hosts
 from metacheck.papers.ids import resolve
 from metacheck.papers.model import Paper, PaperList, is_paper_list
@@ -354,6 +354,35 @@ def _best_info_match_row(paper: Any) -> dict[str, Any] | None:
 
     best = max(rows, key=_rank)
     return {str(k): v for k, v in best.items()}
+
+
+def _own_info_matches(paper: Any) -> list[dict[str, Any]]:
+    """Port of ``.bibr_info_matches()``: the ``info_match`` rows that are about this very paper.
+
+    bibr scores a successful lookup of the paper's own DOI as 1, even if the returned DOI differs,
+    so both identifiers are compared (#861). The floor of 0.99 also admits the same-DOI examples in
+    bibr's 12 and 13 schema fixtures. The best score comes first.
+    """
+    from metacheck.io.bibr12 import _bibr12_doi
+
+    if not isinstance(paper, Paper):
+        return []
+    im, info = paper.get("info_match"), paper.get("info")
+    if (
+        not (isinstance(im, pd.DataFrame) and isinstance(info, pd.DataFrame) and len(info))
+        or not {"score", "doi"} <= set(im.columns)
+        or "doi" not in info.columns
+    ):
+        return []
+    rows: list[dict[str, Any]] = [{str(k): v for k, v in r.items()} for r in im.to_dict("records")]
+    own, *found = _bibr12_doi([info["doi"].iloc[0], *(r["doi"] for r in rows)])
+    scores = [None if isinstance(r["score"], str | bool) else as_float(r["score"]) for r in rows]
+    kept = [
+        (score, row)
+        for row, doi, score in zip(rows, found, scores, strict=True)
+        if own is not None and doi == own and score is not None and 0.99 <= score <= 1
+    ]
+    return [row for _, row in sorted(kept, key=lambda k: -k[0])]
 
 
 def _is_nonempty_scalar(value: Any) -> bool:

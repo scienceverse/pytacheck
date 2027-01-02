@@ -1,0 +1,1 @@
+structure(list(method = "GET", url = "https://www.psycharchives.org/rest/handle/1/2?expand=metadata,bitstreams", status_code = 404L, headers = structure(list(`content-type` = "application/json"), class = "httr2_headers"), body = charToRaw("{}"), cache = new.env(parent = emptyenv())), class = "httr2_response")

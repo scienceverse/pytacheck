@@ -490,6 +490,8 @@ def paper_write(
     save_path: str | PathLike[str] = NO_SAVE_PATH,
     schema_version: str | None = "auto",
     format: str | None = None,
+    *,
+    sidecar: bool = False,
 ) -> Path | list[Path]:
     """``paper_write()``: save paper(s) as pretty-printed JSON or ``.bibr``; returns path(s).
 
@@ -512,7 +514,9 @@ def paper_write(
       paper's extraction block (a bibr export keeps bibr as its producer and
       the time bibr extracted it) and names pytacheck as the converter. A paper
       in the older format, or read from a later 12.x, is refused.
-    * ``"13.0"``: a bibr export schema 13.0 file.
+    * ``"13.0"``: a bibr export schema 13.0 file. Pass ``sidecar=True`` to save
+      populated 12.6 fields that strict 13.0 leaves out in a companion
+      ``<stem>.v126-extras.json``.
     * ``None``: metacheck's default: the paper object as it is (in JSON mode;
       in ``"bibr"`` mode projects each paper independently using its schema).
     * ``"auto"`` (the default, a deliberate pytacheck difference: metacheck's
@@ -621,7 +625,16 @@ def paper_write(
             raise ValueError("zero-length inputs cannot be mixed with those of non-zero length")
         # R: mapply() recycles the file names over the papers
         return [
-            Path(paper_write(q, names[i % len(names)], save_dir, schema_version, format="json"))  # type: ignore[arg-type]
+            Path(
+                paper_write(  # type: ignore[arg-type]
+                    q,
+                    names[i % len(names)],
+                    save_dir,
+                    schema_version,
+                    format="json",
+                    sidecar=sidecar,
+                )
+            )
             for i, q in enumerate(paper)
         ]
     p = paper
@@ -644,7 +657,9 @@ def paper_write(
     if schema_version is not None:
         from metacheck.io.bibr12 import write_bibr12
 
-        return write_bibr12(p, path, target_version=schema_version, allow_minor=allow_minor)
+        return write_bibr12(
+            p, path, target_version=schema_version, allow_minor=allow_minor, sidecar=sidecar
+        )
     payload = orjson.dumps(
         paper_to_json(p),
         default=_json_default,

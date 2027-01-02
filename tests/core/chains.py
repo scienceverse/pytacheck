@@ -20,6 +20,7 @@ with the façade, and as one :class:`~metacheck.core.hits.Hits` chain.
 from __future__ import annotations
 
 import random
+from functools import partial
 from typing import Any
 
 import pandas as pd
@@ -177,8 +178,9 @@ def run_legacy(x: Any, chain: Chain) -> Any:
 
 
 def run_facade(x: Any, chain: Chain) -> Any:
-    """The chain on today's ``text_search()``."""
-    return _run_calls(text_search, x, chain)
+    """The chain on today's ``text_search()``, without the rows of the papers' tables, which
+    the frozen one never searched."""
+    return _run_calls(partial(text_search, tables=False), x, chain)
 
 
 def run_hits(x: Any, chain: Chain) -> pd.DataFrame:

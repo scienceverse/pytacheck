@@ -1,17 +1,37 @@
 {
 "triples": [
 [
+" \\((sd|s\\.d\\.|se|s\\.e\\.|sem|std|iqr|range|ci|[0-9.]+ ?% ?ci|%|aic|bic)\\)$",
+false,
+false
+],
+[
+"((publicly|freely|openly)[\\s-]+(available|accessible)[\\s,]+(?:(?!(from|at|in|via|on|through|for|to|by|under|with)\\b|data|cohorts?\\b|samples?\\b|records?\\b|surveys?\\b|resources?\\b|repositor)[\\w().\\/-]+[\\s,]+){0,5}?\\b(?:(soft|middle)ware|code|scripts?|workflows?|pipelines?|packages?|librar(y|ies)|toolbox(es)?|toolkits?|tools?|classifiers?|algorithms?|calculators?|apps?|applications?|web\\s?(server|app)s?|plug-?ins?|containers?|(language|foundation|deep\\s+learning|machine\\s+learning|prediction|predictive|pre-?trained)\\s+models?|LLMs?|checkpoints?|weights)\\b|\\b(?:(soft|middle)ware|code|scripts?|workflows?|pipelines?|packages?|librar(y|ies)|toolbox(es)?|toolkits?|tools?|classifiers?|algorithms?|calculators?|apps?|applications?|web\\s?(server|app)s?|plug-?ins?|containers?|(language|foundation|deep\\s+learning|machine\\s+learning|prediction|predictive|pre-?trained)\\s+models?|LLMs?|checkpoints?|weights)\\b[\\s,]+(?:(?!data|cohorts?\\b|samples?\\b|records?\\b|surveys?\\b|resources?\\b|repositor)[\\w().\\/-]+[\\s,]+){0,6}?((is|are|was|were|been|be|made)\\s+)+(publicly|freely|openly)[\\s-]+(available|accessible))",
+true,
+true
+],
+[
+"(?-i:Prolific|MTurk|Mechanical\\s+Turk|CloudResearch)",
+true,
+true
+],
+[
 "(?-i:\\bPDB\\b)",
 false,
 true
 ],
 [
-"(?:(?:[ηƞȠɳ]\\s*[²2₂]?|[ωεϵ]\\s*[²2₂])\\s*|(?<![\\w.'’-])[rRΑ-Ωα-ω]\\s+|(?<![\\wͰ-Ͽ])²\\s*|(?<=[ΩΕΗ])²\\s*|(?<=[σRrn])²(?=[pP])|[Δ∆])?\\b[pP]-?(values?|s|['’]s)?(?:[\\s_-]?(?i:adj(?:usted)?|corr(?:ected)?|uncorr(?:ected)?|unc|fwer?|fdr|bonf(?:erroni)?|holm|tukey|perm(?:uted|utation)?|boot|mcmc|int(?:eraction)?|trend|het(?:erogeneity)?|cluster|svc|anova|mantel|wilcox(?:on)?|mann.?whitney|mwu?|kruskal(?:.?wallis)?|kw|kolmogorov(?:.?smirnov)?|ks|fisher|binom(?:ial)?|chi.?(?:2|sq(?:uared?)?)|χ²?2?|lrt|wald|log.?rank|t.?test|welch|dunn|games.?howell|spearman|pearson)(?![\\w]))?\\s*(?:\\(?\\s*(?i:one|two|1|2)[\\s-]?(?i:sided|tailed)\\s*\\)?\\s*)?[=<>~≈≠≤≥≪≫]{1,2}\\s*([-−–À]\\s*\\d?\\.\\d+)",
+"(?-i:\\bProlific\\b)|\\bm-?turk\\b|mechanical turk|(?-i:\\bS(ona|ONA)\\b)|cloudresearch|course credits?|\\b(were|was)\\s+(paid|compensated|reimbursed)\\b|\\bmonetary\\s+compensation|gift\\s+(cards?|vouchers?)|\\bhonorarium\\b|received\\s+[$£€]\\s?\\d",
+true,
+true
+],
+[
+"(?:(?:[ηƞȠɳ𝛈𝜂𝜼𝝶𝞰]\\s*[²2₂]?|[ωεϵ]\\s*[²2₂])\\s*|(?<![\\w.'’-])[rRΑ-Ωα-ω]\\s+|(?<![\\wͰ-Ͽ])²\\s*|(?<=[ΩΕΗ])²\\s*|(?<=[σRrn])²(?=[pP])|[Δ∆])?\\b[pP]-?(values?|\\s+value|s|['’]s)?(?:[\\s_-]?(?i:adj(?:usted)?|corr(?:ected)?|uncorr(?:ected)?|unc|fwer?|fdr|bonf(?:erroni)?|holm|tukey|perm(?:uted|utation)?|boot|mcmc|int(?:eraction)?|trend|het(?:erogeneity)?|cluster|svc|anova|mantel|wilcox(?:on)?|mann.?whitney|mwu?|kruskal(?:.?wallis)?|kw|kolmogorov(?:.?smirnov)?|ks|fisher|binom(?:ial)?|chi.?(?:2|sq(?:uared?)?)|χ²?2?|lrt|wald|log.?rank|t.?test|welch|dunn|games.?howell|spearman|pearson)(?![\\w]))?\\s*(?:\\(?\\s*(?i:one|two|1|2)[\\s-]?(?i:sided|tailed)\\s*\\)?\\s*)?[=<>~≈≠≤≥≪≫]{1,2}\\s*([-−–À]\\s*\\d?\\.\\d+)",
 false,
 true
 ],
 [
-"(?:(?:[ηƞȠɳ]\\s*[²2₂]?|[ωεϵ]\\s*[²2₂])\\s*|(?<![\\w.'’-])[rRΑ-Ωα-ω]\\s+|(?<![\\wͰ-Ͽ])²\\s*|(?<=[ΩΕΗ])²\\s*|(?<=[σRrn])²(?=[pP])|[Δ∆])?\\b[pP]-?(values?|s|['’]s)?(?:[\\s_-]?(?i:adj(?:usted)?|corr(?:ected)?|uncorr(?:ected)?|unc|fwer?|fdr|bonf(?:erroni)?|holm|tukey|perm(?:uted|utation)?|boot|mcmc|int(?:eraction)?|trend|het(?:erogeneity)?|cluster|svc|anova|mantel|wilcox(?:on)?|mann.?whitney|mwu?|kruskal(?:.?wallis)?|kw|kolmogorov(?:.?smirnov)?|ks|fisher|binom(?:ial)?|chi.?(?:2|sq(?:uared?)?)|χ²?2?|lrt|wald|log.?rank|t.?test|welch|dunn|games.?howell|spearman|pearson)(?![\\w]))?\\s*(?:\\(?\\s*(?i:one|two|1|2)[\\s-]?(?i:sided|tailed)\\s*\\)?\\s*)?[=<>~≈≠≤≥≪≫]{1,2}\\s*(n\\.?s\\.?|\\d?\\.\\d+|[1-9](?=\\s*(?:[eE]\\s*[-−–—À⁻][\\d⁰¹²³⁴-⁹]+|[x\\*×ÂÃ]\\s*10\\s*\\^?\\s*[-−–—À⁻]\\s*[\\d⁰¹²³⁴-⁹]+))|10\\s*\\^?\\s*[-−–—À⁻]\\s*[\\d⁰¹²³⁴-⁹]+|0,\\d+(?!\\d*,\\d)|0(?=\\s*(?:[)\\];]|,(?!\\s*\\d(?!\\d*\\s*%))))|1(?=\\s*(?:[)\\];]|,(?!\\s*\\d(?!\\d*\\s*%)))|\\s*\\.(?!\\s*\\d)|\\s*$))\\s*([eE]\\s*[-−–—À⁻][\\d⁰¹²³⁴-⁹]+)?(\\s*[x\\*×ÂÃ]\\s*10\\s*\\^?\\s*[-−–—À⁻]\\s*[\\d⁰¹²³⁴-⁹]+)?",
+"(?:(?:[ηƞȠɳ𝛈𝜂𝜼𝝶𝞰]\\s*[²2₂]?|[ωεϵ]\\s*[²2₂])\\s*|(?<![\\w.'’-])[rRΑ-Ωα-ω]\\s+|(?<![\\wͰ-Ͽ])²\\s*|(?<=[ΩΕΗ])²\\s*|(?<=[σRrn])²(?=[pP])|[Δ∆])?\\b[pP]-?(values?|\\s+value|s|['’]s)?(?:[\\s_-]?(?i:adj(?:usted)?|corr(?:ected)?|uncorr(?:ected)?|unc|fwer?|fdr|bonf(?:erroni)?|holm|tukey|perm(?:uted|utation)?|boot|mcmc|int(?:eraction)?|trend|het(?:erogeneity)?|cluster|svc|anova|mantel|wilcox(?:on)?|mann.?whitney|mwu?|kruskal(?:.?wallis)?|kw|kolmogorov(?:.?smirnov)?|ks|fisher|binom(?:ial)?|chi.?(?:2|sq(?:uared?)?)|χ²?2?|lrt|wald|log.?rank|t.?test|welch|dunn|games.?howell|spearman|pearson)(?![\\w]))?\\s*(?:\\(?\\s*(?i:one|two|1|2)[\\s-]?(?i:sided|tailed)\\s*\\)?\\s*)?[=<>~≈≠≤≥≪≫]{1,2}\\s*(n\\.?s\\.?|\\d?\\.\\d+|[1-9](?:,\\d+)?(?=\\s*(?:[eE]\\s*[-−–—À⁻][\\d⁰¹²³⁴-⁹]+|[x\\*×ÂÃ]\\s*10\\s*\\^?\\s*[-−–—À⁻]\\s*[\\d⁰¹²³⁴-⁹]+))|10\\s*\\^?\\s*[-−–—À⁻]\\s*[\\d⁰¹²³⁴-⁹]+|0,\\d+(?!\\d*,\\d)|0(?=\\s*(?:[)\\];]|,(?!\\s*\\d(?!\\d*\\s*%))))|1(?=\\s*(?:[)\\];]|,(?!\\s*\\d(?!\\d*\\s*%)))|\\s*\\.(?!\\s*\\d)|\\s*$))\\s*([eE]\\s*[-−–—À⁻][\\d⁰¹²³⁴-⁹]+)?(\\s*[x\\*×ÂÃ]\\s*10\\s*\\^?\\s*[-−–—À⁻]\\s*[\\d⁰¹²³⁴-⁹]+)?",
 false,
 true
 ],
@@ -146,13 +166,38 @@ true,
 false
 ],
 [
+"(?<!\\w)(?:[nN]\\.\\s?[sS]|ns|NS)(?!\\w)",
+false,
+true
+],
+[
 "(?<!no\\s)\\b(individual|patient|participant|person)-level\\s+(data|records)|\\b(patients|participants|individuals|adults|children|women|men|respondents)\\s+(were|was)\\s+(included|identified|eligible|excluded|followed|enrolled)|\\bcohort\\s+of\\s+[\\d,]+\\s+\\w+|\\b(health|medical|hospital|clinical)\\s+records\\s+of\\b|\\blinked\\s+(records|data)",
 true,
 true
 ],
 [
-"(?<!sub)marginal(?:ly)?\\s+(?:(?:above\\s+the\\s+threshold\\s+for|failed\\s+to\\s+(?:be|reach)|and\\s+probably\\s+not|short\\s+of|or\\s+not|or\\s+non-?|but\\s+not|and\\s+not|above|below|over|under|outside|not)\\s*)?(?:the\\s+)?(?:levels?\\s+of\\s+)?(?:statistical(?:ly)?\\s+)?(?:non-?)?significan\\w*|\\btrend(?:s|ed|ing)?\\s+(?:towards?|to)\\s+(?:statistical(?:ly)?\\s+)?significan\\w*|\\b(?:a|the)\\s+trend\\s+(?:of|for)\\s+(?:statistical(?:ly)?\\s+)?significan\\w*|\\btrend(?:-|\\s)?level\\s+(?:statistical(?:ly)?\\s+)?significan\\w*|\\btrending\\s+(?:towards?\\s+)?(?:statistical(?:ly)?\\s+)?significan\\w*|\\bapproach(?:ed|ing)\\s+(?:a\\s+|the\\s+)?(?:(?:conventional|nominal|genome-?wide|traditional)\\s+)?(?:levels?\\s+of\\s+)?(?:statistical(?:ly)?\\s+)?significan\\w*|\\bapproach(?:es)?\\s+(?:statistical(?:ly)?\\s+)?significance\\b(?!\\s+test)|\\bborderline\\s+(?:of\\s+)?(?:the\\s+)?(?:statistical(?:ly)?\\s+)?(?:non-?)?significan\\w*|\\bborder(?:ed|ing)?\\s+(?:on|at|of|to)\\s+(?:the\\s+)?(?:level\\s+of\\s+)?(?:statistical(?:ly)?\\s+)?significan\\w*|\\bborder(?:ed|ing)\\s+(?:statistical(?:ly)?\\s+)?significance\\b|\\balmost\\s+(?:reach(?:ed|ing)?\\s+|achiev(?:ed|ing)\\s+|attain(?:ed|ing)\\s+)?(?:statistical(?:ly)?\\s+)?significan\\w*|\\bclose\\s+to\\s+(?:reaching\\s+|achieving\\s+|being\\s+|be\\s+)?(?:the\\s+)?(?:statistical(?:ly)?\\s+)?significan\\w*",
+"(?<!sub)marginal(?:ly)?[-\\s]+(?:(?:above\\s+the\\s+threshold\\s+for|failed\\s+to\\s+(?:be|reach)|and\\s+probably\\s+not|short\\s+of|or\\s+not|or\\s+non-?|but\\s+not|and\\s+not|above|below|over|under|outside|not)\\s*)?(?:the\\s+)?(?:levels?\\s+of\\s+)?(?:statistical(?:ly)?[-\\s]+)?(?:non-?)?significan\\w*|\\(marginal(?:ly)?\\)\\s+significan\\w*|\\btrend(?:s|ed|ing)?\\s+(?:towards?|to)\\s+(?:statistical(?:ly)?[-\\s]+)?significan\\w*|\\b(?:a|the)\\s+trend\\s+(?:of|for)\\s+(?:statistical(?:ly)?[-\\s]+)?significan\\w*|\\btrend(?:-|\\s)?level\\s+(?:statistical(?:ly)?[-\\s]+)?significan\\w*|\\btrending[-\\s]+(?:towards?\\s+)?(?:statistical(?:ly)?[-\\s]+)?significan\\w*|\\bapproach(?:ed|ing)\\s+(?:a\\s+|the\\s+)?(?:(?:conventional|nominal|genome-?wide|traditional)\\s+)?(?:levels?\\s+of\\s+)?(?:statistical(?:ly)?[-\\s]+)?significan\\w*|\\bapproach(?:es)?\\s+(?:(?:the\\s+)?(?:conventional|nominal|traditional|standard|accepted)\\s+(?:levels?\\s+of\\s+)?)?(?:statistical(?:ly)?[-\\s]+)?significance\\b(?!\\s+test)|\\bapproach(?:e[ds]|ing)?,?\\s+(?:or\\s+reach(?:ed|ing)?|(?:but|yet|although|though|without)\\s+[^.;]{0,30}?\\b(?:reach|achiev|attain|me[et]t|cross|surpass)\\w*),?\\s+(?:(?:the|a|an|any|be|being|to|of|for|reach(?:ed|ing)?|achiev(?:e|ed|ing)|attain(?:ed|ing)?|meet(?:ing)?|conventional|traditional|standard|accepted|acceptable|usual|nominal|formal|two-tailed|threshold|criterion|cut-?off|levels?|limits?|boundary|margin)\\s+){0,6}(?:statistical(?:ly)?[-\\s]+)?significan\\w*|\\bapproached,?\\s+but\\s+(?:was|were|did)?\\s*not\\s+(?:statistical(?:ly)?[-\\s]+)?significan\\w*|\\bborderline[-\\s]+(?:of\\s+)?(?:the\\s+)?(?:statistical(?:ly)?[-\\s]+)?(?:non-?)?significan\\w*|\\bborder(?:ed|ing)?\\s+(?:on|at|of|to)\\s+(?:the\\s+)?(?:level\\s+of\\s+)?(?:statistical(?:ly)?[-\\s]+)?significan\\w*|\\bborder(?:ed|ing)\\s+(?:statistical(?:ly)?[-\\s]+)?significance\\b|\\balmost[-\\s]+(?:reach(?:ed|ing)?\\s+|achiev(?:ed|ing)\\s+|attain(?:ed|ing)\\s+)?(?:statistical(?:ly)?[-\\s]+)?significan\\w*|\\bclose[-\\s]+to[-\\s]+(?:reaching\\s+|achieving\\s+|being\\s+|be\\s+)?(?:the\\s+)?(?:statistical(?:ly)?[-\\s]+)?significan\\w*|(?:\\bclose\\s+to(?=\\s+(?:reaching|attaining|achieving|conventional|traditional|standard|the))|\\bnear(?:ly|ing|ed|s)?|\\b(?:verge|brink|cusp|edge|fringes?|margins?)\\s+of|\\bverg(?:ed|es|ing)\\s+on|\\b(?:just|narrowly|barely|slightly|closely|only)\\s+(?:short\\s+of|shy\\s+of|miss(?:ed|es|ing)|fail(?:ed|s|ing)|escaped|outside(?:\\s+of)?|above|beyond)|(?:\\bnot|n't)\\s+quite)[-\\s]+(?:(?:the|a|an|any|be|being|to|of|for|reach(?:ed|ing)?|achiev(?:e|ed|ing)|attain(?:ed|ing)?|meet(?:ing)?|conventional|traditional|standard|accepted|acceptable|usual|nominal|formal|two-tailed|threshold|criterion|cut-?off|levels?|limits?|boundary|margin)\\s+){0,6}(?:statistical(?:ly)?[-\\s]+)?(?:non-?|in)?signi(?:fi|ﬁ)can\\w*|\\btend(?:ency|encies|ed|ing)\\s+(?:towards?|to)\\s+(?:be\\s+)?(?:statistical(?:ly)?[-\\s]+)?significan(?:ce|t)\\b(?=\\s*[.,;()])|\\bnon-?\\s?significant\\)?\\s+(?:(?!linear|quadratic|cubic)\\w+\\s+)?(?:trends?\\s+(?:towards?|for|to|in\\s+the)|tendenc(?:y|ies))\\b|\\bnon-?\\s?significant\\)?\\s+trend\\b|\\b(?:just|barely)\\s+(?:not|non-?)\\s*(?:statistical(?:ly)?[-\\s]+)?significan\\w*|\\bmarginally\\s+(?:\\w+ly\\s+)?(?:associated|correlated|predict(?:s|ed|ing)?|interact(?:s|ed|ing)?|moderated|mediated)\\b|(?<!sub)(?<!average\\s)\\b(?:marginal|borderline)\\s+(?:(?:two|three|four|[234])-way\\s+)?(?:main\\s+effects?|simple\\s+effects?|interactions?)\\b(?!\\s+components?)|\\b(?:effects?|interactions?|differences?|contrasts?|correlations?|associations?)(?!\\s+sizes?)\\s+(?:\\w+\\s+){0,6}?(?:was|were|being)\\s+(?:(?:only|also|again|just|at\\s+best|statistically)\\s+)?(?:marginal|borderline)\\b(?!\\s+(?:in|to|for|compared|given)\\b)|(?:(?<!sub)(?<!average\\s)\\bmarginal(?:ly)?\\b(?!\\s*(?:=|(?:\\([^)]*\\)\\s*)?and\\s+conditional))(?!\\s+(?:means?|r2|r²|distributions?|likelihood|posterior|homogeneity|estimated\\s+means?)\\b)|\\bborderline\\b(?!\\s+(?:personality|disorder|cases?|patients?))|(?<!linear\\s)(?<!quadratic\\s)(?<!cubic\\s)(?<!time\\s)(?<!temporal\\s)(?<!significant\\s)(?<!general\\s)(?<!overall\\s)(?<!for\\s)\\btrends?\\b(?!\\s+(?:analys|tests?|lines?|over|(?:was|were)\\s+significant))|\\btrend(?:ed|ing)\\s+(?:towards?|to|in)\\b|\\btrending\\b|\\btrend[-\\s]level\\b|\\btended\\s+(?:to|towards?|for|\\()|\\b(?:a|only|slight|weak|clear|statistical|similar)\\s+tendency\\b(?!\\s+(?:to|for|towards?)\\b)|(?<!\\bthe\\s)(?<!\\btheir\\s)(?<!\\bhis\\s)(?<!\\bher\\s)(?<!\\bits\\s)(?<!\\bour\\s)(?<!['’]\\s)(?<!\\bgeneral\\s)(?<!\\bgreater\\s)\\btendency\\s+(?:to|towards?|for)\\b|\\b(?:was|show(?:ed|s)?)\\s+the\\s+tendency\\s+(?:to|towards?|for)\\b|\\bmiss(?:ed|es)\\s+(?:[\\w-]+\\s+){0,5}?significance\\b)(?:(?!(?<!²)(?<!²\\s)\\bp(?:s|[-\\s]*values?|[-_]?(?:adj|corr|fdr|fwe|bonf|holm|tukey))?\\s*(?:=|<|>|≤|≥|of|was)\\s*0?\\s?\\.\\s?\\d|(?-i:(?:\\w{4}|\\))\\.\\s+[A-Z])).)*?(?<![*∗⁎†‡+#])(?<![*∗⁎†‡+#]\\s)(?<!²)(?<!²\\s)\\bp(?:s|[-\\s]*values?|[-_]?(?:adj|corr|fdr|fwe|bonf|holm|tukey))?\\s*(?:(?:=|≤|of|was)\\s*0?\\s?\\.\\s?(?:050*(?!\\d)|(?:0[6-9]\\d*|05\\d*[1-9]\\d*|10*)(?!\\d))|<\\s*0?\\s?\\.\\s?(?:0[6-9]\\d*|05\\d*[1-9]\\d*|10*)(?!\\d))",
 true,
+true
+],
+[
+"(?=.*(anova|analysis of variance))(?=.*(1|one)[- ]?(way|factor))",
+false,
+true
+],
+[
+"(?=.*\\bt(?:[- ]?tests?)?\\b)(?=.*(one|1|single)[- ]?sample)",
+false,
+true
+],
+[
+"(?=.*\\bt(?:[- ]?tests?)?\\b)(?=.*(paired|dependent|within[- ]?subjects?|repeated[- ]?measures?|matched))",
+false,
+true
+],
+[
+"(?=.*\\bt(?:[- ]?tests?)?\\b)(?=.*(unpaired|independent|two[- ]?samples?|between[- ]?(subjects?|groups?)|welch))",
+false,
 true
 ],
 [
@@ -181,7 +226,7 @@ false,
 true
 ],
 [
-"(F(?i)unding disclosure(|s)(?-i)(|:|\\.)|F(?i)inancial disclosure(|s)(?-i)(|:|\\.)|F(?i)inancial declaration(|s)(?-i)(|:|\\.)|F(?i)inancial (&|and) competing interests disclosure(|s)(?-i)(|:|\\.)|F(?i)inancial (&|and) competing interests declaration(|s)(?-i)(|:|\\.)|D(?i)isclosure(|s)(?-i)(|:|\\.)|D(?i)eclaration(|s)(?-i)(|:|\\.))[a-zA-Z0-9\\s,()\\[\\]/:-]*([Ff]unding\\b|[Ff]unds\\b|[Ss]elf-funding\\b|[Ff]und support(|s)\\b|[Ss]upport\\b|[Ss]ponsorship\\b|\\b[Aa]id\\b|[Rr]esources\\b|[Ff]inancial support(|s)\\b|[Ff]inancial source(|s)\\b|[Ff]inancial or other support(|s)\\b|[Ff]inancial assistance\\b|[Ff]inancial aid(|s)\\b|[Ff]inancial sponsorship(|s)\\b|[Ff]inancial support(|s) and sponsorship(|s)\\b|[Gg]rant support(|s)\\b|[Gg]rant assistance\\b|[Gg]rant aid(|s)\\b|[Gg]rant sponsorship(|s)\\b|[Gg]rant(|s)\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|[Ss]cholar(|s|ship|ships)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)",
+"(F(?i)unding disclosure(|s)(?-i)(|:|\\.)|F(?i)inancial disclosure(|s)(?-i)(|:|\\.)|F(?i)inancial declaration(|s)(?-i)(|:|\\.)|F(?i)inancial (&|and) competing interests disclosure(|s)(?-i)(|:|\\.)|F(?i)inancial (&|and) competing interests declaration(|s)(?-i)(|:|\\.)|D(?i)isclosure(|s)(?-i)(|:|\\.)|D(?i)eclaration(|s)(?-i)(|:|\\.))[a-zA-Z0-9\\s,()\\[\\]/:-]*([Ff]unding\\b|[Ff]unds\\b|[Ss]elf-funding\\b|[Ff]und support(|s)\\b|[Ss]upport\\b|[Ss]ponsorship\\b|\\b[Aa]id\\b|[Rr]esources\\b|[Ff]inancial support(|s)\\b|[Ff]inancial source(|s)\\b|[Ff]inancial or other support(|s)\\b|[Ff]inancial assistance\\b|[Ff]inancial aid(|s)\\b|[Ff]inancial sponsorship(|s)\\b|[Ff]inancial support(|s) and sponsorship(|s)\\b|\\b[Gg]rant support(|s)\\b|\\b[Gg]rant assistance\\b|\\b[Gg]rant aid(|s)\\b|\\b[Gg]rant sponsorship(|s)\\b|\\b[Gg]rants\\b|\\bgrant\\b|\\bGrant(?! (?!(No|Nos|Nr|Numbers?|Ref|Reference|Agreement|Contract|Awards?|Holders?|Recipients?|Programs?|Programme|Projects?|Scheme|Agency|Council|Commission|Foundation|Funds?|Funding|Challenges?|Support|Sponsor|Sponsorship|Assistance|Aid|In|From|By)\\b)[A-Z][a-z]+\\b(?!( \\w+){0,3}[ -][A-Z]{0,4}[0-9]{2}))\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|(?<!Google )(?<!Semantic )Scholar(|s)\\b|[Ss]cholarship(|s)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)",
 false,
 true
 ],
@@ -191,7 +236,7 @@ false,
 true
 ],
 [
-"(F(?i)unding(?-i)|F(?i)unding/Support(?-i)|F(?i)unding source(|s)(?-i)|S(?i)ource(|s) of funding(?-i)|F(?i)unding source(|s) for the stud(y|ies)(?-i)|F(?i)unding information(?-i)|F(?i)unding statement(|s)(?-i)|S(?i)upport statement(|s)(?-i)|S(?i)ource(|s) of support(|s)(?-i)|S(?i)ource(|s) of funding(?-i)|F(?i)unding and (|potential )(conflict(|s)|competing) (|of )interest(|s)(?-i)|F(?i)inancial support(|s)(?-i)|F(?i)inancial source(|s)(?-i)|S(?i)ource(|s) of financial support(|s)(?-i)|F(?i)inancial or other support(|s)(?-i)|F(?i)inancial assistance(?-i)|F(?i)inancial aid(?-i)|F(?i)inancial sponsorship(|s)(?-i)|F(?i)inancial support(|s) and sponsorship(|s)(?-i)|F(?i)inancial source(|s) for the stud(y|ies)(?-i)|F(?i)inancial information(?-i)|F(?i)inancial statement(|s)(?-i)|F(?i)inanciamento(?-i)|G(?i)rant(|s)(?-i)|G(?i)rant sponsor(|s|ship(|s))(?-i)|G(?i)rant support(|s)(?-i)|G(?i)rant assistance(?-i)|G(?i)rant aid(|s)(?-i)) [A-Z]",
+"(F(?i)unding(?-i)|F(?i)unding/Support(?-i)|F(?i)unding source(|s)(?-i)|S(?i)ource(|s) of funding(?-i)|F(?i)unding source(|s) for the stud(y|ies)(?-i)|F(?i)unding information(?-i)|F(?i)unding statement(|s)(?-i)|S(?i)upport statement(|s)(?-i)|S(?i)ource(|s) of support(|s)(?-i)|S(?i)ource(|s) of funding(?-i)|F(?i)unding and (|potential )(conflict(|s)|competing) (|of )interest(|s)(?-i)|F(?i)inancial support(|s)(?-i)|F(?i)inancial source(|s)(?-i)|S(?i)ource(|s) of financial support(|s)(?-i)|F(?i)inancial or other support(|s)(?-i)|F(?i)inancial assistance(?-i)|F(?i)inancial aid(?-i)|F(?i)inancial sponsorship(|s)(?-i)|F(?i)inancial support(|s) and sponsorship(|s)(?-i)|F(?i)inancial source(|s) for the stud(y|ies)(?-i)|F(?i)inancial information(?-i)|F(?i)inancial statement(|s)(?-i)|F(?i)inanciamento(?-i)|\\bG(?i)rants(?-i)|\\bG(?i)rant(?-i)(?! (?!(No|Nos|Nr|Numbers?|Ref|Reference|Agreement|Contract|Awards?|Holders?|Recipients?|Programs?|Programme|Projects?|Scheme|Agency|Council|Commission|Foundation|Funds?|Funding|Challenges?|Support|Sponsor|Sponsorship|Assistance|Aid|In|From|By)\\b)[A-Z][a-z]+\\b(?!( \\w+){0,3}[ -][A-Z]{0,4}[0-9]{2}))|\\bG(?i)rant sponsor(|s|ship(|s))(?-i)|\\bG(?i)rant support(|s)(?-i)|\\bG(?i)rant assistance(?-i)|\\bG(?i)rant aid(|s)(?-i)) [A-Z]",
 false,
 true
 ],
@@ -211,12 +256,12 @@ false,
 true
 ],
 [
-"(N(?i)o(?-i)\\b|N(?i)il(?-i)\\b|N(?i)one(?-i)\\b|N(?i)othing(?-i)\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Ff]unding\\b|[Ff]unds\\b|[Ss]elf-funding\\b|[Ff]und support(|s)\\b|[Ss]upport\\b|[Ss]ponsorship\\b|\\b[Aa]id\\b|[Rr]esources\\b|[Ff]inancial support(|s)\\b|[Ff]inancial source(|s)\\b|[Ff]inancial or other support(|s)\\b|[Ff]inancial assistance\\b|[Ff]inancial aid(|s)\\b|[Ff]inancial sponsorship(|s)\\b|[Ff]inancial support(|s) and sponsorship(|s)\\b|[Gg]rant support(|s)\\b|[Gg]rant assistance\\b|[Gg]rant aid(|s)\\b|[Gg]rant sponsorship(|s)\\b|[Gg]rant(|s)\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|[Ss]cholar(|s|ship|ships)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Rr]eceived\\b|[Aa]ccepted\\b|[Aa]cquired\\b|[Pp]rovided\\b|[Gg]ranted\\b|[Aa]warded\\b|[Gg]iven\\b|[Oo]ffered\\b|[Aa]llotted\\b|[Dd]isclosed\\b|[Dd]eclared\\b|[Ss]upplied\\b|[Pp]resented\\b)",
+"(N(?i)o(?-i)\\b|N(?i)il(?-i)\\b|N(?i)one(?-i)\\b|N(?i)othing(?-i)\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Ff]unding\\b|[Ff]unds\\b|[Ss]elf-funding\\b|[Ff]und support(|s)\\b|[Ss]upport\\b|[Ss]ponsorship\\b|\\b[Aa]id\\b|[Rr]esources\\b|[Ff]inancial support(|s)\\b|[Ff]inancial source(|s)\\b|[Ff]inancial or other support(|s)\\b|[Ff]inancial assistance\\b|[Ff]inancial aid(|s)\\b|[Ff]inancial sponsorship(|s)\\b|[Ff]inancial support(|s) and sponsorship(|s)\\b|\\b[Gg]rant support(|s)\\b|\\b[Gg]rant assistance\\b|\\b[Gg]rant aid(|s)\\b|\\b[Gg]rant sponsorship(|s)\\b|\\b[Gg]rants\\b|\\bgrant\\b|\\bGrant(?! (?!(No|Nos|Nr|Numbers?|Ref|Reference|Agreement|Contract|Awards?|Holders?|Recipients?|Programs?|Programme|Projects?|Scheme|Agency|Council|Commission|Foundation|Funds?|Funding|Challenges?|Support|Sponsor|Sponsorship|Assistance|Aid|In|From|By)\\b)[A-Z][a-z]+\\b(?!( \\w+){0,3}[ -][A-Z]{0,4}[0-9]{2}))\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|(?<!Google )(?<!Semantic )Scholar(|s)\\b|[Ss]cholarship(|s)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Rr]eceived\\b|[Aa]ccepted\\b|[Aa]cquired\\b|[Pp]rovided\\b|[Gg]ranted\\b|[Aa]warded\\b|[Gg]iven\\b|[Oo]ffered\\b|[Aa]llotted\\b|[Dd]isclosed\\b|[Dd]eclared\\b|[Ss]upplied\\b|[Pp]resented\\b)",
 false,
 true
 ],
 [
-"(N(?i)o(?-i)\\b|N(?i)il(?-i)\\b|N(?i)one(?-i)\\b|N(?i)othing(?-i)\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(info(|rmation)\\b\\b|detail(|s)\\b|particulars\\b|data\\b\\b|material\\b\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(of\\b|about\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Ff]unding\\b|[Ff]unds\\b|[Ss]elf-funding\\b|[Ff]und support(|s)\\b|[Ss]upport\\b|[Ss]ponsorship\\b|\\b[Aa]id\\b|[Rr]esources\\b|[Ff]inancial support(|s)\\b|[Ff]inancial source(|s)\\b|[Ff]inancial or other support(|s)\\b|[Ff]inancial assistance\\b|[Ff]inancial aid(|s)\\b|[Ff]inancial sponsorship(|s)\\b|[Ff]inancial support(|s) and sponsorship(|s)\\b|[Gg]rant support(|s)\\b|[Gg]rant assistance\\b|[Gg]rant aid(|s)\\b|[Gg]rant sponsorship(|s)\\b|[Gg]rant(|s)\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|[Ss]cholar(|s|ship|ships)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(is\\b|are\\b|was\\b|were\\b|been\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Rr]eceived\\b|[Aa]ccepted\\b|[Aa]cquired\\b|[Pp]rovided\\b|[Gg]ranted\\b|[Aa]warded\\b|[Gg]iven\\b|[Oo]ffered\\b|[Aa]llotted\\b|[Dd]isclosed\\b|[Dd]eclared\\b|[Ss]upplied\\b|[Pp]resented\\b)",
+"(N(?i)o(?-i)\\b|N(?i)il(?-i)\\b|N(?i)one(?-i)\\b|N(?i)othing(?-i)\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(info(|rmation)\\b\\b|detail(|s)\\b|particulars\\b|data\\b\\b|material\\b\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(of\\b|about\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Ff]unding\\b|[Ff]unds\\b|[Ss]elf-funding\\b|[Ff]und support(|s)\\b|[Ss]upport\\b|[Ss]ponsorship\\b|\\b[Aa]id\\b|[Rr]esources\\b|[Ff]inancial support(|s)\\b|[Ff]inancial source(|s)\\b|[Ff]inancial or other support(|s)\\b|[Ff]inancial assistance\\b|[Ff]inancial aid(|s)\\b|[Ff]inancial sponsorship(|s)\\b|[Ff]inancial support(|s) and sponsorship(|s)\\b|\\b[Gg]rant support(|s)\\b|\\b[Gg]rant assistance\\b|\\b[Gg]rant aid(|s)\\b|\\b[Gg]rant sponsorship(|s)\\b|\\b[Gg]rants\\b|\\bgrant\\b|\\bGrant(?! (?!(No|Nos|Nr|Numbers?|Ref|Reference|Agreement|Contract|Awards?|Holders?|Recipients?|Programs?|Programme|Projects?|Scheme|Agency|Council|Commission|Foundation|Funds?|Funding|Challenges?|Support|Sponsor|Sponsorship|Assistance|Aid|In|From|By)\\b)[A-Z][a-z]+\\b(?!( \\w+){0,3}[ -][A-Z]{0,4}[0-9]{2}))\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|(?<!Google )(?<!Semantic )Scholar(|s)\\b|[Ss]cholarship(|s)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(is\\b|are\\b|was\\b|were\\b|been\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Rr]eceived\\b|[Aa]ccepted\\b|[Aa]cquired\\b|[Pp]rovided\\b|[Gg]ranted\\b|[Aa]warded\\b|[Gg]iven\\b|[Oo]ffered\\b|[Aa]llotted\\b|[Dd]isclosed\\b|[Dd]eclared\\b|[Ss]upplied\\b|[Pp]resented\\b)",
 false,
 true
 ],
@@ -236,27 +281,27 @@ false,
 true
 ],
 [
-"(This\\b|These\\b|The\\b|Our\\b|All\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(author(|s|\\(s\\))\\b|researcher(|s|\\(s\\))\\b|investigator(|s|\\(s\\))\\b|scientist(|s|\\(s\\))\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Ff]und(|s)\\b|[Ff]unding\\b|[Ss]elf-funding\\b|[Ff]inancial support(|s)\\b|[Ff]inancial source(|s)\\b|[Ff]inancial or other support(|s)\\b|[Ff]inancial assistance\\b|[Ff]inancial aid(|s)\\b|[Ff]inancial sponsorship(|s)\\b|[Ff]inancial support(|s) and sponsorship(|s)\\b|[Gg]rant support(|s)\\b|[Gg]rant assistance\\b|[Gg]rant aid(|s)\\b|[Gg]rant sponsorship(|s)\\b|[Gg]rant(|s)\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|[Ss]cholar(|s|ship|ships)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)",
+"(This\\b|These\\b|The\\b|Our\\b|All\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(author(|s|\\(s\\))\\b|researcher(|s|\\(s\\))\\b|investigator(|s|\\(s\\))\\b|scientist(|s|\\(s\\))\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Ff]und(|s)\\b|[Ff]unding\\b|[Ss]elf-funding\\b|[Ff]inancial support(|s)\\b|[Ff]inancial source(|s)\\b|[Ff]inancial or other support(|s)\\b|[Ff]inancial assistance\\b|[Ff]inancial aid(|s)\\b|[Ff]inancial sponsorship(|s)\\b|[Ff]inancial support(|s) and sponsorship(|s)\\b|\\b[Gg]rant support(|s)\\b|\\b[Gg]rant assistance\\b|\\b[Gg]rant aid(|s)\\b|\\b[Gg]rant sponsorship(|s)\\b|\\b[Gg]rants\\b|\\bgrant\\b|\\bGrant(?! (?!(No|Nos|Nr|Numbers?|Ref|Reference|Agreement|Contract|Awards?|Holders?|Recipients?|Programs?|Programme|Projects?|Scheme|Agency|Council|Commission|Foundation|Funds?|Funding|Challenges?|Support|Sponsor|Sponsorship|Assistance|Aid|In|From|By)\\b)[A-Z][a-z]+\\b(?!( \\w+){0,3}[ -][A-Z]{0,4}[0-9]{2}))\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|(?<!Google )(?<!Semantic )Scholar(|s)\\b|[Ss]cholarship(|s)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)",
 false,
 true
 ],
 [
-"(This\\b|These\\b|The\\b|Our\\b|All\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(author(|s|\\(s\\))\\b|researcher(|s|\\(s\\))\\b|investigator(|s|\\(s\\))\\b|scientist(|s|\\(s\\))\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(have\\b|has\\b|had\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Nn]o\\b|[Nn]il\\b|[Nn]one\\b|[Nn]othing\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Ff]unding\\b|[Ff]unds\\b|[Ss]elf-funding\\b|[Ff]und support(|s)\\b|[Ss]upport\\b|[Ss]ponsorship\\b|\\b[Aa]id\\b|[Rr]esources\\b|[Ff]inancial support(|s)\\b|[Ff]inancial source(|s)\\b|[Ff]inancial or other support(|s)\\b|[Ff]inancial assistance\\b|[Ff]inancial aid(|s)\\b|[Ff]inancial sponsorship(|s)\\b|[Ff]inancial support(|s) and sponsorship(|s)\\b|[Gg]rant support(|s)\\b|[Gg]rant assistance\\b|[Gg]rant aid(|s)\\b|[Gg]rant sponsorship(|s)\\b|[Gg]rant(|s)\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|[Ss]cholar(|s|ship|ships)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)",
+"(This\\b|These\\b|The\\b|Our\\b|All\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(author(|s|\\(s\\))\\b|researcher(|s|\\(s\\))\\b|investigator(|s|\\(s\\))\\b|scientist(|s|\\(s\\))\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(have\\b|has\\b|had\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Nn]o\\b|[Nn]il\\b|[Nn]one\\b|[Nn]othing\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Ff]unding\\b|[Ff]unds\\b|[Ss]elf-funding\\b|[Ff]und support(|s)\\b|[Ss]upport\\b|[Ss]ponsorship\\b|\\b[Aa]id\\b|[Rr]esources\\b|[Ff]inancial support(|s)\\b|[Ff]inancial source(|s)\\b|[Ff]inancial or other support(|s)\\b|[Ff]inancial assistance\\b|[Ff]inancial aid(|s)\\b|[Ff]inancial sponsorship(|s)\\b|[Ff]inancial support(|s) and sponsorship(|s)\\b|\\b[Gg]rant support(|s)\\b|\\b[Gg]rant assistance\\b|\\b[Gg]rant aid(|s)\\b|\\b[Gg]rant sponsorship(|s)\\b|\\b[Gg]rants\\b|\\bgrant\\b|\\bGrant(?! (?!(No|Nos|Nr|Numbers?|Ref|Reference|Agreement|Contract|Awards?|Holders?|Recipients?|Programs?|Programme|Projects?|Scheme|Agency|Council|Commission|Foundation|Funds?|Funding|Challenges?|Support|Sponsor|Sponsorship|Assistance|Aid|In|From|By)\\b)[A-Z][a-z]+\\b(?!( \\w+){0,3}[ -][A-Z]{0,4}[0-9]{2}))\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|(?<!Google )(?<!Semantic )Scholar(|s)\\b|[Ss]cholarship(|s)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)",
 false,
 true
 ],
 [
-"(We\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Tt]hank(|ful)\\b|[Aa]cknowledge\\b|[Dd]isclose\\b|[Gg]rateful\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Ff]inancial support(|s)\\b|[Ff]inancial source(|s)\\b|[Ff]inancial or other support(|s)\\b|[Ff]inancial assistance\\b|[Ff]inancial aid(|s)\\b|[Ff]inancial sponsorship(|s)\\b|[Ff]inancial support(|s) and sponsorship(|s)\\b|[Gg]rant support(|s)\\b|[Gg]rant assistance\\b|[Gg]rant aid(|s)\\b|[Gg]rant sponsorship(|s)\\b|for supporting\\b)",
+"(We\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Tt]hank(|ful)\\b|[Aa]cknowledge\\b|[Dd]isclose\\b|[Gg]rateful\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Ff]inancial support(|s)\\b|[Ff]inancial source(|s)\\b|[Ff]inancial or other support(|s)\\b|[Ff]inancial assistance\\b|[Ff]inancial aid(|s)\\b|[Ff]inancial sponsorship(|s)\\b|[Ff]inancial support(|s) and sponsorship(|s)\\b|\\b[Gg]rant support(|s)\\b|\\b[Gg]rant assistance\\b|\\b[Gg]rant aid(|s)\\b|\\b[Gg]rant sponsorship(|s)\\b|for supporting\\b)",
 false,
 true
 ],
 [
-"([Ff]unded\\b|[Ss]elf-funded\\b|[Ff]inanced\\b|[Ss]upported\\b|[Ss]ponsored\\b|[Rr]esourced\\b|[Aa]ided\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(by\\b|from\\b|within\\b|under\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Gg]rant(|s)\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|[Ss]cholar(|s|ship|ships)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)",
+"([Ff]unded\\b|[Ss]elf-funded\\b|[Ff]inanced\\b|[Ss]upported\\b|[Ss]ponsored\\b|[Rr]esourced\\b|[Aa]ided\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(by\\b|from\\b|within\\b|under\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(\\b[Gg]rants\\b|\\bgrant\\b|\\bGrant(?! (?!(No|Nos|Nr|Numbers?|Ref|Reference|Agreement|Contract|Awards?|Holders?|Recipients?|Programs?|Programme|Projects?|Scheme|Agency|Council|Commission|Foundation|Funds?|Funding|Challenges?|Support|Sponsor|Sponsorship|Assistance|Aid|In|From|By)\\b)[A-Z][a-z]+\\b(?!( \\w+){0,3}[ -][A-Z]{0,4}[0-9]{2}))\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|(?<!Google )(?<!Semantic )Scholar(|s)\\b|[Ss]cholarship(|s)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)",
 false,
 true
 ],
 [
-"([Ff]unding\\b|[Ff]unds\\b|[Ss]elf-funding\\b|[Ff]und support(|s)\\b|[Ss]upport\\b|[Ss]ponsorship\\b|\\b[Aa]id\\b|[Rr]esources\\b|[Ff]inancial support(|s)\\b|[Ff]inancial source(|s)\\b|[Ff]inancial or other support(|s)\\b|[Ff]inancial assistance\\b|[Ff]inancial aid(|s)\\b|[Ff]inancial sponsorship(|s)\\b|[Ff]inancial support(|s) and sponsorship(|s)\\b|[Gg]rant support(|s)\\b|[Gg]rant assistance\\b|[Gg]rant aid(|s)\\b|[Gg]rant sponsorship(|s)\\b|[Gg]rant(|s)\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|[Ss]cholar(|s|ship|ships)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b) (for\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Ww]ork(|s)\\b|[Rr]esearch\\b|[Ss]tud(y|ies)\\b|[Pp]roject(|s)\\b|[Tt]rial(|s)\\b|[Pp]ublication(|s)\\b|[Rr]eport(|s)\\b|[Pp]rogram(|s)\\b|[Pp]aper(|s)\\b|[Mm]anuscript(|s)\\b|[Aa]nalys(is|es)\\b|[Ii]nvestigation(|s)\\b|[Pp]rotocol(|s)\\b|[Cc]ohort(|s)\\b|[Cc]ollaboration(|s)\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Rr]eceived\\b|[Aa]ccepted\\b|[Aa]cquired\\b|[Pp]rovided\\b|[Gg]ranted\\b|[Aa]warded\\b|[Gg]iven\\b|[Oo]ffered\\b|[Aa]llotted\\b|[Dd]isclosed\\b|[Dd]eclared\\b|[Ss]upplied\\b|[Pp]resented\\b)",
+"([Ff]unding\\b|[Ff]unds\\b|[Ss]elf-funding\\b|[Ff]und support(|s)\\b|[Ss]upport\\b|[Ss]ponsorship\\b|\\b[Aa]id\\b|[Rr]esources\\b|[Ff]inancial support(|s)\\b|[Ff]inancial source(|s)\\b|[Ff]inancial or other support(|s)\\b|[Ff]inancial assistance\\b|[Ff]inancial aid(|s)\\b|[Ff]inancial sponsorship(|s)\\b|[Ff]inancial support(|s) and sponsorship(|s)\\b|\\b[Gg]rant support(|s)\\b|\\b[Gg]rant assistance\\b|\\b[Gg]rant aid(|s)\\b|\\b[Gg]rant sponsorship(|s)\\b|\\b[Gg]rants\\b|\\bgrant\\b|\\bGrant(?! (?!(No|Nos|Nr|Numbers?|Ref|Reference|Agreement|Contract|Awards?|Holders?|Recipients?|Programs?|Programme|Projects?|Scheme|Agency|Council|Commission|Foundation|Funds?|Funding|Challenges?|Support|Sponsor|Sponsorship|Assistance|Aid|In|From|By)\\b)[A-Z][a-z]+\\b(?!( \\w+){0,3}[ -][A-Z]{0,4}[0-9]{2}))\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|(?<!Google )(?<!Semantic )Scholar(|s)\\b|[Ss]cholarship(|s)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b) (for\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Ww]ork(|s)\\b|[Rr]esearch\\b|[Ss]tud(y|ies)\\b|[Pp]roject(|s)\\b|[Tt]rial(|s)\\b|[Pp]ublication(|s)\\b|[Rr]eport(|s)\\b|[Pp]rogram(|s)\\b|[Pp]aper(|s)\\b|[Mm]anuscript(|s)\\b|[Aa]nalys(is|es)\\b|[Ii]nvestigation(|s)\\b|[Pp]rotocol(|s)\\b|[Cc]ohort(|s)\\b|[Cc]ollaboration(|s)\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Rr]eceived\\b|[Aa]ccepted\\b|[Aa]cquired\\b|[Pp]rovided\\b|[Gg]ranted\\b|[Aa]warded\\b|[Gg]iven\\b|[Oo]ffered\\b|[Aa]llotted\\b|[Dd]isclosed\\b|[Dd]eclared\\b|[Ss]upplied\\b|[Pp]resented\\b)",
 false,
 true
 ],
@@ -266,27 +311,27 @@ false,
 true
 ],
 [
-"([Nn]o\\b|[Nn]il\\b|[Nn]one\\b|[Nn]othing\\b) ([Ff]unding\\b|[Ff]unds\\b|[Ss]elf-funding\\b|[Ff]und support(|s)\\b|[Ss]upport\\b|[Ss]ponsorship\\b|\\b[Aa]id\\b|[Rr]esources\\b|[Ff]inancial support(|s)\\b|[Ff]inancial source(|s)\\b|[Ff]inancial or other support(|s)\\b|[Ff]inancial assistance\\b|[Ff]inancial aid(|s)\\b|[Ff]inancial sponsorship(|s)\\b|[Ff]inancial support(|s) and sponsorship(|s)\\b|[Gg]rant support(|s)\\b|[Gg]rant assistance\\b|[Gg]rant aid(|s)\\b|[Gg]rant sponsorship(|s)\\b|[Gg]rant(|s)\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|[Ss]cholar(|s|ship|ships)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(is\\b|are\\b|was\\b|were\\b|been\\b) ([Rr]eceived\\b|[Aa]ccepted\\b|[Aa]cquired\\b|[Pp]rovided\\b|[Gg]ranted\\b|[Aa]warded\\b|[Gg]iven\\b|[Oo]ffered\\b|[Aa]llotted\\b|[Dd]isclosed\\b|[Dd]eclared\\b|[Ss]upplied\\b|[Pp]resented\\b)",
+"([Nn]o\\b|[Nn]il\\b|[Nn]one\\b|[Nn]othing\\b) ([Ff]unding\\b|[Ff]unds\\b|[Ss]elf-funding\\b|[Ff]und support(|s)\\b|[Ss]upport\\b|[Ss]ponsorship\\b|\\b[Aa]id\\b|[Rr]esources\\b|[Ff]inancial support(|s)\\b|[Ff]inancial source(|s)\\b|[Ff]inancial or other support(|s)\\b|[Ff]inancial assistance\\b|[Ff]inancial aid(|s)\\b|[Ff]inancial sponsorship(|s)\\b|[Ff]inancial support(|s) and sponsorship(|s)\\b|\\b[Gg]rant support(|s)\\b|\\b[Gg]rant assistance\\b|\\b[Gg]rant aid(|s)\\b|\\b[Gg]rant sponsorship(|s)\\b|\\b[Gg]rants\\b|\\bgrant\\b|\\bGrant(?! (?!(No|Nos|Nr|Numbers?|Ref|Reference|Agreement|Contract|Awards?|Holders?|Recipients?|Programs?|Programme|Projects?|Scheme|Agency|Council|Commission|Foundation|Funds?|Funding|Challenges?|Support|Sponsor|Sponsorship|Assistance|Aid|In|From|By)\\b)[A-Z][a-z]+\\b(?!( \\w+){0,3}[ -][A-Z]{0,4}[0-9]{2}))\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|(?<!Google )(?<!Semantic )Scholar(|s)\\b|[Ss]cholarship(|s)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(is\\b|are\\b|was\\b|were\\b|been\\b) ([Rr]eceived\\b|[Aa]ccepted\\b|[Aa]cquired\\b|[Pp]rovided\\b|[Gg]ranted\\b|[Aa]warded\\b|[Gg]iven\\b|[Oo]ffered\\b|[Aa]llotted\\b|[Dd]isclosed\\b|[Dd]eclared\\b|[Ss]upplied\\b|[Pp]resented\\b)",
 false,
 true
 ],
 [
-"([Nn]o\\b|[Nn]il\\b|[Nn]one\\b|[Nn]othing\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Ff]unding\\b|[Ff]unds\\b|[Ss]elf-funding\\b|[Ff]und support(|s)\\b|[Ss]upport\\b|[Ss]ponsorship\\b|\\b[Aa]id\\b|[Rr]esources\\b|[Ff]inancial support(|s)\\b|[Ff]inancial source(|s)\\b|[Ff]inancial or other support(|s)\\b|[Ff]inancial assistance\\b|[Ff]inancial aid(|s)\\b|[Ff]inancial sponsorship(|s)\\b|[Ff]inancial support(|s) and sponsorship(|s)\\b|[Gg]rant support(|s)\\b|[Gg]rant assistance\\b|[Gg]rant aid(|s)\\b|[Gg]rant sponsorship(|s)\\b|[Gg]rant(|s)\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|[Ss]cholar(|s|ship|ships)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(for\\b) ([Tt]his\\b|[Tt]hese\\b|[Tt]he\\b|[Oo]ur\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Ww]ork(|s)\\b|[Rr]esearch\\b|[Ss]tud(y|ies)\\b|[Pp]roject(|s)\\b|[Tt]rial(|s)\\b|[Pp]ublication(|s)\\b|[Rr]eport(|s)\\b|[Pp]rogram(|s)\\b|[Pp]aper(|s)\\b|[Mm]anuscript(|s)\\b|[Aa]nalys(is|es)\\b|[Ii]nvestigation(|s)\\b|[Pp]rotocol(|s)\\b|[Cc]ohort(|s)\\b|[Cc]ollaboration(|s)\\b)",
+"([Nn]o\\b|[Nn]il\\b|[Nn]one\\b|[Nn]othing\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Ff]unding\\b|[Ff]unds\\b|[Ss]elf-funding\\b|[Ff]und support(|s)\\b|[Ss]upport\\b|[Ss]ponsorship\\b|\\b[Aa]id\\b|[Rr]esources\\b|[Ff]inancial support(|s)\\b|[Ff]inancial source(|s)\\b|[Ff]inancial or other support(|s)\\b|[Ff]inancial assistance\\b|[Ff]inancial aid(|s)\\b|[Ff]inancial sponsorship(|s)\\b|[Ff]inancial support(|s) and sponsorship(|s)\\b|\\b[Gg]rant support(|s)\\b|\\b[Gg]rant assistance\\b|\\b[Gg]rant aid(|s)\\b|\\b[Gg]rant sponsorship(|s)\\b|\\b[Gg]rants\\b|\\bgrant\\b|\\bGrant(?! (?!(No|Nos|Nr|Numbers?|Ref|Reference|Agreement|Contract|Awards?|Holders?|Recipients?|Programs?|Programme|Projects?|Scheme|Agency|Council|Commission|Foundation|Funds?|Funding|Challenges?|Support|Sponsor|Sponsorship|Assistance|Aid|In|From|By)\\b)[A-Z][a-z]+\\b(?!( \\w+){0,3}[ -][A-Z]{0,4}[0-9]{2}))\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|(?<!Google )(?<!Semantic )Scholar(|s)\\b|[Ss]cholarship(|s)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(for\\b) ([Tt]his\\b|[Tt]hese\\b|[Tt]he\\b|[Oo]ur\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Ww]ork(|s)\\b|[Rr]esearch\\b|[Ss]tud(y|ies)\\b|[Pp]roject(|s)\\b|[Tt]rial(|s)\\b|[Pp]ublication(|s)\\b|[Rr]eport(|s)\\b|[Pp]rogram(|s)\\b|[Pp]aper(|s)\\b|[Mm]anuscript(|s)\\b|[Aa]nalys(is|es)\\b|[Ii]nvestigation(|s)\\b|[Pp]rotocol(|s)\\b|[Cc]ohort(|s)\\b|[Cc]ollaboration(|s)\\b)",
 false,
 true
 ],
 [
-"([Rr]eceived\\b|[Aa]ccepted\\b|[Aa]cquired\\b|[Pp]rovided\\b|[Gg]ranted\\b|[Aa]warded\\b|[Gg]iven\\b|[Oo]ffered\\b|[Aa]llotted\\b|[Dd]isclosed\\b|[Dd]eclared\\b|[Ss]upplied\\b|[Pp]resented\\b) ([Ff]und(|s)\\b|[Ff]unding\\b|[Ss]elf-funding\\b|[Ff]inancial support(|s)\\b|[Ff]inancial source(|s)\\b|[Ff]inancial or other support(|s)\\b|[Ff]inancial assistance\\b|[Ff]inancial aid(|s)\\b|[Ff]inancial sponsorship(|s)\\b|[Ff]inancial support(|s) and sponsorship(|s)\\b|[Gg]rant support(|s)\\b|[Gg]rant assistance\\b|[Gg]rant aid(|s)\\b|[Gg]rant sponsorship(|s)\\b|[Gg]rant(|s)\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|[Ss]cholar(|s|ship|ships)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b) (by\\b|from\\b|within\\b|under\\b)",
+"([Rr]eceived\\b|[Aa]ccepted\\b|[Aa]cquired\\b|[Pp]rovided\\b|[Gg]ranted\\b|[Aa]warded\\b|[Gg]iven\\b|[Oo]ffered\\b|[Aa]llotted\\b|[Dd]isclosed\\b|[Dd]eclared\\b|[Ss]upplied\\b|[Pp]resented\\b) ([Ff]und(|s)\\b|[Ff]unding\\b|[Ss]elf-funding\\b|[Ff]inancial support(|s)\\b|[Ff]inancial source(|s)\\b|[Ff]inancial or other support(|s)\\b|[Ff]inancial assistance\\b|[Ff]inancial aid(|s)\\b|[Ff]inancial sponsorship(|s)\\b|[Ff]inancial support(|s) and sponsorship(|s)\\b|\\b[Gg]rant support(|s)\\b|\\b[Gg]rant assistance\\b|\\b[Gg]rant aid(|s)\\b|\\b[Gg]rant sponsorship(|s)\\b|\\b[Gg]rants\\b|\\bgrant\\b|\\bGrant(?! (?!(No|Nos|Nr|Numbers?|Ref|Reference|Agreement|Contract|Awards?|Holders?|Recipients?|Programs?|Programme|Projects?|Scheme|Agency|Council|Commission|Foundation|Funds?|Funding|Challenges?|Support|Sponsor|Sponsorship|Assistance|Aid|In|From|By)\\b)[A-Z][a-z]+\\b(?!( \\w+){0,3}[ -][A-Z]{0,4}[0-9]{2}))\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|(?<!Google )(?<!Semantic )Scholar(|s)\\b|[Ss]cholarship(|s)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b) (by\\b|from\\b|within\\b|under\\b)",
 false,
 true
 ],
 [
-"([Rr]eceived\\b|[Aa]ccepted\\b|[Aa]cquired\\b|[Pp]rovided\\b|[Gg]ranted\\b|[Aa]warded\\b|[Gg]iven\\b|[Oo]ffered\\b|[Aa]llotted\\b|[Dd]isclosed\\b|[Dd]eclared\\b|[Ss]upplied\\b|[Pp]resented\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Ff]unding\\b|[Ff]unds\\b|[Ss]elf-funding\\b|[Ff]und support(|s)\\b|[Ss]upport\\b|[Ss]ponsorship\\b|\\b[Aa]id\\b|[Rr]esources\\b|[Ff]inancial\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(by\\b|from\\b|within\\b|under\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(Foundation(|s)\\b|Institut(e|es|ution)\\b|Universit\\b|Universit(y|ies)\\b|Academ(y|ies)\\b|Ministr(y|ies)\\b|[Gg]overnment(|s)\\b|Council(|s)\\b|National\\b|NIH\\b|NSF\\b|HHMI\\b|Trust(|s)\\b|Association(|s)\\b|Societ(y|ies)\\b|College(|s)\\b|Commission(|s)\\b|Center(|s)\\b|[Oo]ffice(|s)\\b|[Pp]rogram(|s)\\b|[Aa]lliance(|s)\\b|[Aa]gency\\b|[Gg]rant(|s)\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|[Ss]cholar(|s|ship|ships)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)",
+"([Rr]eceived\\b|[Aa]ccepted\\b|[Aa]cquired\\b|[Pp]rovided\\b|[Gg]ranted\\b|[Aa]warded\\b|[Gg]iven\\b|[Oo]ffered\\b|[Aa]llotted\\b|[Dd]isclosed\\b|[Dd]eclared\\b|[Ss]upplied\\b|[Pp]resented\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*([Ff]unding\\b|[Ff]unds\\b|[Ss]elf-funding\\b|[Ff]und support(|s)\\b|[Ss]upport\\b|[Ss]ponsorship\\b|\\b[Aa]id\\b|[Rr]esources\\b|[Ff]inancial\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(by\\b|from\\b|within\\b|under\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(Foundation(|s)\\b|Institut(e|es|ution)\\b|Universit\\b|Universit(y|ies)\\b|Academ(y|ies)\\b|Ministr(y|ies)\\b|[Gg]overnment(|s)\\b|Council(|s)\\b|National\\b|NIH\\b|NSF\\b|HHMI\\b|Trust(|s)\\b|Association(|s)\\b|Societ(y|ies)\\b|College(|s)\\b|Commission(|s)\\b|Center(|s)\\b|[Oo]ffice(|s)\\b|[Pp]rogram(|s)\\b|[Aa]lliance(|s)\\b|[Aa]gency\\b|\\b[Gg]rants\\b|\\bgrant\\b|\\bGrant(?! (?!(No|Nos|Nr|Numbers?|Ref|Reference|Agreement|Contract|Awards?|Holders?|Recipients?|Programs?|Programme|Projects?|Scheme|Agency|Council|Commission|Foundation|Funds?|Funding|Challenges?|Support|Sponsor|Sponsorship|Assistance|Aid|In|From|By)\\b)[A-Z][a-z]+\\b(?!( \\w+){0,3}[ -][A-Z]{0,4}[0-9]{2}))\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|(?<!Google )(?<!Semantic )Scholar(|s)\\b|[Ss]cholarship(|s)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)",
 false,
 true
 ],
 [
-"([Ss]upport(|s)\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(Foundation(|s)\\b|Institut(e|es|ution)\\b|Universit\\b|Universit(y|ies)\\b|Academ(y|ies)\\b|Ministr(y|ies)\\b|[Gg]overnment(|s)\\b|Council(|s)\\b|National\\b|NIH\\b|NSF\\b|HHMI\\b|Trust(|s)\\b|Association(|s)\\b|Societ(y|ies)\\b|College(|s)\\b|Commission(|s)\\b|Center(|s)\\b|[Oo]ffice(|s)\\b|[Pp]rogram(|s)\\b|[Aa]lliance(|s)\\b|[Aa]gency\\b|[Gg]rant(|s)\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|[Ss]cholar(|s|ship|ships)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(acknowledged\\b|recognized\\b|disclosed\\b|declared\\b|reported\\b|appreciated\\b)",
+"([Ss]upport(|s)\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(Foundation(|s)\\b|Institut(e|es|ution)\\b|Universit\\b|Universit(y|ies)\\b|Academ(y|ies)\\b|Ministr(y|ies)\\b|[Gg]overnment(|s)\\b|Council(|s)\\b|National\\b|NIH\\b|NSF\\b|HHMI\\b|Trust(|s)\\b|Association(|s)\\b|Societ(y|ies)\\b|College(|s)\\b|Commission(|s)\\b|Center(|s)\\b|[Oo]ffice(|s)\\b|[Pp]rogram(|s)\\b|[Aa]lliance(|s)\\b|[Aa]gency\\b|\\b[Gg]rants\\b|\\bgrant\\b|\\bGrant(?! (?!(No|Nos|Nr|Numbers?|Ref|Reference|Agreement|Contract|Awards?|Holders?|Recipients?|Programs?|Programme|Projects?|Scheme|Agency|Council|Commission|Foundation|Funds?|Funding|Challenges?|Support|Sponsor|Sponsorship|Assistance|Aid|In|From|By)\\b)[A-Z][a-z]+\\b(?!( \\w+){0,3}[ -][A-Z]{0,4}[0-9]{2}))\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|(?<!Google )(?<!Semantic )Scholar(|s)\\b|[Ss]cholarship(|s)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(acknowledged\\b|recognized\\b|disclosed\\b|declared\\b|reported\\b|appreciated\\b)",
 false,
 true
 ],
@@ -356,7 +401,7 @@ false,
 false
 ],
 [
-"(acknowledge\\b|recognize\\b|disclose\\b|declare\\b|report\\b|appreciate\\b)(?:\\s+\\w+){0,3} ([Ss]upport(|s)\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(Foundation(|s)\\b|Institut(e|es|ution)\\b|Universit\\b|Universit(y|ies)\\b|Academ(y|ies)\\b|Ministr(y|ies)\\b|[Gg]overnment(|s)\\b|Council(|s)\\b|National\\b|NIH\\b|NSF\\b|HHMI\\b|Trust(|s)\\b|Association(|s)\\b|Societ(y|ies)\\b|College(|s)\\b|Commission(|s)\\b|Center(|s)\\b|[Oo]ffice(|s)\\b|[Pp]rogram(|s)\\b|[Aa]lliance(|s)\\b|[Aa]gency\\b|[Gg]rant(|s)\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|[Ss]cholar(|s|ship|ships)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)",
+"(acknowledge\\b|recognize\\b|disclose\\b|declare\\b|report\\b|appreciate\\b)(?:\\s+\\w+){0,3} ([Ss]upport(|s)\\b)[a-zA-Z0-9\\s,()\\[\\]/:-]*(Foundation(|s)\\b|Institut(e|es|ution)\\b|Universit\\b|Universit(y|ies)\\b|Academ(y|ies)\\b|Ministr(y|ies)\\b|[Gg]overnment(|s)\\b|Council(|s)\\b|National\\b|NIH\\b|NSF\\b|HHMI\\b|Trust(|s)\\b|Association(|s)\\b|Societ(y|ies)\\b|College(|s)\\b|Commission(|s)\\b|Center(|s)\\b|[Oo]ffice(|s)\\b|[Pp]rogram(|s)\\b|[Aa]lliance(|s)\\b|[Aa]gency\\b|\\b[Gg]rants\\b|\\bgrant\\b|\\bGrant(?! (?!(No|Nos|Nr|Numbers?|Ref|Reference|Agreement|Contract|Awards?|Holders?|Recipients?|Programs?|Programme|Projects?|Scheme|Agency|Council|Commission|Foundation|Funds?|Funding|Challenges?|Support|Sponsor|Sponsorship|Assistance|Aid|In|From|By)\\b)[A-Z][a-z]+\\b(?!( \\w+){0,3}[ -][A-Z]{0,4}[0-9]{2}))\\b|(?<![Ss]pecialty) [Ff]ellowship(|s)\\b|[Aa]ward(|s|ing)\\b|(?<!Google )(?<!Semantic )Scholar(|s)\\b|[Ss]cholarship(|s)\\b|[Ee]ndowment(|s)\\b|[Ss]tipend(|s)\\b|[Bb]ursar(y|ies)\\b)",
 false,
 true
 ],
@@ -366,32 +411,7 @@ true,
 true
 ],
 [
-"(committee|board|panel)\\s+(\\w+\\s+){0,4}animals?",
-true,
-false
-],
-[
-"(ethics|ethical|irb|institutional)\\s+review\\s+(was|is)\\s+(not\\s+(required|needed|necessary|sought)|waived)",
-true,
-false
-],
-[
-"(followed|met|follow)\\s+(the\\s+)?ethical\\s+(guidelines|standards|requirements)",
-true,
-false
-],
-[
-"(institutional|internal)\\s+review\\s+boards?",
-true,
-false
-],
-[
 "(on|by)\\s+(\\w+\\s+){0,3}request|\\brequested from\\b|\\b(available|obtained|obtainable|provided|shared|accessible|accessed)\\s+(by|from|through|via)\\s+the\\s+(corresponding\\s+|first\\s+|lead\\s+|senior\\s+|study\\s+)?(authors?|investigators?|research team)\\b|\\brequests?\\s+(to\\s+access|for)\\b[^.]{0,60}\\b(directed|addressed|sent|made|submitted)\\s+to\\b|\\b(by|upon)\\s+contacting\\b|\\bcontact(ing)?\\s+the\\s+(corresponding\\s+|first\\s+|lead\\s+|senior\\s+)?authors?\\b",
-true,
-false
-],
-[
-"(received|obtained)\\s+(ethics|ethical)?\\s*(approval|clearance)\\s+from\\s+.{0,80}(ethics|irb|institutional|research|review)\\s+.{0,30}(committees?|boards?|panels?|sub-?committees?|office|commission)",
 true,
 false
 ],
@@ -516,11 +536,6 @@ false,
 false
 ],
 [
-"\\[\\s*(add|insert)\\b[^]]*(ethic|approv|irb|committee|board)",
-true,
-true
-],
-[
 "\\[div-\\d+\\]",
 false,
 false
@@ -531,8 +546,68 @@ false,
 true
 ],
 [
-"\\b(?!(?:January|February|March|April|May|June|July|August|September|October|November|December|Spring|Summer|Autumn|Fall|Winter)\\b)[A-Z][a-z]+(\\s+et\\s+al\\.?|\\s+(and|&)\\s+[A-Z][a-z]+)?(,\\s*|\\s*\\()(19|20)\\d{2}[a-z]?\\s*[),;]|\\bet\\s+al\\.?[,\\s]|\\[\\d+(\\s*[,\\u2013-]\\s*\\d+)*\\]|\\b(?i:included|eligible|selected|primary|original|individual|reviewed|pooled)\\s+(\\w+\\s+){0,2}(?i:studies|trials|articles|papers|reports|publications|samples|cohorts)\\b|\\b(?i:studies|trials|articles|papers|reports|publications|cohorts)\\s+(\\w+\\s+){0,6}(?i:enrolled|included|comprising|comprised|involving|recruited|reported)\\b|(?i:\\bmeta-?analy)|(?i:\\b(in|of|by|from)\\s+the\\s+(original|parent|primary|main)\\s+(study|trial|survey|cohort|authors))",
+"\\b(?!(?:January|February|March|April|May|June|July|August|September|October|November|December|Spring|Summer|Autumn|Fall|Winter)\\b)[A-Z][a-z]+(\\s+et\\s+al\\.?|\\s+(and|&)\\s+[A-Z][a-z]+)?(,\\s*|\\s*\\()(19|20)\\d{2}[a-z]?\\s*[),;]|\\bet\\s+al\\.?[,\\s]|\\[\\d+(\\s*[,–-]\\s*\\d+)*\\]|\\b(?i:included|eligible|selected|primary|original|individual|reviewed|pooled)\\s+(\\w+\\s+){0,2}(?i:studies|trials|articles|papers|reports|publications|samples|cohorts)\\b|\\b(?i:studies|trials|articles|papers|reports|publications|cohorts)\\s+(\\w+\\s+){0,6}(?i:enrolled|included|comprising|comprised|involving|recruited|reported)\\b|(?i:\\bmeta-?analy)|(?i:\\b(in|of|by|from)\\s+the\\s+(original|parent|primary|main)\\s+(study|trial|survey|cohort|authors))",
 false,
+true
+],
+[
+"\\b(?:(?:stud(?:y|ies)|collect\\w*|locations?|species|(?:routine|clinical|anonymi[sz]ed|patient)\\s+data|protocols?|procedures?|experiments?|experimental|experimentation|research|methods?|data\\s+collection|trials?|project|fieldwork|field\\s?work|sampling|handling|captur\\w+|trapping|sampled|investigations?|surveys?|interviews?|cadavers?|cadaver\\s+study|animals?|mice|rats|monkeys|birds|fish|participants|subjects|patients|children|consent)\\b)",
+true,
+true
+],
+[
+"\\b(?:APA|psychological\\s+association)(?:'s)?\\s+(?:ethic\\w*|code\\b|guidelines\\s+(?:for|on)\\s+(?:the\\s+)?(?:ethic|treat|human))|\\bethics\\s+for\\s+(?:the\\s+)?treatment\\s+of|\\bdeclaration\\s+of\\s+helsinki|\\bhelsinki\\s+declaration|\\bbelmont\\s+report|\\banimals?\\s*[(\\[]\\s*scientific\\s+procedures|2010/63|86/609|\\bhome\\s+office\\b[^.]{0,60}\\b(?:licen[cs]e|regulations?|act|guidelines|project)\\b|\\bguide\\s+(?:for|to)\\s+the\\s+care\\s+and\\s+use|\\bcouncil\\s+on\\s+animal\\s+care|\\btierschutzgesetz|\\bARRIVE\\s+guidelines|\\b(?:accordance|complian\\w+|compl(?:y|ied)|conform\\w*|adher\\w+|followed|following|according\\s+to|in\\s+line|approved|under)\\b[^.]{0,120}\\b(?:animal\\s+(?:[\\w-]+\\s+){0,3}?(?:protocols?|permits?|authori[sz]ation|guidelines|regulations?|legislation|laws?|acts?|standards)|(?:guidelines|regulations?|laws?|legislation|standards|principles|recommendations|rules)\\s+(?:[\\w-]+\\s+){0,6}?(?:animals?|human\\s+subjects|human\\s+participants|human\\s+research|mammals|birds|fish(?:es)?))|\\b(?:guidelines|regulations?|laws?|legislation|standards|principles)\\s+(?:[\\w-]+\\s+){0,6}?(?:care|use|welfare|treatment|handling)\\s+(?:[\\w-]+\\s+){0,4}?(?:animals?|human\\s+subjects)\\b[^.]{0,60}\\b(?:were|was|have\\s+been)\\s+(?:\\w+\\s+)?(?:followed|adhered|observed|respected|met)\\b|\\b(?:accordance|complian\\w+|compl(?:y|ied)|following|according\\s+to)\\b[^.]{0,80}\\bhuman\\s+(?:subjects?|participants?)\\s+(?:\\w+\\s+)?(?:guidelines|protocols?|regulations?|policy|policies|requirements)\\b|\\b(?:accordance|complian\\w+|compl(?:y|ied))\\s+with\\s+(?:the\\s+)?(?:current\\s+|local\\s+|national\\s+)?(?:APA|American\\s+Psychological\\s+Association)(?:'s)?\\s+(?:\\w+\\s+)?(?:guidelines|standards)\\b",
+true,
+true
+],
+[
+"\\b(?:accordance|accordingly|complian\\w+|compl(?:y|ies|ied)|conform\\w*|adher\\w+|follow(?:ed|ing|s)?|according\\s+to|in\\s+line\\s+with|consistent\\s+with|agreement\\s+with|met|meets?|under)\\b[^.]{0,120}\\b(?:ethic(?:s|al)?\\W+(?:[\\w-]+\\W+){0,5}?(?:guidelines?|standards?|principles?|rules?|regulations?|requirements?|codes?|protocols?|practices?|conduct|procedures?|policies)|code\\s+of\\s+(?:ethics|conduct)|(?:guidelines?|standards?|principles?|rules?|codes?)\\s+(?:of|for|on)\\s+(?:[\\w-]+\\s+){0,4}?ethic\\w*)|\\bethical\\s+(?:[\\w-]+\\s+)?(?:guidelines?|standards?|principles?|rules?|requirements?|considerations)\\b[^.]{0,80}\\b(?:was|were|have\\s+been)\\s+(?:\\w+\\s+)?(?:followed|adhered|observed|respected|met|applied|taken\\s+into)",
+true,
+true
+],
+[
+"\\b(?:approv(?:ed|al)|authori[sz]ed|authori[sz]ation|licen[sc]ed|permitted|permission|sanctioned|clearance|cleared|granted|endorsed)\\b[^.]{0,40}\\b(?:by|from|of|under)\\b[^.]{0,120}?\\b(?:universit\\w+|institut\\w+|department|minist\\w+|college|hospital|council|committees?|boards?|authorit\\w+|agency|agencies|office|government\\w*|regierungspr\\w+|landes\\w+|administration|zoo|school|faculty|commission|directorate|bureau|veterinary|services?|regierung|cent(?:re|er)\\s+for\\s+research\\s+data|sub-?committee|national\\s+parks?|forest|wildlife)\\b|\\b(?:universit\\w+|institut\\w+|department|minist\\w+|college|hospital|council|committees?|boards?|authorit\\w+|agency|agencies|office|government\\w*|regierungspr\\w+|landes\\w+|administration|zoo|school|faculty|commission|directorate|bureau|veterinary|services?|regierung|cent(?:re|er)\\s+for\\s+research\\s+data|sub-?committee|national\\s+parks?|forest|wildlife)\\b[^.]{0,40}?\\s(?:has\\s+|have\\s+|had\\s+)?(?:approved|authori[sz]ed|permitted|licensed|cleared)\\s+(?:the|this|our|all|these)\\s+(?:\\w+\\s+){0,2}?(?:stud(?:y|ies)|protocols?|research|project|experiments?|procedures?|trial)\\b",
+true,
+true
+],
+[
+"\\b(?:approv\\w*|appro?u?v\\w*|aprob\\w*|aprov\\w*|genehmig\\w*|goedgekeurd|review(?:ed|ing)|permi\\w+|authori[sz]\\w+|clear(?:ed|ance)|exempt\\w*|waive\\w*|grant\\w*|accept\\w*|endors\\w+|sanctioned|submitted|registered|obtained|given|received|issued|passed|conducted\\s+by|evaluated|assessed|examined|certif\\w+|consent\\w*|accord\\w*|compl(?:y|ied|ies|ian\\w+)|adher\\w+|follow\\w*|guidelines?|regulations?|standards|under|protocols?|procedures?|experiments?|stud(?:y|ies)|project|number|no|nr|ref\\w*|code|id|participants|subjects|vote|decision|opinion|requirements?|conform\\w*)\\b|\\d{3,}|^\\W*(?:\\S+\\s+){0,9}\\S+\\W*$",
+true,
+true
+],
+[
+"\\b(?:approval|permission|authori[sz]ation|clearance|licen[cs]es?|permits?)\\b[^.]{0,80}\\b(?:obtained|granted|received|given|issued|provided)\\b[^.]{0,120}?\\b(?:universit\\w+|institut\\w+|department|minist\\w+|college|hospital|council|committees?|boards?|authorit\\w+|agency|agencies|office|government\\w*|regierungspr\\w+|landes\\w+|administration|zoo|school|faculty|commission|directorate|bureau|veterinary|services?|regierung|cent(?:re|er)\\s+for\\s+research\\s+data|sub-?committee|national\\s+parks?|forest|wildlife)\\b|\\b(?:approv(?:ed|al)|authori[sz]ed|authori[sz]ation|licen[sc]ed|permitted|permission|sanctioned|clearance|cleared|granted|endorsed)\\b\\s+by\\s+(?:the\\s+)?(?:[\\w-]+\\s+){0,5}?(?:universit\\w+|institut\\w+|minist\\w+|regierungspr\\w+|data\\s+protection\\s+agency|health\\s+service|(?:social\\s+science\\s+)?data\\s+services?|cent(?:re|er)\\s+for\\s+research\\s+data|regierung|sub-?committee)[^.]{0,200}\\b(?:study|protocol|experiment|procedure|research)\\w*|\\b(?:permits?|licen[cs]es?|authori[sz]ation)\\b[^.]{0,40}?(?:\\b(?:nos?|nr|numbers?|ref|id)\\b\\.?|#|№|:)(?:\\s*[^.]{0,8}[A-Z0-9][\\w/.-]*\\d|\\s*$)|\\bunder\\s+(?:[\\w-]+\\s+){0,4}?(?:permits?|licen[cs]es?)\\s+[A-Z0-9][\\w/-]*\\d|\\b(?:caught|captured|trapped|handled|ringed|banded|tagged|collected|sampled|bled|performed|conducted|carried\\s+out)\\b[^.]{0,60}\\bunder\\s+(?:an?\\s+|the\\s+)?(?:[\\w-]+\\s+)?(?:permits?|licen[cs]es?)\\b|\\b(?:research|collecti(?:ons?|ng)|capture|trapping|ringing|banding|field\\s?work|field|sampling|scientific|handling|wildlife|project|personal)\\s+(?:permits?|licen[cs]es?)\\b|\\b(?:under|with|had)\\s+(?:the\\s+)?(?:appropriate|necessary|relevant|required|all)\\s+(?:[\\w-]+\\s+){0,2}(?:permits?|permissions?|licen[cs]es?)\\b|\\b(?:necessary|required|relevant|appropriate)\\s+(?:permits?|permissions?)\\b[^.]{0,40}\\bobtained|\\b(?:thank\\w*|grateful|gave|given|grant\\w*|obtain\\w*|receiv\\w*|had|with|provid\\w*)\\b[^.]{0,200}\\bper(?:missions?|mits?)\\s+(?:to|for)\\s+(?:us\\s+to\\s+)?(?:work\\s+(?:on|in|at|with)|conduct\\w*|collect\\w*|carry\\w*|captur\\w*|catch\\w*|study\\w*|sampl\\w*|undertak\\w*|perform\\w*|fieldwork|field\\s+work)|\\bthank\\w*\\b[^.]{0,140}\\bfor\\s+(?:\\w+\\s+){0,3}?(?:permitting|authori[sz]ing)\\b[^.]{0,40}\\b(?:study|research|work|sampling|collection|access)",
+true,
+true
+],
+[
+"\\b(?:bio)?ethic(?:s|al)?\\W+(?:[\\w-]+\\W+){0,4}?(?:committees?|boards?|panels?|commissions?|councils?|sub-?committees?)\\b|\\bethics\\s+(?:(?:and|&)\\s+)?(?:[\\w-]+\\s+){0,3}?(?:offices?|services?|bod(?:y|ies)|units?|authorit(?:y|ies)|agency)\\b(?!\\s+of\\s+knowledge)|\\b(?:committees?|boards?|panels?|commissions?|councils?|sub-?committees?)\\s+(?:of|for|on)\\s+(?:the\\s+)?(?:[\\w-]+\\s+(?:and\\s+|&\\s+)?){0,4}?(?:bio)?ethics?\\b|\\bethik-?kommission|\\bcomit\\S\\s+(?:\\S+\\s+){0,3}?(?:d\\S\\s?|de\\s+|di\\s+)\\S?th?i(?:que|ca)\\b|\\bcomitato\\s+etico|\\bcommissione\\s+etic[oa]|\\bcomit\\S\\s+de\\s+protection\\s+des\\s+personnes|medisch[- ]ethische\\s+toetsing|\\b(?:institut(?:e|es|ion|ions|ional)(?:'s)?|internal|independent)\\W+(?:[\\w-]+\\W+){0,3}?review\\s+(?:boards?|committees?|panels?)\\b|\\breview\\s+boards?\\b[^.]{0,30}\\bapprov|\\binstitutional\\s+(?:ethic\\w*|human)\\b[^.]{0,40}\\b(?:committee|board)|\\bIRBs?\\b(?!-?\\d{4,}\\s*(?:robot|ABB))|\\bhuman\\s+(?:subjects?|research|participants?|investigations?|experiment\\w*|studies)\\W+(?:[\\w-]+\\W+){0,4}?(?:committees?|boards?|panels?|commissions?|councils?|sub-?committees?)\\b|\\b(?:committee|board|office|panel)\\s+(?:for|of|on)\\s+(?:[\\w-]+\\s+){0,6}?(?:human\\s+(?:subjects?|research|participants?|beings|experiment\\w*)|research\\s+(?:subjects|participants|involving\\s+human)|humans\\s+as\\s+experimental)|\\bhuman\\s+(?:subjects?|research|participants?)\\s+protections?\\b|\\bprotection\\s+(?:of|for)\\s+(?:the\\s+)?(?:human\\s+(?:subjects?|participants?)|(?:persons|people))|\\banimals?\\s+(?:commission|committee)\\b|\\banimals?\\s+(?:[\\w-]+\\s+){0,4}?(?:ethic\\w*|care|use|welfare|experiment\\w*|research|studies|advisory|protection)\\s+(?:[\\w-]+\\s+){0,4}?(?:committees?|boards?|panels?|commissions?|bod(?:y|ies))\\b|\\b(?:committee|board|panel|commission)\\s+(?:on|for|of)\\s+(?:the\\s+)?(?:[\\w-]+\\s+){0,4}?animals?\\b|\\bcare\\s+and\\s+use\\s+committee|\\bIACUCs?\\b|\\bAWERB\\b|\\bA?CUC\\b(?=[^.]{0,60}(?:approv|protocol))|\\bdierexperimentencommissie|\\binstantie\\s+voor\\s+dierenwelzijn|\\btierversuchskommission|\\btierschutzkommission|(?-i:\\b(?:IEC|H?REC|REB|ERB|DEC|METC|MREC|CPP|CEEA|IvD|IVD|TVK|TvK|CEP|NRES|JEPeM)\\b)[^.]{0,60}\\b(?:ethic\\w*|approv\\w*|institutional|clear(?:ed|ance)|reviewed)\\b|\\b(?:ethic\\w*|approv\\w*|institutional|clear(?:ed|ance)|reviewed)\\b[^.]{0,60}(?-i:\\b(?:IEC|H?REC|REB|ERB|DEC|METC|MREC|CPP|CEEA|IvD|IVD|TVK|TvK|CEP|NRES|JEPeM)\\b)|\\b(?:passed|underwent|received|completed)\\b[^.]{0,60}\\bethic\\w*\\s+(?:review|assessment)\\b|\\b(?:bio)?ethic(?:s|al)?\\s+(?:\\w+\\s+){0,2}?(?:approvals?|clearance|permission|authori[sz]ation|consent\\s+was|certificate|vote|votum|permits?)\\b|\\bethically\\s+(?:approved|reviewed|cleared)|\\bethics?\\s+(?:protocols?|applications?|proposals?|reference|number|ref|code|id)\\b|\\b(?:approv\\w+|reviewed\\s+(?:and\\s+\\w+\\s+)?by|cleared|clearance|waived|authori[sz]ed)\\b[^.]{0,120}\\b(?:bio)?ethic(?:s|al)?\\b|\\b(?:bio)?ethic(?:s|al)\\b[^.]{0,80}\\b(?:approved|cleared|waived|granted)\\b|\\bapproved\\s+by\\s+(?:the\\s+|our\\s+)?(?:local|institutional|independent|review|research|internal|departmental)\\b|\\bapproved\\s+(?:under|protocol|as\\s+protocol)\\b[^.]{0,60}\\d|\\bapproved\\s+by\\s+(?:the\\s+)?[a-z]{1,6}(?:IRB|IACUC)\\b",
+true,
+true
+],
+[
+"\\b(?:can|may|might|must|should|would|could|sometimes|often)\\b[^.]{0,100}\\b(?:ethic\\w*\\s+(?:committees|boards)|review\\s+boards)\\b|\\b(?:ethic\\w*\\s+(?:committees|boards)|review\\s+boards)\\b[^.]{0,60}\\b(?:can|may|might|must|should|would|could|sometimes|often)\\b|\\b(?:getting|obtaining|seeking)\\s+ethic\\w*\\s+approval\\s+(?:\\w+\\s+)?(?:takes?|is|can|may)\\b|\\bpre-ethic\\w*\\s+approval\\b",
+true,
+true
+],
+[
+"\\b(?:no|not|nor|without|neither|n't)\\b[^.]{0,80}\\b(?:requir\\w*|need\\w*|demand\\w*|necessary|mandatory|subject\\s+to|applicable|sought|obligatory)\\b[^.]{0,80}\\b(?:ethic\\w*|IRB|institutional\\s+review|animal\\s+(?:care|use|experiment\\w*))\\b|\\b(?:ethic\\w*|IRB|institutional\\s+review)\\b[^.]{0,80}\\b(?:not|n't|never|un)\\s?(?:\\w+\\s+){0,3}(?:requir\\w*|need\\w*|necessary|mandatory|applicable|sought|obligatory|obtained|relevant|provided|requested)\\b|\\b(?:ethic\\w*|IRB)\\s+(?:review|approval)\\b(?:\\s+\\w+){0,2}\\s+(?:(?:is|was|were|are|been)\\s+waived|(?:is|was)\\s+inapplicable)\\b|\\b(?:not|n't)\\s+(?:have|obtain|seek|request)\\s+(?:\\w+\\s+)?ethic\\w*\\s+(?:approval|review|clearance)|\\bno\\s+(?:[\\w-]+\\s+){0,3}(?:ethic\\w*|IRB)\\s+(?:[\\w-]+\\s+){0,2}(?:approval|review|permission|clearance|regulations?)\\b|\\bexempt(?:ed|ion)?\\b[^.]{0,80}\\b(?:ethic\\w*|IRB|review|human\\s+(?:subjects|research)|45\\s+CFR)\\b|\\b(?:ethic\\w*|IRB|review\\s+board)\\b[^.]{0,80}\\bexempt\\w*|\\bdeemed\\s+(?:to\\s+be\\s+)?exempt\\b|\\b(?:ethic\\w*)\\s+(?:review\\s+)?waiver|\\bno\\s+ethics\\b[^.]{0,40}\\b(?:statement|approval|review)\\b[^.]{0,20}\\b(?:needed|required|necessary)\\b|\\b(?:article|paper|manuscript|study|research|work|review|chapter|authors?|we)\\b[^.]{0,40}\\b(?:not|n't|never)\\s+(?:\\w+\\s+)?(?:contain|involve|include|report|use|perform|conduct|carry\\s+out)\\w*\\s+(?:\\w+\\s+){0,4}?(?:(?:studies|research|experiments?|work|data)\\s+(?:\\w+\\s+){0,3}?)?(?:humans?|animals?)\\b(?:\\s+(?:or|and|nor)\\b|\\s+(?:participants?|subjects?|experiment\\w*|stud(?:y|ies)|research|data|material|tissue)|\\s*[.;,]?\\s*$)|\\b(?:no|neither)\\s+(?:\\w+\\s+)?(?:humans?|animals?)\\s*(?:\\w+\\s+)?(?:,|or|and|nor|/)\\s*(?:\\w+\\s+)?(?:humans?(?:/animals?)?|animals?)\\b(?:\\s+\\w+){0,4}\\s+(?:was|were|has|have|is|are)\\s+(?:been\\s+)?(?:\\w+\\s+)?(?:involved|used|handled|included|performed|conducted|harmed|studied)",
+true,
+true
+],
+[
+"\\b(?:permissions?|permits?|licen[cs]es?|authori[sz]ation|authori[sz]ed)\\b[^.]{0,120}\\b(?:obtained|granted|received|given|issued|by|from|under)\\b",
+true,
+true
+],
+[
+"\\b(?:stud(?:y|ies)|experiments?|pilots?)[ ._-]?[0-9]",
+true,
+true
+],
+[
+"\\b(?:was|were|has\\s+been|have\\s+been|had\\s+been)\\s+(?:\\w+\\s+)?(?:approved|reviewed|obtained|granted|given|received|cleared|waived|exempt\\w*|conducted|performed|carried)\\b|\\bapproved\\s+by\\b|\\d{3,}",
+true,
 true
 ],
 [
@@ -551,7 +626,22 @@ true,
 true
 ],
 [
+"\\b(all\\s+)?(the\\s+)?(co-?)?authors?\\b[^.]{0,60}\\bconsent|consent\\s+(for|to)\\s+(publi|the\\s+publi)",
+true,
+true
+],
+[
+"\\b(blood|serum|plasma|urine|saliva|salivary|tissue|biops\\w+|tumou?r|stool|f(a)?ecal|skin|plaque|sputum|swabs?|semen|hair|milk|cord|bone\\s+marrow|teeth|tooth|molars|premolars)\\s*(samples?|specimens?|tissues?)?\\s+(were|was)\\s+(\\w+\\s+){0,2}(collected|obtained|taken|drawn|sampled|extracted|harvested|acquired)\\b|\\b(blood|serum|plasma|urine|saliva|tissue|tumou?r|stool|f(a)?ecal|sputum)\\s+(samples?|specimens?)\\s+(were\\s+)?collected\\s+(between|from|during|in|at)\\b|\\b(teeth|molars|premolars|incisors|canines)\\b[^.;]{0,40}\\bextracted\\s+(for|due|because|from|during)\\b|\\bextracted\\s+(human\\s+)?(\\w+\\s+){0,2}(teeth|molars|premolars|incisors|canines)\\b|\\b(isolated|obtained|derived|harvested|extracted|collected)\\s+from\\s+(\\w+\\s+){0,8}(teeth|molars|premolars|patients|donors)\\b|\\b(samples|specimens|tissues|cells)\\s+(were\\s+)?(\\w+\\s+){0,3}from\\s+(\\w+\\s+){0,4}(patients|donors|volunteers|participants|children|women)",
+true,
+true
+],
+[
 "\\b(coded|screened)\\b.{0,40}\\b(articles|papers|publications|preregistrations|abstracts)\\b|\\barticles\\s+published\\s+in\\b|\\bsample\\s+of\\s+(articles|papers|publications)\\b",
+true,
+true
+],
+[
+"\\b(coders?|annotators?|research\\s+assistants?|(were|was)\\s+(recruited|hired)\\s+(and\\s+trained|to\\s+(code|label|annotate|transcribe))|trained\\s+(in|on|to)\\s+(the\\s+)?(\\w+\\s+)?(cod(e|ing)|label+ing|annotat\\w+))\\b",
 true,
 true
 ],
@@ -561,22 +651,52 @@ true,
 true
 ],
 [
+"\\b(data(sets?)?|code|scripts?|software|materials?|questionnaires?|instruments?)\\b[^.;!?]{0,90}\\b(available|accessible|deposited|(can|may) be (accessed|downloaded|obtained|found))\\b[^.;!?]{0,45}\\b(at|from|via|on|through|in)\\b[^.;!?]{0,80}\\b(doi:\\s*10[.][0-9]{4,9}/[a-z0-9]|www[.][a-z0-9-]+[.][a-z])",
+true,
+true
+],
+[
+"\\b(data\\s?sets?|databases?|corpus|archaeolog\\w*|fossils?|museums?|excavat\\w*|collagen|images?|proteins?|knock-?out\\s+mice\\s+(are|show|exhibit|display))\\b",
+true,
+true
+],
+[
 "\\b(data|responses)\\s+(were|was)\\s+collected\\b|\\bwe\\s+(collected|tested|measured)\\b|\\bdata\\s+collection\\s+(took\\s+place|was\\s+(conducted|carried|completed)|began|started|lasted)|\\bwere\\s+excluded\\s+(from|because|due)",
 true,
 true
 ],
 [
-"\\b(ethic|approv|committee|board|panel|institutional|protocol).{0,30}\\b(rec|reb|erb|dec)\\b",
-true,
-false
-],
-[
-"\\b(gave|give|provided|obtained|signed)\\s+(their\\s+)?(written|verbal|oral|electronic|online|digital)?\\s*(and\\s+\\w+\\s+)?(informed\\s+)?(consent|assent)|consent\\s+(was|were)\\s+obtained",
+"\\b(deposited|accession)\\b",
 true,
 true
 ],
 [
-"\\b(mice|rats|monkeys|macaques|zebrafish|animals|pigs|dogs)\\s+were\\s+(housed|kept|maintained|trained|tested|bred|purchased|obtained)|\\banimal\\s+care\\b|\\bhoused\\s+(in|under|individually)",
+"\\b(gave|give|provided|obtained|signed)\\s+(their\\s+)?(written|verbal|oral|electronic|online|digital)?\\s*(and\\s+\\w+\\s+)?(informed\\s+)?(consent|assent)|consent\\s+(was|were)\\s+obtained|\\bconsenting\\s+(\\w+\\s+)?(patients|adults|donors|volunteers|participants|parents)|\\b(with|after|following)\\s+(the\\s+|their\\s+)?(prior\\s+)?(written\\s+)?informed\\s+consent\\b|\\bverbal\\s+consent\\b",
+true,
+true
+],
+[
+"\\b(insects?|arthropods?|invertebrates?|drosophila|fruit\\s?fl(y|ies)|fl(y|ies)|mosquito(es)?|beetles?|weevils?|ants?|(honey|bumble)?\\s?bees?|bumblebees?|honeybees?|wasps?|termites?|butterfl(y|ies)|moths?|caterpillars?|aphids?|crickets?|grasshoppers?|locusts?|cockroach(es)?|dragonfl(y|ies)|larvae|spiders?|spiderlings|mites?|ticks?|crabs?|crayfish|lobsters?|shrimps?|daphnia|copepods?|barnacles?|snails?|slugs?|mussels?|oysters?|clams?|molluscs?|corals?|sponges?|jellyfish|hydra|anemones?|urchins?|starfish|sea\\s+cucumbers?|nematodes?|c\\.\\s?elegans|elegans|worms?|earthworms?|planarians?|plants?|seedlings?|trees?|shrubs?|grasses|leaves|crops?|arabidopsis|fung(i|us)|mycorrhiza\\w*|yeasts?|cerevisiae|bacteri(a|um|al)|coli|microb\\w+|virus(es)?|phages?|plankton|phytoplankton|zooplankton|algae?|cell\\s+lines?|HeLa|HEK\\s?293\\w*|organoids?)\\b",
+true,
+true
+],
+[
+"\\b(mice|mouse|rats?|rodents?|voles?|squirrels?|hamsters?|guinea\\s+pigs?|gerbils?|ferrets?|rabbits?|hares?|monkeys?|macaques?|rhesus|marmosets?|baboons?|lemurs?|chimpanzees?|bonobos?|gorillas?|orang-?utans?|apes|primates|dogs?|pupp(y|ies)|wolves|wolf|cats?|horses?|cattle|cows?|calves|sheep|lambs?|goats?|pigs?|piglets?|deer|elk|bears?|bats?|seals?|dolphins?|whales?|elephants?|birds?|chicks?|chickens?|hens?|pigeons?|finch(es)?|songbirds?|sparrows?|tits?|warblers?|crows?|ravens?|jays?|parrots?|owls?|eagles?|penguins?|gulls?|ducks?|geese|nestlings?|fledglings?|fish(es)?|zebrafish|salmon|trout|sticklebacks?|guppies|sharks?|frogs?|toads?|tadpoles?|salamanders?|xenopus|amphibians?|lizards?|geckos?|snakes?|turtles?|tortoises?|reptiles?|mammals?|vertebrates?|fox(es)?|lynx(es)?|otters?|badgers?|beavers?|raccoons?|boars?|moose|bison|reindeer|caribou|alpacas?|llamas?|camels?|donkeys?|livestock|ungulates?|carnivores?|hyenas?|meerkats?|lions?|tigers?|leopards?|kangaroos?|wallab(y|ies)|possums?|marsupials?|shrews?|hedgehogs?|marmots?|chipmunks?|hawks?|falcons?|kestrels?|vultures?|swans?|quails?|starlings?|magpies?|cockatoos?|corvids?|passerines?|seabirds?|shorebirds?|waterfowl|raptors?|hatchlings?|alligators?|crocodiles?|iguanas?|skinks?|newts?|eels?|minnows?|cichlids?|lampreys?|herring|tuna|carp|octopus(es)?|cuttlefish)\\b",
+true,
+true
+],
+[
+"\\b(mice|mouse|rats?|rodents?|voles?|squirrels?|hamsters?|guinea\\s+pigs?|gerbils?|ferrets?|rabbits?|hares?|monkeys?|macaques?|rhesus|marmosets?|baboons?|lemurs?|chimpanzees?|bonobos?|gorillas?|orang-?utans?|apes|primates|dogs?|pupp(y|ies)|wolves|wolf|cats?|horses?|cattle|cows?|calves|sheep|lambs?|goats?|pigs?|piglets?|deer|elk|bears?|bats?|seals?|dolphins?|whales?|elephants?|birds?|chicks?|chickens?|hens?|pigeons?|finch(es)?|songbirds?|sparrows?|tits?|warblers?|crows?|ravens?|jays?|parrots?|owls?|eagles?|penguins?|gulls?|ducks?|geese|nestlings?|fledglings?|fish(es)?|zebrafish|salmon|trout|sticklebacks?|guppies|sharks?|frogs?|toads?|tadpoles?|salamanders?|xenopus|amphibians?|lizards?|geckos?|snakes?|turtles?|tortoises?|reptiles?|mammals?|vertebrates?|fox(es)?|lynx(es)?|otters?|badgers?|beavers?|raccoons?|boars?|moose|bison|reindeer|caribou|alpacas?|llamas?|camels?|donkeys?|livestock|ungulates?|carnivores?|hyenas?|meerkats?|lions?|tigers?|leopards?|kangaroos?|wallab(y|ies)|possums?|marsupials?|shrews?|hedgehogs?|marmots?|chipmunks?|hawks?|falcons?|kestrels?|vultures?|swans?|quails?|starlings?|magpies?|cockatoos?|corvids?|passerines?|seabirds?|shorebirds?|waterfowl|raptors?|hatchlings?|alligators?|crocodiles?|iguanas?|skinks?|newts?|eels?|minnows?|cichlids?|lampreys?|herring|tuna|carp|octopus(es)?|cuttlefish|animals?)\\b",
+true,
+true
+],
+[
+"\\b(mice|mouse|rats?|rodents?|voles?|squirrels?|hamsters?|guinea\\s+pigs?|gerbils?|ferrets?|rabbits?|hares?|monkeys?|macaques?|rhesus|marmosets?|baboons?|lemurs?|chimpanzees?|bonobos?|gorillas?|orang-?utans?|apes|primates|dogs?|pupp(y|ies)|wolves|wolf|cats?|horses?|cattle|cows?|calves|sheep|lambs?|goats?|pigs?|piglets?|deer|elk|bears?|bats?|seals?|dolphins?|whales?|elephants?|birds?|chicks?|chickens?|hens?|pigeons?|finch(es)?|songbirds?|sparrows?|tits?|warblers?|crows?|ravens?|jays?|parrots?|owls?|eagles?|penguins?|gulls?|ducks?|geese|nestlings?|fledglings?|fish(es)?|zebrafish|salmon|trout|sticklebacks?|guppies|sharks?|frogs?|toads?|tadpoles?|salamanders?|xenopus|amphibians?|lizards?|geckos?|snakes?|turtles?|tortoises?|reptiles?|mammals?|vertebrates?|fox(es)?|lynx(es)?|otters?|badgers?|beavers?|raccoons?|boars?|moose|bison|reindeer|caribou|alpacas?|llamas?|camels?|donkeys?|livestock|ungulates?|carnivores?|hyenas?|meerkats?|lions?|tigers?|leopards?|kangaroos?|wallab(y|ies)|possums?|marsupials?|shrews?|hedgehogs?|marmots?|chipmunks?|hawks?|falcons?|kestrels?|vultures?|swans?|quails?|starlings?|magpies?|cockatoos?|corvids?|passerines?|seabirds?|shorebirds?|waterfowl|raptors?|hatchlings?|alligators?|crocodiles?|iguanas?|skinks?|newts?|eels?|minnows?|cichlids?|lampreys?|herring|tuna|carp|octopus(es)?|cuttlefish|animals?)\\b[^.;,(]{0,50}\\bwere\\s+(\\w+\\s+){0,2}(kept|maintained|trained|tested|purchased|obtained|captured|injected|dissected|bled|implanted|fitted|equipped|observed\\s+in\\s+captivity)\\b",
+true,
+true
+],
+[
+"\\b(museums?|herbari(um|a)|(study\\s+)?skins|fossils?|archaeolog\\w*)\\b",
 true,
 true
 ],
@@ -591,9 +711,39 @@ true,
 true
 ],
 [
-"\\b(rec|reb|erb|dec)\\b.{0,30}\\b(ethic|approv|committee|board|panel|institutional|protocol)",
+"\\b(not|n't|cannot|never|unable|permission)\\b[^.]{0,60}\\b(public|openly|freely)|\\bwe\\s+(have\\s+)?(made|make|share|deposited)\\b|\\b(data|datasets?|materials?)\\b[^.;]{0,40}\\b(support(s|ing)?|underl(ies|ie|ying))\\b[^.;]{0,40}\\b(findings?|results|conclusions?|stud(y|ies)|article|paper|manuscript|work)\\b",
 true,
-false
+true
+],
+[
+"\\b(participants?|respondents?|interviewees?|informants?|volunteers?|subjects|observers?|listeners|raters|patients?|clients|children|child|infants?|toddlers|babies|newborns|neonates|kindergart\\w+|preschool\\w*|pupils|students?|undergraduates?|adolescents?|teenagers|youths?|adults?|elderly|women|woman|men|man|girls?|boys?|females?|males?|mothers?|fathers?|parents?|caregivers?|couples?|dyads|twins|siblings|spouses|people|persons?|individuals|humans?|volunteered|workers|m-?turkers|turkers|employees|managers|teachers|nurses|physicians|dentists|clinicians|doctors|athletes|players|runners|soldiers|users|consumers|customers|citizens|residents|villagers|farmers|households|famil(y|ies)|native\\s+speakers|speakers|bilinguals|\\d+-year-olds?|M\\s?age|controls|survivors|migrants|refugees|voters|gamers|musicians|experts)\\b",
+true,
+true
+],
+[
+"\\b(participants?|respondents?|interviewees?|informants?|volunteers?|subjects|patients?|undergraduates?|infants?|toddlers|preschoolers|\\d+-year-olds?|years\\s+(old|of\\s+age)|M\\s?age|mean\\s+age|observers|listeners|M-?Turk\\w*)\\b",
+true,
+true
+],
+[
+"\\b(participants|subjects|patients|volunteers|respondents|children|students|adults)\\s+(\\w+ly\\s+)?(completed|performed|viewed|rated|listened|took\\s+part|participated|were\\s+(\\w+\\s+)?(asked|instructed|presented|shown|randomly|randomi[sz]ed|told|seated|tested|habituated|familiari[sz]ed|invited|trained|informed))|\\b(participants|subjects|respondents|volunteers|players)\\s+(\\w+ly\\s+)?(decided|chose|earned|received|played|answered|read|saw|heard|judged|indicated|responded|reported|learned|filled|pressed|gave|provided|were\\s+(\\w+\\s+)?(paired|matched|assigned|exposed|required|given|recorded|measured|assessed|scanned|fitted))\\b|\\bwe\\s+(tested|recruited|asked|invited)\\s+([\\w-]+\\s+){0,4}(participants|adults|infants|children|speakers|students|patients|volunteers)|\\bwere\\s+randomly\\s+(assigned|allocated|divided)",
+true,
+true
+],
+[
+"\\b(questionnaires?|surveys?|scales)\\s+(\\w+\\s+){0,3}(was|were|has\\s+been|have\\s+been)\\s+(\\w+\\s+){0,2}(distributed|sent|administered|handed|collected|completed|returned|filled|conducted|issued|posted|mailed|carried\\s+out|recovered|given)|\\b(distributed|administered|collected|sent|issued|recovered|obtained|received|returned)\\s+(\\w+\\s+){0,3}(questionnaires|surveys)\\b|\\bvalid\\s+(questionnaires|responses|samples|surveys)|\\b(questionnaire|online|web-based|telephone|paper|cross-sectional|field)\\s+survey\\s+(was|of|among|with)\\b|\\bwe\\s+(\\w+\\s+){0,2}(conducted|administered|ran|carried\\s+out|distributed)\\s+(a|an|the|two|three|our)?\\s*(\\w+[\\s-]+){0,3}(survey|questionnaire)|\\bresponse\\s+rate\\s+(was|of)|\\bconvenience\\s+sampl|\\bsnowball\\s+sampl|\\bself-(administered|report)\\s+(questionnaire|survey|measures?|scales?)\\b|\\bfilled\\s+(in|out)\\s+(\\w+\\s+){0,3}questionnaire",
+true,
+true
+],
+[
+"\\b(teeth|molars|premolars|donors?|blood|serum|saliva)\\b",
+true,
+true
+],
+[
+"\\b(the|of|and|was|were|is|are|with)\\b",
+true,
+true
 ],
 [
 "\\b(was|were|been|we|authors) (downloaded|retrieved|sourced) from\\b|\\bpublicly available (data|datasets?|data sets?|databases?)\\b|\\bpreviously published (data|datasets?|data sets?)\\b|\\bthird[- ]part(y|ies)\\b|\\b(owned|held|managed|maintained|curated|controlled) by\\b|\\bproperty of\\b|\\bused under licen[cs]e\\b|\\bdata (owner|custodian|provider|holder|controller)s?\\b|\\brestrictions? appl(y|ies) to the availability\\b|\\bappl(y|ication|ications) (to|through|via)\\b|\\bwith (the )?permission (of|from)\\b|\\bwe used\\b[^.]{0,60}\\b(data|datasets?|data sets?)\\b[^.]{0,60}\\bfrom\\b",
@@ -602,6 +752,11 @@ true
 ],
 [
 "\\b(were|was|been)\\s+recruited\\b|\\brecruited\\s+(via|through|from|using|on)\\b|\\brecruitment\\s+(took place|was|occurred)|\\bwe\\s+(recruited|enrolled)\\b",
+true,
+true
+],
+[
+"\\b(we|I)\\s+argue\\b",
 true,
 true
 ],
@@ -636,7 +791,7 @@ false,
 false
 ],
 [
-"\\bUK\\s+Biobank\\b|\\bNHANES\\b|National\\s+Health\\s+and\\s+Nutrition\\s+Examination\\s+Survey|\\bBRFSS\\b|Behavioral\\s+Risk\\s+Factor\\s+Surveillance|\\bNHIS\\b|National\\s+Health\\s+Interview\\s+Survey|\\bMEPS\\b|Medical\\s+Expenditure\\s+Panel\\s+Survey|\\bNSDUH\\b|National\\s+Survey\\s+on\\s+Drug\\s+Use|\\bYRBSS?\\b|Youth\\s+Risk\\s+Behavior|\\bAdd\\s+Health\\b|National\\s+Longitudinal\\s+(Study|Survey)\\s+of\\s+(Adolescent|Youth)|\\bNLSY\\d*\\b|Health\\s+and\\s+Retirement\\s+Study|English\\s+Longitudinal\\s+Study\\s+of\\s+Age?ing|Survey\\s+of\\s+Health,?\\s+Age?ing\\s+and\\s+Retirement\\s+in\\s+Europe|\\bCHARLS\\b|\\bMIDUS\\b|Midlife\\s+in\\s+the\\s+United\\s+States|\\bABCD\\s+[Ss]tudy|Adolescent\\s+Brain\\s+Cognitive\\s+Development|\\bAll\\s+of\\s+Us\\b|\\bADNI\\b|Alzheimer.s\\s+Disease\\s+Neuroimaging\\s+Initiative|\\bPPMI\\b|Parkinson.s\\s+Progression\\s+Markers|Human\\s+Connectome\\s+Project|\\bOpenNeuro\\b|\\bMIMIC-?(III|IV|CXR)?\\b|\\beICU\\b|\\bPhysioNet\\b|\\bTCGA\\b|Cancer\\s+Genome\\s+Atlas|\\bGTEx\\b|1000\\s+Genomes|\\bgnomAD\\b|Gene\\s+Expression\\s+Omnibus|\\bdbGaP\\b|\\bSEER\\s+(database|program|registry|data)|Demographic\\s+and\\s+Health\\s+Surveys?|Multiple\\s+Indicator\\s+Cluster\\s+Surveys?|World\\s+Values\\s+Survey|European\\s+Social\\s+Survey|General\\s+Social\\s+Survey|Understanding\\s+Society|\\bUKHLS\\b|British\\s+Household\\s+Panel|Millennium\\s+Cohort\\s+Study|British\\s+Cohort\\s+Study|National\\s+Child\\s+Development\\s+Study|British\\s+Social\\s+Attitudes|Socio-?Economic\\s+Panel|\\bLISS\\s+panel|\\bHILDA\\b|\\bPISA\\b|\\bTIMSS\\b|\\bPIRLS\\b|\\bICILS\\b|Early\\s+Childhood\\s+Longitudinal\\s+Study|Fragile\\s+Families|Future\\s+of\\s+Families|Global\\s+Burden\\s+of\\s+Disease|\\bFinnGen\\b|\\bKaggle\\b|American\\s+Community\\s+Survey|Current\\s+Population\\s+Survey|\\bIPUMS\\b|Eurobarometer|Afrobarometer|American\\s+National\\s+Election\\s+Stud|Cooperative\\s+(Congressional\\s+)?Election\\s+Study|Project\\s+Implicit|\\bCHILDES\\b|\\bTalkBank\\b|National\\s+Survey\\s+of\\s+Children.s\\s+Health|\\bNESARC\\b|Monitoring\\s+the\\s+Future|China\\s+Family\\s+Panel\\s+Studies|China\\s+Health\\s+and\\s+Nutrition\\s+Survey|\\bKNHANES\\b|Longitudinal\\s+Aging\\s+Study\\s+in\\s+India|\\bICPSR\\b|UK\\s+Data\\s+Service|Human\\s+Mortality\\s+Database|\\bGWAS\\s+Catalog\\b|\\bOpenAlex\\b|Violence\\s+Against\\s+Children\\s+(and\\s+Youth\\s+)?Surveys?",
+"\\bUK\\s+Biobank\\b|\\bNHANES\\b|National\\s+Health\\s+and\\s+Nutrition\\s+Examination\\s+Survey|\\bBRFSS\\b|Behavioral\\s+Risk\\s+Factor\\s+Surveillance|\\bNHIS\\b|National\\s+Health\\s+Interview\\s+Survey|\\bMEPS\\b|Medical\\s+Expenditure\\s+Panel\\s+Survey|\\bNSDUH\\b|National\\s+Survey\\s+on\\s+Drug\\s+Use|\\bYRBSS?\\b|Youth\\s+Risk\\s+Behavior|\\bAdd\\s+Health\\b|National\\s+Longitudinal\\s+(Study|Survey)\\s+of\\s+(Adolescent|Youth)|\\bNLSY\\d*\\b|Health\\s+and\\s+Retirement\\s+Study|English\\s+Longitudinal\\s+Study\\s+of\\s+Age?ing|Survey\\s+of\\s+Health,?\\s+Age?ing\\s+and\\s+Retirement\\s+in\\s+Europe|\\bCHARLS\\b|\\bMIDUS\\b|Midlife\\s+in\\s+the\\s+United\\s+States|\\bABCD\\s+[Ss]tudy|Adolescent\\s+Brain\\s+Cognitive\\s+Development|\\bAll\\s+of\\s+Us\\b|\\bADNI\\b|Alzheimer.s\\s+Disease\\s+Neuroimaging\\s+Initiative|\\bPPMI\\b|Parkinson.s\\s+Progression\\s+Markers|Human\\s+Connectome\\s+Project|\\bOpenNeuro\\b|\\bMIMIC-?(III|IV|CXR)?\\b|\\beICU\\b|\\bPhysioNet\\b|\\bTCGA\\b|Cancer\\s+Genome\\s+Atlas|\\bGTEx\\b|1000\\s+Genomes|\\bgnomAD\\b|Gene\\s+Expression\\s+Omnibus|\\bdbGaP\\b|\\bSEER\\s+(database|program|registry|data)|Demographic\\s+and\\s+Health\\s+Surveys?|Multiple\\s+Indicator\\s+Cluster\\s+Surveys?|World\\s+Values\\s+Survey|European\\s+Social\\s+Survey|General\\s+Social\\s+Survey|Understanding\\s+Society|\\bUKHLS\\b|British\\s+Household\\s+Panel|Millennium\\s+Cohort\\s+Study|British\\s+Cohort\\s+Study|National\\s+Child\\s+Development\\s+Study|British\\s+Social\\s+Attitudes|Socio-?Economic\\s+Panel|\\bLISS\\s+panel|\\bHILDA\\b|\\bPISA\\b|\\bTIMSS\\b|\\bPIRLS\\b|\\bICILS\\b|Early\\s+Childhood\\s+Longitudinal\\s+Study|Fragile\\s+Families|Future\\s+of\\s+Families|Global\\s+Burden\\s+of\\s+Disease|\\bFinnGen\\b|\\bKaggle\\b|American\\s+Community\\s+Survey|Current\\s+Population\\s+Survey|\\bIPUMS\\b|Eurobarometer|Afrobarometer|American\\s+National\\s+Election\\s+Stud|Cooperative\\s+(Congressional\\s+)?Election\\s+Study|Project\\s+Implicit|\\bCHILDES\\b|\\bTalkBank\\b|National\\s+Survey\\s+of\\s+Children.s\\s+Health|\\bNESARC\\b|Monitoring\\s+the\\s+Future|China\\s+Family\\s+Panel\\s+Studies|China\\s+Health\\s+and\\s+Nutrition\\s+Survey|\\bKNHANES\\b|Longitudinal\\s+Aging\\s+Study\\s+in\\s+India|\\bICPSR\\b|UK\\s+Data\\s+Service|Human\\s+Mortality\\s+Database|\\bGWAS\\s+Catalog\\b|\\bOpenAlex\\b|Violence\\s+Against\\s+Children\\s+(and\\s+Youth\\s+)?Surveys?|\\b[Pp]airfam\\b|\\bCILS4EU\\b|\\bTwinLife\\b|Gallup\\s+World\\s+Poll|\\bSOEP\\b|\\bEVS\\b|European\\s+Values\\s+Study|International\\s+Social\\s+Survey|Latinobar[^ ]metro|\\bFAERS\\b|Adverse\\s+Event\\s+Reporting\\s+System|Household,?\\s+Income\\s+and\\s+Labour\\s+Dynamics|German\\s+Family\\s+Panel|National\\s+Educational\\s+Panel\\s+Study",
 false,
 true
 ],
@@ -651,7 +806,7 @@ true,
 false
 ],
 [
-"\\baggregated?\\s+(data|statistics|counts|rates|estimates|level|figures)|\\b(country|national|state|county|regional|population|website|tract|area|district)-level\\b|\\bno\\s+individual-level|\\bsurveillance\\s+data|\\bmortality\\s+(database|statistics|data)\\b|global\\s+burden\\s+of\\s+disease|\\bgoogle\\s+trends\\b|\\blanguage\\s+models?\\s+(were|was)\\s+(tested|evaluated|prompted|queried)",
+"\\baggregated?\\s+(data|statistics|counts|rates|estimates|level|figures)|\\b(country|national|state|county|city|regional|province|provincial|firm|website|tract|area|district)-level\\s+(\\w+\\s+){0,2}(data|variables?|statistics|rates?|figures|estimates|panel|dataset|indicators?|analys[ie]s|counts|observations)\\b|\\bno\\s+individual-level|\\bsurveillance\\s+data|\\bmortality\\s+(database|statistics|data)\\b|global\\s+burden\\s+of\\s+disease|\\bgoogle\\s+trends\\b|\\blanguage\\s+models?\\s+(were|was)\\s+(tested|evaluated|prompted|queried)",
 true,
 true
 ],
@@ -666,6 +821,16 @@ false,
 false
 ],
 [
+"\\banti-?(mouse|rabbit|rat|goat|human|donkey|chicken|sheep)|\\bantibod|\\b(polyclonal|monoclonal)\\b|\\b(bovine|horse|goat)\\s+serum",
+true,
+true
+],
+[
+"\\bapprov(?:ed|al)\\b[^.]{0,120}\\b(?:by|from|of|number|no)\\b|\\bwas\\s+(?:reviewed|cleared)\\b",
+true,
+true
+],
+[
 "\\barchive",
 true,
 false
@@ -676,14 +841,9 @@ true,
 false
 ],
 [
-"\\bawerb\\b",
+"\\bcase\\s+(report|series)|\\b(a|an\\s+unusual|a\\s+rare)\\s+case\\s+of\\b|\\bin\\s+an?\\s+([\\w-]+\\s+){0,3}patient\\s+with\\b|\\bwe\\s+(report|present|describe)\\s+(a|the|an|two|three)\\s+(\\w+\\s+){0,3}(case|patient)s?\\b",
 true,
-false
-],
-[
-"\\bceea\\b",
-true,
-false
+true
 ],
 [
 "\\bcode\\b",
@@ -694,6 +854,11 @@ false
 "\\bcodes (?:used|needed|for|to)\\b",
 true,
 false
+],
+[
+"\\bcommentary\\b|^\\s*(a\\s+)?(comment|reply|rejoinder|editorial)\\b|(^|[.:?!]\\s+)(a\\s+)?response\\s+to\\b|\\b(comment\\s+on|reply\\s+to|rejoinder\\s+to)\\b|\\b(perspective\\s+on|viewpoint|manifesto|position\\s+(paper|statement)|consensus\\s+statement|a\\s+call\\s+(for|to)|special\\s+issue|book\\s+review)\\b",
+true,
+true
 ],
 [
 "\\bdata",
@@ -726,7 +891,12 @@ true,
 false
 ],
 [
-"\\bequivalence\\s+(?:tests?|testing|bounds?|margins?|intervals?|ranges?)\\b|\\bTOST\\b|\\btwo\\s+one[- ]sided\\s+tests?\\b",
+"\\beditorial\\s+(?:board|committee)|\\bcommittee\\s+(?:on|for)\\s+publication\\s+ethics\\b|\\bpublication\\s+ethics\\s+(?:statement|polic)|(?-i:\\bCOPE\\b)|\\b(?:FDA|EMA|USDA|EPA|MHRA)[- ]?(?:approved|cleared|approval)\\b|\\bapproved\\s+(?:by\\s+)?(?:the\\s+)?(?:U\\.?S\\.?\\s+)?(?:FDA|EMA|food\\s+and\\s+drug)|marketing\\s+authori[sz]ation|\\bauthors?\\b[^.]{0,80}\\bapproved\\b[^.]{0,60}\\b(?:manuscript|version|article|submission|publication)|\\bapprov(?:ed|e|al\\s+of)\\b[^.]{0,40}\\b(?:final\\s+(?:version|draft|manuscript|article)|the\\s+manuscript|the\\s+article|version\\s+to\\s+be|(?:the\\s+)?publication)\\b|\\b(?:social|parental|peer|need\\s+for|gain|job|public)\\s+approval\\b|\\bapproval\\s+(?:ratings?|motiv\\w*|voting)\\b|\\bwork\\s+ethic\\b|\\bcreative\\s?commons\\b|\\bcreativecom|\\bcc[- ]by|\\b(?:MIT|GPL|apache|BSD)\\W+licen|\\bopen\\s+access\\s+licen|\\bdata\\s+curation\\s*\\(|\\bapproval\\b[^.]{0,60}\\bto\\s+(?:publish|disseminate)|^\\W*(?:ethic\\w*\\s+(?:approval|statement|declaration)s?|ethics)(?:\\s+and\\s+(?:informed\\s+)?consent(?:\\s+to\\s+participate)?)?\\W*$|\\[\\s*(?:add|insert)\\b[^\\]]*(?:ethic|approv|irb|committee|board)|\\b(?:how|more|less|very|perceived\\s+as|rated\\s+as)\\s+(?:(?:im)?moral\\s+(?:and|or)\\s+)?(?:un)?ethical\\b(?!\\s+(?:approv|review|guideline|standard|committee|board|principle|rule))|\\b(?:moral|fair|honest|trustworthy|responsible|acceptable),\\s+(?:and\\s+|or\\s+)?(?:un)?ethical\\b,?|\\b(?:remind\\w*|read|sign(?:ed|ing)|shown|violat\\w+)\\b[^.]{0,40}\\bcode\\s+of\\s+(?:conduct|ethics|honou?r)\\b|\\b(?:staff|employees|members|everyone|participants)\\b[^.]{0,40}\\b(?:are|were)\\s+expected\\s+to\\b[^.]{0,120}\\bethical\\s+standards\\b",
+true,
+true
+],
+[
+"\\bequivalence\\s+(?:tests?|testing|bounds?|margins?|intervals?|ranges?)\\b|\\bTOST\\b|\\btwo\\s+one[- ]sided\\s+tests?\\b|\\bpermutation(?:al)?\\s+(?:t[- ]?)?(?:tests?|testing|(?:M?AN|ANC)OVAs?|multivariate)\\b|\\bPERMANOVAs?\\b",
 true,
 true
 ],
@@ -756,17 +926,7 @@ true,
 false
 ],
 [
-"\\biacuc\\b",
-true,
-false
-],
-[
-"\\biec\\b($|[^ 0-9-]| +[^ 0-9])",
-true,
-false
-],
-[
-"\\bin\\s+this\\s+(commentary|essay|perspective|opinion|viewpoint|piece|comment)\\b|\\b(we|I)\\s+argue\\b",
+"\\bin\\s+this\\s+(commentary|essay|perspective|opinion|viewpoint|piece|comment)\\b|\\bthis\\s+(commentary|essay|perspective|editorial|viewpoint)\\b",
 true,
 true
 ],
@@ -781,27 +941,12 @@ true,
 false
 ],
 [
-"\\birb\\b",
-true,
-false
-],
-[
-"\\birb\\s+(waiver|exemption|exempt)",
-true,
-false
-],
-[
-"\\bivd\\b",
-true,
-false
+"\\bmanova\\b|multivariate analysis of variance",
+false,
+true
 ],
 [
 "\\bmaterials?\\b",
-true,
-false
-],
-[
-"\\bmetc\\b",
 true,
 false
 ],
@@ -816,17 +961,17 @@ true,
 true
 ],
 [
+"\\bno\\s+(?:[\\w-]+\\s+){0,4}?(?:permits?|permissions?|licen[cs]es?|authori[sz]ations?|approvals?)\\s+(?:[\\w-]+\\s+){0,4}?(?:(?:was|were|is|are)\\s+)?(?:required|needed|necessary)\\b|(?<!\\bwho\\s)\\b(?:(?:does|do|did)\\s+not|n't)\\s+(?:require|need)\\s+(?:[\\w-]+\\s+){0,3}?(?:permits?|permissions?|licen[cs]es?|authori[sz]ation|approval)\\b|\\b(?:permits?|permissions?|licen[cs]es?|authori[sz]ation|approval)\\s+(?:was|were|is|are)\\s+(?:therefore\\s+|thus\\s+)?not\\s+(?:required|needed|necessary)\\b",
+true,
+true
+],
+[
 "\\bno\\s+(individuals?|patients?|participants?|subjects?|persons?|new\\s+\\w+)\\s+(were|was)\\s+(recruited|contacted|enrolled|approached)",
 true,
 true
 ],
 [
-"\\bno\\s+(new\\s+|further\\s+)?(institutional\\s+)?ethics\\s+review",
-true,
-false
-],
-[
-"\\bno\\s+(new\\s+|primary\\s+|original\\s+)?(data|datasets?)\\s+(were|was)\\s+(collected|generated|created|gathered|analy[sz]ed)|\\bno\\s+(human\\s+)?(participants|subjects)\\s+(were|was)\\s+(recruited|involved|tested)|\\b(did|does)\\s+not\\s+involve\\s+(any\\s+)?(human|participants|new\\s+data)|\\bthis\\s+(paper|article|manuscript)\\s+is\\s+(a\\s+)?(purely\\s+)?(theor|conceptual)|\\bdata\\s+sharing\\s+(is\\s+)?not\\s+applicable",
+"\\bno\\s+(new\\s+|primary\\s+|original\\s+)?(data|datasets?)\\s+(were|was)\\s+(collected|generated|created|gathered|analy[sz]ed)(?!\\s+(in|on|from|at|during|for)\\s+(?!(this|the\\s+(present|current))\\b))|\\bno\\s+(human\\s+)?(participants|subjects)\\s+(were|was)\\s+(recruited|involved|tested)|\\b(did|does)\\s+not\\s+involve\\s+(any\\s+)?(human|participants|new\\s+data)|\\bthis\\s+(paper|article|manuscript)\\s+is\\s+(a\\s+)?(purely\\s+)?(theor|conceptual)|\\bdata\\s+sharing\\s+(is\\s+)?not\\s+applicable",
 true,
 true
 ],
@@ -846,7 +991,17 @@ true,
 false
 ],
 [
-"\\bparticipants\\s+(completed|were\\s+(asked|instructed|presented|shown|randomly|randomized|told|seated|tested))|\\bwere\\s+randomly\\s+assigned",
+"\\bour\\s+(own\\s+)?(sample|participants|subjects|respondents|patients)\\b|\\bwe\\s+(also\\s+)?recruited\\b",
+true,
+true
+],
+[
+"\\bp(?:s|[-\\s]*values?|[-_]?(?:adj|corr|fdr))?\\s*(?:=|≤|of|was)\\s*0?\\s?\\.\\s?(?:050*(?!\\d)|0[6-9]\\d*|05\\d*[1-9]\\d*|10*(?!\\d))",
+true,
+true
+],
+[
+"\\bp(?:s|[-\\s]*values?|[-_]?(?:adj|corr|fdr))?\\s*<\\s*0?\\s?\\.\\s?(?:0[6-9]|10)",
 true,
 true
 ],
@@ -856,9 +1011,9 @@ true,
 false
 ],
 [
-"\\bprolific\\b|\\bm-?turk\\b|mechanical turk|\\bsona\\b|cloudresearch|course credits?|\\b(were|was)\\s+(paid|compensated|reimbursed)\\b|\\bmonetary\\s+(compensation|reward)|gift\\s+(cards?|vouchers?)|\\bhonorarium\\b|received\\s+[$\\u00a3\\u20ac]\\s?\\d",
+"\\bpre-?regist(ered|ration)\\s+(on|at|via)\\s+\\b(doi:\\s*10[.][0-9]{4,9}/[a-z0-9]|www[.][a-z0-9-]+[.][a-z])",
 true,
-true
+false
 ],
 [
 "\\bprotocol\\b|registered\\s+report|stage\\s+1",
@@ -891,6 +1046,11 @@ true,
 false
 ],
 [
+"\\bsimulat",
+true,
+true
+],
+[
 "\\bsoftware\\b",
 true,
 false
@@ -916,9 +1076,9 @@ true,
 true
 ],
 [
-"\\btvk\\b",
+"\\bwere\\s+(\\w+\\s+){0,2}(housed|bred|reared|caught|trapped|netted|ringed|banded|tagged|collared|weighed|an(a)?esthe\\w+|sedated|euthani[sz]ed|sacrificed|killed|perfused|darted|immobili[sz]ed|immuni[sz]ed|hatched|electrofished|trawled|noosed|radio-?tagged|radio-?collared)\\b|\\bwe\\s+(\\w+\\s+){0,2}(housed|captured|caught|trapped|ringed|banded|tagged|collared|an(a)?esthe\\w+|euthani[sz]ed|sacrificed|injected|implanted)\\b|\\bhoused\\s+(in|under|individually|singly)|\\beuthanasia\\b|\\bear[- ]?tag\\w*|\\bmarked\\s+with\\s+([\\w-]+\\s+){0,3}(tags?|rings?|bands?|transponders?)|\\bmist[- ]?nets?\\b|\\belectro-?fish(ed|ing)\\b|\\btrawl(ed|ing)\\b|\\bhand-?caught\\b|\\b(caught|captured)\\s+(by\\s+hand|with\\s+(a\\s+)?(\\w+\\s+)?(nets?|traps?|noose))|\\bseine\\s+net\\w*|\\blive-?trap\\w*|\\bplayback\\s+(experiments?|trials?|sessions?)|\\b(transmitters?|collars?|loggers?|geolocators?|(PIT|satellite|radio|GPS)[- ]?tags?)\\s+(were|was)\\s+(\\w+\\s+){0,2}(implanted|attached|fitted|deployed|inserted|glued)|\\bblood\\s+samples?\\s+(were|was)\\b|\\bC57BL|\\b(wild-?type|transgenic|knock-?out)\\s+(mice|rats|animals)",
 true,
-false
+true
 ],
 [
 "\\bwill be (made )?(publicly |openly |freely )?(available|deposited|shared|released|uploaded|published)\\b|\\b(up)?on (publication|acceptance)\\b|\\bafter (publication|acceptance)\\b|\\bembargo",
@@ -946,6 +1106,11 @@ false,
 false
 ],
 [
+"^(?!.*\\bpublication\\b).*(\\bethic|\\bIRB\\b|institutional\\s+review|animal\\s+welfare|human\\s+subjects|declaration\\s+of\\s+helsinki)",
+true,
+true
+],
+[
 "^(?:(?!\\b(availab|deposit|found|access|provid|shar|upload|stor|releas|includ|https?:)).)*\\b(code|codes|scripts?|software|packages?|algorithms?|(?<!supplementary )(?<!supplemental )materials?|stimuli|questionnaires?|protocols?|documents?|forms?|pre-?regist\\w*|analysis plans?)\\b",
 true,
 true
@@ -956,7 +1121,7 @@ false,
 true
 ],
 [
-"^(?:[ηƞȠɳ]\\s*[²2₂]?|[ωεϵ]\\s*[²2₂])\\s*[pP]",
+"^(?:[ηƞȠɳ𝛈𝜂𝜼𝝶𝞰]\\s*[²2₂]?|[ωεϵ]\\s*[²2₂])\\s*[pP]",
 false,
 true
 ],
@@ -971,6 +1136,16 @@ true,
 false
 ],
 [
+"^(?=.*(anova|analysis of variance))(?!.*\\d\\s*[x×]\\s*\\d\\s*[x×]\\s*\\d\\s*[x×]\\s*\\d)(?=.*((2|two)[- ]?way|\\d+\\s*[x×]\\s*\\d+|\\bmixed\\b|within.*between|between.*within))",
+false,
+true
+],
+[
+"^(?=.*(anova|analysis of variance))(?!.*\\d\\s*[x×]\\s*\\d\\s*[x×]\\s*\\d\\s*[x×]\\s*\\d)(?=.*((3|three)[- ]?way|\\d+\\s*[x×]\\s*\\d+\\s*[x×]\\s*\\d+))",
+false,
+true
+],
+[
 "^(?i:and/or)$",
 false,
 true
@@ -983,16 +1158,6 @@ false
 [
 "^([0-9]+|[ivx]+)?[.:|]?(references?(list|cited|andnotes)?|notesandreferences|(cited|listof|selected|bibliographic(al)?)references?|bibliography|literaturecited|citedliterature|workscited)[.:]?$",
 true,
-false
-],
-[
-"^(adj(usted)?)?(δ|Δ|delta)?r\\^?2(_?adj(usted)?)?$",
-false,
-false
-],
-[
-"^(cohen.{0,3})?d(_?(z|s|av|rm))?$",
-false,
 false
 ],
 [
@@ -1012,11 +1177,6 @@ false
 ],
 [
 "^(funding( sources?| information| statement| details)?|financial (support|disclosure)|sources? of funding|role of the funding source)$",
-false,
-false
-],
-[
-"^(hedge.{0,3})?g(_?(z|s|av|rm))?$",
 false,
 false
 ],
@@ -1042,11 +1202,6 @@ false
 ],
 [
 "^(pubpeer.*|replication.*|retractionwatch|.*_mismatch)$",
-false,
-false
-],
-[
-"^(r\\^?2|varianceexplained)$",
 false,
 false
 ],
@@ -1082,11 +1237,6 @@ false
 ],
 [
 "^1[23]\\.",
-false,
-false
-],
-[
-"^F$",
 false,
 false
 ],
@@ -1146,19 +1296,29 @@ false,
 false
 ],
 [
+"^[βß]|beta|standardi|^std\\.?coef$",
+false,
+false
+],
+[
 "^\\(.*\\)$",
 false,
 false
 ],
 [
-"^\\(\\s*[0-9]+\\s*,\\s*[0-9]+\\s*\\)$",
+"^\\(\\s*[0-9]+(?:\\.[0-9]+)?\\s*,\\s*[0-9]+(?:\\.[0-9]+)?\\s*\\)$",
 false,
-false
+true
 ],
 [
-"^\\W*((not (applicable|required|needed|necessary))\\b|(n\\s*/\\s*a|none)\\W*$)",
+"^\\W*((a|an|the)\\s+)?(\\w+\\s+){0,2}review\\b|\\breview\\s+of\\b|\\b(a|an)\\s+([\\w-]+\\s+){0,3}(review|overview)\\b|\\breview\\W*$",
 true,
-false
+true
+],
+[
+"^\\W*(?:not\\s+applicable|n\\s?/\\s?a|not\\s+required|not\\s+needed)\\b|\\b(?:not|no|n't)\\b[^.]{0,60}\\b(?:required|needed|necessary|applicable|relevant)\\b|\\bwaived\\b|\\bexempt",
+true,
+true
 ],
 [
 "^\\[.*\\]$",
@@ -1181,17 +1341,12 @@ true,
 true
 ],
 [
-"^\\s*(a\\s+)?(comment|commentary|reply|response|rejoinder|editorial)\\b|\\b(comment\\s+on|reply\\s+to|response\\s+to|rejoinder\\s+to)\\b",
-true,
-true
-],
-[
 "^acknowledge?ments?$",
 false,
 false
 ],
 [
-"^b$|estimate|^coef\\.$",
+"^b$|estimate|^est\\.$|^coeff?\\.?$|^coefficients$",
 false,
 false
 ],
@@ -1256,7 +1411,7 @@ false,
 false
 ],
 [
-"^p$|^pval$|p-value|p value|p[._]value$|^pvalue$|pr\\(>|^p(rob)? ?> ?(\\|?[tz]\\|?|f|chi2?)($|[^a-z])|^p[. _-]?adj$|^p-val$|^p-unc$|(^|[^a-z])sig\\.",
+"^p$|^pval$|p-value|p value|p[._]value$|^pvalue$|pr ?\\( ?>|^p ?\\( ?> ?(\\||[tzf] ?\\)|chi|χ)|^p(rob)? ?> ?(\\|?[tz]\\|?|f|chi2?)($|[^a-z])|^p[. _-]?adj$|^p-val$|^p-unc$|(^|[^a-z])sig\\.",
 false,
 false
 ],
@@ -1266,12 +1421,12 @@ false,
 false
 ],
 [
-"^r$|correlation|pearson|^rs$",
+"^r ?2m?c?$|^rsq$|r-?squared|r sq(uared)?$",
 false,
 false
 ],
 [
-"^r2m?c?$|^rsq$|r-?squared|r sq(uared)?$",
+"^r$|correlation|pearson|^rs$",
 false,
 false
 ],
@@ -1279,6 +1434,11 @@ false
 "^rb$|rank.?biserial|biserial",
 false,
 false
+],
+[
+"^review|review-article|systematic|meta-?analy|literature",
+true,
+true
 ],
 [
 "^rho|^ρ|spearman",
@@ -1316,11 +1476,6 @@ false,
 false
 ],
 [
-"^t$",
-false,
-false
-],
-[
 "^t($| |-|value|stat)|^tval$",
 false,
 false
@@ -1336,22 +1491,12 @@ false,
 false
 ],
 [
-"^z($| |value)|^zval$|^est\\./s\\.e\\.$",
+"^z($|[ -]?(value|score|statistic)| )|^zval$|^wald z$|^est\\./s\\.e\\.$",
 false,
 false
 ],
 [
 "^α|alpha|cronbach",
-false,
-false
-],
-[
-"^β|beta|standardi|^std\\.?coef$",
-false,
-false
-],
-[
-"^ξ$|^β$|^b$|^r$",
 false,
 false
 ],
@@ -1376,34 +1521,9 @@ true,
 false
 ],
 [
-"animals?\\s+(\\w+\\s+){0,4}(committee|board|panel)",
+"acknowledg|contribut|conflict|competing|disclosure|funding|availab|supplement|publisher|consent\\s+for\\s+publication|abbreviations",
 true,
-false
-],
-[
-"approved\\s+by\\s+(the\\s+)?(ethics|irb|institutional|independent|local|review|research)",
-true,
-false
-],
-[
-"approved\\s+by\\s+.{0,60}ethics\\s+(committee|board|panel|sub-?committee)",
-true,
-false
-],
-[
-"approved\\s+by\\s+.{0,80}(committees?|boards?|panels?|sub-?committees?|council|commission)\\s+.{0,40}(ethic|research)",
-true,
-false
-],
-[
-"approved\\s+by\\s+.{0,80}(ethics|research)\\s+.{0,30}(committees?|boards?|panels?|sub-?committees?|council|office|commission)",
-true,
-false
-],
-[
-"approved\\s+under\\s+(protocol|reference|number)",
-true,
-false
+true
 ],
 [
 "archive",
@@ -1451,14 +1571,19 @@ true,
 false
 ],
 [
+"beta|theta|zeta",
+false,
+false
+],
+[
 "bf|bayes",
 false,
 false
 ],
 [
-"bioethic(s|al)?\\s+(committee|commission|board)",
-true,
-false
+"chi[- ]?sq|χ",
+false,
+true
 ],
 [
 "chi|χ|x-squared|x²|goodness of fit",
@@ -1471,17 +1596,7 @@ true,
 false
 ],
 [
-"cohen",
-false,
-false
-],
-[
 "cohen'?s?[ _-]d|^d$|^ds$|^es$|effect size",
-false,
-false
-],
-[
-"cohen.{0,3}f",
 false,
 false
 ],
@@ -1491,24 +1606,9 @@ true,
 false
 ],
 [
-"comit[eé]\\s+d.[ée]thique",
+"comment|editorial|discussion|letter|book-?\\s?review|opinion|perspective|viewpoint|introduction|obituary|news|reply|response",
 true,
-false
-],
-[
-"comit[eé]\\s+d.[ée]thique\\s+(en\\s+exp[eé]rimentation\\s+animale|animale)",
-true,
-false
-],
-[
-"committee\\s+(for|on)\\s+(the\\s+)?protection\\s+of\\s+human\\s+subjects",
-true,
-false
-],
-[
-"committees?\\s+(for|on)\\s+(\\w+\\s+){0,4}research\\s+ethics",
-true,
-false
+true
 ],
 [
 "compet",
@@ -1531,9 +1631,19 @@ false,
 false
 ],
 [
+"consent",
+true,
+true
+],
+[
 "contribut|^con\\b|credit",
 false,
 false
+],
+[
+"correlat|pearson|spearman|kendall",
+false,
+true
 ],
 [
 "data",
@@ -1591,22 +1701,7 @@ true,
 false
 ],
 [
-"declaration\\s+of\\s+helsinki",
-true,
-false
-],
-[
 "declare",
-true,
-false
-],
-[
-"deemed\\s+exempt",
-true,
-false
-],
-[
-"dierexperimentencommissie",
 true,
 false
 ],
@@ -1636,54 +1731,9 @@ false,
 false
 ],
 [
-"ethic(s|al)\\s+review\\s+(authority|unit|office|agency)",
+"ethic|approv|review|IRB|permission",
 true,
-false
-],
-[
-"ethical?\\s+review\\s+boards?",
-true,
-false
-],
-[
-"ethical\\s+(advisory\\s+|review\\s+)?(committees?|boards?|panels?|sub-?committees?|commission)",
-true,
-false
-],
-[
-"ethical\\s+(approval|clearance)",
-true,
-false
-],
-[
-"ethical\\s+(waiver|exemption)",
-true,
-false
-],
-[
-"ethically\\s+approved",
-true,
-false
-],
-[
-"ethics\\s+(advisory\\s+|review\\s+)?(committees?|boards?|panels?|sub-?committees?|commission)",
-true,
-false
-],
-[
-"ethics\\s+(approval|clearance)",
-true,
-false
-],
-[
-"ethics\\s+(waiver|exemption)",
-true,
-false
-],
-[
-"ethics\\s+protocol",
-true,
-false
+true
 ],
 [
 "ethic|consent|institutional review",
@@ -1691,24 +1741,9 @@ false,
 false
 ],
 [
-"ethik-?kommission",
+"ethic|ethik|thique|tic[oa]\\b|ethisch|review|IRB|IEC|REC|REB|ERB|DEC|METC|CPP|CEEA|IvD|TVK|CEP|NRES|JEPeM|IACUC|AWERB|CUC|committee|board|animal|dierexp|dierenw|tiers|tierv|exempt|human|protection|approv|authori[sz]|licen[cs]|permi|clearance|sanctioned|helsinki|belmont|2010/63|86/609|home\\s+office|care\\s+and\\s+use|code\\s+of",
 true,
-false
-],
-[
-"exempt(ed)?\\s+from\\s+(ethics|irb|institutional\\s+review)",
-true,
-false
-],
-[
-"exempt(ed|ion)?\\s+from\\s+(formal\\s+|further\\s+)?(\\w+\\s+){0,3}(ethics|ethical|irb)\\s+review",
-true,
-false
-],
-[
-"experiment\\s+(was\\s+)?(approved|reviewed)\\s+by",
-true,
-false
+true
 ],
 [
 "fdr\\.uni-hamburg\\.de|aperta\\.ulakbim\\.gov\\.tr|archive\\.materialscloud\\.org|archive\\.nfdi4plants\\.org|b2share\\.eudat\\.eu|b2share\\.fz-juelich\\.de|berd-platform\\.de|biblio\\.uvci\\.edu\\.ci|dar\\.elter-ri\\.eu|data\\.caltech\\.edu|data\\.eli-laser\\.eu|data\\.oecd-nea\\.org|data\\.taltech\\.ee|datarepo\\.ek\\.szte\\.hu|datarepo\\.eosc\\.cz|datarepository\\.kth\\.se|dataset\\.cnu\\.edu\\.ua|fd-repo\\.uni-bamberg\\.de|fdat\\.uni-tuebingen\\.de|fdm\\.dhbw\\.de|fmi\\.b2share\\.csc\\.fi|freidata\\.uni-freiburg\\.de|gkhub\\.earthobservations\\.org|helix\\.imperial\\.ac\\.uk|hive\\.utah\\.edu|knowledge\\.uchicago\\.edu|lmuphys\\.rdm\\.lab\\.lrz\\.de|mvedra\\.com|nefeli\\.helmholtz-munich\\.de|opendata\\.cern\\.ch|rdm\\.damp\\.pef\\.czu\\.cz|rdm\\.lab\\.lrz\\.de|repository\\.cern|repository\\.ids-mannheim\\.de|researchdata\\.tuwien\\.ac\\.at|researchdata\\.uibk\\.ac\\.at|rodare\\.hzdr\\.de|ultraviolet\\.library\\.nyu\\.edu|works\\.hcommons\\.org",
@@ -1751,7 +1786,7 @@ false,
 true
 ],
 [
-"funder|funded|funding(?! acquisition)|financed|supported (in part |partly |partially |jointly |financially |generously )?(by|from|through)|support (from|of|for|through)|financial(ly)? support|(fellowship|scholarship|grant) support|sponsored by",
+"funder|funded|funding(?! acquisition)|financed|supported (in part |partly |partially |jointly |financially |generously )?(by|from|through)|support (from|through)|(?<!in )support of|support (of|for) (this|the|our|the present|the current) (work|study|studies|research|project|manuscript|paper|article)|support for ([^.;]|\\b[A-Z][.]){0,100}\\b(funds?|funding|grants?|awards?|fellowships?|scholarships?|stipends?)\\b|financial(ly)? support|(fellowship|scholarship|grant) support|sponsored by",
 true,
 true
 ],
@@ -1781,11 +1816,6 @@ false,
 false
 ],
 [
-"helsinki\\s+declaration",
-true,
-false
-],
-[
 "http",
 true,
 false
@@ -1796,39 +1826,14 @@ true,
 false
 ],
 [
-"human\\s+(subjects?|research)\\s+(committee|review\\s+board)",
-true,
-false
-],
-[
-"human\\s+(subjects?|research)\\s+protections?\\s+(office|program|programme|committee)",
-true,
-false
-],
-[
-"human\\s+research\\s+ethics\\s+(advisory\\s+)?(panel|committee|board)",
-true,
-false
-],
-[
-"in\\s+accordance\\s+with\\s+.{0,40}ethical\\s+(guidelines|standards)",
-true,
-false
-],
-[
-"independent\\s+ethics\\s+committee",
-true,
-false
-],
-[
-"instantie\\s+voor\\s+dierenwelzijn",
-true,
-false
-],
-[
 "interest.{0,1}:|Disclosure.{0,1}:",
 true,
 false
+],
+[
+"interviews?|interviewed|focus\\s+groups?",
+true,
+true
 ],
 [
 "intraclass",
@@ -1866,6 +1871,11 @@ true,
 false
 ],
 [
+"literature\\s+review|review\\s+of\\s+the\\s+literature",
+true,
+true
+],
+[
 "manuscript",
 true,
 false
@@ -1881,16 +1891,6 @@ false,
 false
 ],
 [
-"medical\\s+ethics\\s+committee",
-true,
-false
-],
-[
-"medisch[- ]ethische\\s+toetsingscommissie",
-true,
-false
-],
-[
 "mendeley",
 true,
 false
@@ -1899,11 +1899,6 @@ false
 "methodology",
 false,
 true
-],
-[
-"methods?\\s+(was\\s+|were\\s+|reported\\s+in\\s+.{0,30})?approved\\s+by",
-true,
-false
 ],
 [
 "method|data|sample|participant|cohort|population|design|setting|subjects",
@@ -1916,7 +1911,7 @@ true,
 false
 ],
 [
-"method|participant|subject|\\bsample\\b|procedure|\\bdesign\\b|material|measure|recruit|study\\s+population|data\\s+collection|setting|(study|experiment)\\s*\\d",
+"method|participant|subject|\\bpatients?\\b|\\banimals?\\b|\\bsamples?\\b|procedure|\\bdesign\\b|material|measure|recruit|study\\s+population|data\\s+collection|setting|(study|experiment)\\s*\\d",
 true,
 true
 ],
@@ -1936,28 +1931,13 @@ true,
 false
 ],
 [
-"not\\s+(require|requiring|required|need|needed)\\s+(an?\\s+)?(further\\s+|formal\\s+|additional\\s+|separate\\s+)?(ethics|ethical|irb)\\s+(review|approval|clearance)",
-true,
-false
-],
-[
 "not\\s+pre-?regist",
 true,
 false
 ],
 [
-"odds",
+"odds|^a?or$|^a?hr$|^a?rr$|^a?irr$|^exp\\((coef|est)\\)$",
 false,
-false
-],
-[
-"office\\s+(for|of)\\s+(the\\s+)?(protection\\s+of\\s+)?human\\s+(subjects?|research)(\\s+protections?)?",
-true,
-false
-],
-[
-"office\\s+of\\s+research\\s+ethics",
-true,
 false
 ],
 [
@@ -2001,17 +1981,27 @@ false,
 false
 ],
 [
+"participant|subjects|patients|respondents|recruit",
+true,
+true
+],
+[
+"peer[- ]review(ed|ers?)?[^.]{0,40}\\b(histor(y|ies)|reports?|files?|records?|comments|information)\\b|\\b(referee|reviewer|review)s?'? reports?\\b",
+true,
+true
+],
+[
+"power|sample[- ]sizes?\\s+(?:\\w+\\s+){0,4}(?:calculat|determin|estimat|justif|plann|chosen|based|requir|need|rationale)|(?:calculat|determin|estimat|justif|plann|requir|need)\\w*\\s+(?:\\w+\\s+){0,4}sample[- ]sizes?|number\\s+of\\s+(?:participants|subjects|patients|observations)\\s+(?:\\w+\\s+){0,4}(?:requir|need|determin|calculat|based)|1\\s*[-−–]\\s*(?:β|beta)|\\b(?:β|beta)\\s*=\\s*0?\\.[0-9]|type\\s+(?:ii|2)\\s+error|(?:chance|probability|likelihood)\\s+(?:of|to)\\s+detect|minim\\w+\\s+detectable|smallest\\s+effect\\s+size\\s+of\\s+interest|\\bsesoi\\b|simulation[- ]based\\s+(?:sample|design)",
+true,
+true
+],
+[
 "ppub|pub",
 false,
 false
 ],
 [
 "pre-?regist",
-true,
-false
-],
-[
-"procedures?\\s+(was\\s+|were\\s+)?(approved|reviewed)\\s+by",
 true,
 false
 ],
@@ -2036,9 +2026,14 @@ true,
 true
 ],
 [
-"received\\s+ethical?\\s+approval",
+"questionnaire|respondent|online\\s+survey",
 true,
-false
+true
+],
+[
+"regression",
+false,
+true
 ],
 [
 "repositor",
@@ -2057,16 +2052,6 @@ false
 ],
 [
 "research",
-true,
-false
-],
-[
-"research\\s+(was\\s+)?(approved|reviewed)\\s+by",
-true,
-false
-],
-[
-"research\\s+ethics\\s+(committees?|boards?|panels?)",
 true,
 false
 ],
@@ -2101,11 +2086,6 @@ true,
 false
 ],
 [
-"scope\\s+of\\s+.{0,40}ethical\\s+review",
-true,
-false
-],
-[
 "secondary\\s+(data\\s+)?analys|\\bre-?analy[sz]|publicly\\s+available\\s+(data|dataset)|\\bopen\\s+data\\s?set|archival\\s+data|existing\\s+(data|dataset)|\\bdata\\s+(were|was)\\s+(obtained|drawn|taken|retrieved|downloaded|extracted|sourced)\\s+from|\\bwe\\s+(used|analy[sz]ed|leveraged)\\s+data\\s+from|\\b(data|participants|patients|records|samples)\\s+from\\s+the\\s+[^.;]{0,60}(registry|biobank|cohort|survey|database|study)\\b|\\b(using|from)\\s+(electronic\\s+)?(health|medical)\\s+records|\\bretrospective(ly)?\\s+(cohort|study|analysis|review|chart|observational|identified|collected|reviewed)|\\bchart\\s+review",
 true,
 true
@@ -2121,7 +2101,7 @@ true,
 true
 ],
 [
-"simulation\\s+stud|monte\\s+carlo|\\bwe\\s+simulate|\\bsimulated\\s+(data|datasets)|\\bsimulations\\s+(show|showed|reveal|demonstrate|indicate)",
+"simulation\\s+stud|monte\\s+carlo|\\bwe\\s+simulate|\\bsimulated\\s+(data|datasets)|\\bsimulations\\s+(show|showed|reveal|demonstrate|indicate)|\\b(mathematical|compartmental|agent-based|transmission|microsimulation|deterministic|stochastic)\\s+(transmission\\s+)?model|(?<!equation\\s)\\bmodell?ing\\s+study\\b",
 true,
 true
 ],
@@ -2146,22 +2126,17 @@ true,
 false
 ],
 [
-"study\\s+was\\s+ethically\\s+approved",
-true,
-false
-],
-[
 "supervision",
 false,
 true
 ],
 [
-"systematic\\s+review|scoping\\s+review|meta-?analy|umbrella\\s+review|literature\\s+review|narrative\\s+review|review\\s+of\\s+the\\s+literature|\\bprisma\\b",
+"systematic\\s+review|scoping\\s+review|meta-?analy|umbrella\\s+review|narrative\\s+review|\\bprisma\\b",
 true,
 true
 ],
 [
-"systematic\\s+review|scoping\\s+review|meta-?analy|umbrella\\s+review|literature\\s+review|narrative\\s+review|review\\s+of\\s+the\\s+literature|\\bprisma\\b|\\bin\\s+this\\s+(commentary|essay|perspective|opinion|viewpoint|piece|comment)\\b|\\b(we|I)\\s+argue\\b|simulation\\s+stud|monte\\s+carlo|\\bwe\\s+simulate|\\bsimulated\\s+(data|datasets)|\\bsimulations\\s+(show|showed|reveal|demonstrate|indicate)|\\btutorial\\b|\\bprimer\\b|\\bR\\s+package\\b|\\bintroduc\\w+\\s+(a|an|the)\\s+(new\\s+)?(method|tool|package|approach|framework)",
+"systematic\\s+review|scoping\\s+review|meta-?analy|umbrella\\s+review|narrative\\s+review|\\bprisma\\b|literature\\s+review|review\\s+of\\s+the\\s+literature|\\bin\\s+this\\s+(commentary|essay|perspective|opinion|viewpoint|piece|comment)\\b|\\bthis\\s+(commentary|essay|perspective|editorial|viewpoint)\\b|\\b(we|I)\\s+argue\\b|simulation\\s+stud|monte\\s+carlo|\\bwe\\s+simulate|\\bsimulated\\s+(data|datasets)|\\bsimulations\\s+(show|showed|reveal|demonstrate|indicate)|\\b(mathematical|compartmental|agent-based|transmission|microsimulation|deterministic|stochastic)\\s+(transmission\\s+)?model|(?<!equation\\s)\\bmodell?ing\\s+study\\b|\\btutorial\\b|\\bprimer\\b|\\bR\\s+package\\b|\\bintroduc\\w+\\s+(a|an|the)\\s+(new\\s+)?(method|tool|package|approach|framework)",
 true,
 true
 ],
@@ -2172,26 +2147,6 @@ false
 ],
 [
 "thank",
-true,
-false
-],
-[
-"the\\s+protocol\\s+(was\\s+)?(approved|reviewed)\\s+by",
-true,
-false
-],
-[
-"the\\s+study\\s+(was\\s+)?(approved|reviewed)\\s+by",
-true,
-false
-],
-[
-"this\\s+study\\s+(was\\s+)?(approved|reviewed)\\s+by",
-true,
-false
-],
-[
-"tierversuchskommission",
 true,
 false
 ],
@@ -2231,11 +2186,6 @@ false,
 true
 ],
 [
-"waived?\\s+(by\\s+)?(the\\s+)?(ethics|irb|institutional|review)\\s+(committee|board|review)?",
-true,
-false
-],
-[
 "work",
 true,
 false
@@ -2267,11 +2217,6 @@ false
 ],
 [
 "η",
-false,
-false
-],
-[
-"η|eta",
 false,
 false
 ],

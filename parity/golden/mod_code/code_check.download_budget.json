@@ -3,9 +3,9 @@
   "ok": true,
   "error": null,
   "warnings": [
-    "Repository https://osf.io/dlmixed exceeds the 0.0 MB per-repository budget: downloaded the smallest files up to the cap, 3 files omitted. Raise `max_download_size` to include more.",
-    "Repository https://osf.io/dlmixed exceeds the 0.0 MB per-repository budget: downloaded the smallest files up to the cap, 3 files omitted. Raise `max_download_size` to include more.",
-    "Repository https://osf.io/dlmixed exceeds the 0.0 MB per-repository budget: downloaded the smallest files up to the cap, 3 files omitted. Raise `max_download_size` to include more."
+    "Repository https://osf.io/dlmixed exceeds the 0.0 MB per-repository budget: downloaded files up to the cap (code first, then tables, then the rest), 3 files omitted. Raise `max_download_size` to include more.",
+    "Repository https://osf.io/dlmixed exceeds the 0.0 MB per-repository budget: downloaded files up to the cap (code first, then tables, then the rest), 3 files omitted. Raise `max_download_size` to include more.",
+    "Repository https://osf.io/dlmixed exceeds the 0.0 MB per-repository budget: downloaded files up to the cap (code first, then tables, then the rest), 3 files omitted. Raise `max_download_size` to include more."
   ],
   "value": {
     "t": "module_output",
@@ -396,7 +396,7 @@
         "t": "chr",
         "v": [
           "Below, we describe some best coding practices and give the results of automatic evaluation of these practices in the code files below. This check may miss things or produce false positives if your scripts are less typical.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File Name<\/th><th>% Comments<\/th><th class=\"dt-right\">Missing Files<\/th><th class=\"dt-right\">Absolute Paths<\/th><th class=\"dt-right\">Code Between Libraries<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='file://<ROOT>/tests/mod_code/fixtures/mixed/analysis.R' target='_blank'>analysis.R<\/a><\/td><td><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td><a href='file://<ROOT>/tests/mod_code/fixtures/mixed/analysis.do' target='_blank'>analysis.do<\/a><\/td><td>50%<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td><a href='file://<ROOT>/tests/mod_code/fixtures/mixed/report.Rmd' target='_blank'>report.Rmd<\/a><\/td><td><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td><a href='file://<ROOT>/tests/mod_code/fixtures/mixed/script.py' target='_blank'>script.py<\/a><\/td><td><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td><a href='file://<ROOT>/tests/mod_code/fixtures/mixed/results.jasp' target='_blank'>results.jasp<\/a><\/td><td><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File Name<\/th><th>% Comments<\/th><th class=\"n\">Missing Files<\/th><th class=\"n\">Absolute Paths<\/th><th class=\"n\">Code Between Libraries<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='file://<ROOT>/tests/mod_code/fixtures/mixed/analysis.R' target='_blank'>analysis.R<\/a><\/td><td><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td><a href='file://<ROOT>/tests/mod_code/fixtures/mixed/analysis.do' target='_blank'>analysis.do<\/a><\/td><td>50%<\/td><td class=\"n\">1<\/td><td class=\"n\">0<\/td><td class=\"n\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td><a href='file://<ROOT>/tests/mod_code/fixtures/mixed/report.Rmd' target='_blank'>report.Rmd<\/a><\/td><td><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td><a href='file://<ROOT>/tests/mod_code/fixtures/mixed/script.py' target='_blank'>script.py<\/a><\/td><td><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td><a href='file://<ROOT>/tests/mod_code/fixtures/mixed/results.jasp' target='_blank'>results.jasp<\/a><\/td><td><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><td class=\"n\" data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Code files not checked",
           "We did not check 4 code files, for the reason given with each:",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Reason<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>analysis.R<\/td><td>it was not downloaded, because the 0.0 MB budget for its repository was spent (max_download_size)<\/td><\/tr><tr class=\"even\"><td>report.Rmd<\/td><td>it was not downloaded, because the 0.0 MB budget for its repository was spent (max_download_size)<\/td><\/tr><tr class=\"odd\"><td>script.py<\/td><td>it was not downloaded, because the 0.0 MB budget for its repository was spent (max_download_size)<\/td><\/tr><tr class=\"even\"><td>results.jasp<\/td><td>JASP files are listed, not checked: a .jasp file is a binary archive<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
@@ -435,7 +435,7 @@
       {
         "t": "chr",
         "v": [
-          "\n-  We found 2 R, 1 Python, 0 SAS, 0 SPSS, 1 Stata, 0 Mplus, 0 MATLAB, and 1 JASP code files. Repository https://osf.io/dlmixed exceeds the 0.0 MB per-repository budget: downloaded the smallest files up to the cap, 3 files omitted. Raise `max_download_size` to include more.\n-  4 code files were not checked; the report names them and says why.\n-  All your code files had comments.\n-  All libraries/imports were loaded in one block.\n-  No pinned R/package environment (renv.lock, sessionInfo(), or groundhog/checkpoint) was found. Consider adding a solution to improve computational reproducibility.\n-  No list of Python package versions (requirements.txt or similar) was found. Consider adding one to improve computational reproducibility."
+          "\n-  We found 2 R, 1 Python, 0 SAS, 0 SPSS, 1 Stata, 0 Mplus, 0 MATLAB, and 1 JASP code files. Repository https://osf.io/dlmixed exceeds the 0.0 MB per-repository budget: downloaded files up to the cap (code first, then tables, then the rest), 3 files omitted. Raise `max_download_size` to include more.\n-  4 code files were not checked; the report names them and says why.\n-  All your code files had comments.\n-  All libraries/imports were loaded in one block.\n-  No pinned R/package environment (renv.lock, sessionInfo(), or groundhog/checkpoint) was found. Consider adding a solution to improve computational reproducibility.\n-  No list of Python package versions (requirements.txt or similar) was found. Consider adding one to improve computational reproducibility."
         ]
       },
       {
@@ -741,6 +741,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

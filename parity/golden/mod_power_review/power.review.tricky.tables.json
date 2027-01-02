@@ -9,10 +9,19 @@
     "v": [
       {
         "t": "df",
-        "nrow": 14,
+        "nrow": 5,
         "names": [
           "power_id",
-          "power_type"
+          "described",
+          "power_type",
+          "statistical_test",
+          "sample_size",
+          "sample_size_is",
+          "alpha_level",
+          "power",
+          "effect_size",
+          "effect_size_metric",
+          "software"
         ],
         "v": [
           {
@@ -22,42 +31,114 @@
               2,
               3,
               4,
-              5,
-              6,
-              7,
-              8,
-              9,
-              10,
-              11,
-              12,
-              13,
-              14
+              5
             ]
           },
           {
             "t": "chr",
             "v": [
-              "apriori",
+              "brief",
+              "brief",
+              "brief",
+              "brief",
+              "brief"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               "posthoc",
-              "compromise",
-              "unknown",
-              "unknown",
-              "unknown",
-              "apriori",
-              "apriori",
-              "unknown",
-              "unknown",
-              "unknown",
-              "unknown",
               "posthoc",
+              "posthoc",
+              "unknown",
               "unknown"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "1999",
+              "19999",
+              null,
+              "12",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "total",
+              "total",
+              null,
+              "total",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.9",
+              "0.9",
+              "0.9",
+              "0.8",
+              "0.12"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           }
         ]
       },
       {
         "t": "df",
-        "nrow": 14,
+        "nrow": 5,
         "names": [
           "power_id",
           "text"
@@ -70,41 +151,23 @@
               "2",
               "3",
               "4",
-              "5",
-              "6",
-              "7",
-              "8",
-              "9",
-              "10",
-              "11",
-              "12",
-              "13",
-              "14"
+              "5"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "An A PRİORİ <strong>power<\/strong> analysis required 50 participants.",
-              "A <strong>PoSt HoC<\/strong> <strong>power<\/strong> analysis with 12 people, <strong>a-posteriori<\/strong>, <strong>retrospective power<\/strong>.",
-              "Compromise <strong>Power<\/strong> analysis: 12 people, G-<strong>Power<\/strong>.",
-              "A prior <strong>power<\/strong> analysis with 12 people; <strong>power<\/strong> = 0.8.",
-              "Effect sizes were 1.000,5 for <strong>power<\/strong>.",
-              "We used G<strong>Power<\/strong> 3 to achieve <strong>power<\/strong>.",
-              "<strong>Sensitivity<\/strong> <strong>power<\/strong> was 12% (<strong>a priori<\/strong>).",
-              "<strong>power<\/strong> 12 <strong>apriori<\/strong><strong>posthoc<\/strong>",
               "We achieved <strong>power<\/strong> of 0.9 with 1999 people.",
               "We achieved <strong>power<\/strong> of 0.9 with 19999 people.",
               "We achieved <strong>power<\/strong> of 0.9 with 1999.5 people.",
-              "Achieved <strong>POWER<\/strong>S: 12.",
-              "<strong>Observed power<\/strong>: 12; <strong>retrospective power<\/strong> 13; observed<strong>power<\/strong> 14.",
-              "The <strong>power<\/strong> = 0.80 was fine with 4 groups."
+              "A prior <strong>power<\/strong> analysis with 12 people; <strong>power<\/strong> = 0.8.",
+              "<strong>Sensitivity<\/strong> <strong>power<\/strong> was 12% (<strong>a priori<\/strong>)."
             ]
           }
         ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

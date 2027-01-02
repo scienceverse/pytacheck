@@ -75,7 +75,8 @@ def test_archive_members_share_one_budget_per_repository_with_its_other_files(
     ) as w:
         first = download_repo_files(files, max_download_size=1)
     assert any(
-        "fetched the smallest archive members up to the cap, 6 members omitted" in str(x.message)
+        "fetched archive members up to the cap (code first, then tables, then the rest), 6 members "
+        "omitted" in str(x.message)
         for x in w
     )
     assert len(fetched) == 3
@@ -113,9 +114,7 @@ def test_archive_members_share_one_budget_per_repository_with_its_other_files(
             "paper_id": "p",
         }
     )
-    with pytest.warns(
-        UserWarning, match="downloaded the smallest files up to the cap, 1 file omitted"
-    ):
+    with pytest.warns(UserWarning, match="downloaded files up to the cap .*, 1 file omitted"):
         third = download_repo_files(pd.concat([files, own], ignore_index=True), max_download_size=1)
     assert pd.isna(third["file_location"].iloc[9])
     shutil.rmtree(_repo_cache_subdir(repo), ignore_errors=True)

@@ -57,8 +57,8 @@ def _check_report_type(value: Any) -> str:
 def report_type(report_type: str | Sequence[str] | None = None) -> str:
     """Get or set the default type of report (port of ``report_type()``).
 
-    * ``"full"`` (the default): every module with its details, as an
-      interactive page (paginated tables, tabs, a light/dark switch).
+    * ``"full"``: every module with its details, as an interactive page
+      (paginated tables, tabs, a light/dark switch).
     * ``"simple"``: the same content as a static page with no script at all
       (every table row shown, tabs as headings, callouts open), safe to send
       by email: mail clients and scanners flag pages that carry scripts.
@@ -66,7 +66,7 @@ def report_type(report_type: str | Sequence[str] | None = None) -> str:
       failed, each with the specific things to fix, then how those modules
       were validated.
     * ``"simple_brief"``: the brief report as a static page.
-    * ``"checklist"``: the report laid out by check instead of by module:
+    * ``"checklist"`` (the default): the report laid out by check instead of by module:
       every check of every module is sorted into to fix, to check, decide
       by hand, for information, fine and not applicable, and each check that
       needs work says what was found and what to do on separate lines. It is
@@ -99,7 +99,7 @@ def report_type(report_type: str | Sequence[str] | None = None) -> str:
     module's output is the same for every report type.
     """
     if report_type is None:
-        return _report_type_state.get("value", "full")
+        return _report_type_state.get("value", "checklist")
     rt = _check_report_type(report_type)
     _report_type_state["value"] = rt
     return rt
@@ -290,7 +290,9 @@ def _report_cut_cell(x: str, keys: Sequence[Any], max_chars: int) -> str:
     return x[:max_chars] + "\u2026"
 
 
-def _report_table_limits(table: pd.DataFrame) -> tuple[pd.DataFrame, str | None]:
+def _report_table_limits(
+    table: pd.DataFrame, max_chars: int | float | None = None
+) -> tuple[pd.DataFrame, str | None]:
     """Port of ``.report_table_limits()``: what a report shows of a table.
 
     At most ``metacheck.report_max_rows`` (100) rows and ``metacheck.report_max_cols`` (100)
@@ -299,6 +301,9 @@ def _report_table_limits(table: pd.DataFrame) -> tuple[pd.DataFrame, str | None]
     data preview of 100 rows by 1,190 columns, a list of 13,562 codebook variables and survey
     answers of several thousand characters per cell gave reports of 15 to 25 MB of markdown
     that could not be turned into HTML within the server's 15 minutes; metacheck 0.4.4.36).
+    A module that shows sentences or paragraphs of the paper sets a higher number of characters
+    (*max_chars*, the *maxchars* of :func:`scroll_table`): these add little to a report, and
+    readers need them whole (#957, #936); a higher option is used instead.
     A cell holding a link (``<a ...>``) is left whole, as a cut link breaks the page. Only the
     report is shortened: the module's own output keeps every row, column and character. The
     brief report's to-do list reads its tables back from the report, so it lists at most this
@@ -307,7 +312,7 @@ def _report_table_limits(table: pd.DataFrame) -> tuple[pd.DataFrame, str | None]
     """
     max_rows = _report_limit_option("metacheck.report_max_rows", 100)
     max_cols = _report_limit_option("metacheck.report_max_cols", 100)
-    max_chars = _report_limit_option("metacheck.report_max_cell_chars", 300)
+    max_chars = max(max_chars or 0, _report_limit_option("metacheck.report_max_cell_chars", 300))
     n_rows, n_cols = table.shape
     if n_cols > max_cols:
         table = table.iloc[:, :max_cols]
@@ -341,14 +346,14 @@ def _report_table_limits(table: pd.DataFrame) -> tuple[pd.DataFrame, str | None]
             if _LINK.search(v):
                 continue
             if _HTML_OR_ENT.search(v):
-                new_v, did_cut = _report_cut_html(v, max_chars)
+                new_v, did_cut = _report_cut_html(v, int(max_chars))
                 if did_cut:
                     values[i] = new_v
                     changed = True
                     cut = True
             else:
                 keys = [uncut[o][i] for o in text_cols if o != j]
-                values[i] = _report_cut_cell(v, keys, max_chars)
+                values[i] = _report_cut_cell(v, keys, int(max_chars))
                 changed = True
                 cut = True
         if changed:
@@ -360,7 +365,7 @@ def _report_table_limits(table: pd.DataFrame) -> tuple[pd.DataFrame, str | None]
     ]
     note = [
         *([f"Showing {' and '.join(shown)}."] if shown else []),
-        *([f"Cells longer than {max_chars:d} characters are cut (\u2026)."] if cut else []),
+        *([f"Cells longer than {int(max_chars):d} characters are cut (\u2026)."] if cut else []),
     ]
     return table, (f"*{' '.join(note)}*" if note else None)
 
@@ -371,11 +376,14 @@ def scroll_table(
     maxrows: int = 2,
     escape: bool = False,
     column: str = "body",
+    maxchars: int | float | None = None,
 ) -> ReportTable | str:
     """A scrollable/paginated table block for a report.
 
     Vectors become a one-column table with an empty header; an empty table
-    gives ``""`` (as in R). Line breaks in text cells become ``<br>``.
+    gives ``""`` (as in R). Line breaks in text cells become ``<br>``. Text cells longer than
+    *maxchars* characters (default: the option ``metacheck.report_max_cell_chars``, 300) are
+    cut; set it higher for a table of sentences from the paper.
     """
     if table is None:
         return ""
@@ -389,7 +397,7 @@ def scroll_table(
     # the rows, columns and characters the report shows (_report_table_limits()); cut before
     # line breaks become <br>, so no <br> is cut in two
     n_cols = table.shape[1]
-    table, note = _report_table_limits(table)
+    table, note = _report_table_limits(table, maxchars)
     # widths for columns left out are dropped with them
     if (
         table.shape[1] < n_cols
@@ -596,8 +604,50 @@ def _ref_checked_text(n_doi: int, n_all: int) -> str:
     n_doi_i = int(n_doi)
     n_all_i = max(int(n_all), n_doi_i)
     if n_all_i == n_doi_i:
-        return f"We checked {n_doi_i:d} reference{plural(n_doi_i)} with DOIs."
+        return (
+            f"We checked {n_doi_i:d} reference{plural(n_doi_i)} with "
+            f"{plural(n_doi_i, 'a DOI', 'DOIs')}."
+        )
     return f"We checked {n_doi_i:d} of {n_all_i:d} references; {n_all_i - n_doi_i:d} had no DOI."
+
+
+def _ref_lookup_failed_text(paper: Any, refs: pd.DataFrame) -> str:
+    """Port of ``.ref_lookup_failed_text()``: the references that could not be searched for (#541).
+
+    A reference without a DOI is not checked. When ``add_bib_match()`` could not search for its
+    DOI, the report read as if it had been searched for, and a retracted article cited without
+    its DOI was missed. *refs* has the ``paper_id``, ``bib_id`` and ``doi`` of
+    :func:`~metacheck.papers.tables.ref_table`. Gives ``""`` when no search failed.
+    """
+    from metacheck._r.base import as_character
+    from metacheck.papers.tables import as_paper_list
+
+    def key(paper_id: Any, bib_id: Any) -> tuple[Any, Any]:
+        # an ID can be a number in one table and text in the other
+        return as_character(paper_id), as_character(bib_id)
+
+    failed: set[tuple[Any, Any]] = set()
+    for p in as_paper_list(paper):
+        if p._raw_records("bib_match") is not None:
+            continue  # as read from the paper's file, which holds no failed searches
+        bib_match = p.bib_match
+        if isinstance(bib_match, pd.DataFrame):
+            failed.update(key(p.paper_id, b) for b in bib_match.attrs.get("failed_bib_ids") or [])
+    if not failed:
+        return ""
+    unchecked = {
+        key(p, b)
+        for p, b, doi in zip(refs["paper_id"], refs["bib_id"], refs["doi"], strict=True)
+        if is_missing(doi) or doi == ""
+    }
+    n = len(failed & unchecked)
+    if n == 0:
+        return ""
+    return (
+        f" For {n:d} reference{plural(n)} without a DOI, the search for the DOI in Crossref "
+        f"failed, so {plural(n, 'it was', 'they were')} not checked. Look up the references "
+        "again and repeat this check."
+    )
 
 
 def _ref_shown(text: pd.Series, refs: pd.DataFrame, paper: Any) -> pd.Series:

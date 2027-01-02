@@ -2200,7 +2200,7 @@ def create_app() -> FastAPI:
                 from metacheck.text.search import sentence_table
 
                 wanted = [x.strip().lower() for x in str(mp["section"]).split(",") if x.strip()]
-                table, _ = sentence_table(paper)
+                table, _ = sentence_table(paper, tables=True)
                 types = table["section_type"].astype("string").str.lower()
                 table = table.loc[types.isin(wanted).fillna(False).astype(bool)]
                 target = table.reset_index(drop=True)

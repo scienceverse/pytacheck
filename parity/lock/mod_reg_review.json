@@ -1,4 +1,20 @@
 {
-"reg_check.review.echo.partial_client": {"r": "2af5337727f57fe3", "py": "acae555ac3b67138", "diff": ["report[]", "summary_table", "summary_table.regcheck_deviations[]", "summary_text[]", "table", "traffic_light[]"]},
-"reg_check.review.http.401_groq": {"r": "8896596463ae1d38", "py": "3ab82d7f2db7dd13", "diff": ["na_replace", "report[]", "summary_table.regcheck_deviations[]", "summary_text[]", "traffic_light[]"]}
+"reg_check.review.chained.duplicates_all_fail": {"r": "5969a1b49f73292d", "py": "95090060caea3aea", "diff": ["summary_table"]},
+"reg_check.review.chained.empty_table": {"r": "c410bcfdd5ca9bd9", "py": "71e3477450b29f25", "diff": ["report[]", "summary_table", "summary_text[]"]},
+"reg_check.review.echo.partial_client": {"r": "4a0e4600d1836cb2", "py": "acae555ac3b67138", "diff": ["na_replace", "report[]", "summary_table", "summary_table.regcheck_deviations[]", "summary_text[]", "table", "traffic_light[]"]},
+"reg_check.review.ghost_paper_id.single": {"r": "9ff66fb8ef591b1c", "py": "e2e13d40cb82db3b", "diff": ["summary_table"]},
+"reg_check.review.http.400": {"r": "c760faa70a295c63", "py": "b5bdff313715e5a0", "diff": ["summary_table"]},
+"reg_check.review.http.401": {"r": "fe5f6a171c2091a8", "py": "89f1d0180c5017c1", "diff": ["summary_table"]},
+"reg_check.review.http.401_openai": {"r": "8e8450d5fe6d7dfe", "py": "336e1d2ddc22bf71", "diff": ["na_replace", "report[]", "summary_table", "summary_table.regcheck_deviations[]", "summary_text[]", "traffic_light[]"]},
+"reg_check.review.http.404": {"r": "3eb80181ddd246de", "py": "8d078fc57ed58f0f", "diff": ["summary_table"]},
+"reg_check.review.http.422": {"r": "2493b3a209f36439", "py": "f15fcc51f5474bb7", "diff": ["summary_table"]},
+"reg_check.review.http.500": {"r": "43cc816960ecef8a", "py": "57526dc2cbfc2879", "diff": ["summary_table"]},
+"reg_check.review.http.poll503": {"r": "1c075fb4b19d994f", "py": "898d58fe67145089", "diff": ["summary_table"]},
+"reg_check.review.http.pollfail": {"r": "cba8b1ad61f9568d", "py": "3cbbb10e2a991eeb", "diff": ["summary_table"]},
+"reg_check.review.http.pollfail_nostatus": {"r": "598734eb587ddd10", "py": "6dc9183dea15e6f4", "diff": ["summary_table"]},
+"reg_check.review.http.success": {"r": "8b972a4794391d34", "py": "602d0087121b4491", "diff": ["summary_table"]},
+"reg_check.review.http.success_null": {"r": "fe865c865237a8a8", "py": "9dddee7ce6a39b1a", "diff": ["summary_table"]},
+"reg_check.review.na_id.all": {"r": "4a2958024497c7e5", "py": "9582f24d30c03d5c", "diff": ["summary_table"]},
+"reg_check.review.na_id.first": {"r": "a7e79145dd0c51b0", "py": "c1ed9c2ee52677e7", "diff": ["summary_table"]},
+"reg_check.review.refused": {"r": "7722d3660d750770", "py": "e7ce21c9b39040fd", "diff": ["summary_table"]}
 }

@@ -134,7 +134,7 @@ def test_paper_list() -> None:
     assert out.traffic_light == "info"
     assert out.summary_table["unreferenced"].tolist() == [0, 1]
     assert out.summary_text == (
-        "1 of 2 papers have a figure or table that is not referred to in the text."
+        "1 of 2 papers has a figure or table that is not referred to in the text."
     )
 
 

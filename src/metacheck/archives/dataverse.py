@@ -620,7 +620,7 @@ def _search_frame(paper: Any) -> pd.DataFrame | None:
         from metacheck.text.search import sentence_table
     except ImportError:  # pragma: no cover - search the whole paper instead
         return None
-    frame, is_vector = sentence_table(paper)
+    frame, is_vector = sentence_table(paper, tables=True)
     if is_vector or "text" not in frame.columns:
         return None
     return frame
@@ -646,13 +646,14 @@ def _link_matches(
     from metacheck.core.doc import Doc
     from metacheck.papers.model import Paper
     from metacheck.text.search import text_search
+    from metacheck.text.table_text import with_table_lines
 
     target = paper
     if prefilter is not None:
         if frame is None and isinstance(paper, Paper):
             raw_text = paper._tables.get("text")
             if not (isinstance(raw_text, pd.DataFrame) and (raw_text.columns == "text").sum() > 1):
-                doc = Doc.of(paper)
+                doc = Doc.of(paper, tables=with_table_lines)
                 if "text" not in doc.missing:
                     keep = grepl(prefilter, doc.text, ignore_case=True, perl=True)
                     keep_idx = [i for i, k in enumerate(keep) if k]
@@ -1563,6 +1564,7 @@ def _dataverse_info(host: Any, doi: Any, pb: Any = None) -> pd.DataFrame:
     ``error`` (``"unfound"``, with a warning, or ``"parse_error"``) or the
     dataset's metadata and file listing.
     """
+    from metacheck import http
     from metacheck.archives import _spinner, _tick
 
     with _spinner(pb) as bar:
@@ -1576,8 +1578,9 @@ def _dataverse_info(host: Any, doi: Any, pb: Any = None) -> pd.DataFrame:
         )
         resp = _query(api_url, _dataverse_headers)
         if resp is None or resp.status_code != 200:
-            warnings.warn(f"{_paste(doi)} could not be found on {_paste(host)}", stacklevel=2)
-            obj["error"] = _cell("unfound")
+            reason = http.unread_reason(resp)
+            http.unread_warning(_paste(doi), reason, _paste(host))
+            obj["error"] = _cell(reason)
             return pd.DataFrame(obj)
 
         rec = _resp_json(resp)

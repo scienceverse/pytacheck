@@ -152,7 +152,8 @@ def test_parallel_builds_doc_and_ref_table_once() -> None:
     ]
     with counting() as counts:
         report_module_run(paper, mods, parallel=4)
-    assert counts["doc_builds"] == 1
+    # the sentences, and the sentences with the rows of the tables
+    assert counts["doc_builds"] == 2
     assert counts["ref_table_builds"] == 1
 
 

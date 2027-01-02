@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 134,
+    "nrow": 135,
     "names": [
       "repo_url",
       "file_name",
@@ -18,6 +18,7 @@
       {
         "t": "chr",
         "v": [
+          "upstream/metacheck/tests/testthat/fixtures",
           "upstream/metacheck/tests/testthat/fixtures",
           "upstream/metacheck/tests/testthat/fixtures",
           "upstream/metacheck/tests/testthat/fixtures",
@@ -179,6 +180,7 @@
           "stata_latin1.do",
           "stata_utf16.do",
           "helper.R",
+          "datacite-related.json",
           "debruine-child.pdf",
           "debruine-child.xml",
           "debruine-fret.pdf",
@@ -429,6 +431,7 @@
           null,
           null,
           null,
+          null,
           null
         ]
       },
@@ -457,6 +460,7 @@
           "<repo>/upstream/metacheck/tests/testthat/fixtures/code_files/stata_latin1.do",
           "<repo>/upstream/metacheck/tests/testthat/fixtures/code_files/stata_utf16.do",
           "<repo>/upstream/metacheck/tests/testthat/fixtures/code_files/subdir/helper.R",
+          "<repo>/upstream/metacheck/tests/testthat/fixtures/datacite-related.json",
           "<repo>/upstream/metacheck/tests/testthat/fixtures/debruine/debruine-child.pdf",
           "<repo>/upstream/metacheck/tests/testthat/fixtures/debruine/debruine-child.xml",
           "<repo>/upstream/metacheck/tests/testthat/fixtures/debruine/debruine-fret.pdf",
@@ -596,6 +600,7 @@
           112,
           134,
           55,
+          8251,
           669735,
           61216,
           253988,
@@ -653,7 +658,7 @@
           4186,
           11513,
           8791,
-          29459,
+          29488,
           12406,
           1787,
           2489,
@@ -735,6 +740,7 @@
           "code",
           "code",
           "code",
+          "data",
           "text",
           "code",
           "text",
@@ -851,6 +857,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

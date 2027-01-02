@@ -4,6 +4,8 @@
 "R/extract-tests.R" = ["src/metacheck/text/extract_tests.py"]
 "R/text-json_expand.R" = ["src/metacheck/text/json_expand.py"]
 "R/randomization.R" = ["src/metacheck/text/randomization.py"]
+"R/table-text.R" = ["src/metacheck/text/table_text.py"]
+"R/study-sections.R" = ["src/metacheck/text/study_sections.py"]
 
 [functions]
 extract_urls = "metacheck.text.extract:extract_urls"
@@ -27,3 +29,17 @@ json_expand = "metacheck.text.json_expand:json_expand"
 randomization_sentences = "metacheck.text.randomization:randomization_sentences"
 # causal_relations() (R/causal_sentences.R) and the module causal_claims were removed in metacheck 0.5.2,
 # and metacheck.text.causal with them (fair.metadata writes numbers with archives.osf_metadata._num_to_char)
+".table_cells" = "metacheck.text.table_text:table_cells"
+".table_heading_family" = "metacheck.text.table_text:_heading_family"
+".table_cell_text" = "metacheck.text.table_text:_cell_text"
+".table_join_df" = "metacheck.text.table_text:_join_df"
+".table_lines" = "metacheck.text.table_text:with_table_lines"
+".is_table_line" = "metacheck.text.table_text:is_table_line"
+study_sections = "metacheck.text.study_sections:study_sections"
+study_paragraphs = "metacheck.text.study_sections:study_paragraphs"
+".study_opening_code" = "metacheck.text.study_sections:_opening_codes"
+".study_header_clean" = "metacheck.text.study_sections:_clean"
+".study_header_code" = "metacheck.text.study_sections:_header_code"
+".study_header_name" = "metacheck.text.study_sections:_is_name"
+".study_from_paragraphs" = "metacheck.text.study_sections:_from_paragraphs"
+".study_label" = "metacheck.text.study_sections:study_label"

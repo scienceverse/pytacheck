@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import re
 import warnings
-from collections.abc import Iterator
 
 import pandas as pd
 import pytest
@@ -33,12 +32,7 @@ from metacheck.report.report import (
     report_qmd,
 )
 
-
-@pytest.fixture(autouse=True)
-def _full() -> Iterator[None]:
-    report_type("full")
-    yield
-    report_type("full")
+pytestmark = pytest.mark.usefixtures("full_report")
 
 
 def mo(module: str, title: str, traffic_light: str = "info", **kw) -> ModuleOutput:
@@ -175,7 +169,7 @@ def test_checklist_qmd() -> None:
 
     # several modules: metacheck's title
     other = mo("other", "Other", "green", summary_text="Fine.")
-    assert "<h1>MetaCheck Report</h1>" in checklist_qmd([out, other], paper)
+    assert "<h1>Metacheck Report</h1>" in checklist_qmd([out, other], paper)
 
 
 def test_title_and_subtitle() -> None:

@@ -29,7 +29,9 @@
       "kind",
       "paper_id",
       "header",
-      "section_type"
+      "section_type",
+      "place",
+      "table_id"
     ],
     "v": [
       {
@@ -169,9 +171,21 @@
         "v": [
           "unknown"
         ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "body"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          null
+        ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

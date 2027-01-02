@@ -1,5 +1,6 @@
 {
-"ethics_check.no_text_column": {"r": "ac5146cf65ca52a8", "py": "10bc92a13f449bac", "diff": ["<R error, Python value>"]},
-"ethics_check.no_text_column_ethics_match": {"r": "ac5146cf65ca52a8", "py": "949011e70fde5376", "diff": ["<R error, Python value>"]},
-"ethics_check.no_text_column_live_match": {"r": "ac5146cf65ca52a8", "py": "949011e70fde5376", "diff": ["<R error, Python value>"]}
+"ethics_check.fixture_corpus": {"r": "daa512ab20d7f4a7", "py": "8b0d73bd1972b943", "diff": ["table.text_id[]"]},
+"ethics_check.no_text_column": {"r": "ac5146cf65ca52a8", "py": "fc79cb0ac236f43d", "diff": ["<R error, Python value>"]},
+"ethics_check.no_text_column_ethics_match": {"r": "ac5146cf65ca52a8", "py": "c351833942ae052b", "diff": ["<R error, Python value>"]},
+"ethics_check.no_text_column_live_match": {"r": "ac5146cf65ca52a8", "py": "c351833942ae052b", "diff": ["<R error, Python value>"]}
 }

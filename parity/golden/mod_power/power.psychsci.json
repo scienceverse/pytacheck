@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 10,
+        "nrow": 8,
         "names": [
           "text",
           "text_id",
@@ -50,31 +50,43 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
+          "table_id",
+          "points",
           "power_type",
+          "type_unclear",
+          "statistical_test",
+          "sample_size_is",
+          "sample_size",
+          "alpha_level",
+          "power",
+          "effect_size",
+          "effect_size_metric",
+          "effect_size_metric_other",
+          "software",
           "complete",
-          "power_id"
+          "described",
+          "light",
+          "power_id",
+          "study"
         ],
         "v": [
           {
             "t": "chr",
             "v": [
               "We used G*Power 3.1 (Faul, Erdfelder, Buchner, & Lang, 2009) to calculate desired sample sizes. We based our power analysis on previous research on the optimistic learning bias (Garrett & Sharot, 2014; Garrett et al., 2014; Korn et al., 2014; Kuzmanovic et al., 2015; Moutsiana et al., 2013; Sharot, Guitart-Masip, et al., 2012; Sharot, Kanai, et al., 2012; Sharot et al., 2011),",
-              "Eighteen individuals with a current diagnosis of PTSD (11 females; mean age = 34 years, SD = 13) and a control group of 18 trauma-exposed individuals with no current or past history of PTSD (11 females; mean age = 37 years, SD = 14) were recruited from the local community and departmental participant panels through print advertisements. Sample size was calculated with an a priori power analysis, using the effect sizes reported by Küpper et al. (2014), who used identical procedures, materials, and dependent measures. We determined that a minimum sample size of 7 per group would be necessary for 95% power to detect an effect. Additionally, our choice of a sample size of 18 per group is consistent with sample sizes used in previous think/no-think (TNT) studies (Anderson et al., 2004; Benoit & Anderson, 2012; Benoit, Hulbert, Huddleston, & Anderson, 2015; Gagnepain et al., 2014; Küpper et al., 2014). Diagnostic status was determined using the Structured Clinical Interview for the DSM-IV Axis I Disorders (First, Spitzer, Gibbon, & Williams, 1996). Exclusion criteria for PTSD participants included a current diagnosis of psychosis or borderline personality disorder. Control participants with any current psychiatric disorder were also excluded.",
-              "This paper demonstrates some good and poor practices for use with the {metacheck} R package. All data are simulated. The paper shows examples of (1) open and closed OSF links; (2a) citation of retracted papers, (2b) citations without a doi, (2c) citations with Pubpeer comments, (2d) citations in the FLoRA replication database, and (2e) missing/mismatched/incorrect citations and references; (3a) R files with code on GitHub that do not load libraries in one location, (3b) load files that are not shared in the repository, (3c) lack comments, and (3d) have absolute file paths; (4) imprecise reporting of non-significant p-values; (5) tests with and without effect sizes; (6) use of \"marginally significant\" to describe non-significant findings; (7) a power analysis reporting some of the essential attributes; and (8) retrieving information from preregistrations.",
-              "We conducted a sensitivity power analysis 2 to determine that a Cohen's d of 0.50 is the smallest effect size that we could detect with N = 50 participants in each group and 80% power.",
               "which found an average effect size (Cohen's d) of valence (good news vs. bad news) on learning of 0.9. We expected the valence effect for a friend to be less strong than for the self and, hence, estimated a small to medium effect size of 0.4. To achieve a power of .90, we needed a sample of 67 participants. We expected that about 15% of the participants would have a BDI score higher than 12 given our previous experience with MTurk participants. Hence, we aimed for 85 participants to ensure a final sample of about 70 after excluding ineligible participants.",
-              "For Study 2b, we preregistered the hypothesis, sampling procedures, and analysis plan (https://osf.io/a5bmw/). To obtain .90 power to detect the effect size in the difference between identifiable and unidentifiable strangers found in Study 2a, we aimed to recruit 470 participants after exclusion of participants with a BDI score higher than 12. Hence, we collected participants until we obtained 470 useable participants (mean age = 38.57 years [2 missing], SD = 12.51; male = 205, female = 265; see the preregistered material for further details). Note that we preregistered a different statistical analysis plan from that reported below. We report the preregistered analyses in the https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129 which produced the same results as reported here.",
+              "In Studies 2a and 2b, we manipulated the concern participants had for a stranger and then measured vicarious optimism for that stranger. We utilized the identifiability effect, whereby people have much greater concern for an identifiable person than for an unidentifiable person (Kogut & Ritov, 2005; Loewenstein, Small, & Strnad, 2005). In the identifiable-stranger condition, we presented participants with a description of a person identified with a name and picture. In the unidentifiable-stranger condition, we presented a separate group of participants with the same description without the name and the picture. We hypothesized that participants would show greater vicarious optimism for an identifiable stranger than an unidentifiable stranger. We were also interested in how the magnitude of vicarious optimism for an identifiable stranger would compare with that for a friend: Would people treat strangers more like friends, in terms of their vicarious optimism, when those strangers are identifiable? Method Participants. In Study 2a, for our main test (the difference of the valence effect between the identifiable-stranger and unidentifiable-stranger conditions), we expected a small to medium difference (d = 0.4). We needed 100 participants per condition for a power of .80. Again, we expected that about 15% of the participants on MTurk would have a BDI score higher than 12. Hence, we recruited 240 participants (mean age = 28.31 years, SD = 0.51; male = 122, female = 117, other = 1). We excluded 51 participants with a BDI score higher than 12 and a further 16 participants who failed to provide at least four valid positive and negative updates on the learning task.",
               "Participants. As in Study 2b, we preregistered our hypothesis, methods, participant recruitment strategy, and analysis before running the studies and analyzing the data (osf.io/zmf4c). Our goal was to obtain .90 power to detect a small effect size (f ) of .1 at the standard .05 alpha error probability; therefore, we aimed to recruit 280 participants with a BDI score lower than 12 (see the preregistered material for further details). We ended up recruiting 285 participants (mean age = 36.57 years, SD = 12.09; male = 132, female = 150, other = 3) via Prolific, a crowdsourcing site similar to Amazon MTurk (Peer, Brandimarte, Samat, & Acquisti, 2017). The study had a within-subjects design in which all participants did the learning task for the liked and disliked strangers in randomized order.",
-              "pwr::pwr.t.test(n = 50, power = 0.8, alternative = \"greater\") is useful. We conclude the use of automated checks has potential to reduce the number of mistakes in scientific manuscripts.",
               "Participants. We expected the valence effect for stranger on learning to be small to medium (d = 0.4). To achieve a power of .90, we needed a sample of 67 participants, and for a medium correlation (r = .3) between learning bias and charity donation, we needed 80 participants per condition for a power of .80. Hence, we aimed for 100 participants to have a final sample of about 80 after excluding ineligible participants; 95 participants completed the study (mean age = 35.55 years, SD = 1.55; male = 43, female = 52). We excluded 18 participants with a BDI score higher than 12 and 4 participants who failed to reach at least four valid positive and negative updates on the learning task.",
-              "In Studies 2a and 2b, we manipulated the concern participants had for a stranger and then measured vicarious optimism for that stranger. We utilized the identifiability effect, whereby people have much greater concern for an identifiable person than for an unidentifiable person (Kogut & Ritov, 2005; Loewenstein, Small, & Strnad, 2005). In the identifiable-stranger condition, we presented participants with a description of a person identified with a name and picture. In the unidentifiable-stranger condition, we presented a separate group of participants with the same description without the name and the picture. We hypothesized that participants would show greater vicarious optimism for an identifiable stranger than an unidentifiable stranger. We were also interested in how the magnitude of vicarious optimism for an identifiable stranger would compare with that for a friend: Would people treat strangers more like friends, in terms of their vicarious optimism, when those strangers are identifiable? Method Participants. In Study 2a, for our main test (the difference of the valence effect between the identifiable-stranger and unidentifiable-stranger conditions), we expected a small to medium difference (d = 0.4). We needed 100 participants per condition for a power of .80. Again, we expected that about 15% of the participants on MTurk would have a BDI score higher than 12. Hence, we recruited 240 participants (mean age = 28.31 years, SD = 0.51; male = 122, female = 117, other = 1). We excluded 51 participants with a BDI score higher than 12 and a further 16 participants who failed to provide at least four valid positive and negative updates on the learning task."
+              "Eighteen individuals with a current diagnosis of PTSD (11 females; mean age = 34 years, SD = 13) and a control group of 18 trauma-exposed individuals with no current or past history of PTSD (11 females; mean age = 37 years, SD = 14) were recruited from the local community and departmental participant panels through print advertisements. Sample size was calculated with an a priori power analysis, using the effect sizes reported by Küpper et al. (2014), who used identical procedures, materials, and dependent measures. We determined that a minimum sample size of 7 per group would be necessary for 95% power to detect an effect. Additionally, our choice of a sample size of 18 per group is consistent with sample sizes used in previous think/no-think (TNT) studies (Anderson et al., 2004; Benoit & Anderson, 2012; Benoit, Hulbert, Huddleston, & Anderson, 2015; Gagnepain et al., 2014; Küpper et al., 2014). Diagnostic status was determined using the Structured Clinical Interview for the DSM-IV Axis I Disorders (First, Spitzer, Gibbon, & Williams, 1996). Exclusion criteria for PTSD participants included a current diagnosis of psychosis or borderline personality disorder. Control participants with any current psychiatric disorder were also excluded.",
+              "We conducted a sensitivity power analysis 2 to determine that a Cohen's d of 0.50 is the smallest effect size that we could detect with N = 50 participants in each group and 80% power.",
+              "pwr::pwr.t.test(n = 50, power = 0.8, alternative = \"greater\") is useful. We conclude the use of automated checks has potential to reduce the number of mistakes in scientific manuscripts."
             ]
           },
           {
             "t": "lgl",
             "v": [
-              null,
-              null,
               null,
               null,
               null,
@@ -89,37 +101,31 @@
             "t": "int",
             "v": [
               11,
-              8,
-              1,
-              11,
               14,
-              22,
+              21,
               28,
-              14,
               34,
-              21
+              8,
+              11,
+              14
             ]
           },
           {
             "t": "int",
             "v": [
               4,
-              4,
-              1,
-              8,
               4,
               6,
               9,
-              9,
               12,
-              6
+              4,
+              8,
+              9
             ]
           },
           {
             "t": "lgl",
             "v": [
-              null,
-              null,
               null,
               null,
               null,
@@ -140,16 +146,12 @@
               null,
               null,
               null,
-              null,
-              null,
               null
             ]
           },
           {
             "t": "lgl",
             "v": [
-              null,
-              null,
               null,
               null,
               null,
@@ -163,61 +165,40 @@
           {
             "t": "chr",
             "v": [
+              "0956797617737129",
+              "0956797617737129",
+              "0956797617737129",
+              "0956797617737129",
               "0956797617737129",
               "0956797615569889",
               "to_err_is_human",
-              "to_err_is_human",
-              "0956797617737129",
-              "0956797617737129",
-              "0956797617737129",
-              "to_err_is_human",
-              "0956797617737129",
-              "0956797617737129"
+              "to_err_is_human"
             ]
           },
           {
             "t": "chr",
             "v": [
               "Method",
-              "Participants",
-              "Abstract",
-              "Power Analysis",
               "Method",
               "Study 2: Vicarious Optimism Is Greater for Identifiable Strangers",
               "Method",
-              "Results",
               "Method",
-              "Study 2: Vicarious Optimism Is Greater for Identifiable Strangers"
+              "Participants",
+              "Power Analysis",
+              "Results"
             ]
           },
           {
             "t": "chr",
             "v": [
               "method",
-              "method",
-              "abstract",
-              "appendix",
               "method",
               "results",
               "method",
-              "appendix",
               "method",
-              "results"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "unknown",
-              "apriori",
-              "unknown",
-              "sensitivity",
-              "unknown",
-              "unknown",
-              "unknown",
-              "unknown",
-              "unknown",
-              "unknown"
+              "method",
+              "appendix",
+              "appendix"
             ]
           },
           {
@@ -230,9 +211,215 @@
               null,
               null,
               null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
               null,
               null,
               null
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              8,
+              12,
+              9,
+              10,
+              11,
+              18,
+              20,
+              10
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "apriori",
+              "apriori",
+              "apriori",
+              "apriori",
+              "apriori",
+              "apriori",
+              "sensitivity",
+              "posthoc"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "total",
+              "per group",
+              "total",
+              null,
+              "per group",
+              "per group",
+              "total"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "67",
+              "100",
+              "280",
+              "67, 80",
+              "7",
+              "50",
+              "50"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              "0.05",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "0.9",
+              "0.8",
+              "0.9",
+              "0.9, 0.8",
+              "0.95",
+              "0.8",
+              "0.8"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "0.4",
+              null,
+              "0.1",
+              "0.4, 0.3",
+              null,
+              "0.5",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              "Cohen's f",
+              null,
+              null,
+              "Cohen's d",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "G*Power",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "pwr"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "brief",
+              "clear",
+              "brief",
+              "clear",
+              "clear",
+              "clear",
+              "brief",
+              "brief"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "yellow",
+              "red",
+              "yellow",
+              "green",
+              "red",
+              "red",
+              "yellow",
+              "red"
             ]
           },
           {
@@ -245,9 +432,20 @@
               5,
               6,
               7,
-              8,
-              9,
-              10
+              8
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ex1",
+              "ex1",
+              "ex2",
+              "ex3",
+              "ex4",
+              null,
+              null,
+              null
             ]
           }
         ]
@@ -255,23 +453,53 @@
       {
         "t": "chr",
         "v": [
-          "You chose to not use an LLM to assess if all information was reported, so please check for all required information manually.",
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"5\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"5\" selected>5<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">power_<wbr>id<\/th><th>power_<wbr>type<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>unknown<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td>apriori<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td>unknown<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td>sensitivity<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">5<\/td><td>unknown<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td>unknown<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">7<\/td><td>unknown<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">8<\/td><td>unknown<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">9<\/td><td>unknown<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">10<\/td><td>unknown<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
-          "",
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"5\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"5\" selected>5<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>power_<wbr>id<\/th><th>text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>1<\/td><td>We used G*<strong>Power<\/strong> 3.1 (Faul, Erdfelder, Buchner, & Lang, 2009) to calculate desired sample sizes. We based our <strong>power<\/strong> analysis on previous research on the optimistic learning bias (Garrett & Sharot, 2014; Garrett et al., 2014; Korn et al., 2014; Kuzmanovic et al., 2015; Moutsiana et al., 2013; Sharot, …<\/td><\/tr><tr class=\"even\"><td>2<\/td><td>Eighteen individuals with a current diagnosis of PTSD (11 females; mean age = 34 years, SD = 13) and a control group of 18 trauma-exposed individuals with no current or past history of PTSD (11 females; mean age = 37 years, SD = 14) were recruited from the local community and departmental participan…<\/td><\/tr><tr class=\"odd\"><td>3<\/td><td>This paper demonstrates some good and poor practices for use with the {metacheck} R package. All data are simulated. The paper shows examples of (1) open and closed OSF links; (2a) citation of retracted papers, (2b) citations without a doi, (2c) citations with Pubpeer comments, (2d) citations in the…<\/td><\/tr><tr class=\"even\"><td>4<\/td><td>We conducted a <strong>sensitivity<\/strong> <strong>power<\/strong> analysis 2 to determine that a Cohen's d of 0.50 is the smallest effect size that we could detect with N = 50 participants in each group and 80% <strong>power<\/strong>.<\/td><\/tr><tr class=\"odd\"><td>5<\/td><td>which found an average effect size (Cohen's d) of valence (good news vs. bad news) on learning of 0.9. We expected the valence effect for a friend to be less strong than for the self and, hence, estimated a small to medium effect size of 0.4. To achieve a <strong>power<\/strong> of .90, we needed a sample of 67 parti…<\/td><\/tr><tr class=\"even\"><td>6<\/td><td>For Study 2b, we preregistered the hypothesis, sampling procedures, and analysis plan (https://osf.io/a5bmw/). To obtain .90 <strong>power<\/strong> to detect the effect size in the difference between identifiable and unidentifiable strangers found in Study 2a, we aimed to recruit 470 participants after exclusion of …<\/td><\/tr><tr class=\"odd\"><td>7<\/td><td>Participants. As in Study 2b, we preregistered our hypothesis, methods, participant recruitment strategy, and analysis before running the studies and analyzing the data (osf.io/zmf4c). Our goal was to obtain .90 <strong>power<\/strong> to detect a small effect size (f ) of .1 at the standard .05 alpha error probabili…<\/td><\/tr><tr class=\"even\"><td>8<\/td><td>pwr::pwr.t.test(n = 50, <strong>power<\/strong> = 0.8, alternative = \"greater\") is useful. We conclude the use of automated checks has potential to reduce the number of mistakes in scientific manuscripts.<\/td><\/tr><tr class=\"odd\"><td>9<\/td><td>Participants. We expected the valence effect for stranger on learning to be small to medium (d = 0.4). To achieve a <strong>power<\/strong> of .90, we needed a sample of 67 participants, and for a medium correlation (r = .3) between learning bias and charity donation, we needed 80 participants per condition for a <strong>pow…<\/strong><\/td><\/tr><tr class=\"even\"><td>10<\/td><td>In Studies 2a and 2b, we manipulated the concern participants had for a stranger and then measured vicarious optimism for that stranger. We utilized the identifiability effect, whereby people have much greater concern for an identifiable person than for an unidentifiable person (Kogut & Ritov, 2005;…<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
-          "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nPower analyses need to contain the following information to be interpretable: the type of power analysis, the statistical test, the software used, sample size, critical alpha criterion, power level, effect size, and an effect size metric. In addition, it is recommended to make sure the power analysis is reproducible (by sharing the code, or a screenshot, of the power analysis), and to provide good arguments for why the study was designed to detect an effect of this size.\n\nFor an a-priori power analysis, where the sample size is determined, reporting all information would look like:\n\n> An a priori power analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that for a Cohen's d = 0.5, an alpha level of 0.05, and a desired power level of 80% required at least 64 participants in each group.\n\nFor a sensitivity power analysis, this sentence would look like:\n\n> A sensitivity power analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that with 64 participants in each group, and an alpha level of 0.05, a desired power level of 80% was reached for an effect size of d = 0.5.\n\n:::\n"
+          "You chose to not use an LLM, so the power analyses were found from their wording alone and their values were read by fixed rules. The rules do not read every wording: a value that is missing below may be stated in the paper in words that the rules do not recognise. Where a paragraph gives several values of one kind, all of them are shown.",
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"5\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"5\" selected>5<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"n\">power_<wbr>id<\/th><th>study<\/th><th>described<\/th><th>power_<wbr>type<\/th><th>statistical_<wbr>test<\/th><th>sample_<wbr>size<\/th><th>sample_<wbr>size_<wbr>is<\/th><th>alpha_<wbr>level<\/th><th>power<\/th><th>effect_<wbr>size<\/th><th>effect_<wbr>size_<wbr>metric<\/th><th>software<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"n\">1<\/td><td>Study 1<\/td><td>brief<\/td><td>apriori<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>G*Power<\/td><\/tr><tr class=\"even\"><td class=\"n\">2<\/td><td>Study 1<\/td><td>clear<\/td><td>apriori<\/td><td data-na=\"1\"><\/td><td>67<\/td><td>total<\/td><td data-na=\"1\"><\/td><td>0.9<\/td><td>0.4<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td class=\"n\">3<\/td><td>Study 2<\/td><td>brief<\/td><td>apriori<\/td><td data-na=\"1\"><\/td><td>100<\/td><td>per group<\/td><td data-na=\"1\"><\/td><td>0.8<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td class=\"n\">4<\/td><td>Study 3<\/td><td>clear<\/td><td>apriori<\/td><td data-na=\"1\"><\/td><td>280<\/td><td>total<\/td><td>0.05<\/td><td>0.9<\/td><td>0.1<\/td><td>Cohen's f<\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td class=\"n\">5<\/td><td>Study 4<\/td><td>clear<\/td><td>apriori<\/td><td data-na=\"1\"><\/td><td>67, 80<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>0.9, 0.8<\/td><td>0.4, 0.3<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td class=\"n\">6<\/td><td data-na=\"1\"><\/td><td>clear<\/td><td>apriori<\/td><td data-na=\"1\"><\/td><td>7<\/td><td>per group<\/td><td data-na=\"1\"><\/td><td>0.95<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td class=\"n\">7<\/td><td data-na=\"1\"><\/td><td>brief<\/td><td>sensitivity<\/td><td data-na=\"1\"><\/td><td>50<\/td><td>per group<\/td><td data-na=\"1\"><\/td><td>0.8<\/td><td>0.5<\/td><td>Cohen's d<\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td class=\"n\">8<\/td><td data-na=\"1\"><\/td><td>brief<\/td><td>posthoc<\/td><td data-na=\"1\"><\/td><td>50<\/td><td>total<\/td><td data-na=\"1\"><\/td><td>0.8<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>pwr<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "Power analysis 2 does not state the alpha level.",
+          "Power analysis 5 does not state the alpha level.",
+          "Power analysis 6 does not state the alpha level.",
+          "Power analysis 8 has been classified as a post-hoc power analysis: the power for the effect size that was observed. Calculating observed power is [almost never useful](https://lakens.github.io/statistical_inferences/08-samplesizejustification.html#sec-posthocpower). This part of the check makes more mistakes than the rest: in our validation 20 of 29 (69%) of the power analyses that it classified as post-hoc were post-hoc according to independent readers, and most of the others were sensitivity power analyses. We flag it nevertheless, because this mistake is difficult to detect and important to prevent. If you performed a sensitivity power analysis, label it as such explicitly.",
+          "We could not find the effect size of power analysis 6. The rules do not read every wording, so please check that it is stated.",
+          "Power analysis 1 is described briefly, and we found no alpha level, power or effect size. If these values are reported elsewhere (a preregistration, a supplement, an earlier study), say where. Otherwise, please add them.",
+          "Power analysis 3 is described briefly, and we found no alpha level or effect size. If these values are reported elsewhere (a preregistration, a supplement, an earlier study), say where. Otherwise, please add them.",
+          "Power analysis 7 is described briefly, and we found no alpha level. If this value is reported elsewhere (a preregistration, a supplement, an earlier study), say where. Otherwise, please add it.",
+          "We could not find the sample size of power analysis 1. Please check that the sample size that the power analysis gave, or the sample size it was computed for, is stated.",
+          "For power analysis 2 the effect size is given without its measure (for example Cohen's d, Cohen's f or a correlation). Please name the measure.",
+          "For power analysis 5 the effect size is given without its measure (for example Cohen's d, Cohen's f or a correlation). Please name the measure.",
+          "The statistical test is not named for power analysis 1. Naming the test that the power analysis was computed for (for example \"an independent samples t-test\") lets readers repeat the calculation.",
+          "The statistical test is not named for power analysis 2. Naming the test that the power analysis was computed for (for example \"an independent samples t-test\") lets readers repeat the calculation.",
+          "The statistical test is not named for power analysis 3. Naming the test that the power analysis was computed for (for example \"an independent samples t-test\") lets readers repeat the calculation.",
+          "The statistical test is not named for power analysis 4. Naming the test that the power analysis was computed for (for example \"an independent samples t-test\") lets readers repeat the calculation.",
+          "The statistical test is not named for power analysis 5. Naming the test that the power analysis was computed for (for example \"an independent samples t-test\") lets readers repeat the calculation.",
+          "The statistical test is not named for power analysis 6. Naming the test that the power analysis was computed for (for example \"an independent samples t-test\") lets readers repeat the calculation.",
+          "The statistical test is not named for power analysis 7. Naming the test that the power analysis was computed for (for example \"an independent samples t-test\") lets readers repeat the calculation.",
+          "The software used for power analysis 2 is not named. Naming the program or package, with its version, lets readers repeat the calculation.",
+          "The software used for power analysis 3 is not named. Naming the program or package, with its version, lets readers repeat the calculation.",
+          "The software used for power analysis 4 is not named. Naming the program or package, with its version, lets readers repeat the calculation.",
+          "The software used for power analysis 5 is not named. Naming the program or package, with its version, lets readers repeat the calculation.",
+          "The software used for power analysis 6 is not named. Naming the program or package, with its version, lets readers repeat the calculation.",
+          "The software used for power analysis 7 is not named. Naming the program or package, with its version, lets readers repeat the calculation.",
+          "You reported a sensitivity power analysis. The effect size that a study can detect is most informative when it is compared with a [smallest effect size of interest](https://lakens.github.io/statistical_inferences/09-equivalencetest.html#sec-sesoi): explain which effect sizes would be large enough to matter, and whether the study could detect them.",
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"5\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"5\" selected>5<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>power_<wbr>id<\/th><th>text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>1<\/td><td>We used G*<strong>Power<\/strong> 3.1 (Faul, Erdfelder, Buchner, & Lang, 2009) to calculate desired sample sizes. We based our <strong>power<\/strong> analysis on previous research on the optimistic learning bias (Garrett & Sharot, 2014; Garrett et al., 2014; Korn et al., 2014; Kuzmanovic et al., 2015; Moutsiana et al., 2013; Sharot, Guitart-Masip, et al., 2012; Sharot, Kanai, et al., 2012; Sharot et al., 2011),<\/td><\/tr><tr class=\"even\"><td>2<\/td><td>which found an average effect size (Cohen's d) of valence (good news vs. bad news) on learning of 0.9. We expected the valence effect for a friend to be less strong than for the self and, hence, estimated a small to medium effect size of 0.4. To achieve a <strong>power<\/strong> of .90, we needed a sample of 67 participants. We expected that about 15% of the participants would have a BDI score higher than 12 given our previous experience with MTurk participants. Hence, we aimed for 85 participants to ensure a final sample of about 70 after excluding ineligible participants.<\/td><\/tr><tr class=\"odd\"><td>3<\/td><td>In Studies 2a and 2b, we manipulated the concern participants had for a stranger and then measured vicarious optimism for that stranger. We utilized the identifiability effect, whereby people have much greater concern for an identifiable person than for an unidentifiable person (Kogut & Ritov, 2005; Loewenstein, Small, & Strnad, 2005). In the identifiable-stranger condition, we presented participants with a description of a person identified with a name and picture. In the unidentifiable-stranger condition, we presented a separate group of participants with the same description without the name and the picture. We hypothesized that participants would show greater vicarious optimism for an identifiable stranger than an unidentifiable stranger. We were also interested in how the magnitude of vicarious optimism for an identifiable stranger would compare with that for a friend: Would people treat strangers more like friends, in terms of their vicarious optimism, when those strangers are identifiable? Method Participants. In Study 2a, for our main test (the difference of the valence effect between the identifiable-stranger and unidentifiable-stranger conditions), we expected a small to medium difference (d = 0.4). We needed 100 participants per condition for a <strong>power<\/strong> of .80. Again, we expected that about 15% of the participants on MTurk would have a BDI score higher than 12. Hence, we recruited 240 participants (mean age = 28.31 years, SD = 0.51; male = 122, female = 117, other = 1). We excluded 51 participants with a BDI score higher than 12 and a further 16 participants who failed to provide at least four valid positive and negative updates on the learning task.<\/td><\/tr><tr class=\"even\"><td>4<\/td><td>Participants. As in Study 2b, we preregistered our hypothesis, methods, participant recruitment strategy, and analysis before running the studies and analyzing the data (osf.io/zmf4c). Our goal was to obtain .90 <strong>power<\/strong> to detect a small effect size (f ) of .1 at the standard .05 alpha error probability; therefore, we aimed to recruit 280 participants with a BDI score lower than 12 (see the preregistered material for further details). We ended up recruiting 285 participants (mean age = 36.57 years, SD = 12.09; male = 132, female = 150, other = 3) via Prolific, a crowdsourcing site similar to Amazon MTurk (Peer, Brandimarte, Samat, & Acquisti, 2017). The study had a within-subjects design in which all participants did the learning task for the liked and disliked strangers in randomized order.<\/td><\/tr><tr class=\"odd\"><td>5<\/td><td>Participants. We expected the valence effect for stranger on learning to be small to medium (d = 0.4). To achieve a <strong>power<\/strong> of .90, we needed a sample of 67 participants, and for a medium correlation (r = .3) between learning bias and charity donation, we needed 80 participants per condition for a <strong>power<\/strong> of .80. Hence, we aimed for 100 participants to have a final sample of about 80 after excluding ineligible participants; 95 participants completed the study (mean age = 35.55 years, SD = 1.55; male = 43, female = 52). We excluded 18 participants with a BDI score higher than 12 and 4 participants who failed to reach at least four valid positive and negative updates on the learning task.<\/td><\/tr><tr class=\"even\"><td>6<\/td><td>Eighteen individuals with a current diagnosis of PTSD (11 females; mean age = 34 years, SD = 13) and a control group of 18 trauma-exposed individuals with no current or past history of PTSD (11 females; mean age = 37 years, SD = 14) were recruited from the local community and departmental participant panels through print advertisements. Sample size was calculated with an <strong>a priori<\/strong> <strong>power<\/strong> analysis, using the effect sizes reported by Küpper et al. (2014), who used identical procedures, materials, and dependent measures. We determined that a minimum sample size of 7 per group would be necessary for 95% <strong>power<\/strong> to detect an effect. Additionally, our choice of a sample size of 18 per group is consistent with sample sizes used in previous think/no-think (TNT) studies (Anderson et al., 2004; Benoit & Anderson, 2012; Benoit, Hulbert, Huddleston, & Anderson, 2015; Gagnepain et al., 2014; Küpper et al., 2014). Diagnostic status was determined using the Structured Clinical Interview for the DSM-IV Axis I Disorders (First, Spitzer, Gibbon, & Williams, 1996). Exclusion criteria for PTSD participants included a current diagnosis of psychosis or borderline personality disorder. Control participants with any current psychiatric disorder were also excluded.<\/td><\/tr><tr class=\"odd\"><td>7<\/td><td>We conducted a <strong>sensitivity<\/strong> <strong>power<\/strong> analysis 2 to determine that a Cohen's d of 0.50 is the smallest effect size that we could detect with N = 50 participants in each group and 80% <strong>power<\/strong>.<\/td><\/tr><tr class=\"even\"><td>8<\/td><td>pwr::pwr.t.test(n = 50, <strong>power<\/strong> = 0.8, alternative = \"greater\") is useful. We conclude the use of automated checks has potential to reduce the number of mistakes in scientific manuscripts.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "A power analysis can only be interpreted and repeated when it states the alpha level, the power and the effect size. We also recommend stating the type of power analysis, the sample size and whether it is the total or the number per group, the measure of the effect size, the statistical test and the software. In addition, it is recommended to make the power analysis reproducible (by sharing the code, or a screenshot, of the power analysis), and to give good arguments for why the study was designed to detect an effect of this size.",
+          "This check reads the values by fixed rules, and the rules cannot detect every wording. Reporting each value unambiguously helps the rules, and your readers, to find all important information. Wordings that the rules read:",
+          "- **Type:** \"An a priori power analysis was performed.\" or \"A sensitivity power analysis was performed.\"\n- **Alpha level:** \"We used an alpha level of 0.05.\"\n- **Power:** \"The desired power was 80%.\"\n- **Effect size and its measure:** \"The effect size was Cohen's d = 0.5.\"\n- **Sample size:** \"The required total sample size was 128 participants (64 per group).\"\n- **Statistical test:** \"The power analysis was computed for an independent samples t-test.\"\n- **Software:** \"The power analysis was performed in G*Power 3.1.\"",
+          "In one sentence, for an a priori power analysis:",
+          "> An a priori power analysis for an independent samples t-test, conducted in G*Power 3.1, indicated that a total sample size of 128 participants (64 per group) is required to detect an effect size of Cohen's d = 0.5 with 80% power at an alpha level of 0.05.",
+          "And for a sensitivity power analysis:",
+          "> A sensitivity power analysis for a paired t-test, conducted with the pwr package in R, indicated that with a total sample size of 90 participants and an alpha level of 0.05, the study had 80% power to detect an effect size of Cohen's d = 0.3."
         ]
       },
       {
         "t": "chr",
         "v": [
-          "yellow"
+          "red"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "We detected 10 potential power analyses."
+          "We found 8 power analyses. 3 do not state the alpha level, the power or the effect size. 1 was classified as post-hoc. For 3 we recommend additions."
         ]
       },
       {
@@ -280,7 +508,17 @@
         "names": [
           "paper_id",
           "power_n",
-          "power_complete"
+          "power_complete",
+          "power_statistical_test",
+          "power_sample_size",
+          "power_alpha_level",
+          "power_power",
+          "power_effect_size",
+          "power_effect_size_metric",
+          "power_software",
+          "power_studies",
+          "power_studies_without",
+          "power_none_stated"
         ],
         "v": [
           {
@@ -300,9 +538,9 @@
               0,
               0,
               0,
-              6,
+              5,
               1,
-              3
+              2
             ]
           },
           {
@@ -311,9 +549,119 @@
               null,
               null,
               null,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
               null,
+              null,
+              null,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              4,
+              1,
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              4,
+              1,
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              3,
+              0,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              4,
               null,
               null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              0,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
             ]
           }
         ]
@@ -328,15 +676,17 @@
         "t": "dbl",
         "v": [
           0,
+          0,
           0
         ],
         "names": [
           "power_n",
-          "power_unchecked"
+          "power_unchecked",
+          "power_none_stated"
         ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -202,7 +202,7 @@ def test_one_table_holds_keys_patterns_and_families() -> None:
         "intraclass",
     ]
     assert {r.tried_on for r in patterns} == {"as written", "without bracket"}
-    assert len(_STAT_VOCAB) == 385
+    assert len(_STAT_VOCAB) == 389
     assert len({r.key for r in keys}) == len(keys)
     # the keys that had a family only through the label of their type state it
     assert all(r.family is not None for r in keys if r.label in _stato_label_family)
@@ -214,7 +214,9 @@ def test_family_of_every_reference_name() -> None:
     want = [None if pd.isna(v) else v for v in d["family"]]
     got = _stat_family([None if pd.isna(v) else v for v in d["label"]])
     bad = [(lab, w, g) for lab, w, g in zip(d["label"], want, got, strict=True) if w != g]
-    assert bad == []
+    # D197: the short names of ratios are known too
+    ratios = ["HR", "IRR", "RR", "exp(coef)", "hr", "rr"]
+    assert sorted(bad) == [(lab, None, "or") for lab in ratios]
 
 
 def test_key_lookups() -> None:
@@ -275,6 +277,9 @@ def test_wide_patterns_no_longer_misname() -> None:
     assert fam("Lower-bound", "lower quartile") == ["ci", "ci"]
     assert fam("U", "W", "Mann-Whitney U", "stat[mann]", "Wilcoxon W") == ["W"] * 5
     assert fam("p > 0", "p > threshold") == [None, None]
+    # as a formula is read, with spaces around its sign; not a posterior probability
+    assert fam("Pr( > |t|)", "Pr( > F)", "p( > |t|)", "p(>|z|)", "P( > |\u03c72|)") == ["p"] * 5
+    assert fam("P(>0)", "P(b > 0)") == [None, None]
     assert fam("es[mann]", "es[stud]", "es[welc]", "es") == [None, "d", "d", "d"]
     assert fam("Mean (SD)", "M (SD)", "n (%)", "Bayesian (BIC)", "Akaike (AIC)") == [None] * 5
 

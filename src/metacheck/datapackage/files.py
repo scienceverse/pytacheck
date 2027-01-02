@@ -68,6 +68,7 @@ __all__ = [
     "CHECK_TITLES",
     "DEFAULT_SEVERITY",
     "JunkScan",
+    "acquisition_report_block",
     "check_files",
     "convention_findings",
     "files_checklist",
@@ -97,6 +98,7 @@ CHECK_TITLES = {
 DEFAULT_SEVERITY = {
     "non-preferred": "suggestion",
     "unlisted": "info",
+    "nested-archive": "info",
     "special-characters": "problem",
     "spaces": "suggestion",
     "diacritics": "problem",
@@ -612,8 +614,10 @@ def format_findings(
         scan = scan_junk(pkg, junk, severity)
     sev_np = over.get("non-preferred", DEFAULT_SEVERITY["non-preferred"])
     sev_un = over.get("unlisted", DEFAULT_SEVERITY["unlisted"])
+    sev_arc = over.get("nested-archive", DEFAULT_SEVERITY["nested-archive"])
     rows: list[dict[str, str]] = []
     files = scan.files
+    valid_rels = set(files["rel"].tolist())
     for rel, path, name, link in zip(
         files["rel"].tolist(),
         files["path"].tolist(),
@@ -658,6 +662,25 @@ def format_findings(
         else:
             detail = f"{label} (.{shown}) is not a preferred format for long-term archiving.{alt}"
         rows.append(_row(rel, "file", "file_formats", "non-preferred", sev_np, detail))
+
+    if sev_arc != "ignore" and callable(getattr(pkg, "nested_archives", None)):
+        for arc in pkg.nested_archives():
+            if arc.rel not in valid_rels:
+                continue
+            kind_lbl = "Compressed archive" if arc.compressed else "Archive"
+            if arc.status == "ok":
+                detail = (
+                    f"{kind_lbl} ({arc.suffix}) holding {_n(arc.n_files, 'file')}; "
+                    "its contents were not unpacked or checked individually."
+                )
+            else:
+                reason = arc.detail or arc.status
+                detail = (
+                    f"{kind_lbl} ({arc.suffix}) could not be inspected ({reason}); "
+                    "its contents were not checked."
+                )
+            rows.append(_row(arc.rel, "file", "file_formats", "nested-archive", sev_arc, detail))
+
     return _sorted_frame(rows)
 
 
@@ -1172,6 +1195,11 @@ def _distinct(findings: Any, check: str, severity: str | None = None) -> int:
     return int(sub["path"].nunique())
 
 
+def _distinct_rule(findings: Any, check: str, rule: str) -> int:
+    sub = findings[(findings["check"] == check) & (findings["rule"] == rule)]
+    return int(sub["path"].nunique())
+
+
 def files_checklist(findings: Any, scan: JunkScan) -> Any:
     """The checklist (:func:`~metacheck.datapackage.checklist_frame`) of the four file checks.
 
@@ -1183,9 +1211,6 @@ def files_checklist(findings: Any, scan: JunkScan) -> Any:
     no_files = len(scan.files) == 0
     no_names = no_files and len(scan.dirs) == 0
     rows: list[dict[str, str]] = []
-
-    def by(check: str, severity: str) -> int:
-        return int(((findings["check"] == check) & (findings["severity"] == severity)).sum())
 
     def add(item: str, detail: str, *, na: bool = False, **kwargs: str) -> None:
         status = "na" if na else status_from_findings(findings, item, **kwargs)
@@ -1201,11 +1226,12 @@ def files_checklist(findings: Any, scan: JunkScan) -> Any:
         of = [_n(kinds.count(kind), kind) for kind in ("file", "folder") if kinds.count(kind)]
         add("junk_files", f"Found {_n(n_junk, 'junk or temporary item')} ({', '.join(of)}).")
 
-    n_np, n_un = by("file_formats", "suggestion"), by("file_formats", "info")
-    n_np += by("file_formats", "problem")
+    n_np = _distinct_rule(findings, "file_formats", "non-preferred")
+    n_un = _distinct_rule(findings, "file_formats", "unlisted")
+    n_arc = _distinct_rule(findings, "file_formats", "nested-archive")
     if no_files:
         add("file_formats", "No files to check.", na=True)
-    elif n_np == 0 and n_un == 0:
+    elif n_np == 0 and n_un == 0 and n_arc == 0:
         add("file_formats", f"All {_n(len(scan.files), 'file')} are in preferred formats.")
     else:
         bits = []
@@ -1213,6 +1239,8 @@ def files_checklist(findings: Any, scan: JunkScan) -> Any:
             bits.append(f"{_n(n_np, 'file')} not in a preferred format")
         if n_un:
             bits.append(f"{_n(n_un, 'file')} in a format that is not on the list")
+        if n_arc:
+            bits.append(f"{_n(n_arc, 'nested archive')} not unpacked")
         add("file_formats", ", ".join(bits).capitalize() + ".")
 
     n_bad, n_any = _distinct(findings, "file_names", "problem"), _distinct(findings, "file_names")
@@ -1274,26 +1302,45 @@ def files_summary_text(findings: Any, checklist: Any, n_files: int) -> str:
     if n_files == 0 and (checklist["status"] == "na").all():
         return "The package has no files."
     by_check = findings.groupby("check")["path"].nunique().to_dict()
-    sev = findings.groupby(["check", "severity"])["path"].nunique().to_dict()
+    non_pref = _distinct_rule(findings, "file_formats", "non-preferred")
+    unlisted = _distinct_rule(findings, "file_formats", "unlisted")
+    nested = _distinct_rule(findings, "file_formats", "nested-archive")
+    nested_flagged = (
+        int(
+            findings.loc[
+                (findings["check"] == "file_formats")
+                & (findings["rule"] == "nested-archive")
+                & (findings["severity"].isin(["problem", "suggestion"])),
+                "path",
+            ].nunique()
+        )
+        if len(findings)
+        else 0
+    )
     phrases: list[str] = []
     if by_check.get("junk_files"):
         phrases.append(_n(by_check["junk_files"], "junk or temporary item"))
-    non_pref = sev.get(("file_formats", "suggestion"), 0) + sev.get(("file_formats", "problem"), 0)
     if non_pref:
         phrases.append(_n(non_pref, "file") + " in a non-preferred format")
+    if nested_flagged:
+        phrases.append(_n(nested_flagged, "nested archive") + " not unpacked")
     if by_check.get("file_names"):
         phrases.append(_n(by_check["file_names"], "name") + " to fix or improve")
     if by_check.get("naming_convention"):
         phrases.append(_n(by_check["naming_convention"], "name") + " to make consistent")
     if not phrases:
-        unlisted = sev.get(("file_formats", "info"), 0)
         text = f"No problems found in {_n(n_files, 'file')}."
         if unlisted:
             text += (
                 f" {_n(unlisted, 'file')} in a format that is not on the list of preferred formats."
             )
+        if nested:
+            text += f" {_n(nested, 'nested archive')} not unpacked."
         return text
-    return f"Found {', '.join(phrases)} ({_n(n_files, 'file')} checked)."
+    suffix = (
+        f"; {_n(nested, 'nested archive')} not unpacked" if (nested and not nested_flagged) else ""
+    )
+    return f"Found {', '.join(phrases)} ({_n(n_files, 'file')} checked{suffix})."
 
 
 _STATUS_WORDS = {
@@ -1344,6 +1391,56 @@ _SECTION = {
 }
 
 
+def acquisition_report_block(pkg: Any, *, always: bool = False) -> list[Any]:
+    """Report callout summarizing how *pkg* was acquired, nested archives, and incomplete coverage."""
+    from metacheck.report import collapse_section
+
+    prov_fn = getattr(pkg, "provenance", None)
+    if not callable(prov_fn):
+        return []
+    prov = prov_fn()
+    lines = list(prov.summary_lines())
+    nested_fn = getattr(pkg, "nested_archives", None)
+    nested = nested_fn() if callable(nested_fn) else ()
+    if nested:
+        ok_arcs = [a for a in nested if a.status == "ok"]
+        bad_arcs = [a for a in nested if a.status != "ok"]
+        if ok_arcs:
+            total_inner = sum(a.n_files for a in ok_arcs)
+            lines.append(
+                f"Contains {_n(len(ok_arcs), 'nested archive')} holding {_n(total_inner, 'file')} "
+                "not unpacked or checked individually."
+            )
+        if bad_arcs:
+            from metacheck.datapackage._open import _safe_inline
+
+            names = ", ".join(
+                f"`{_safe_inline(a.rel)}` ({_safe_inline(a.detail or a.status)})"
+                for a in bad_arcs[:5]
+            )
+            lines.append(f"{_n(len(bad_arcs), 'nested archive')} could not be inspected: {names}.")
+    if not lines:
+        return []
+    body = "\n".join(f"- {line}" for line in lines)
+    if prov.incomplete:
+        block = collapse_section(
+            [body],
+            title="Incomplete package coverage",
+            callout="warning",
+            collapse=False,
+        )
+        return block if isinstance(block, list) else [block]
+    if always:
+        block = collapse_section(
+            [body],
+            title="Package source and coverage",
+            callout="note",
+            collapse=True,
+        )
+        return block if isinstance(block, list) else [block]
+    return []
+
+
 def files_report(
     pkg: Any, findings: Any, checklist: Any, *, formats: PolicySource = None
 ) -> list[Any]:
@@ -1370,6 +1467,7 @@ def files_report(
     if (findings["check"] == "junk_files").any():
         overview += "\n\nJunk and temporary files are left out of the other checks."
     report: list[Any] = [overview]
+    report.extend(acquisition_report_block(pkg))
 
     source = load_formats(formats)["source"]
     for check, (title, intro, fix) in _SECTION.items():

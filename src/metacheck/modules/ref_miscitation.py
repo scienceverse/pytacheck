@@ -135,7 +135,7 @@ def ref_miscitation(
     """
     from metacheck.modules.ref_summary import _join_doi
     from metacheck.papers.tables import as_paper_list, empty_paper_table, paper_table, ref_table
-    from metacheck.report.blocks import _ref_checked_text
+    from metacheck.report.blocks import _ref_checked_text, _ref_lookup_failed_text
 
     if paper_is_empty(paper):
         return empty_input_result(paper)
@@ -175,6 +175,7 @@ def ref_miscitation(
     bibs_with_doi = bibs.loc[has_doi.to_numpy(dtype=bool)]
     n_doi = len(bibs_with_doi.loc[:, ["paper_id", "bib_id"]].drop_duplicates())
     checked_text = _ref_checked_text(n_doi, n_refs)
+    failed_text = _ref_lookup_failed_text(paper, bibs)
     bibs = _join_doi(bibs_with_doi, db).drop_duplicates().reset_index(drop=True)
 
     # consolidate xrefs, filter, and expand
@@ -270,31 +271,36 @@ def ref_miscitation(
     # report text for each possible traffic light ----
     report: Any
     if len(table) == 0:
-        summary_text = "We detected no miscited papers"
+        summary_text = (
+            f"No citations to papers in the miscitation database were found.{failed_text}"
+        )
         report = f"{checked_text} {summary_text}"
     else:
         to_warn = xrefs.loc[:, ["doi", "warning", "reftext"]].drop_duplicates()
 
-        n = len(table)
-        summary_text = f"We found {n:d} citation{plural(n)} to papers that are commonly miscited."
+        n_papers = len({str(d).lower() for d in table["doi"].tolist() if not is_missing(d)})
+        summary_text = (
+            f"We found {n_papers:d} commonly miscited paper{plural(n_papers)} "
+            f"among the references.{failed_text}"
+        )
 
-        # the in-text citations of each DOI, in table order. metacheck quotes
-        # every row (`xrefs$citation[xrefs$doi == warn_doi]`), so a reference
-        # without an in-text citation, or whose sentence is missing, is quoted as
-        # "> NA" (U117). The DOIs are never missing here: references without a
-        # DOI are dropped before the join.
+        # the in-text citations of each DOI, in table order (unique, non-missing)
         cited_by_doi: dict[Any, list[Any]] = {}
         for d, c in zip(xrefs["doi"].tolist(), xrefs["citation"].tolist(), strict=True):
             quotes_of = cited_by_doi.setdefault(_key(d), [])
-            if not is_missing(c):
+            if not is_missing(c) and c not in quotes_of:
                 quotes_of.append(c)
 
-        report = [checked_text]
+        report = [
+            f"{checked_text}{failed_text} Check that your text describes each paper below correctly. "
+            "This module does not judge how a paper is cited, so correct citations are "
+            "listed too."
+        ]
         for warn_doi, warning, reftext in to_warn.itertuples(index=False, name=None):
             head = f"**{_chr(warn_doi)}**\n\n{_chr(reftext)}\n\n{_chr(warning)}\n\n"
             all_instances = cited_by_doi.get(_key(warn_doi), [])
             if not all_instances:
-                report.append(f"{head}*No in-text citations were detected.*")
+                report.append(f"{head}We found no sentence that cites this paper.")
                 continue
             instances = all_instances[:5]
             n_head, n_all = len(instances), len(all_instances)

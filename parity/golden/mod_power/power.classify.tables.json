@@ -9,10 +9,19 @@
     "v": [
       {
         "t": "df",
-        "nrow": 9,
+        "nrow": 8,
         "names": [
           "power_id",
-          "power_type"
+          "described",
+          "power_type",
+          "statistical_test",
+          "sample_size",
+          "sample_size_is",
+          "alpha_level",
+          "power",
+          "effect_size",
+          "effect_size_metric",
+          "software"
         ],
         "v": [
           {
@@ -25,8 +34,20 @@
               5,
               6,
               7,
-              8,
-              9
+              8
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "brief",
+              "brief",
+              "brief",
+              "brief",
+              "brief",
+              "brief",
+              "brief",
+              "brief"
             ]
           },
           {
@@ -34,20 +55,123 @@
             "v": [
               "apriori",
               "sensitivity",
-              "compromise",
               "posthoc",
               "posthoc",
               "posthoc",
-              "unknown",
+              "posthoc",
               "unknown",
               "unknown"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "50",
+              "50",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "total",
+              "total",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.8",
+              "0.8",
+              "0.45",
+              "0.3",
+              "0.2",
+              "0.25",
+              "0.95",
+              "0.95"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "0.4",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "Cohen's d",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           }
         ]
       },
       {
         "t": "df",
-        "nrow": 8,
+        "nrow": 7,
         "names": [
           "power_id",
           "text"
@@ -62,8 +186,7 @@
               "4",
               "5",
               "6",
-              "7;8",
-              "9"
+              "7;8"
             ]
           },
           {
@@ -71,18 +194,17 @@
             "v": [
               "An <strong>a-priori<\/strong> <strong>power<\/strong> analysis showed that 50 participants give 80% <strong>power<\/strong>.",
               "A <strong>sensitivity<\/strong> <strong>power<\/strong> analysis showed that 50 participants give 80% <strong>power<\/strong> for d = 0.4.",
-              "A compromise <strong>power<\/strong> analysis balanced alpha and beta for 50 participants.",
               "A <strong>post-hoc<\/strong> <strong>power<\/strong> analysis showed 45% <strong>power<\/strong>.",
-              "An <strong>A Posteriori<\/strong> <strong>power<\/strong> analysis gave 20% <strong>power<\/strong>.",
               "The <strong>retrospective power<\/strong> was 30% for the observed effect size.",
-              "We had 95% <strong>power<\/strong> to detect our effect.",
-              "The <strong>observed power<\/strong> of the test was 0.25 (small effect)."
+              "An <strong>A Posteriori<\/strong> <strong>power<\/strong> analysis gave 20% <strong>power<\/strong>.",
+              "The <strong>observed power<\/strong> of the test was 0.25 (small effect).",
+              "We had 95% <strong>power<\/strong> to detect our effect."
             ]
           }
         ]
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -5464,7 +5464,7 @@
                   "Emotional Expression: Advances in Basic Emotion Theory",
                   "<b>lmerTest<\/b> Package: Tests in Linear Mixed Effects Models",
                   "Envy takes you further: The influence of benign envy on risk taking",
-                  "Performing high‐powered studies efficiently with sequential analyses",
+                  "Performing high-powered studies efficiently with sequential analyses",
                   "The tango of two deadly sins: The social-functional relation of envy and pride.",
                   "The Evil Queen's Dilemma: Linking Narcissistic Admiration and Rivalry to Benign and Malicious Envy",
                   "Accuracy and bias in the social perception of envy.",
@@ -8686,7 +8686,8 @@
             "names": [
               "footnote_id",
               "label",
-              "text_id"
+              "text_id",
+              "type"
             ],
             "v": [
               {
@@ -8705,6 +8706,12 @@
                 "t": "int",
                 "v": [
                   578
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
                 ]
               }
             ]
@@ -15023,7 +15030,7 @@
                   {
                     "t": "chr",
                     "v": [
-                      "0.6.1.24"
+                      "0.6.2.30"
                     ]
                   },
                   {
@@ -15705,7 +15712,7 @@
                   "The effect was rp² = .05 and ηp² = .10 and ηG² = .2, with R²M = .3, χ 2 ( 12 ) = 4.5, r( 45) = .30, dz = 0.4 and BF10 = 3.2.",
                   "Prior work by J. K. Rowling (p. 45) and Smith (2020) found effects1. see also results reported earlier.",
                   "This one ends without a stop and continues in the next paragraph.",
-                  "Data are at https://osf.io/abcde and https://github.com/a/b.",
+                  "Data are at https://osf.io/abcde and the GitHub repo (https://github.com/a/b).",
                   "Participants (N = 40) were tested.",
                   "A second sentence?",
                   "Yes!",
@@ -16106,7 +16113,7 @@
                 "t": "int",
                 "v": [
                   12,
-                  37,
+                  54,
                   16
                 ]
               },
@@ -16114,7 +16121,7 @@
                 "t": "int",
                 "v": [
                   32,
-                  59,
+                  76,
                   38
                 ]
               },
@@ -16772,7 +16779,8 @@
             "names": [
               "footnote_id",
               "label",
-              "text_id"
+              "text_id",
+              "type"
             ],
             "v": [
               {
@@ -16791,6 +16799,12 @@
                 "t": "int",
                 "v": [
                   32
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
                 ]
               }
             ]
@@ -17699,7 +17713,7 @@
                   {
                     "t": "chr",
                     "v": [
-                      "0.6.1.24"
+                      "0.6.2.30"
                     ]
                   },
                   {
@@ -17794,6 +17808,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

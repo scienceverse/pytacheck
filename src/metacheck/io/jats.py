@@ -16,7 +16,7 @@ import copy
 import html.entities
 import os
 import tempfile
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -133,6 +133,24 @@ def _remove(node: Any) -> None:
 def _remove_all(nodes: Sequence[Any]) -> None:
     for n in nodes:
         _remove(n)
+
+
+def _move(node: Any, place: Callable[[Any], Any]) -> None:
+    """Take an element out (``xml2::xml_add_sibling()`` and ``xml_remove()``), for *place* to put elsewhere.
+
+    The text after it stays where it is.
+    """
+    moved = copy.deepcopy(node)
+    moved.tail = None
+    place(moved)
+    _remove(node)
+
+
+def _unwrap(node: Any) -> None:
+    """Replace an element by its child elements."""
+    for child in _children(node):
+        _move(child, node.addprevious)
+    _remove(node)
 
 
 def _path(node: Any) -> str:
@@ -288,10 +306,22 @@ def _mathml_relation(math: Any) -> list[dict[str, str]]:
     return out
 
 
+_MATHML_PARTS = (
+    ".//*[local-name()='mi' or local-name()='mn' or local-name()='mo' or local-name()='mtext']"
+)
+
+
 def _jats_math_text(node: Any) -> str:
     """Port of ``.jats_math_text()``: a formula's MathML text, else its TeX, else its text."""
     math = node if _name(node) == "math" else _first(node, ".//*[local-name()='math']")
     if math is not None:
+        # Elsevier's articles of about 2002 to 2004 have a math element of their own that holds
+        # running text ("F(2,84)=9.40"), not MathML
+        running = any(str(t).strip() for t in _all(math, "./text()"))
+        if running or _first(math, _MATHML_PARTS) is None:
+            return _tei_markup_text(
+                _jats_inline(math, {"bib": {}, "fig": {}, "tab": {}, "foot": {}})
+            )
         return _mathml_text(math)
     tex = _first(node, ".//*[local-name()='tex-math']")
     if tex is not None:
@@ -388,11 +418,17 @@ def _jats_inline(node: Any, ids: Ids) -> str:
                 piece = "^" + s
             else:
                 piece = s
-        elif name in ("inline-formula", "disp-formula"):
+        elif name in ("inline-formula", "disp-formula", "math"):
+            # MathML straight in the text, as Elsevier writes it: its parts stand on lines of their
+            # own, so its bare text is "p < . 001"
             piece = _tei_esc(_jats_math_text(ch))
         elif name == "break":
             piece = " "
-        elif name in ("list-item", "p"):
+        elif name in ("list-item", "title", "p") or (
+            name == "institution-id" and _name(node) == "institution-wrap"
+        ):
+            # Structured funder names can directly follow a ROR URL or a
+            # registry DOI. Neither field is part of the other.
             piece = " " + _jats_inline(ch, ids) + " "
         elif name in _SKIP_INLINE:
             # floats, footnotes and labels inside a paragraph are read on their own
@@ -614,6 +650,26 @@ def _place_spans(pending: dict[int, list[Any]], out: dict[int, str], col: int) -
             del pending[col]
         col += 1
     return col
+
+
+def _jats_cals_tables(xml: Any) -> None:
+    """Port of ``.jats_cals_tables()``: make the CALS tables of a JATS file XHTML tables, in place.
+
+    JATS allows two table models: XHTML (``table``/``tr``/``td``), which most publishers use, and
+    the OASIS Exchange (CALS) model (``oasis:table``/``oasis:tgroup``/``oasis:row``/
+    ``oasis:entry``), which Taylor & Francis uses. The cells are read from ``tr`` and ``td``, so a
+    table in the second model was read without any cell. Each ``tgroup`` becomes an XHTML table
+    inside its ``oasis:table``, where the reader finds it as the table of its ``table-wrap``.
+    """
+    from lxml import etree
+
+    from metacheck.io.elsevier import _els_cals_to_xhtml
+
+    for tgroup in _all(xml, "//table-wrap//*[local-name()='tgroup']"):
+        for el in tgroup.iter():
+            if _is_el(el):
+                el.tag = etree.QName(el).localname
+        _els_cals_to_xhtml(tgroup)
 
 
 def _jats_table_grid(table: Any, ids: Ids) -> list[list[str]]:
@@ -949,7 +1005,19 @@ def _article(xml: Any) -> Any:
 
 _OWN = "[not(ancestor::sub-article) and not(ancestor::response)]"
 _IN_SUPP = "[not(ancestor::supplementary-material)]"
-_PERSON_NOTES = ("corresp", "equal", "present-address", "current-aff", "deceased", "edited-by")
+#: the types of the notes about the authors and editors
+_PERSON_NOTES = (
+    *("corresp", "bio", "equal", "present-address", "current-aff", "deceased", "edited-by"),
+)
+#: the notes of an article, also those about the authors, whatever they say (#972): the
+#: correspondence address (not the one inside an affiliation, which is read with it) and the
+#: biographies, which stand with the authors in the header or at the end of the article
+_NOTES = (
+    "//fn[not(ancestor::table-wrap-foot) and not(ancestor::table-wrap)]",
+    "//corresp[not(ancestor::fn) and not(ancestor::aff)]",
+    "//bio[not(ancestor::fn)]",
+    "//author-notes/note",
+)
 _FLOAT_LABEL = "^(fig(ure)?|tab(le)?|scheme|chart|plate|box)\\.?"
 
 
@@ -973,9 +1041,13 @@ def _jats_to_tei(xml: Any) -> dict[str, Any]:
     figs = _all(art, "//fig" + _IN_SUPP + _OWN)
     tabs = _all(art, "//table-wrap" + _IN_SUPP + _OWN)
     refs = _all(art, "//ref-list//ref" + _OWN)
-    fns = _all(art, "//fn[not(ancestor::table-wrap-foot) and not(ancestor::table-wrap)]" + _OWN)
+    fns = _all(art, " | ".join(xpath + _OWN for xpath in _NOTES))
     nf = len(fns)
-    fn_type = [None if (t := _attr(f, "fn-type")) is None else t.lower() for f in fns]
+    is_about = [_name(f) in ("corresp", "bio") for f in fns]
+    fn_type = [
+        _name(f) if about else None if (t := _attr(f, "fn-type")) is None else t.lower()
+        for f, about in zip(fns, is_about, strict=True)
+    ]
     fn_label = [m1(f, "./label | ./title") for f in fns]
     in_notes = [
         bool(_all(f, "ancestor::author-notes | ancestor::fn-group[parent::back]")) for f in fns
@@ -1001,29 +1073,30 @@ def _jats_to_tei(xml: Any) -> dict[str, Any]:
             fn_label[i] = group_head[i]
     # a labelled footnote in a section at the end of the article
     in_back_sec = [bool(_all(f, "ancestor::fn-group[ancestor::back]")) for f in fns]
-    custom = [_attr(f, "custom-type") is not None for f in fns]
     is_stmt = [
         fn_stmt_type[i] is not None
         and (in_notes[i] or in_back_sec[i] or fn_type[i] is not None or by_group[i])
         and fn_type[i] not in _PERSON_NOTES
         for i in range(nf)
     ]
-    about_people = [
-        in_notes[i] and (fn_type[i] in (*_PERSON_NOTES, "other") or custom[i]) for i in range(nf)
-    ]
-    # at the end of the article "other" is any footnote without a type of its own
+    # at the end of the article "other" is any footnote without a type of its own: under a label in
+    # words it is a section of the back matter, else a footnote of the text
     in_back = [bool(_all(f, "ancestor::fn-group[parent::back]")) for f in fns]
-    back_other = [
+    is_annex = [
         in_back[i]
         and fn_type[i] == "other"
         and not is_stmt[i]
-        and not custom[i]
-        and not grepl("^orcid", fn_label[i].lower())
+        and grepl("[[:alpha:]]{3}", fn_label[i])
         for i in range(nf)
     ]
-    about_people = [about_people[i] and not back_other[i] for i in range(nf)]
-    is_annex = [back_other[i] and grepl("[[:alpha:]]{3}", fn_label[i]) for i in range(nf)]
-    is_note = [not is_stmt[i] and not about_people[i] and not is_annex[i] for i in range(nf)]
+    # Every other note is a footnote of the text, with the publisher's type (`paper.footnote.type`),
+    # also a note about an author or editor: the link to the authors' files can stand there. The
+    # editors and reviewers they name are contributors too (see _jats_extras()). A correspondence
+    # address or biography without words (a photograph) is left out.
+    is_note = [
+        not is_stmt[i] and not is_annex[i] and not (is_about[i] and not _tei_squish(_text(fns[i])))
+        for i in range(nf)
+    ]
     # the section that held only such statements is left out where it stands
     seen: set[str] = set()
     for i in range(nf):
@@ -1205,13 +1278,22 @@ def _jats_to_tei(xml: Any) -> dict[str, Any]:
         return tmp
 
     notes = [f for f, n in zip(fns, is_note, strict=True) if n]
+    note_types = [t for t, n in zip(fn_type, is_note, strict=True) if n]
     note_tei = []
     for i, nt in enumerate(notes):
         lab = m1(nt, "./label")
         n_attr = f' n="{_tei_attr(lab)}"' if lab else ""
+        # the words of its title stand before its text
+        head = m1(nt, "./title")
+        if head[-1:].isalnum():
+            head += ":"
+        kind = note_types[i]
+        if kind is None and (custom := _attr(nt, "custom-type")) is not None:
+            kind = custom.lower()
+        type_attr = "" if kind is None else f' type="{_tei_attr(kind)}"'
+        words = f"{_tei_esc(head)} {_jats_inline(without_label(nt), ids)}"
         note_tei.append(
-            f'<note place="foot"{n_attr} xml:id="foot_{i}">'
-            f"{_tei_squish(_jats_inline(without_label(nt), ids))}</note>"
+            f'<note place="foot"{n_attr}{type_attr} xml:id="foot_{i}">{_tei_squish(words)}</note>'
         )
 
     # back matter: statements, acknowledgements, appendices ----
@@ -1684,16 +1766,20 @@ def _jats_to_bibr12(
     from metacheck.io.bibr12 import _bibr12_sha256
     from metacheck.io.grobid_bibr12 import _grobid_to_bibr12
     from metacheck.io.jats_extras import _jats_apply_extras, _jats_extras
+    from metacheck.io.xml import _plain_signs_all
 
     xml_path = os.fspath(xml_path)
     if xml is None:
         xml = _xml_read_publisher(xml_path)
+    _jats_cals_tables(xml)
     art = _article(xml)
     no_ids: Ids = {"bib": {}, "fig": {}, "tab": {}, "foot": {}}
     # PubMed Central's statement footnotes get their title back (#745)
     _jats_fn_titles(art)
-    extras = _jats_extras(art, no_ids)
+    # what does not pass _xml_read_grobid() gets ordinary spaces and signs here
+    extras = _plain_signs_all(_jats_extras(art, no_ids))
     conv = _jats_to_tei(xml)
+    conv["meta"] = _plain_signs_all(conv["meta"])
 
     # the TEI under the same file name, so the paper keeps its id
     with tempfile.TemporaryDirectory(prefix="jats") as d:

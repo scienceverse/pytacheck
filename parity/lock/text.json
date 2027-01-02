@@ -1,0 +1,8 @@
+{
+"text_search.demo.default": {"r": "754477783570d701", "py": "8a8167e675e1ea67", "diff": ["place[]"]},
+"text_search.demo.exclude": {"r": "dea99ec31ea3971e", "py": "83e3646b58f6a5ad", "diff": ["place[]"]},
+"text_search.demo.multi.exclude": {"r": "67bf26d822bd05ff", "py": "0d50e90ece55b98c", "diff": ["place[]"]},
+"text_search.psy.default": {"r": "f6b9be885c227a36", "py": "0451592fcbdbf6ed", "diff": ["place[]"]},
+"text_search.psy.exclude": {"r": "b4551db71193a279", "py": "53d66fb652ec009f", "diff": ["place[]"]},
+"text_search.psy.multi.exclude": {"r": "bd21f092ef711c75", "py": "55cd03bd15b4e22c", "diff": ["place[]"]}
+}

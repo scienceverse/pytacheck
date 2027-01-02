@@ -501,7 +501,7 @@ def test_machinery_columns_are_self_labelled() -> None:
     assert out["label_status"].tolist()[:3] == ["labelled"] * 3
     assert all(isinstance(x, str) and x for x in out["label"].tolist()[:3])
     assert out["label_method"].tolist()[:3] == ["paradata_rule"] * 3
-    assert out["codebook_variable"].tolist()[:3] == ["StartDate", "Q1_DO_order", "Q2_TEXT"]
+    assert out["codebook_variable"].iloc[:3].isna().all()
     assert out["label_status"].iloc[3] == "unlabelled"
     pd.testing.assert_frame_equal(labels_df, before)
 
@@ -595,7 +595,8 @@ def test_llm_scale_tiers_name_groups_and_report_manuscript_scales(
 def test_llm_errors_are_swallowed() -> None:
     cc = cbc_llm_run("scales_mixed", "errors", extract_scales=True)
     assert set(cc.table["scale_source"].dropna()) == {"matched"}
-    assert "LLM reviewed ambiguous cases" in report_text(cc)
+    # the model gave no answer, so the report does not say that it reviewed anything
+    assert "reviewed ambiguous cases" not in report_text(cc)
 
 
 # ── Report structure ─────────────────────────────────────────────────────────

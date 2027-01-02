@@ -54,7 +54,8 @@ def _ctis_fetch(id: str) -> dict[str, Any] | str:
     try:
         body = _json.loads(resp.content)
     except Exception:
-        return "not found on CTIS"
+        return "CTIS's answer could not be read"
+    # CTIS answers {} for a trial it does not have
     if not isinstance(body, dict) or body.get("ctNumber") is None:
         return "not found on CTIS"
     return body

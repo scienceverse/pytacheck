@@ -163,7 +163,8 @@ def cran_info(
     packages' CRAN addresses, as :func:`cran_links` gives them in ``href``, or a table with them
     in column *id_col*. Returns a row per address: ``cran_url``, ``package``, ``title``,
     ``creators`` (names separated by "; "), ``version``, ``publication_date``, ``description``,
-    ``resource_type`` ("Software"), and ``error`` ("unfound" when CRAN has no such package).
+    ``resource_type`` ("Software"), and ``error`` ("unfound" when CRAN has no such package,
+    "unreachable" when the request was refused or not answered).
     With *cache*, each answer is kept for the session.
     """
     from metacheck.archives import _spinner, _tick
@@ -174,7 +175,7 @@ def cran_info(
         _repo_info_cache_put,
         _repo_info_ok,
     )
-    from metacheck.archives.seq import _seq_get
+    from metacheck.archives.seq import _seq_fetch, _seq_not_read
 
     # a vector or a table of links (metacheck 0.5: .info_links_input())
     given = _info_links_input_text(cran_url, id_col, "cran_url")
@@ -216,13 +217,13 @@ def cran_info(
                 "resource_type": "Software",
                 "error": None,
             }
-            txt = _seq_get(f"https://crandb.r-pkg.org/{pkg}")
+            got = _seq_fetch(f"https://crandb.r-pkg.org/{pkg}")
             try:
-                j = json.loads(txt or "")
+                j = json.loads(got["text"] or "")
             except Exception:
                 j = None
             if not isinstance(j, dict) or j.get("Package") is None:
-                obj["error"] = "unfound"
+                obj["error"] = _seq_not_read(got)
             else:
                 title = j.get("Title")
                 obj["title"] = re.sub(r"\s+", " ", str(title)) if title is not None else None

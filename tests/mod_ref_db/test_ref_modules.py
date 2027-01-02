@@ -58,14 +58,17 @@ def test_ref_miscitation_all_matched_papers_reported(demo: pc.Paper) -> None:
         }
     )
     out = module_run(demo, "ref_miscitation", db=db)
-    assert out.report[0] == "We checked 5 references with DOIs."
+    assert out.report[0].startswith("We checked 5 references with DOIs.")
     assert len(out.report) == 3
 
 
 def test_ref_miscitation_default_db(demo: pc.Paper) -> None:
     out = module_run(demo, "ref_miscitation")
     assert out.traffic_light == "na"  # nothing to check (metacheck 0.4), not green
-    assert out.report == "We checked 5 references with DOIs. We detected no miscited papers"
+    assert (
+        out.report
+        == "We checked 5 references with DOIs. No citations to papers in the miscitation database were found."
+    )
     assert list(out.table.columns) == [
         "paper_id",
         "bib_id",
@@ -85,15 +88,15 @@ def test_ref_miscitation_instances() -> None:
     )
     out = module_run(paper, "ref_miscitation")
     assert out.traffic_light == "yellow"
-    assert out.summary_text == "We found 8 citations to papers that are commonly miscited."
+    assert out.summary_text == "We found 3 commonly miscited papers among the references."
     header, first, second, third = out.report
-    assert header == "We checked 3 references with DOIs."
+    assert header.startswith("We checked 3 references with DOIs.")
     assert "*5 of 6 Instances:*" in first
     assert first.count("\n> ") == 5
     assert "*1 Instance:*\n\n> Body sentence 3 cites 0 and 1." in second
     # a miscited paper that is never cited in the text: right_join keeps it, and
     # metacheck quotes its missing sentence as "> NA" (U117)
-    assert third.endswith("*No in-text citations were detected.*")
+    assert third.endswith("We found no sentence that cites this paper.")
     assert "> NA" not in third
     assert out.summary_table.columns.tolist() == [
         "paper_id",
@@ -118,10 +121,10 @@ def test_ref_miscitation_counts_only_citation_xrefs(demo: pc.Paper) -> None:
     out = module_run(demo, "ref_miscitation", db=db)
     assert out.table["citation"].isna().tolist() == [True]
     # the uncited reference is still reported, without an "NA" quote
-    assert out.report == [
-        "We checked 5 references with DOIs.",
-        "**10.1037/0003-066x.54.6.408**\n\nR\n\nW\n\n*No in-text citations were detected.*",
-    ]
+    assert out.report[0].startswith("We checked 5 references with DOIs.")
+    assert out.report[1] == (
+        "**10.1037/0003-066x.54.6.408**\n\nR\n\nW\n\nWe found no sentence that cites this paper."
+    )
 
 
 def test_ref_miscitation_paperlist_instances_skip_uncited_papers() -> None:
@@ -136,10 +139,10 @@ def test_ref_miscitation_paperlist_instances_skip_uncited_papers() -> None:
     )
     out = module_run(papers, "ref_miscitation")
     header, rep = out.report
-    assert header == "We checked 3 references with DOIs."
+    assert header.startswith("We checked 3 references with DOIs.")
     assert rep.endswith("*1 Instance:*\n\n> Body sentence 1 cites 0.")
     assert "> NA" not in rep
-    assert out.summary_text == "We found 3 citations to papers that are commonly miscited."
+    assert out.summary_text == "We found 1 commonly miscited paper among the references."
 
 
 def test_ref_miscitation_paperlist() -> None:
@@ -328,8 +331,8 @@ def test_ref_replication_no_hits_singular() -> None:
     assert out.traffic_light == "na"
     # U82: metacheck says "1 references"
     assert out.report == (
-        "We checked 1 reference with DOIs. "
-        "No citations to articles in the FLoRA database were found."
+        "We checked 1 reference with a DOI. "
+        "No citations to original studies in the FLoRA database were found."
     )
 
 
@@ -370,13 +373,13 @@ def test_test_paper(name: str) -> None:
     out = module_run(pc.test_paper(["No references here."]), name)
     assert out.traffic_light == "na"
     if name == "ref_miscitation":
-        assert out.summary_text == "We detected no miscited papers"
+        assert out.summary_text == "No citations to papers in the miscitation database were found."
     elif name == "ref_replication":
         assert out.summary_text == (
             "We found no references with DOIs, so none could be checked against FLoRA."
         )
     else:
-        assert out.summary_text == "We found no references with DOIs"
+        assert out.summary_text == "We found no references with DOIs."
 
 
 # -- tools::toTitleCase() (used for the replication/reproduction labels) -------------
@@ -465,7 +468,7 @@ def test_ref_miscitation_na_doi_rows_are_not_instances() -> None:
         }
     )
     header, x, a = module_run(paper, "ref_miscitation", db=db).report
-    assert header == "We checked 2 of 3 references; 1 had no DOI."
+    assert header.startswith("We checked 2 of 3 references; 1 had no DOI.")
     assert x.endswith(
         "*5 Instances:*\n\n> Body sentence 1 cites 1.\n\n> Body sentence 3 cites 1.\n\n"
         "> Body sentence 6 cites 1.\n\n> Body sentence 7 cites 1.\n\n> Body sentence 9 cites 1."
@@ -495,14 +498,14 @@ def test_ref_miscitation_many_citations_is_fast_and_exact() -> None:
     out = module_run(paper, "ref_miscitation", db=db)
     assert time.perf_counter() - start < 5
     assert len(out.report) == 201
-    assert out.report[0] == "We checked 400 references with DOIs."
+    assert out.report[0].startswith("We checked 400 references with DOIs.")
     assert out.summary_table.shape == (1, 201)
     # compare the instance counts with a naive scan of the detailed table
     table = out.table
     for doi, rep in zip(dict.fromkeys(table["doi"]), out.report[1:], strict=True):
         n = len(_naive_instances(table, doi))
         if n == 0:
-            assert rep.endswith("*No in-text citations were detected.*")
+            assert rep.endswith("We found no sentence that cites this paper.")
             continue
         head = min(n, 5)
         label = f"{head} of {n}" if head < n else f"{head}"
@@ -741,6 +744,9 @@ def test_ref_consistency_counts_bib_xrefs_of_older_bibr_exports() -> None:
     # metacheck only read "bibr", so all references of a bibr export were never cited
     for xref_type in ("bib", "bibr"):
         paper = ref_paper(["10.1/a", "10.1/b", "10.1/c"], cites=[0, 1])
+        # Give the uncited reference readable author+year columns so ref_unlinked checks it (0.6.1.34+)
+        paper.bib["authors"] = pd.Series(["Alpha, A.", "Beta, B.", "Smith, A."], dtype="string")
+        paper.bib["year"] = pd.Series(["2018", "2019", "2020"], dtype="string")
         # an older export: no schema 12.x, and the xref_id is the cited bib_id
         paper.info = paper.info.drop(columns="schema_version")
         paper.xref["xref_id"] = paper.xref["target_id"]

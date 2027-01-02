@@ -128,6 +128,7 @@ def _mendeley_info(mendeley_id: Any, pb: Any = None) -> pd.DataFrame:
     ``doi``, ``description``, ``publication_date``, ``updated_date``,
     ``authors``, ``license`` and ``files`` (the API's file records).
     """
+    from metacheck import http
     from metacheck._r import trimws
     from metacheck.archives import _spinner, _tick
     from metacheck.archives.dataverse import (
@@ -147,8 +148,10 @@ def _mendeley_info(mendeley_id: Any, pb: Any = None) -> pd.DataFrame:
 
         resp = _query(f"https://data.mendeley.com/public-api/datasets/{mid}", lambda spec: spec)
         if resp is None or resp.status_code != 200:
-            warnings.warn(f"{mid} could not be found", stacklevel=2)
-            obj["error"] = _cell("unfound")
+            # Mendeley answers 400 for a dataset that does not exist (see below)
+            reason = http.unread_reason(resp, gone=(400, 404, 410))
+            http.unread_warning(mid, reason)
+            obj["error"] = _cell(reason)
             return pd.DataFrame(obj)
 
         rec = _resp_json(resp)

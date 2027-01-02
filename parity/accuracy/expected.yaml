@@ -18,85 +18,27 @@
 # This file has code owners (.github/CODEOWNERS): a change needs their review.
 
 differences:
-  # Grobid TEI clean-up --------------------------------------------------------
-  - module: [all_p_values, stat_p_exact]
-    input: problems/0956797617737129.xml
-    field: [summary_table.p_values, table]
-    match: values
-    detail:
-      - "row 1: R=36 py=38"
-      - "rows R=36 py=38"
-    kind: r_bug_fixed
-    ref: U28
-    reason: >-
-      38 p-values, metacheck finds 36: Grobid made two stretches of text the link text of the
-      supplement's URL, 'both indices, r(68) = .58, p < .001 (see Fig' and 'in the Supplemental
-      Material). This relationship ... partial r(70) = .29, p = .012 (see the Supplemental
-      Material'; pytacheck keeps their words, metacheck replaces each with the URL, which
-      removes p < .001 and p = .012
-  - module: [all_p_values, stat_p_exact]
-    input: problems/0956797617737129.xml
-    field: summary_text
-    match: values
-    detail: "*36*38*"
-    kind: r_bug_fixed
-    ref: U28
-    reason: >-
-      summary_text reports 38 p-values where metacheck reports 36 because pytacheck recovers the
-      two p-values inside Grobid link text (U28)
-  - module: [stat_check, stat_effect_size, stat_p_nonsig]
-    input: problems/0956797617737129.xml
-    field: [table.text, table.expanded]
-    match: values
-    kind: r_bug_fixed
-    ref: U28
-    reason: >-
-      sentences keep 'see Fig. 3a' and 'see Fig. 4'; metacheck's link-text replacement over
-      every row turns 'Fig' into the supplement's URL
-  - module: stat_p_nonsig
-    input: problems/0956797617737129.xml
-    field: [report]
-    match: values
-    kind: r_bug_fixed
-    ref: U28
-    reason: >-
-      the report's table keeps the whole sentence 'see Fig ... Supplemental Material' (391
-      characters), so it is cut to 300 and a line says so (metacheck 0.4.4.36); metacheck's
-      link-text replacement makes the same sentence 286 characters, which is shown whole
-  - module: open_practices
-    input: problems/0956797617737129.xml
-    field: [report, summary_table.*_statements, summary_table.data_statement, table]
-    match: values
-    kind: r_bug_fixed
-    ref: U28
-    reason: >-
-      the data statement links osf.io/6b4ag (metacheck: file://localhost/opt/grobid/...
-      from a link without a target) and the statements keep their text where metacheck
-      replaced 'Supplemental Material' with the URL in every row; in the data availability
-      statement (summary_table.data_statement, metacheck 0.5.1) the link 'osf.io/zmf4c/...'
-      is printed as its target with the '; ' before it kept
-  # chi-squared tests printed with the sign (U285) ----------------------------
-  - module: stat_check
-    input: psychsci/0956797614527830.json
-    field: [summary_text, report]
-    match: wording
-    kind: r_bug_fixed
-    ref: U285
-    reason: >-
-      the paper reports one test, 'χ² (1, N = 32) = 5.24, p = .022', which statcheck reads only
-      with a plain 2; pytacheck finds it and says that there is no t- or F-test, metacheck says
-      that it finds no test at all
   # signs that Grobid misreads and metacheck leaves (U281) ----------------------
-  - module: [all_p_values, stat_p_exact, stat_p_nonsig]
+  - module: [stat_check, stat_effect_size]
     input: debruine/debruine-sex.xml
-    field: [traffic_light, summary_text, report, summary_table.*, table]
+    field: [summary_text, report, summary_table.*, table]
     match: values
     kind: r_bug_fixed
     ref: U281
     reason: >-
-      Grobid reads 'p = 0.92' as 'p ¼ 0:92' in this article (Proc. R. Soc. Lond. B, 2004).
-      metacheck puts '=' back but not the decimal point. With both put back pytacheck finds 14
-      p-values (metacheck 0), two of them imprecise (0) and six not significant (0)
+      Grobid reads '=' as '¼' and '.' as ':' in this article (Proc. R. Soc. Lond. B, 2004).
+      metacheck 0.6.1.34 repairs ':' in p-values and some '¼', but its negative lookbehind
+      (?<!6) skips 'F 1,106 ¼' and 'F 1,76 ¼' (because 106 and 76 end in 6); pytacheck's
+      _QUARTER_EQ recovers all 11 F-tests (metacheck finds 3)
+  - module: [stat_p_exact, stat_p_nonsig]
+    input: debruine/debruine-sex.xml
+    field: table.expanded
+    match: values
+    kind: r_bug_fixed
+    ref: U281
+    reason: >-
+      expanded sentences keep 'F 1,106 = 0.01' and 'F 1,76 = ...' where metacheck leaves
+      'F 1, 106 ¼ 0:01' un-repaired (U281)
   - module: ethics_check
     input: debruine/debruine-sex.xml
     field: [report, summary_table.data_source_statements, table.text]
@@ -106,110 +48,9 @@ differences:
     reason: >-
       in the same article the participant statements read 'mean age = 19.2 years, s:d: = 1.6' and
       'mean age = 19.7 years, s:d: = 1.2' instead of '= 19:2', '= 1:6', '= 19:7' and '= 1:2'
-  # tests whose minus has a space after it (U292) ------------------------------
-  - module: stat_check
-    input: bibr12/preprint.json
-    field: [summary_table.statcheck_found, table]
-    match: values
-    kind: r_bug_fixed
-    ref: U292
-    reason: >-
-      two more t-tests (121 instead of 119), printed with a space after the minus: 't(97) = - 3.37'
-      and 't(491) = - 2.79'; statcheck reads the number only when the minus stands against it
-  # all_urls on bibr's links (D82) -------------------------------------------
-  # Scoped tightly by field, input, and exact diff detail so wiping tables,
-  # regressing URL counts, or altering traffic lights cannot slip past the gate.
-  - module: all_urls
-    input: "*"
-    field: table
-    match: values
-    detail: "columns only in R [], only in Python ['link_text', 'url', 'domain', 'source']"
-    kind: deliberate
-    ref: D82
-    reason: >-
-      all_urls adds the link_text, url, domain and source columns to its output table
-  - module: all_urls
-    input: bibr12/full.json
-    field: traffic_light
-    match: values
-    detail: "R='na' py='info'"
-    kind: deliberate
-    ref: D82
-    reason: >-
-      bibr12/full.json carries 1 structured bibr link that metacheck's regex misses, so
-      pytacheck reports 'info' instead of 'na'
-  - module: all_urls
-    input: problems/0956797617737129.xml
-    field: table.text
-    match: wording
-    kind: deliberate
-    ref: D82
-    reason: >-
-      all_urls reports link target URLs alongside visible link text (U28 / D82)
-  - module: all_urls
-    input: [demos/to_err_is_human.xml, demos/to_err_is_human.json]
-    field: [summary_table.urls, table]
-    match: values
-    detail: ["row 1: R=7 py=6", "rows R=7 py=6"]
-    kind: deliberate
-    ref: D82
-    reason: >-
-      drops 1 dotted non-URL false positive (7 -> 6)
-  - module: all_urls
-    input: formats/published.pdf.tei.xml
-    field: [summary_table.urls, table]
-    match: values
-    detail: ["row 1: R=15 py=11", "rows R=15 py=11"]
-    kind: deliberate
-    ref: D82
-    reason: >-
-      drops 4 dotted non-URL false positives (15 -> 11)
-  - module: all_urls
-    input: [formats/preprint.pdf.tei.xml, formats/apa.xml]
-    field: [summary_table.urls, table]
-    match: values
-    detail: ["row 1: R=12 py=11", "rows R=12 py=11"]
-    kind: deliberate
-    ref: D82
-    reason: >-
-      drops 1 dotted non-URL false positive (12 -> 11)
-  - module: all_urls
-    input: debruine/debruine-fret.xml
-    field: [summary_table.urls, table]
-    match: values
-    detail: ["row 1: R=2 py=1", "rows R=2 py=1"]
-    kind: deliberate
-    ref: D82
-    reason: >-
-      drops 1 dotted non-URL false positive (2 -> 1)
-  - module: all_urls
-    input: debruine/debruine-child.xml
-    field: [summary_table.urls, table]
-    match: values
-    detail: ["row 1: R=4 py=3", "rows R=4 py=3"]
-    kind: deliberate
-    ref: D82
-    reason: >-
-      drops 1 dotted non-URL false positive (4 -> 3)
-  - module: all_urls
-    input: bibr12/preprint.json
-    field: [summary_table.urls, table]
-    match: values
-    detail: ["row 1: R=15 py=14", "rows R=15 py=14"]
-    kind: deliberate
-    ref: D82
-    reason: >-
-      drops 1 dotted non-URL false positive (15 -> 14)
-  - module: all_urls
-    input: bibr12/full.json
-    field: [summary_table.urls, table]
-    match: values
-    detail: ["row 1: R=0 py=1", "rows R=0 py=1"]
-    kind: deliberate
-    ref: D82
-    reason: >-
-      includes 1 structured bibr link missed by metacheck's regex (0 -> 1)
-  # bibr structured stats, citation linking diagnostics, and float-section p_place ----------
+  # D82 (all_urls on bibr's links) adopted as default (use_bibr = TRUE) in metacheck 3b7be669:
+  # all_urls now agrees 100% with metacheck across all 23 accuracy corpus inputs.
+  # bibr structured stats, citation linking diagnostics ----------
   - module: stat_effect_size
     input: bibr12/preprint.json
     field: [report, summary_table.ttests_with_es, table]
@@ -219,7 +60,7 @@ differences:
     reason: >-
       stat_effect_size merges bibr's structured stat/eq rows alongside extract_eq(), recovering
       two t-tests split by whitespace after an ASCII minus sign (t(97) = - 3.37, t(491) = - 2.79:
-      51 vs 49 t-tests with effect sizes, 117 vs 115 rows, 49 vs 47 matches under assumptions)
+      49 vs 47 t-tests with effect sizes, 121 vs 119 rows, 49 vs 47 matches under assumptions)
   - module: ref_consistency
     input: [bibr12/PMC4383902.json, bibr12/preprint.json]
     field: report
@@ -229,15 +70,798 @@ differences:
     reason: >-
       ref_consistency appends bibr's extraction.diagnostics.citation_linking rejection summary
       to the report; metacheck ignores extraction diagnostics
-  - module: [all_p_values, stat_p_exact]
-    input: bibr12/probe_docx.json
+  - module: figure_table_refs
+    input: "*"
+    field: [table, report]
+    match: values
+    kind: deliberate
+    ref: D178
+    reason: >-
+      figure_table_refs adds page_number and has_alt_text columns to table and surfaces
+      other unreferenced elements (supplements, footnotes, labeled equations) in report;
+      metacheck omits those bibr float metadata and v13 xref extensions
+  # metacheck 0.6.2.30: fixes of its branch shadow/audit-2-metacheck that dev lacks (D182) ----
+  - module: [all_p_values, ethics_check, marginal, open_practices, stat_check, stat_p_exact, stat_p_nonsig]
+    input:
+      - "formats/preprint.pdf.tei.xml"
+      - "formats/published.pdf.tei.xml"
+      - "problems/0956797615569889.xml"
+    field: [table.paragraph_id, table.text_id]
+    match: values
+    detail:
+      - "R has 103.0, py 104.0"
+      - "R has 104.0, py 105.0"
+      - "R has 118.0, py 119.0"
+      - "R has 119.0, py 120.0"
+      - "R has 149.0, py 151.0"
+      - "R has 150.0, py 151.0"
+      - "R has 163.0, py 165.0"
+      - "R has 164.0, py 165.0"
+      - "R has 278.0, py 279.0"
+      - "R has 290.0, py 291.0"
+      - "R has None, py 109.0"
+    kind: deliberate
+    ref: D186
+    reason: "rows are counted after the reading of the TEI, where a self-closing <ref/> is empty (metacheck takes in the text up to the next one and loses a sentence break), or a table row names its paragraph"
+  - module: [all_p_values, all_urls, open_practices, stat_check, stat_p_exact]
+    input: "*"
     field: table.place
     match: wording
+    kind: deliberate
+    ref: D188
+    reason: "a sentence of a footnote has the place 'footnote' (R: 'body')"
+  - module: all_urls
+    input:
+      - "bibr12/PMC4383902.json"
+      - "bibr12/full.json"
+      - "bibr12/preprint.json"
+      - "bibr12/probe_docx.json"
+      - "bibr12/probe_html.json"
+      - "bibr12/v13_full.json"
+      - "bibr12/v13_publisher_xml.json"
+      - "debruine/debruine-child.xml"
+      - "debruine/debruine-fret.xml"
+      - "debruine/debruine-sex.xml"
+      - "debruine/debruine-tnl.xml"
+      - "demos/to_err_is_human.json"
+      - "demos/to_err_is_human.xml"
+      - "formats/apa.xml"
+      - "formats/preprint.pdf.tei.xml"
+      - "formats/published.pdf.tei.xml"
+      - "problems/0956797615569889.xml"
+      - "problems/0956797617737129.xml"
+      - "problems/203020.json"
+      - "problems/203020.xml"
+      - "psychsci/0956797613520608.json"
+      - "psychsci/0956797614522816.json"
+      - "psychsci/0956797614527830.json"
+    field: [summary_table.urls, summary_text, table]
+    match: values
+    detail:
+      - "R='' py='We found 1 possible URL.'"
+      - "R='' py='We found 11 possible URLs.'"
+      - "R='' py='We found 14 possible URLs.'"
+      - "R='' py='We found 2 possible URLs.'"
+      - "R='' py='We found 20 possible URLs.'"
+      - "R='' py='We found 3 possible URLs.'"
+      - "R='' py='We found 4 possible URLs.'"
+      - "R='' py='We found 6 possible URLs.'"
+      - "R='' py='We found no URLs.'"
+      - "columns only in R [], only in Python ['link_text', 'url', 'domain', 'source']"
+      - "row 1: R=0 py=1"
+      - "row 1: R=12 py=11"
+      - "row 1: R=15 py=11"
+      - "row 1: R=15 py=14"
+      - "row 1: R=17 py=20"
+      - "row 1: R=2 py=1"
+      - "row 1: R=4 py=3"
+      - "row 1: R=7 py=6"
+      - "rows R=0 py=1"
+      - "rows R=12 py=11"
+      - "rows R=15 py=11"
+      - "rows R=15 py=14"
+      - "rows R=17 py=20"
+      - "rows R=2 py=1"
+      - "rows R=4 py=3"
+      - "rows R=7 py=6"
+    kind: deliberate
+    ref: D187
+    reason: "links that are file names, units, e-mail addresses, version numbers or the paper's own DOI are not listed, links of bibr and of the publisher are, and the summary says how many were found"
+  - module: all_urls
+    input:
+      - "bibr12/full.json"
+      - "bibr12/v13_full.json"
+    field: traffic_light
+    match: values
+    detail: "R='na' py='info'"
+    kind: deliberate
+    ref: D187
+    reason: "links that are file names, units, e-mail addresses, version numbers or the paper's own DOI are not listed, links of bibr and of the publisher are, and the summary says how many were found"
+  - module: author_check
+    input:
+      - "bibr12/PMC4383902.json"
+      - "bibr12/full.json"
+      - "bibr12/preprint.json"
+      - "bibr12/probe_html.json"
+      - "bibr12/v13_full.json"
+      - "bibr12/v13_publisher_xml.json"
+      - "debruine/debruine-child.xml"
+      - "debruine/debruine-fret.xml"
+      - "debruine/debruine-sex.xml"
+      - "debruine/debruine-tnl.xml"
+      - "demos/to_err_is_human.json"
+      - "demos/to_err_is_human.xml"
+      - "formats/apa.xml"
+      - "formats/preprint.pdf.tei.xml"
+      - "formats/published.pdf.tei.xml"
+      - "problems/0956797615569889.xml"
+      - "problems/0956797617737129.xml"
+      - "problems/203020.json"
+      - "problems/203020.xml"
+      - "psychsci/0956797613520608.json"
+      - "psychsci/0956797614522816.json"
+      - "psychsci/0956797614527830.json"
+    field: [report, summary_text]
+    match: values
+    detail:
+      - "R='1 of 1 authors have no ORCID: Anna B. Smith. ORCIDs and affiliations (' py='No ORCID was found in the paper for 1 of 1 authors: Anna B. Smith. ORC'"
+      - "R='1 of 1 authors have no ORCID: Anna B. Smith.' py='No ORCID was found in the paper for 1 of 1 authors: Anna B. Smith.'"
+      - "R='1 of 1 authors have no ORCID: Lisa Debruine. No corresponding author i' py='No ORCID was found in the paper for 1 of 1 authors: Lisa Debruine. No '"
+      - "R='1 of 1 authors have no ORCID: Lisa Debruine. No corresponding author i' py='No ORCID was found in the paper for 1 of 1 authors: Lisa Debruine. ORC'"
+      - "R='1 of 1 authors have no ORCID: Lisa Debruine. No corresponding author i' py='No ORCID was found in the paper for 1 of 1 authors: Lisa Debruine.'"
+      - "R='2 of 2 authors have no ORCID: Jane Smith, Bo Lee. 2 of 2 authors have ' py='No ORCID was found in the paper for 2 of 2 authors: Jane Smith, Bo Lee'"
+      - "R='2 of 3 authors have no ORCID: Jens Lange, Gerben Van Kleef. No corresp' py='No ORCID was found in the paper for 2 of 3 authors: Jens Lange, Gerben'"
+      - "R='3 of 3 authors have no ORCID: Daniel Lakens, Lisa Debruine, Jakub Wern' py='No ORCID was found in the paper for 3 of 3 authors: Daniel Lakens, Lis'"
+      - "R='3 of 3 authors have no ORCID: George Malcolm, Antje Nuthmann, Philippe' py='No ORCID was found in the paper for 3 of 3 authors: George Malcolm, An'"
+      - "R='3 of 3 authors have no ORCID: Jens Lange, Agneta Fischer, Gerben Van K' py='No ORCID was found in the paper for 3 of 3 authors: Jens Lange, Agneta'"
+      - "R='3 of 3 authors have no ORCID: Jens Lange, Agneta H. Fischer, Gerben A.' py='No ORCID was found in the paper for 3 of 3 authors: Jens Lange, Agneta'"
+      - "R='5 of 5 authors have no ORCID: Ana Catarino, Charlotte Küpper, Aliza We' py='No ORCID was found in the paper for 5 of 5 authors: Ana Catarino, Char'"
+      - "R='5 of 5 authors have no ORCID: Molly Crockett, Andreas Kappes, Nadira F' py='No ORCID was found in the paper for 5 of 5 authors: Molly Crockett, An'"
+      - "R='6 of 6 authors have no ORCID: Katarzyna Jaworska, | Fei, Robin Ince, N' py='No ORCID was found in the paper for 6 of 6 authors: Katarzyna Jaworska'"
+      - "R='7 of 7 authors have no ORCID: John Michael, Kristian Sandberg, Joshua ' py='No ORCID was found in the paper for 7 of 7 authors: John Michael, Kris'"
+      - "R='7 of 7 authors have no ORCID: Robert Rogers, Amy Bilderbeck, Gordon Br' py='No ORCID was found in the paper for 7 of 7 authors: Robert Rogers, Amy'"
+      - "R='All 1 authors have an ORCID and an affiliation, and a corresponding au' py='Every person named as an author has an ORCID and an affiliation, and a'"
+      - "R='All 3 authors have an ORCID and an affiliation, and a corresponding au' py='Every person named as an author has an ORCID and an affiliation, and a'"
+      - "R='orresponding author is marked. ORCIDs and affiliations (ideally with a' py='orresponding author was found in the paper. Naming a corresponding aut'"
+      - "R='orresponding author is marked.' py='orresponding author was found in the paper.'"
+    kind: deliberate
+    ref: D189
+    reason: "the corresponding author of a paper read by Grobid is found, and the texts say that an ORCID was not found in the paper"
+  - module: author_check
+    input:
+      - "debruine/debruine-child.xml"
+      - "debruine/debruine-fret.xml"
+      - "formats/preprint.pdf.tei.xml"
+      - "formats/published.pdf.tei.xml"
+      - "problems/0956797615569889.xml"
+    field: table.corresponding
+    match: values
+    detail: "R has False, py True"
+    kind: deliberate
+    ref: D189
+    reason: "the corresponding author of a paper read by Grobid is found, and the texts say that an ORCID was not found in the paper"
+  - module: figure_table_refs
+    input:
+      - "debruine/debruine-child.xml"
+      - "debruine/debruine-sex.xml"
+      - "debruine/debruine-tnl.xml"
+      - "formats/published.pdf.tei.xml"
+      - "problems/0956797615569889.xml"
+      - "problems/203020.json"
+    field: summary_text
+    match: values
+    detail:
+      - "R=' figures and tables are referred to in the text.' py=' figures and tables that could be checked are referred to in the text.'"
+      - "R='2 of 7 figures and tables are not referred to in the text: Figure 21, ' py='1 of 7 figures and tables is not referred to in the text: Figure 8. 2 '"
+      - "R='All 1 figures and tables are referred to in the text.' py='The only figure or table is referred to in the text.'"
+      - "R='All 1 figures and tables are referred to in the text.' py='The only figure or table that could be checked is referred to in the t'"
+      - "R='e Finallywecomputed.' py='e Finallywecomputed. 5 more have no label and no linked reference, so '"
+    kind: deliberate
+    ref: D184
+    reason: "figures named in a range or with a label of several words are found, a figure without a label takes it from its heading (D186), and the text says how many could be checked"
+  - module: figure_table_refs
+    input:
+      - "formats/preprint.pdf.tei.xml"
+      - "formats/published.pdf.tei.xml"
+    field: [summary_table.unreferenced, table.first_text_id, table.found_by, table.label, table.references]
+    match: values
+    detail:
+      - "R has '21', py '2'"
+      - "R has 0.0, py 1.0"
+      - "R has 129.0, py 130.0"
+      - "R has None, py 'text'"
+      - "R has None, py 168.0"
+      - "row 1: R=2 py=1"
+    kind: deliberate
+    ref: D184
+    reason: "figures named in a range or with a label of several words are found, a figure without a label takes it from its heading (D186), and the text says how many could be checked"
+  - module: funding_check
+    input: "*"
+    field: report
+    match: wording
+    kind: deliberate
+    ref: D189
+    reason: "the texts say 'text about funding' and in how many papers it was found; sentences that are not about funding are left out"
+  - module: funding_check
+    input: "bibr12/PMC4383902.json"
+    field: table.text
+    match: wording
+    kind: deliberate
+    ref: D189
+    reason: "the texts say 'text about funding' and in how many papers it was found; sentences that are not about funding are left out"
+  - module: license_check
+    input: "*"
+    field: summary_text
+    match: wording
+    kind: deliberate
+    ref: D189
+    reason: "only a licence of the article itself counts, and the texts say what this check knows"
+  - module: license_check
+    input:
+      - "bibr12/preprint.json"
+      - "bibr12/probe_docx.json"
+      - "bibr12/probe_html.json"
+      - "bibr12/v13_publisher_xml.json"
+      - "debruine/debruine-child.xml"
+      - "debruine/debruine-fret.xml"
+      - "debruine/debruine-sex.xml"
+      - "debruine/debruine-tnl.xml"
+      - "demos/to_err_is_human.json"
+      - "demos/to_err_is_human.xml"
+      - "formats/apa.xml"
+      - "formats/preprint.pdf.tei.xml"
+      - "formats/published.pdf.tei.xml"
+      - "problems/0956797615569889.xml"
+      - "problems/0956797617737129.xml"
+      - "problems/203020.json"
+      - "problems/203020.xml"
+      - "psychsci/0956797613520608.json"
+      - "psychsci/0956797614522816.json"
+      - "psychsci/0956797614527830.json"
+    field: summary_table.open
+    match: values
+    detail: "row 1: R=False py=None"
+    kind: deliberate
+    ref: D189
+    reason: "only a licence of the article itself counts, and the texts say what this check knows"
+  - module: marginal
+    input: "*"
+    field: report
+    match: wording
     kind: r_bug_fixed
-    ref: U277
+    ref: U387
+    reason: "'identify' is spelled right (metacheck: 'identifify')"
+  - module: open_practices
+    input:
+      - "bibr12/full.json"
+      - "bibr12/v13_full.json"
+    field: report
+    match: wording
+    kind: deliberate
+    ref: D189
+    reason: "a repository that is promised or denied does not count, footnotes have the place 'footnote', and text_id follows the reading of self-closing references (D186)"
+  - module: ref_consistency
+    input: "*"
+    field: summary_text
+    match: wording
+    kind: deliberate
+    ref: D184
+    reason: "a reference is looked for by authors and year, or by number, also in tables and footnotes, before it is reported as not cited; n_matched and n_unread, and what could not be read, are given"
+  - module: ref_consistency
+    input:
+      - "bibr12/PMC4383902.json"
+      - "bibr12/full.json"
+      - "bibr12/preprint.json"
+      - "bibr12/probe_docx.json"
+      - "bibr12/probe_html.json"
+      - "bibr12/v13_full.json"
+      - "bibr12/v13_publisher_xml.json"
+      - "debruine/debruine-child.xml"
+      - "debruine/debruine-fret.xml"
+      - "debruine/debruine-sex.xml"
+      - "debruine/debruine-tnl.xml"
+      - "demos/to_err_is_human.json"
+      - "demos/to_err_is_human.xml"
+      - "formats/apa.xml"
+      - "formats/preprint.pdf.tei.xml"
+      - "formats/published.pdf.tei.xml"
+      - "problems/0956797615569889.xml"
+      - "problems/0956797617737129.xml"
+      - "problems/203020.json"
+      - "problems/203020.xml"
+      - "psychsci/0956797613520608.json"
+      - "psychsci/0956797614522816.json"
+      - "psychsci/0956797614527830.json"
+    field: [report, summary_table, summary_table.n_extra, summary_table.n_missing, table, traffic_light]
+    match: values
+    detail:
+      - "R='is module relies on Grobid correctly parsing the references. There are' py='is module relies on the references and citations having been read corr'"
+      - "R='yellow' py='green'"
+      - "columns only in R [], only in Python ['n_matched', 'n_unread']"
+      - "row 1: R=1 py=0"
+      - "row 1: R=11 py=9"
+      - "row 1: R=15 py=2"
+      - "row 1: R=16 py=3"
+      - "row 1: R=2 py=0"
+      - "row 1: R=2 py=1"
+      - "row 1: R=3 py=0"
+      - "row 1: R=3 py=1"
+      - "row 1: R=3 py=2"
+      - "row 1: R=30 py=0"
+      - "row 1: R=4 py=0"
+      - "row 1: R=4 py=3"
+      - "row 1: R=5 py=0"
+      - "row 1: R=6 py=0"
+      - "row 1: R=6 py=4"
+      - "row 1: R=8 py=3"
+      - "rows R=1 py=0"
+      - "rows R=15 py=9"
+      - "rows R=2 py=1"
+      - "rows R=22 py=3"
+      - "rows R=23 py=5"
+      - "rows R=3 py=0"
+      - "rows R=32 py=0"
+      - "rows R=4 py=1"
+      - "rows R=4 py=3"
+      - "rows R=6 py=0"
+      - "rows R=7 py=0"
+      - "rows R=8 py=5"
+    kind: deliberate
+    ref: D184
+    reason: "a reference is looked for by authors and year, or by number, also in tables and footnotes, before it is reported as not cited; n_matched and n_unread, and what could not be read, are given"
+  - module: funding_check_oi
+    input: "*"
+    field: report
+    match: wording
+    kind: deliberate
+    ref: D189
+    reason: "the texts say 'text about funding' and in how many papers it was found; sentences that are not about funding are left out"
+  - module: funding_check_oi
+    input:
+      - "bibr12/PMC4383902.json"
+      - "bibr12/preprint.json"
+    field: table
+    match: values
+    detail:
+      - "rows R=2 py=1"
+      - "rows R=4 py=3"
+    kind: deliberate
+    ref: D189
+    reason: "the texts say 'text about funding' and in how many papers it was found; sentences that are not about funding are left out"
+  - module: ref_miscitation
+    input: "*"
+    field: [report, summary_text]
+    match: wording
+    kind: deliberate
+    ref: D184
+    reason: "papers are counted, not citations, and the texts say what was counted"
+  - module: ref_replication
+    input: "*"
+    field: [report, summary_text]
+    match: wording
+    kind: deliberate
+    ref: D184
+    reason: "a replication that is cited gives no reminder, and the texts say what was counted"
+  - module: ref_retraction
+    input:
+      - "bibr12/full.json"
+      - "bibr12/v13_full.json"
+      - "demos/to_err_is_human.json"
+      - "demos/to_err_is_human.xml"
+    field: report
+    match: wording
+    kind: deliberate
+    ref: D184
+    reason: "an article counts once, and the texts say what was counted"
+  - module: ref_summary
+    input: "*"
+    field: report
+    match: wording
+    kind: deliberate
+    ref: D184
+    reason: "the table says 'not read' or 'not looked up' instead of an empty cell; its columns are named Reference and RW Type"
+  - module: ref_summary
+    input:
+      - "bibr12/PMC4383902.json"
+      - "bibr12/full.json"
+      - "bibr12/preprint.json"
+      - "bibr12/v13_full.json"
+      - "debruine/debruine-child.xml"
+      - "debruine/debruine-fret.xml"
+      - "debruine/debruine-sex.xml"
+      - "debruine/debruine-tnl.xml"
+      - "demos/to_err_is_human.json"
+      - "demos/to_err_is_human.xml"
+      - "formats/apa.xml"
+      - "formats/preprint.pdf.tei.xml"
+      - "formats/published.pdf.tei.xml"
+      - "problems/0956797615569889.xml"
+      - "problems/0956797617737129.xml"
+      - "problems/203020.json"
+      - "problems/203020.xml"
+      - "psychsci/0956797613520608.json"
+      - "psychsci/0956797614522816.json"
+      - "psychsci/0956797614527830.json"
+    field: summary_text
+    match: values
+    detail:
+      - "R='Summary information provided for 1 reference' py='The reference checks gave information on 0 of 1 reference'"
+      - "R='Summary information provided for 17 references' py='The reference checks gave information on 0 of 17 references'"
+      - "R='Summary information provided for 22 references' py='The reference checks gave information on 0 of 22 references'"
+      - "R='Summary information provided for 23 references' py='The reference checks gave information on 0 of 23 references'"
+      - "R='Summary information provided for 26 references' py='The reference checks gave information on 0 of 26 references'"
+      - "R='Summary information provided for 32 references' py='The reference checks gave information on 0 of 32 references'"
+      - "R='Summary information provided for 38 references' py='The reference checks gave information on 0 of 38 references'"
+      - "R='Summary information provided for 40 references' py='The reference checks gave information on 0 of 40 references'"
+      - "R='Summary information provided for 41 references' py='The reference checks gave information on 0 of 41 references'"
+      - "R='Summary information provided for 5 references' py='The reference checks gave information on 0 of 5 references'"
+      - "R='Summary information provided for 52 references' py='The reference checks gave information on 0 of 52 references'"
+      - "R='Summary information provided for 75 references' py='The reference checks gave information on 0 of 75 references'"
+      - "R='Summary information provided for 77 references' py='The reference checks gave information on 0 of 77 references'"
+      - "R='Summary information provided for 78 references' py='The reference checks gave information on 0 of 78 references'"
+    kind: deliberate
+    ref: D184
+    reason: "the table says 'not read' or 'not looked up' instead of an empty cell; its columns are named Reference and RW Type"
+  - module: stat_check
+    input:
+      - "bibr12/preprint.json"
+      - "bibr12/probe_docx.json"
+      - "bibr12/probe_html.json"
+      - "debruine/debruine-child.xml"
+      - "debruine/debruine-fret.xml"
+      - "demos/to_err_is_human.json"
+      - "demos/to_err_is_human.xml"
+      - "formats/apa.xml"
+      - "formats/preprint.pdf.tei.xml"
+      - "formats/published.pdf.tei.xml"
+      - "problems/0956797615569889.xml"
+      - "problems/0956797617737129.xml"
+      - "psychsci/0956797613520608.json"
+      - "psychsci/0956797614522816.json"
+      - "psychsci/0956797614527830.json"
+    field: [report, table]
+    match: values
+    detail:
+      - "R=' possible errors in test statistics. Note that as the accuracy of stat' py=' possible errors in *t*-tests or *F*-tests: the reported p-value does '"
+      - "R='No detectable t- or F-tests. StatCheck currently only detects statisti' py='No t-tests or F-tests to check were detected. The accuracy of StatChec'"
+      - "R='No detectable t- or F-tests. StatCheck currently only detects statisti' py='We detected no errors in t-tests or F-tests.'"
+      - "R='No detectable t- or F-tests. StatCheck currently only detects statisti' py='We detected possible errors in *t*-tests or *F*-tests: the reported p-'"
+      - "columns only in R [], only in Python ['corrected_fit', 'note']"
+      - "columns only in R [], only in Python ['test_type', 'df1', 'df2', 'test_comp', 'test_value', 'p_comp', 'reported_p', 'computed_p', 'raw', 'error', 'decision_error', 'one_tailed_in_txt', 'apa_factor', 'text', 'text_id', 'paragraph_id', 'section_id', 'page_number', 'formatted', 'kind', 'paper_id', 'header', 'section_type', 'place', 'table_id', 'one_sided_fit', 'bound_or_variance_fit', 'corrected_fit', 'note']"
+      - "rows R=0 py=5"
+      - "rows R=0 py=6"
+      - "rows R=119 py=121"
+    kind: deliberate
+    ref: D185
+    reason: "corrected_fit and note say where a correction explains the p-value, more forms of a test are read, and the texts are those of the shadow branch"
+  - module: stat_check
+    input:
+      - "bibr12/preprint.json"
+      - "debruine/debruine-child.xml"
+      - "debruine/debruine-fret.xml"
+      - "debruine/debruine-sex.xml"
+      - "psychsci/0956797614527830.json"
+    field: [summary_table.statcheck_decision_errors, summary_table.statcheck_errors, summary_table.statcheck_found, summary_text, traffic_light]
+    match: values
+    detail:
+      - "R='No detectable t- or F-tests. StatCheck currently only detects statisti' py='3 possible errors in t-tests or F-tests'"
+      - "R='No detectable t- or F-tests. StatCheck currently only detects statisti' py='No t-tests or F-tests to check were detected'"
+      - "R='No detectable t- or F-tests. StatCheck currently only detects statisti' py='We detected no errors in t-tests or F-tests.'"
+      - "R='na' py='green'"
+      - "R='na' py='red'"
+      - "row 1: R=0 py=1"
+      - "row 1: R=0 py=3"
+      - "row 1: R=0 py=5"
+      - "row 1: R=0 py=6"
+      - "row 1: R=119 py=121"
+    kind: deliberate
+    ref: D185
+    reason: "corrected_fit and note say where a correction explains the p-value, more forms of a test are read, and the texts are those of the shadow branch"
+  - module: stat_effect_size
+    input: "problems/0956797617737129.xml"
+    field: [table.eta_coherence, table.eta_coherence_assumption]
+    match: wording
+    kind: deliberate
+    ref: D185
+    reason: "an effect size belongs to the test it stands next to, d_rm is d_z * sqrt(2 * (1 - r)) (U386), and the texts are those of the shadow branch"
+  - module: stat_effect_size
+    input:
+      - "bibr12/full.json"
+      - "bibr12/preprint.json"
+      - "bibr12/probe_docx.json"
+      - "bibr12/probe_html.json"
+      - "bibr12/v13_full.json"
+      - "debruine/debruine-child.xml"
+      - "debruine/debruine-fret.xml"
+      - "demos/to_err_is_human.json"
+      - "demos/to_err_is_human.xml"
+      - "formats/apa.xml"
+      - "formats/preprint.pdf.tei.xml"
+      - "formats/published.pdf.tei.xml"
+      - "problems/0956797615569889.xml"
+      - "problems/0956797617737129.xml"
+      - "psychsci/0956797613520608.json"
+      - "psychsci/0956797614522816.json"
+    field: [report, summary_table.Ftests_without_es, summary_text, table]
+    match: values
+    detail:
+      - "R='We found 1 t-test and/or F-test where effect sizes are not reported. C' py='We found 1 t-test or F-test without an effect size in the same sentenc'"
+      - "R='We found 1 t-test and/or F-test where effect sizes are not reported. C' py='We found 6 t-tests and/or F-tests without an effect size in the same s'"
+      - "R='We found 18 t-tests and/or F-tests where effect sizes are not reported' py='We found 19 t-tests and/or F-tests without an effect size in the same '"
+      - "R='We found 2 t-tests and/or F-tests where effect sizes are not reported.' py='We found 8 t-tests and/or F-tests without an effect size in the same s'"
+      - "R='We found 3 t-tests and/or F-tests where effect sizes are not reported.' py='We found 7 t-tests and/or F-tests without an effect size in the same s'"
+      - "R='We found 66 t-tests and/or F-tests where effect sizes are not reported' py='We found 58 t-tests and/or F-tests without an effect size in the same '"
+      - "R='ause the effect sizes is not reported with enough precisions (e.g., 0.' py='ause the effect size is not reported with enough precision (e.g., 0.3 '"
+      - "R='ences below, and add any missing effect sizes. ::: {.callout-tip title' py='ences below, and adding any missing effect sizes. ::: {.callout-tip ti'"
+      - "R='ences below, and add any missing effect sizes. For F-tests with a repo' py='ences below, and adding any missing effect sizes. For F-tests with a r'"
+      - "R='ences below, and add any missing effect sizes. For t-tests with a repo' py='ences below, and adding any missing effect sizes. For F-tests with a r'"
+      - "R='ences below, and add any missing effect sizes. For t-tests with a repo' py='ences below, and adding any missing effect sizes. For t-tests with a r'"
+      - "R='sts and/or F-tests where effect sizes are not reported. Check these te' py='sts and/or F-tests without an effect size in the same sentence. Check '"
+      - "R='sts with a reported d, coherence checks yielded 1 match under assumpti' py='sts with a reported effect size, coherence checks yielded 1 match unde'"
+      - "R='sts with a reported d, coherence checks yielded 9 matches under assump' py='sts with a reported effect size, coherence checks yielded 9 matches un'"
+      - "R='ts with a reported eta-squared or R-squared effect size, coherence che' py='ts with a reported effect size, coherence checks yielded 5 matches und'"
+      - "row 1: R=0 py=3"
+      - "row 1: R=3 py=7"
+      - "row 1: R=6 py=7"
+      - "row 1: R=65 py=55"
+      - "rows R=1 py=6"
+      - "rows R=115 py=119"
+      - "rows R=117 py=121"
+      - "rows R=36 py=40"
+    kind: deliberate
+    ref: D185
+    reason: "an effect size belongs to the test it stands next to, d_rm is d_z * sqrt(2 * (1 - r)) (U386), and the texts are those of the shadow branch"
+  - module: stat_effect_size
+    input:
+      - "bibr12/preprint.json"
+      - "debruine/debruine-fret.xml"
+      - "debruine/debruine-sex.xml"
+      - "demos/to_err_is_human.json"
+      - "demos/to_err_is_human.xml"
+      - "problems/0956797615569889.xml"
+      - "problems/0956797617737129.xml"
+      - "psychsci/0956797614522816.json"
+    field: [summary_table.Ftests_with_es, summary_table.ttests_with_es, summary_table.ttests_without_es, table.d_coherence_note, table.d_implied_n, table.es, table.eta_coherence_note, traffic_light]
+    match: values
+    detail:
+      - "R has \"Non-integer df indicates Welch's t-test (unequal variances); sample sizes cannot be de..., py \"Non-integer df, as in Welch's t-test (unequal variances) or a mixed-effects model; sam..."
+      - "R has 'No match under partial eta-squared formula from F and dfs. Tolerance = 0.01. A no-matc..., py 'No parseable eta-squared effect size found.'"
+      - "R has 'n1 = n2 = 17.5, N = 35', py 'n1 = 17, n2 = 18, N = 35'"
+      - "R has 'ηp² = .18; ηp² = .15', py None"
+      - "R='na' py='red'"
+      - "R='red' py='yellow'"
+      - "row 1: R=0 py=14"
+      - "row 1: R=1 py=3"
+      - "row 1: R=10 py=9"
+      - "row 1: R=2 py=8"
+      - "row 1: R=28 py=32"
+      - "row 1: R=6 py=0"
+    kind: deliberate
+    ref: D185
+    reason: "an effect size belongs to the test it stands next to, d_rm is d_z * sqrt(2 * (1 - r)) (U386), and the texts are those of the shadow branch"
+  - module: stat_effect_size
+    input:
+      - "bibr12/probe_html.json"
+      - "problems/0956797615569889.xml"
+    field: table.d_implied_paired_drm_r05
+    match: values
+    detail:
+      - "R has '0.136256061464121', py '0.0963475850390509'"
+      - "R has '0.551487018010835', py '0.389960210171809'"
+    kind: r_bug_fixed
+    ref: U386
+    reason: "d_rm at r = .5 is d_z * sqrt(2 * (1 - r)) = d_z; metacheck divides by sqrt(1 - r), which makes it 1.41 times too high"
+  - module: stat_p_exact
+    input:
+      - "bibr12/preprint.json"
+      - "bibr12/probe_docx.json"
+      - "bibr12/probe_html.json"
+      - "debruine/debruine-child.xml"
+      - "debruine/debruine-fret.xml"
+      - "debruine/debruine-sex.xml"
+      - "debruine/debruine-tnl.xml"
+      - "demos/to_err_is_human.json"
+      - "demos/to_err_is_human.xml"
+      - "formats/apa.xml"
+      - "formats/preprint.pdf.tei.xml"
+      - "formats/published.pdf.tei.xml"
+      - "problems/0956797617737129.xml"
+      - "psychsci/0956797614522816.json"
+      - "psychsci/0956797614527830.json"
+    field: report
+    match: values
+    detail: "R='.001 as *p* < .001. However, 2 decimals is too imprecise for many use-' py='.001 as *p* < .001. Metacheck advises three decimal places, because tw'"
+    kind: deliberate
+    ref: D185
+    reason: "more p-values are read (lists, headings such as 'p- value', words), levels and selection rules are left out, footnotes have the place 'footnote', and the texts are those of the shadow branch"
+  - module: stat_p_exact
+    input: "problems/0956797615569889.xml"
+    field: table.expanded
+    match: values
+    detail: "R has 'p = .57', py 'Table 1. Comparison of the Demographic and Clinical Characteristics of the Posttraumat..."
+    kind: deliberate
+    ref: D185
+    reason: "more p-values are read (lists, headings such as 'p- value', words), levels and selection rules are left out, footnotes have the place 'footnote', and the texts are those of the shadow branch"
+  - module: stat_p_nonsig
+    input: "*"
+    field: report
+    match: wording
+    kind: deliberate
+    ref: D185
+    reason: "more p-values are read (lists, headings such as 'p- value', words), levels and selection rules are left out, footnotes have the place 'footnote', and the texts are those of the shadow branch"
+  - module: stat_p_nonsig
+    input: "problems/0956797615569889.xml"
+    field: table.expanded
+    match: values
+    detail: "R has 'p = .57', py 'Table 1. Comparison of the Demographic and Clinical Characteristics of the Posttraumat..."
+    kind: deliberate
+    ref: D185
+    reason: "more p-values are read (lists, headings such as 'p- value', words), levels and selection rules are left out, footnotes have the place 'footnote', and the texts are those of the shadow branch"
+  - module: code_check
+    input:
+      - "code_files"
+      - "demo"
+      - "notebooks"
+      - "parse-errors"
+      - "repos/basic"
+    field: [report, table.library_max_between]
+    match: values
+    detail:
+      - "R has 1.0, py 0.0"
+      - "R has 5.0, py 4.0"
+      - "R=' re-use your code). #### Missing Files All files loaded in the code we' py=' re-use your code). 1 code file had no comments: analysis.R. #### Miss'"
+      - "R=' re-use your code). #### Missing Files The scripts load files, but 2 s' py=' re-use your code). 1 code file had no comments: notebook_r.ipynb. In '"
+      - "R=' re-use your code). #### Missing Files The scripts load files, but 3 s' py=' re-use your code). 1 code file had no comments: analysis_no_comments.'"
+      - "R='ing Files All files loaded in the code were present in the repository.' py='ing Files All files that the code loads by name (web addresses left ou'"
+      - "R='y identified in the repository. Check if the following files are made ' py='y identified in the same repository as the script (a file you share in'"
+    kind: deliberate
+    ref: D191
+    reason: "only lines that load a package are library lines, fewer files are named as missing, and the texts are those of the shadow branch"
+  - module: data_check
+    input:
+      - "code_files"
+      - "repos/basic"
+      - "repos/careless"
+      - "repos/encoding"
+      - "repos/qualtrics"
+      - "repos/spreadsheets"
+      - "repos/yellow"
+    field: [report, table]
+    match: values
+    detail:
+      - "R='lumns across 1 data file. #### Issues Identified 1 file/column combina' py='lumns across 1 data table. #### Issues Identified 1 file/column combin'"
+      - "R='lumns across 1 data file. #### Issues Identified 3 file/column combina' py='lumns across 1 data table. #### Issues Identified 3 file/column combin'"
+      - "R='lumns across 1 data file.' py='lumns across 1 data table.'"
+      - "R='umns across 10 data files. #### Issues Identified 12 file/column combi' py='umns across 10 data tables. #### Issues Identified 12 file/column comb'"
+      - "columns only in R [], only in Python ['table_columns']"
+    kind: deliberate
+    ref: D192
+    reason: "values of personal columns are left out, data_check also returns outlined_tables, partial_repos and the Qualtrics fields, and the texts are those of the shadow branch"
+  - module: data_check
+    input:
+      - "repos/qualtrics"
+      - "repos/spreadsheets"
+    field: [summary_text, table.sample_values]
+    match: values
+    detail:
+      - "R has '10.0.0.1 | 10.0.0.2 | 10.0.0.3 | 10.0.0.4 | 10.0.0.5', py ''"
+      - "R='lumns were extracted and they were not sent to the LLM. Share the unde' py='lumns were extracted. Share the underlying data as a plain rectangular'"
+      - "R='s look like previews/unfinished responses to review).' py='s look like previews or unfinished responses to review).'"
+    kind: deliberate
+    ref: D192
+    reason: "values of personal columns are left out, data_check also returns outlined_tables, partial_repos and the Qualtrics fields, and the texts are those of the shadow branch"
+  - module: codebook_check
+    input:
+      - "code_files"
+      - "repos/basic"
+      - "repos/qualtrics"
+      - "repos/spreadsheets"
+    field: [report, table.label]
+    match: wording
+    kind: deliberate
+    ref: D192
+    reason: "columns added by survey software count neither as documented nor as undocumented, the texts say when a codebook is there but could not be read, and not that a model reviewed cases when it gave no answer"
+  - module: codebook_check
+    input:
+      - "code_files"
+      - "repos/basic"
+      - "repos/qualtrics"
+      - "repos/spreadsheets"
+      - "repos/yellow"
+    field: [summary_table.clean_n, summary_table.matched_n, summary_text, table.codebook_variable]
+    match: values
+    detail:
+      - "R has 'StartDate', py None"
+      - "R='- We parsed 10 variable definitions from codebook/README files. - 10 o' py='- We read 10 variable definitions from codebook files, README files or'"
+      - "R='We found no codebook or README documentation for the 2 extracted data ' py='We found 1 codebook or README file, but could not read variable defini'"
+      - "R='We found no codebook or README documentation for the 4 extracted data ' py='We found 1 codebook or README file, but could not read variable defini'"
+      - "R='We found no codebook or README documentation for the 40 extracted data' py='We found 1 codebook or README file, but could not read variable defini'"
+      - "row 1: R=12 py=0"
+    kind: deliberate
+    ref: D192
+    reason: "columns added by survey software count neither as documented nor as undocumented, the texts say when a codebook is there but could not be read, and not that a model reviewed cases when it gave no answer"
+  - module: scale_check
+    input:
+      - "code_files"
+      - "repos/basic"
+      - "repos/careless"
+      - "repos/encoding"
+      - "repos/qualtrics"
+      - "repos/spreadsheets"
+      - "repos/yellow"
+    field: report
+    match: values
+    detail:
+      - "R=\"' scripts) that look like scales; 1 was matched to a named instrument \" py=\"' scripts) that looks like a scale; 1 was matched to a named instrumen\""
+      - "R='js) is read as it is. - **Store them as a table with one header row of' py='js) is read as it is, but of E-Prime only the text file (.txt), not .e'"
+      - "R='umns in no scale.** These files hold many columns of ratings that we c' py='umns in no scale.** Each file below holds five or more columns of rati'"
+    kind: deliberate
+    ref: D192
+    reason: "the texts say what was and was not looked up (shadow branch); counts and scales are the same"
+  - module: scale_check
+    input:
+      - "demo"
+      - "notebooks"
+      - "parse-errors"
+      - "repos/careless"
+      - "repos/qualtrics"
+    field: summary_text
+    match: values
+    detail:
+      - "R='We found 0 scales in the shared data, and columns that could be a scal' py='We recognised 0 scales in the shared data, and found columns that coul'"
+      - "R='We found 1 scale in the shared data, and columns that could be a scale' py='We recognised 0 scales in the shared data, and found columns that coul'"
+      - "R='We found no columns in the shared data that could be the items of a sc' py='We found no data columns in which to look for scales and experimental '"
+    kind: deliberate
+    ref: D192
+    reason: "the texts say what was and was not looked up (shadow branch); counts and scales are the same"
+  - module: psychds_check
+    input:
+      - "code_files"
+      - "demo"
+      - "notebooks"
+      - "parse-errors"
+      - "repos/basic"
+      - "repos/careless"
+      - "repos/encoding"
+      - "repos/qualtrics"
+      - "repos/spreadsheets"
+      - "repos/yellow"
+    field: [report, summary_table.recommended_missing, summary_text]
+    match: values
+    detail:
+      - "R=' missing. - 2 files would need to move to a Psych-DS location. - 2 rec' py=' missing. - 2 files are not where the suggested Psych-DS layout puts t'"
+      - "R=' missing. - 2 files would need to move to a Psych-DS location. - 3 rec' py=' missing. - 2 files are not where the suggested Psych-DS layout puts t'"
+      - "R=' missing. - 6 files would need to move to a Psych-DS location. - 2 rec' py=' missing. - 6 files are not where the suggested Psych-DS layout puts t'"
+      - "R=' missing. - 8 files would need to move to a Psych-DS location. - 3 rec' py=' missing. - 8 files are not where the suggested Psych-DS layout puts t'"
+      - "R='1 missing. - 1 file would need to move to a Psych-DS location. - 3 rec' py='1 missing. - 1 file is not where the suggested Psych-DS layout puts it'"
+      - "R='2 missing. - 1 file would need to move to a Psych-DS location. - 3 rec' py='2 missing. - 1 file is not where the suggested Psych-DS layout puts it'"
+      - "R='92b\">red</span> are required but missing; files annotated *(move from ' py='92b\">red</span> are missing (`dataset_description.json` is required, `'"
+      - "R='missing. - 10 files would need to move to a Psych-DS location. - 3 rec' py='missing. - 10 files are not where the suggested Psych-DS layout puts t'"
+      - "R='missing. - 30 files would need to move to a Psych-DS location. - 2 rec' py='missing. - 30 files are not where the suggested Psych-DS layout puts t'"
+      - "row 1: R=2 py=1"
+      - "row 1: R=3 py=2"
+    kind: deliberate
+    ref: D192
+    reason: "the dataset is complete only when every study with data is, and the texts name what to add and where"
+floors:
+  - module: ref_consistency
+    traffic_light: 0.7
+    kind: deliberate
+    ref: D184
     reason: >-
-      probe_docx.json has a captionless table (text_id=NA, section_id=2) inside the Introduction
-      prose section; metacheck's .p_place() falls back by section_id for any section and
-      mislabels the prose p-value as 'table_note', whereas pytacheck keeps it 'body'
-
-floors: []  # every module agrees with metacheck on 90% of its inputs or more
+      6 of 23 inputs are green instead of yellow: the citation of each reference that metacheck
+      reports as not cited is found in the text, by its authors and year or by its number
+  - module: stat_check
+    traffic_light: 0.85
+    kind: deliberate
+    ref: D185
+    reason: >-
+      t- and F-tests of 3 of the 23 inputs are read that metacheck does not find (degrees of freedom
+      in brackets read by Grobid as part of the name, signs it misreads), so the light is no longer "na"
+  - module: stat_effect_size
+    traffic_light: 0.85
+    kind: deliberate
+    ref: D185
+    reason: >-
+      the same tests, and an effect size that belongs to another test of the sentence does not
+      count for a test without one

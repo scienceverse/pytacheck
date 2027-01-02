@@ -422,19 +422,41 @@ MARKUP_CODEBOOK = {
 }
 
 
-def test_a_codebooks_markup_is_shown_not_run_in_the_report(client: TestClient) -> None:
+@pytest.fixture
+def layout(request: pytest.FixtureRequest) -> str:
+    """Set the type of report for one test: the checklist (the default) or the full report."""
+    from metacheck.report.blocks import report_type
+
+    return report_type(request.param)
+
+
+#: the two layouts, each with the scripts of its own page
+LAYOUTS = pytest.mark.parametrize(
+    ("layout", "scripts"), [("checklist", 0), ("full", 1)], indirect=["layout"]
+)
+
+
+@LAYOUTS
+@pytest.mark.usefixtures("layout")
+def test_a_codebooks_markup_is_shown_not_run_in_the_report(
+    client: TestClient, scripts: int
+) -> None:
     from tests.report.page_safety import look
 
     r = client.post("/package/check", files=upload(zip_bytes(MARKUP_CODEBOOK)))
     assert r.status_code == 200
     page = look(r.json()["report_html"])
     assert page.problems == []
-    assert page.scripts == 1  # the page's own
+    assert page.scripts == scripts
     assert "<b onmouseover=alert(1)>participant" in page.text
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason='a Windows file name cannot hold < > or "')
-def test_file_names_with_markup_are_shown_not_run_in_the_report(client: TestClient) -> None:
+@LAYOUTS
+@pytest.mark.usefixtures("layout")
+def test_file_names_with_markup_are_shown_not_run_in_the_report(
+    client: TestClient, scripts: int
+) -> None:
     from tests.report.page_safety import look
 
     members = {
@@ -446,7 +468,7 @@ def test_file_names_with_markup_are_shown_not_run_in_the_report(client: TestClie
     assert r.status_code == 200
     page = look(r.json()["report_html"])
     assert page.problems == []
-    assert page.scripts == 1
+    assert page.scripts == scripts
     assert "<img src=x onerror=alert(3)>.csv" in page.text
 
 
@@ -470,8 +492,9 @@ TABBED = {
         "![i](http:evil.example).csv",
     ],
 )
+@pytest.mark.parametrize("layout", ["checklist", "full"], indirect=True)
 def test_markup_left_open_in_a_file_name_does_not_take_in_the_report(
-    client: TestClient, name: str
+    client: TestClient, name: str, layout: str
 ) -> None:
     from tests.report.page_safety import look, tabsets, wrapped
 
@@ -485,7 +508,8 @@ def test_markup_left_open_in_a_file_name_does_not_take_in_the_report(
     html = report(name)
     # the tabs and panes the page's script finds are those of a package without the markup,
     # and no tab or table is inside an element the name opened
-    assert tabsets(html) == tabsets(benign) != []
+    assert tabsets(html) == tabsets(benign)
+    assert bool(tabsets(html)) == (layout == "full")  # the checklist has headings for tabs
     assert wrapped(html) == wrapped(benign) == 0
     page = look(html)
     assert page.problems == []  # nothing loads: a markdown image is text too

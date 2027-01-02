@@ -300,7 +300,7 @@ _MC_STAT_LABELS: dict[str, str] = {
 #               err" beside "se"), and the keys that had a family only through
 #               the label of their type ("sig.", "num df", "pholm"), so that a
 #               header "Sig." of a table in a paper is read as a p-value too.
-#               121 of the 340 keys have none.
+#               121 of the 344 keys have none.
 _STAT_VOCAB_KEY_ROWS: tuple[tuple[str, str, str | None], ...] = (
     # ---- keys of a STATO class --------------------------------------------------
     # test statistics
@@ -317,6 +317,9 @@ _STAT_VOCAB_KEY_ROWS: tuple[tuple[str, str, str | None], ...] = (
     ("df", "STATO:0000069", "df"),
     ("hypothesis df", "STATO:0000069", "df"),  # SPSS GLM Multivariate Tests
     ("error df", "STATO:0000069", "df"),
+    # "\u0394df" beside "\u0394\u03c72", the difference of two models
+    ("\u03b4df", "STATO:0000069", "df"),
+    ("\u03b4 df", "STATO:0000069", "df"),
     ("df1", "STATO:0000498", "df1"),
     ("df2", "STATO:0000527", "df2"),
     ("num df", "STATO:0000498", "df1"),
@@ -334,6 +337,8 @@ _STAT_VOCAB_KEY_ROWS: tuple[tuple[str, str, str | None], ...] = (
     ("\u03b7\u00b2", "STATO:0000317", "eta2"),  # eta-squared
     ("\u03c9\u00b2", "STATO:0000318", "omega2"),  # omega-squared
     ("odds ratio", "STATO:0000182", "or"),
+    ("or", "STATO:0000182", "or"),  # heading of a table in a paper
+    ("aor", "STATO:0000182", "or"),  # adjusted odds ratio
     ("exp(b)", "STATO:0000182", "or"),  # SPSS logistic regression's own label
     # descriptives / dispersion
     ("mean", "STATO:0000401", "mean"),
@@ -848,9 +853,13 @@ _STAT_VOCAB_PATTERN_ROWS: tuple[tuple[str, str | None, str], ...] = (
     # "p-unc" those of pingouin. "Sig." is the p-value of SPSS in all its
     # labels ("Exact Sig. (2-sided)", "Asymp. Sig. (2-tailed)", "Sig. F
     # Change"), of which only some are keys.
+    # A heading read from a formula has spaces around its sign ("Pr( > |t|)"),
+    # and some papers shorten it to "p(>|t|)"; "P(>0)" is a posterior
+    # probability and is left out.
     (
         (
-            "^p$|^pval$|p-value|p value|p[._]value$|^pvalue$|pr\\(>"
+            "^p$|^pval$|p-value|p value|p[._]value$|^pvalue$|pr ?\\( ?>"
+            "|^p ?\\( ?> ?(\\||[tzf] ?\\)|chi|\u03c7)"
             "|^p(rob)? ?> ?(\\|?[tz]\\|?|f|chi2?)($|[^a-z])"
             "|^p[. _-]?adj$|^p-val$|^p-unc$|(^|[^a-z])sig\\."
         ),
@@ -884,7 +893,11 @@ _STAT_VOCAB_PATTERN_ROWS: tuple[tuple[str, str | None, str], ...] = (
     ("\\banova\\b|f-?test", "F", "without bracket"),
     ("chi|\u03c7|x-squared|x\u00b2|goodness of fit", "chisq", "without bracket"),
     # "Est./S.E." is the column of Mplus that holds the z of each estimate.
-    ("^z($| |value)|^zval$|^est\\./s\\.e\\.$", "z", "without bracket"),
+    (
+        "^z($|[ -]?(value|score|statistic)| )|^zval$|^wald z$|^est\\./s\\.e\\.$",
+        "z",
+        "without bracket",
+    ),
     # The W that R's wilcox.test() prints for two independent samples is the U
     # of the Mann-Whitney test, which is what SPSS ("Mann-Whitney U"), jamovi
     # (stat[mann]) and most papers ("U = 312") call it. They are one family,
@@ -923,7 +936,7 @@ _STAT_VOCAB_PATTERN_ROWS: tuple[tuple[str, str | None, str], ...] = (
     # McDonald's omega is a reliability coefficient, not omega-squared.
     ("mcdonald", None, "without bracket"),
     ("\u03c9|omega", "omega2", "without bracket"),
-    ("odds", "or", "without bracket"),
+    ("odds|^a?or$|^a?hr$|^a?rr$|^a?irr$|^exp\\((coef|est)\\)$", "or", "without bracket"),
     ("^rb$|rank.?biserial|biserial", "rb", "without bracket"),
     # The Bayesian information criterion ("Bayesian (BIC)", "Schwarz's Bayesian
     # Criterion (BIC)") is not a Bayes factor.
@@ -948,10 +961,11 @@ _STAT_VOCAB_PATTERN_ROWS: tuple[tuple[str, str | None, str], ...] = (
     # "unstandardi" is tried before "standardi", which is part of it: an
     # "Unstandardized B" was a standardised coefficient.
     ("unstandardi", "b", "without bracket"),
-    ("^\u03b2|beta|standardi|^std\\.?coef$", "beta", "without bracket"),
+    # (\u00df, the German sharp s, is typed for beta in 89 table columns)
+    ("^[\u03b2\u00df]|beta|standardi|^std\\.?coef$", "beta", "without bracket"),
     # "Coef." is Stata's heading of the coefficients (the key "coef" with a
     # point).
-    ("^b$|estimate|^coef\\.$", "b", "without bracket"),
+    ("^b$|estimate|^est\\.$|^coeff?\\.?$|^coefficients$", "b", "without bracket"),
     # "mean of x" and "mean in group a" are the estimates t.test() prints
     ("^m$|^mean$|^mean (of|in group) ", "mean", "without bracket"),
     ("^sd$|std\\. dev", "sd", "without bracket"),
@@ -959,7 +973,7 @@ _STAT_VOCAB_PATTERN_ROWS: tuple[tuple[str, str | None, str], ...] = (
     ("^\u03b1|alpha|cronbach", "alpha", "without bracket"),
     # R-squared / marginal-conditional R2 (MuMIn::r.squaredGLMM() prints
     # "R2m"/"R2c"; psychometric::CI.Rsq() prints "Rsq" for the point estimate).
-    ("^r2m?c?$|^rsq$|r-?squared|r sq(uared)?$", "rsq", "without bracket"),
+    ("^r ?2m?c?$|^rsq$|r-?squared|r sq(uared)?$", "rsq", "without bracket"),
     # CI bounds: the reporting side writes "95% CI"/"lower"/"upper"/"interval";
     # the output side (psychometric::CI.Rsq() and similar) prints the bound
     # names "LCL"/"UCL" bare, with no "lower"/"upper" substring, so those are

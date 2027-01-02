@@ -321,12 +321,16 @@ def _figshare_doi_lookup_doi(figshare_url: str | None) -> str | None:
     return cast("str", m.group(1)) if m is not None else None
 
 
-def _figshare_doi_lookup(doi: str, host: str = "api.figshare.com", pb: Any = None) -> str | None:
+def _figshare_doi_lookup(
+    doi: str, host: str = "api.figshare.com", pb: Any = None, why: list[str] | None = None
+) -> str | None:
     """Port of R/archive-figshare.R::.figshare_doi_lookup(): an article id from its DOI.
 
     Asks *host*'s ``/v2/articles?doi=<doi>`` (no token needed for a public
-    article) and returns the first match's id, or ``None``.
+    article) and returns the first match's id, or ``None``. When the API did not
+    answer, or refused, the reason is added to *why*.
     """
+    from metacheck import http
     from metacheck.archives import _spinner, _tick
 
     with _spinner(pb) as bar:
@@ -334,6 +338,8 @@ def _figshare_doi_lookup(doi: str, host: str = "api.figshare.com", pb: Any = Non
         api_url = f"https://{host}/v2/articles?doi={_url_encode_reserved(doi)}"
         resp = _query(api_url, lambda req: _figshare_headers(req, host=host))
         if resp is None or resp.status_code != 200:
+            if why is not None:
+                why.append(http.unread_reason(resp))
             return None
         rec = _resp_json(resp)
         if not isinstance(rec, list) or not rec:
@@ -399,20 +405,28 @@ def _figshare_collection_id(figshare_url: Any) -> Any:
 
 
 def _figshare_group_articles(
-    kind: str, group_id: Any, host: str = "api.figshare.com", pb: Any = None
+    kind: str,
+    group_id: Any,
+    host: str = "api.figshare.com",
+    pb: Any = None,
+    why: list[str] | None = None,
 ) -> list[str]:
     """Port of R/archive-figshare.R::.figshare_group_articles() (metacheck 0.5, A2-14): the
     article IDs of a project (*kind* "project") or a collection ("collection").
 
     Pages through the public ``/v2/<kind>s/<id>/articles`` endpoint (100 per page) and
-    returns the unique article IDs; warns when the project or collection cannot be found.
+    returns the unique article IDs; warns when the project or collection cannot be read, and
+    adds the reason (:func:`metacheck.http.unread_reason`) to *why*.
     (``.figshare_project_articles()`` and ``.figshare_collection_articles()`` before.)
     """
-    return _bundle_articles(f"{kind}s", kind, group_id, host, pb)
+    return _bundle_articles(f"{kind}s", kind, group_id, host, pb, why)
 
 
-def _bundle_articles(path: str, label: str, bundle_id: Any, host: str, pb: Any) -> list[str]:
+def _bundle_articles(
+    path: str, label: str, bundle_id: Any, host: str, pb: Any, why: list[str] | None = None
+) -> list[str]:
     """The article IDs of a project or collection (``/v2/<path>/<id>/articles``)."""
+    from metacheck import http
     from metacheck.archives import _spinner
 
     with _spinner(pb):
@@ -425,10 +439,12 @@ def _bundle_articles(path: str, label: str, bundle_id: Any, host: str, pb: Any) 
             resp = _query(api_url, lambda req: _figshare_headers(req, host=host))
             if resp is None or resp.status_code != 200:
                 if not all_ids:
-                    warnings.warn(
-                        f"Figshare {label} {_paste(bundle_id)} could not be found on {host}",
-                        stacklevel=3,
+                    reason = http.unread_reason(resp)
+                    http.unread_warning(
+                        f"Figshare {label} {_paste(bundle_id)}", reason, host, stacklevel=3
                     )
+                    if why is not None:
+                        why.append(reason)
                 break
             rec = _resp_json(resp)
             if rec is None or (isinstance(rec, list | dict) and len(rec) == 0):
@@ -528,6 +544,26 @@ def figshare_info(
         ids = ids.drop_duplicates()
         ids = ids[ids["figshare_url"].notna().to_numpy()].reset_index(drop=True)
 
+        # why a link's articles could not be looked up, by link: such a link has no record of its
+        # own to carry the reason (#974)
+        unread: dict[str, str] = {}
+
+        def finish(data: pd.DataFrame) -> pd.DataFrame:
+            if not unread:
+                return data
+            data = _info_error_col(data)
+            data["error"] = pd.Series(
+                [
+                    unread.get(u) if is_missing(e) and is_missing(i) else e
+                    for u, i, e in zip(
+                        data["figshare_url"], data["figshare_id"], data["error"], strict=True
+                    )
+                ],
+                index=data.index,
+                dtype="string",
+            )
+            return data
+
         # a project or collection URL has no article id of its own: it becomes
         # one row per article it contains (projects first, then collections)
         ids = _expand_bundles(
@@ -536,6 +572,7 @@ def figshare_info(
             functools.partial(_figshare_group_articles, "project"),
             host,
             bar,
+            unread,
         )
         ids = _expand_bundles(
             ids,
@@ -543,6 +580,7 @@ def figshare_info(
             functools.partial(_figshare_group_articles, "collection"),
             host,
             bar,
+            unread,
         )
         # a DOI whose suffix holds no article id (VTechData, USDA Ag Data
         # Commons, Adelaide's hex codes) is looked up through the API
@@ -552,12 +590,13 @@ def figshare_info(
             _doi_lookup_articles,
             host,
             bar,
+            unread,
         )
 
         valid_ids = list(dict.fromkeys(v for v in ids["figshare_id"].tolist() if not is_missing(v)))
         if not valid_ids:
             _tick(bar, "No valid Figshare links")
-            return left_join(table, ids, by="figshare_url")
+            return finish(left_join(table, ids, by="figshare_url"))
 
         nv = len(valid_ids)
         _tick(bar, f"Starting Figshare retrieval for {nv} article{'' if nv == 1 else 's'}...")
@@ -580,14 +619,16 @@ def figshare_info(
         info = _info_error_col(bind_rows(id_info))
         info = _info_same_columns(info, FIGSHARE_INFO_COLS)
         data = left_join(table, ids, by="figshare_url")
-        data = left_join(data, info, by="figshare_id", suffix=("", ".figshare"))
+        data = finish(left_join(data, info, by="figshare_id", suffix=("", ".figshare")))
         _tick(bar, "...Figshare retrieval complete!")
         return data
 
 
-def _doi_lookup_articles(doi: str, host: str = "api.figshare.com", pb: Any = None) -> list[str]:
+def _doi_lookup_articles(
+    doi: str, host: str = "api.figshare.com", pb: Any = None, why: list[str] | None = None
+) -> list[str]:
     """:func:`_figshare_doi_lookup` as a one-article (or empty) list for :func:`_expand_bundles`."""
-    fid = _figshare_doi_lookup(doi, host=host, pb=pb)
+    fid = _figshare_doi_lookup(doi, host=host, pb=pb, why=why)
     return [] if fid is None else [fid]
 
 
@@ -597,12 +638,14 @@ def _expand_bundles(
     articles: Callable[..., list[str]],
     host: str,
     bar: Any,
+    unread: dict[str, str],
 ) -> pd.DataFrame:
     """Replace the id-less rows of project (or collection) URLs by their articles.
 
     *ids* has ``figshare_url`` and ``figshare_id``; each row without an id
     whose URL *bundle_id* recognises becomes one row per article *articles*
-    lists for it. A URL listing no articles keeps its id-less row.
+    lists for it. A URL listing no articles keeps its id-less row; when they could not be
+    looked up, *unread* gets the reason.
     """
     from metacheck._r import bind_rows
 
@@ -614,7 +657,10 @@ def _expand_bundles(
     for url, bid in zip(urls, bundle_id(urls), strict=True):
         if bid is None:
             continue
-        article_ids = articles(bid, host=host, pb=bar)
+        why: list[str] = []
+        article_ids = articles(bid, host=host, pb=bar, why=why)
+        if why:
+            unread[url] = why[0]
         if article_ids:
             rows.append((url, article_ids))
     if not rows:
@@ -639,6 +685,7 @@ def _figshare_info(
     (``"unfound"``, with a warning, ``"parse_error"``, or ``"empty_response"``, with a warning: a
     200 answer without the record's title, DOI and files) or the article's metadata and ``files``.
     """
+    from metacheck import http
     from metacheck.archives import _spinner, _tick
 
     with _spinner(pb) as bar:
@@ -648,8 +695,9 @@ def _figshare_info(
         api_url = f"https://{host}/v2/articles/{_paste(figshare_id)}"
         resp = _query(api_url, lambda req: _figshare_headers(req, host=host))
         if resp is None or resp.status_code != 200:
-            warnings.warn(f"{_paste(figshare_id)} could not be found on {host}", stacklevel=2)
-            obj["error"] = _cell("unfound")
+            reason = http.unread_reason(resp)
+            http.unread_warning(_paste(figshare_id), reason, host)
+            obj["error"] = _cell(reason)
             return pd.DataFrame(obj)
         rec = _resp_json(resp)
         if rec is None:

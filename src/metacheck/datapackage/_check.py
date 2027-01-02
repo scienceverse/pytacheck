@@ -370,5 +370,10 @@ def _record(outputs: Sequence[Any], selection: Selection, opened: OpenedPackage)
                 if isinstance(value, str) and value == base:
                     args[key] = source
     rec = RunRecord.build(outputs, selection=selection, papers=[])
-    rec.package = {"name": _name(opened), "source": source, "archive": opened.archive}
+    rec.package = {
+        "name": _name(opened),
+        "source": source,
+        "archive": opened.archive,
+        "acquisition": opened.provenance().as_dict(),
+    }
     return rec

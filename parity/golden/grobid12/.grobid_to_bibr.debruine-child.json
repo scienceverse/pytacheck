@@ -782,7 +782,7 @@
               "Tiddeman, B., Perrett, D., & Burt, D. (2001). Prototyping and transforming facial textures for perception research. IEEE Computer Graphics and Applications, Research, 21, 42 -50.",
               "Volk, A., & Quinsey, V. L. (2002). The influence of infant facial cues on adoption preferences. Human Nature, 13, 437 -455.",
               "Fig.1. Comparison of the method used inPlatek et al. (2002 Platek et al. ( , 2003) ) to that used in this study.Platek et al. resized an experimental participant's face (a, b) to the same aspect ratio as a child's face (c) and blended the two faces together in a 50/50 ratio to produce a child morph (d). In this study, I transformed a participant's face (a) to have neotenous proportions (e) and blended it in a 50/50 ratio with a child's face (f ) to produce a more childlike morph (g). See http://www.debruine.info/childfaces.html for this image in color.",
-              "Table 1 Percentage of men and women who chose the self-morph from a choice of five child faces in response to the following questions"
+              "Table 1 Percentage of men and women who chose the self-morph from a choice of five child faces in response to the following questions P values were calculated using an exact binomial test with a chance value of 20%. L.M. DeBruine / Evolution and Human Behavior 25 (2004) 142-154"
             ]
           },
           {
@@ -3592,7 +3592,7 @@
           {
             "t": "chr",
             "v": [
-              "Table 1 Percentage of men and women who chose the self-morph from a choice of five child faces in response to the following questions"
+              "Table 1 Percentage of men and women who chose the self-morph from a choice of five child faces in response to the following questions P values were calculated using an exact binomial test with a chance value of 20%. L.M. DeBruine / Evolution and Human Behavior 25 (2004) 142-154"
             ]
           },
           {
@@ -3615,7 +3615,8 @@
         "names": [
           "footnote_id",
           "label",
-          "text_id"
+          "text_id",
+          "type"
         ],
         "v": [
           {
@@ -3628,6 +3629,10 @@
           },
           {
             "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
             "v": []
           }
         ]
@@ -4796,7 +4801,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "0.6.1.24"
+                  "0.6.2.30"
                 ]
               },
               {
@@ -4847,6 +4852,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

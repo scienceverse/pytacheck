@@ -1,0 +1,11 @@
+{
+"coi_check.author_disclosure": {"r": "41c7d07dfad04c67", "py": "0b77b2485ba33271", "diff": ["report[]", "summary_table.coi_found[]", "summary_table.coi_source[]", "summary_text[]", "table", "traffic_light[]"]},
+"coi_check.fuzz_paperlist": {"r": "64bf76a48bee7d9f", "py": "1c6ef1809ab8170e", "diff": ["report[]", "summary_table.coi_found[]", "summary_table.coi_source[]", "summary_text[]", "table"]},
+"coi_check.paperlist": {"r": "89c4e7b5bf133d8b", "py": "9e8ed27634324f0c", "diff": ["report[]", "summary_text[]"]},
+"coi_check.problems": {"r": "044e6be1bf014975", "py": "1feca2b32a3bee06", "diff": ["report[]", "summary_text[]"]},
+"coi_check.psychsci": {"r": "61ea231d904bed1a", "py": "b65070ccd6d76e3f", "diff": ["report[]", "summary_text[]"]},
+"coi_check_oi.fuzz_paperlist": {"r": "48326da41acbddb3", "py": "8f2c270a1a57fca3", "diff": ["report[]", "summary_text[]"]},
+"coi_check_oi.paperlist": {"r": "b5360b7cce638d91", "py": "90a1517758742077", "diff": ["report[]", "summary_text[]"]},
+"coi_check_oi.problems": {"r": "3768a11b2832d976", "py": "b2a154f0bfd7fece", "diff": ["report[]", "summary_text[]"]},
+"coi_check_oi.psychsci": {"r": "3e125aedc770a86b", "py": "fd886094a497b9b6", "diff": ["report[]", "summary_text[]"]}
+}

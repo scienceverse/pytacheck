@@ -110,7 +110,7 @@
         "v": [
           "#### Scales",
           "We detected 1 column group (judged from their names, answers, labels and the authors' scripts) that look like scales; 1 was matched to a named instrument from the paper text or dictionary. Groups we could not name are listed too — they are real scale-like column families whose instrument the manuscript did not identify. Identified scales are exported in the OpenScales OSD structure.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Abbrev<\/th><th class=\"dt-right\">Columns<\/th><th>Max item<\/th><th>Scale<\/th><th>Confidence<\/th><th>Source<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>survey.csv<\/td><td>dass<\/td><td class=\"dt-right\">7<\/td><td>7<\/td><td>Depression Anxiety Stress Scales<\/td><td>high<\/td><td>manuscript<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Abbrev<\/th><th class=\"n\">Columns<\/th><th>Max item<\/th><th>Scale<\/th><th>Confidence<\/th><th>Source<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>survey.csv<\/td><td>dass<\/td><td class=\"n\">7<\/td><td>7<\/td><td>Depression Anxiety Stress Scales<\/td><td>high<\/td><td>manuscript<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -1018,6 +1018,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

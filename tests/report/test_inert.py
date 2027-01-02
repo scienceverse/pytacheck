@@ -30,6 +30,9 @@ from metacheck.report.render import TableSlots, markdown_to_html, untrusted_mark
 from metacheck.report.report import _html_page_of, _report_parts
 from tests.report.page_safety import look, tabsets, wrapped
 
+#: the page under test is the full report, unless a test makes a checklist
+pytestmark = pytest.mark.usefixtures("full_report")
+
 FENCE = "```"
 
 

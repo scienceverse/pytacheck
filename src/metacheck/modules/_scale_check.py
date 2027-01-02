@@ -22,7 +22,7 @@ _NA_REPLACE = {
     "task_naming_findings_n": 0,
 }
 
-_NO_ITEMS = "We found no columns in the shared data that could be the items of a scale."
+_NO_ITEMS = "We found no data columns in which to look for scales and experimental tasks."
 
 #: What makes the items of a scale and the trials of a task findable, for data files in which
 #: neither was found (:func:`_scale_task_advice`).
@@ -41,7 +41,8 @@ _SCALE_TASK_ADVICE = (
     "**Experimental tasks:**\n"
     "- **Share the data of the single trials**, one row per trial, and not only the averages per "
     "participant. The file that the experiment program wrote (PsychoPy, jsPsych, Inquisit, E-Prime, "
-    "OpenSesame, Gorilla, lab.js) is read as it is.\n"
+    "OpenSesame, Gorilla, lab.js) is read as it is, but of E-Prime only the text file (.txt), "
+    "not .edat or .edat2.\n"
     "- **Store them as a table with one header row of column names**, in a csv, tsv or Excel file. "
     "A file without column names, a table with one column per participant, or data stored only as a "
     "list in an R or MATLAB file are often not read as trials.\n"
@@ -57,9 +58,9 @@ _SCALE_TASK_ADVICE = (
     "`congruency` with `congruent` and `incongruent`, not 1 and 2.\n"
     "- **Name the task** in the file name or in a column `task` (`stroop_sub01.csv`), with the "
     "name the paper uses, and mark the practice trials in a column (`practice`).\n"
-    "- **Share the experiment program and the analysis script.** The variables the program "
-    "declares, and the columns the script groups by, tell metacheck which columns are the "
-    "conditions.",
+    "- **Share the experiment program and the analysis script.** The columns the script groups by, "
+    "and the variables of a PsychoPy Builder program (.psyexp), tell metacheck which columns are "
+    "the conditions.",
 )
 
 
@@ -318,9 +319,9 @@ def _scale_check_result(paper: Any, found: Mapping[str, Any]) -> dict[str, Any]:
             what.append(f"{n_orphan:d} score{s_pl(n_orphan)} without item columns")
         if n_left > 0:
             what.append(f"{n_left:d} file{s_pl(n_left)} with rating columns in no scale")
-        n_found = n_groups - n_unnamed
+        n_ok = int(table["recognised"].fillna(False).sum()) if len(table) else 0
         summary_text = (
-            f"We found {n_found:d} scale{s_pl(n_found)} in the shared data, and columns that "
+            f"We recognised {n_ok:d} scale{s_pl(n_ok)} in the shared data, and found columns that "
             f"could be a scale but were not recognised as one: {', '.join(what)}."
         )
 

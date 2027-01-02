@@ -1121,7 +1121,7 @@ def test_spreadsheet_counts_of_one_are_singular(tmp_path: Path) -> None:
     details = set(run_dir(make_excel_repo(tmp_path)).findings["detail"].dropna())
     assert "1 merged range (A7:B7) breaks the rectangular grid." in details
     assert "1 column is empty or has a blank header." in details
-    assert any(d.startswith("2 cells use fill colour") for d in details)
+    assert any(d.startswith("2 cells have a fill colour") for d in details)
 
 
 def test_one_colour_coded_cell_is_singular(tmp_path: Path) -> None:
@@ -1138,7 +1138,7 @@ def test_one_colour_coded_cell_is_singular(tmp_path: Path) -> None:
         pd.DataFrame({"file_name": ["one.xlsx"], "file_location": [str(tmp_path / "one.xlsx")]})
     )
     assert found["findings"]["detail"].tolist() == [
-        "1 cell uses fill colour to encode information; colour is lost on CSV export."
+        "1 cell has a fill colour; if the colour carries information, it is lost on CSV export."
     ]
 
 
@@ -1152,7 +1152,7 @@ def test_one_qualtrics_preview_row_is_singular(tmp_path: Path) -> None:
     lines[3] = ",".join(cells)
     survey.write_text("\n".join(lines) + "\n", encoding="utf-8")
     text = run_dir(d).summary_text
-    assert "(1 row looks like previews/unfinished responses to review)" in text
+    assert "(1 row looks like a preview or unfinished response to review)" in text
 
 
 @pytest.mark.parametrize("empty", [pc.paper, lambda: pc.PaperList([])], ids=["paper", "list"])

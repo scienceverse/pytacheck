@@ -570,8 +570,8 @@
             "t": "chr",
             "v": [
               "Code is at https://github.com/ab/c and data at http://osf.io/q.",
-              "Mirror: https://osf.io/q2 and osf again.",
-              "See 𝛼 = .05 and Ångström (Smith, 2020) then https://x.org/y in 𝛼 text (Smith, 2020).",
+              "Mirror: osf (https://osf.io/q2) and osf again.",
+              "See α = .05 and Ångström (Smith, 2020) then https://x.org/y in α text (Smith, 2020).",
               "A div without a head citing Table 1 and Figure 1 and [2] and [1] and [x] and 9 and [?].",
               "Same",
               "Different text here with p < .001 and d ≈ 0.5 and r ≠ 0 and t(3) ~ 1 and x !",
@@ -582,7 +582,7 @@
               "Smith (2020). First. osf https://osf.io/q2 x.org/y",
               "Jones (n.d.). B.",
               "Duplicate id.",
-              "Figure 1. Links to https://osf.io/q2 page.",
+              "Figure 1. Links to osf (https://osf.io/q2) page.",
               "Abbildung 2: Ein Bild mit Jones.",
               "FIG. II roman label.",
               "tab 1 lower label.",
@@ -887,9 +887,9 @@
             "v": [
               11,
               47,
-              8,
+              13,
               44,
-              19,
+              24,
               28,
               20
             ]
@@ -899,9 +899,9 @@
             "v": [
               34,
               62,
-              25,
+              30,
               59,
-              36,
+              41,
               41,
               35
             ]
@@ -1563,7 +1563,8 @@
         "names": [
           "footnote_id",
           "label",
-          "text_id"
+          "text_id",
+          "type"
         ],
         "v": [
           {
@@ -1586,12 +1587,19 @@
               19,
               20
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
           }
         ]
       },
       {
         "t": "df",
-        "nrow": 4,
+        "nrow": 5,
         "names": [
           "eq_id",
           "text_id",
@@ -1611,12 +1619,14 @@
               1,
               2,
               3,
-              4
+              4,
+              5
             ]
           },
           {
             "t": "int",
             "v": [
+              3,
               6,
               6,
               6,
@@ -1629,14 +1639,6 @@
               null,
               null,
               null,
-              null
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              null,
-              null,
               null,
               null
             ]
@@ -1644,10 +1646,21 @@
           {
             "t": "int",
             "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
               1,
-              1,
-              1,
-              1
+              2,
+              2,
+              2,
+              2
             ]
           },
           {
@@ -1656,12 +1669,14 @@
               null,
               null,
               null,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              "α",
               "p",
               "d",
               "r",
@@ -1674,12 +1689,14 @@
               null,
               null,
               null,
+              null,
               "(3)"
             ]
           },
           {
             "t": "chr",
             "v": [
+              "=",
               "<",
               "≈",
               "≠",
@@ -1689,6 +1706,7 @@
           {
             "t": "chr",
             "v": [
+              ".05",
               ".001",
               "0.5",
               "0",
@@ -2433,7 +2451,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "0.6.1.24"
+                  "0.6.2.30"
                 ]
               },
               {
@@ -2505,6 +2523,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -179,7 +179,7 @@
         - "Hedges' g av, t(40) = 2.9, Hedges' g av = 0.45."
   "compare": {"ignore": ["paper_id", "table.paper_id", "summary_table.paper_id"]}
 - "id": "stat_effect_size.hedges_g_edges"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U126", "reason": "'g > 0.4' is checked as a bound (implied dz .45 > .4: match), not as g = 0.4 (no match)."}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U126", "reason": "'g > 0.4' is checked as a bound (implied dz .45 > .4: match), not as g = 0.4 (no match). (also D185)"}
   "module": "stat_effect_size"
   "args":
     "paper":
@@ -238,7 +238,7 @@
   "compare": {"ignore": ["paper_id", "table.paper_id", "summary_table.paper_id"]}
 # ---------------------------------------------------------------- tricky text
 - "id": "stat_effect_size.tricky"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U126", "reason": "'d > 0.4' is checked as a bound (implied dz .45 > .4: match), not as d = 0.4 (no match)."}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U126", "reason": "'d > 0.4' is checked as a bound (implied dz .45 > .4: match), not as d = 0.4 (no match). (also D185)"}
   "module": "stat_effect_size"
   "args":
     "paper":

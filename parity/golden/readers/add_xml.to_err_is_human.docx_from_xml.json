@@ -1594,7 +1594,7 @@
                   {
                     "t": "chr",
                     "v": [
-                      "Figure 1: The simulated data. / Table 1: The average number of mistakes and usefulness score for the control and experimental conditions. Condition Mistakes Usefulness control 10.90 4.50 experimental 9.12 5.06"
+                      "Figure 1: The simulated data. / Table 1: The average number of mistakes and usefulness score for the control and experimental conditions. Condition Mistakes Usefulness control 10.90 4.50 experimental 9.12 5.06"
                     ]
                   }
                 ]
@@ -1606,7 +1606,7 @@
                   {
                     "t": "chr",
                     "v": [
-                      "Figure 2: The effect of experience on the reduction in errors."
+                      "Figure 2: The effect of experience on the reduction in errors."
                     ]
                   }
                 ]
@@ -1642,7 +1642,8 @@
         "names": [
           "footnote_id",
           "label",
-          "text_id"
+          "text_id",
+          "type"
         ],
         "v": [
           {
@@ -1664,6 +1665,13 @@
             "v": [
               35,
               36
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
             ]
           }
         ]
@@ -2602,7 +2610,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "0.6.1.24"
+                  "0.6.2.30"
                 ]
               },
               {
@@ -2777,6 +2785,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

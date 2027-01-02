@@ -284,14 +284,14 @@
           "This module assesses whether the paper's code could be run on its data, and — because `execute = TRUE` — **actually ran it**. We examined 2 R code files.",
           "#### Run order",
           "The scripts were ordered by their data dependencies (a script writing a file another reads runs first), `source()` calls, and numeric filename prefixes.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>01_prep.R<\/td><td>—<\/td><td>numeric<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td>02_analysis.R<\/td><td>01_prep.R<\/td><td>dependency<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"n\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"n\">1<\/td><td>01_prep.R<\/td><td>—<\/td><td>numeric<\/td><\/tr><tr class=\"even\"><td class=\"n\">2<\/td><td>02_analysis.R<\/td><td>01_prep.R<\/td><td>dependency<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### File paths",
           "The data paths in the code to files the repository holds work as deposited, but 2 paths name a file the repository does not hold: `clean_data.csv`, `not_shared.csv`.",
           "#### Files the deposit does not hold",
           "The scripts that did not run through read 1 data file that is not in the deposit, and no script of the deposit writes: `not_shared.csv`.",
           "#### Execution",
           "**The code was run.** Each script ran in an isolated subprocess against a throwaway copy of the repository, in the run order above, with a 60-second per-script timeout. Of 2 scripts: 1 ran without error, 1 errored, 0 timed out, 0 could not run because one of its own dependencies is unavailable, 0 did not parse. Running against current package versions: a break can reflect version drift, which argues for pinning versions. **1 script stopped on a file another script writes**, so it was run once more after the other scripts: `02_analysis.R` (clean_data.csv). One file was written in another folder than where the script looked, so before that run we copied it there: `clean_data.csv` to `code/clean_data.csv` for `02_analysis.R`. The scripts assume they all run from one folder; saying which, or building paths from the top of the project (as with `here::here()`), solves this. Which script must run first can be stated in a README, or shown by numbering the file names (01_, 02_).",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Outcome<\/th><th>Detail<\/th><th class=\"dt-right\">Time (s)<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>01_prep.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"even\"><td>02_analysis.R<\/td><td>errored<\/td><td>runtime<\/td><td class=\"dt-right\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Outcome<\/th><th>Detail<\/th><th class=\"n\">Time (s)<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>01_prep.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"n\">0<\/td><\/tr><tr class=\"even\"><td>02_analysis.R<\/td><td>errored<\/td><td>runtime<\/td><td class=\"n\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "*Expand a row below to see the output each script produced.*",
           "::: {.callout-tip title=\"Output — 01_prep.R (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n<pre class=\"repro-output\">&gt; raw &lt;- read.csv(\"data/raw_data.csv\")\n&gt; clean &lt;- raw[!is.na(raw$score), ]\n&gt; write.csv(clean, \"clean_data.csv\", row.names = FALSE)<\/pre>\n\n:::\n",
           "::: {.callout-tip title=\"Output — 02_analysis.R (errored)\" collapse=\"true\"}\n\n**Output (stdout):**\n<pre class=\"repro-output\">&gt; library(stats)\n&gt; dat &lt;- read.csv(\"clean_data.csv\")\n&gt; t.test(score ~ group, data = dat)\n\n\tWelch Two Sample t-test\n\ndata:  score by group\nt = -3.4125, df = 3.999, p-value = 0.02698\nalternative hypothesis: true difference in means between group a and group b is not equal to 0\n95 percent confidence interval:\n -2.2973452 -0.2359881\nsample estimates:\nmean in group a mean in group b \n       3.300000        4.566667 \n\n&gt; missing &lt;- read.csv(\"not_shared.csv\")<\/pre>\n**Messages / errors (stderr):**\n<pre class=\"repro-output\">Error in file(file, \"rt\") : cannot open the connection\nIn addition: Warning message:\nIn file(file, \"rt\") :\n  cannot open file 'not_shared.csv': No such file or directory<\/pre>\n\n:::\n"
@@ -1694,7 +1694,7 @@
           {
             "t": "chr",
             "v": [
-              "0.6.1.24"
+              "0.6.2.30"
             ]
           },
           {
@@ -1789,6 +1789,6 @@
       }
     ]
   },
-  "metacheck_version": "0.6.1.24",
+  "metacheck_version": "0.6.2.30",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

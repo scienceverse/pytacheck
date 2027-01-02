@@ -352,6 +352,15 @@ def _read_throttle(ctx: Ctx) -> Any:
     return len(calls)
 
 
+def _read_pack_check_tests(ctx: Ctx) -> list[str]:
+    """What a pack whose own test fails is told: nothing while the flag is set."""
+    from metacheck.packs.check import _test_issues
+
+    (ctx.tmp_path / "tests").mkdir(exist_ok=True)
+    (ctx.tmp_path / "tests" / "test_x.py").write_text("def test_x():\n    assert False\n")
+    return [issue.code for issue in _test_issues(ctx.tmp_path)]
+
+
 def _read_pdftotext(ctx: Ctx) -> Any:
     from metacheck.datacheck._columns_codebook import _pdftotext
 
@@ -596,6 +605,13 @@ SITES: dict[str, Site] = {
         )._in_memory_guard(),
         expect=lambda ctx, name: True,
         spaces=lambda ctx: False,
+    ),
+    "PACK_CHECK_TESTS": Site(
+        value="/a/pack",
+        other="",  # no other name
+        read=_read_pack_check_tests,
+        expect=lambda ctx, name: [],
+        spaces=lambda ctx: ["tests"],
     ),
     "EMAIL": Site(
         value="table@example.org",

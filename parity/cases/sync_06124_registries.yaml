@@ -148,7 +148,7 @@
   "known_divergence":
     "kind": "r_bug_fixed"
     "ref": "U353"
-    "reason": "the review was submitted 11 days after it started, so the light is yellow (metacheck: info, registered on 1900-01-01)"
+    "reason": "the review was submitted 11 days after it started, so the light is yellow (metacheck: info, registered on 1900-01-01) (also D193)"
 - "id": "prereg_check.prospero.two_reviews"
   "module": "prereg_check"
   "mock_dir": "tests/prereg/mocks"
