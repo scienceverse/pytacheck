@@ -144,7 +144,7 @@ def _folder(tmp_path: Path, name: str = "study1", files: dict[str, str] | None =
     for rel, text in (FILES if files is None else files).items():
         p = root / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(text)
+        p.write_text(text, newline="\n")  # as in the zip, also on Windows
     return root
 
 

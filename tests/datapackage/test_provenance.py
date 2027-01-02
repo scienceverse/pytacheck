@@ -31,7 +31,7 @@ def _make_folder(tmp_path: Path) -> Path:
     for rel, text in SAMPLE.items():
         p = root / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(text, encoding="utf-8")
+        p.write_text(text, encoding="utf-8", newline="\n")  # as in the zip, also on Windows
     return root
 
 
