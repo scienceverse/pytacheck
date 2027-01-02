@@ -180,7 +180,7 @@ def test_paper_check_runs_the_six_modules_in_r(real_r: rengine.REngineInfo) -> N
 
 
 @pytest.mark.r
-@pytest.mark.parametrize("style", ["pytacheck", "checklist"])
+@pytest.mark.parametrize("style", rengine.REPORT_STYLES)
 def test_a_modules_table_keeps_the_cell_length_it_asks_for(
     real_r: rengine.REngineInfo, shared: Path, monkeypatch: pytest.MonkeyPatch, style: str
 ) -> None:
