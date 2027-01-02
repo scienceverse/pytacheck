@@ -152,6 +152,7 @@ def _table(tables: Sequence[Any], number: int) -> Any:
         maxrows=int(spec.get("maxrows", 2)),
         escape=bool(spec.get("escape", False)),
         column=str(spec.get("column", "body")),
+        maxchars=spec.get("maxchars"),
     )
 
 

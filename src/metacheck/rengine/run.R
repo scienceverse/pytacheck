@@ -177,8 +177,10 @@ local({
 
   tables <- list()
 
+  # maxchars: since metacheck 0.6.1.37. The dots take an argument a later metacheck adds: the
+  # table is then shown without what it asks for, instead of the module failing.
   capture_table <- function(table, colwidths = "auto", maxrows = 2, escape = FALSE,
-                            column = "body") {
+                            column = "body", maxchars = NULL, ...) {
     # as metacheck's scroll_table(): a vector is a one-column table, an empty table is ""
     if (is.atomic(table)) {
       table <- data.frame(table)
@@ -187,7 +189,7 @@ local({
     if (is.null(table) || nrow(table) == 0 || ncol(table) == 0) return("")
     tables[[length(tables) + 1]] <<- list(
       table = table, colwidths = colwidths, maxrows = maxrows, escape = escape,
-      column = column
+      column = column, maxchars = maxchars
     )
     sprintf("\n<!-- pytacheck-r-table %d -->\n", length(tables))
   }
@@ -202,7 +204,11 @@ local({
     note <- NULL
     limits <- get0(".report_table_limits", envir = asNamespace("metacheck"), inherits = FALSE)
     if (is.function(limits)) {
-      limited <- limits(table)
+      limited <- if ("max_chars" %in% names(formals(limits))) {
+        limits(table, entry$maxchars)
+      } else {
+        limits(table)
+      }
       table <- limited$table
       note <- limited$note
     }

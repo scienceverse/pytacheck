@@ -1202,18 +1202,34 @@ HOSTILE: dict[str, str | bytes] = {
 }
 
 
-def _whole(html: str) -> None:
+@pytest.fixture
+def layout(request: pytest.FixtureRequest) -> str:
+    """Set the type of report for one test: the checklist (the default) or the full report."""
+    from metacheck.report.blocks import report_type
+
+    return report_type(request.param)
+
+
+#: the two layouts, each with the scripts of its own page
+LAYOUTS = pytest.mark.parametrize(
+    ("layout", "scripts"), [("checklist", 0), ("full", 1)], indirect=["layout"]
+)
+
+
+def _whole(html: str, layout: str) -> None:
     """Each tab of the page can be opened, and no tab or table is inside an element that a
     name or a text opened (as a browser builds the page's tree)."""
     from tests.report.page_safety import tabsets, wrapped
 
     found = tabsets(html)
-    assert found and all(buttons == panes > 0 for buttons, panes in found), found
+    assert bool(found) == (layout == "full")  # the checklist has headings for tabs
+    assert all(buttons == panes > 0 for buttons, panes in found), found
     assert wrapped(html) == 0
 
 
+@LAYOUTS
 def test_package_names_and_contents_are_shown_not_run_in_the_r_report(
-    r_env: Path, monkeypatch: pytest.MonkeyPatch, full_report: str
+    r_env: Path, monkeypatch: pytest.MonkeyPatch, layout: str, scripts: int
 ) -> None:
     from tests.report.page_safety import look
 
@@ -1222,10 +1238,10 @@ def test_package_names_and_contents_are_shown_not_run_in_the_r_report(
     r = client.post("/package/check", files=upload(zip_bytes(HOSTILE)), data={"engine": "r"})
     assert r.status_code == 200, r.text
     body = r.json()
-    _whole(body["report_html"])
+    _whole(body["report_html"], layout)
     page = look(body["report_html"])
     assert page.problems == []
-    assert page.scripts == 1  # the page's own
+    assert page.scripts == scripts  # the page's own
     for name in ("<b style=color:white>hidden.csv", "![i](http:evil.example).csv"):
         assert page.text.count(name) >= 3
     # shown under their names, as text: in the table, the text and the tab headings
@@ -1412,7 +1428,10 @@ def test_real_r_package_check_multiformat_fixtures(
 
 
 @pytest.mark.r
-def test_real_r_package_check_shows_package_text_as_text(real_r: rengine.REngineInfo) -> None:
+@LAYOUTS
+def test_real_r_package_check_shows_package_text_as_text(
+    real_r: rengine.REngineInfo, layout: str, scripts: int
+) -> None:
     from tests.report.page_safety import look
 
     client = TestClient(create_app())
@@ -1420,10 +1439,10 @@ def test_real_r_package_check_shows_package_text_as_text(real_r: rengine.REngine
     assert r.status_code == 200, r.text
     body = r.json()
     assert all(row["status"] != "fail" for row in body["checks"]), body["checks"]
-    _whole(body["report_html"])
+    _whole(body["report_html"], layout)
     page = look(body["report_html"])
     assert page.problems == []
-    assert page.scripts == 1  # the page's own
+    assert page.scripts == scripts  # the page's own
     assert "<img src=x onerror=alert(1)>.csv" in page.text
     assert "<b onmouseover=alert(3)>id" in page.text
     assert "<b style=color:white>hidden.csv" in page.text

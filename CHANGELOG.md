@@ -40,6 +40,10 @@ References, repositories and data:
 - **Changed:** `reproducibility_check` downloads the files that the code names, keeps the log of each program, and does not prepare a run for which too little time is left.
 - **Fixed:** `reg_check` works with the current RegCheck server. Do not use earlier results of `client="ollama"`: the local server gave the model the code of a PDF file instead of the text. `"groq"` is no longer a client, and comparisons that failed are counted as failed.
 
+R engine:
+
+- **Fixed:** the R engine runs the checks of metacheck 0.6.1.37 and later. They ask for longer table cells (`scroll_table(maxchars = )`), a setting the engine did not know, so `power`, `marginal`, `stat_check`, `funding_check` and five more modules failed. A setting that a later metacheck adds no longer makes a check fail.
+
 Kept from metacheck's branch `shadow/audit-2-metacheck` (Jakub Werner's corrections, which `dev` does not have; `docs/UPSTREAM_ISSUES.md`, D182 to D197):
 
 - **Changed:** the texts of all checks say what was counted and what the check could not know.
